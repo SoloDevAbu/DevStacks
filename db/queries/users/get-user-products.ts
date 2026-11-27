@@ -2,8 +2,16 @@ import { db } from "@/db"
 import { products, categories, externalLinkVisits } from "@/db/schema"
 import { and, eq, desc, inArray } from "drizzle-orm"
 import type { DbProduct } from "@/types/entities"
+import { hasLaunched } from "@/lib/catalog/visibility"
+import { formatLaunchStart } from "@/utils/iso-weeks"
+import { getLatestRevisionSummaries, type ListingRevisionSummary } from "@/db/queries/revisions"
 
-export interface UserDashboardProduct extends DbProduct {
+export interface UserDashboardProduct extends DbProduct, ListingRevisionSummary {
+  reviewNote: string | null
+  launchYear: number | null
+  launchWeek: number | null
+  // Set while an approved or pending listing is booked into a week that hasn't started.
+  goesLiveAt: string | null
   externalVisitsCount: number
 }
 
@@ -30,6 +38,9 @@ export const getUserProducts = async (
       badgeVerified: products.badgeVerified,
       badgeCheckFailures: products.badgeCheckFailures,
       status: products.status,
+      reviewNote: products.reviewNote,
+      launchYear: products.launchYear,
+      launchWeek: products.launchWeek,
       logoUrl: products.logoUrl,
       websiteUrl: products.websiteUrl,
       githubUrl: products.githubUrl,
@@ -56,6 +67,8 @@ export const getUserProducts = async (
 
   const productIds = userProducts.map((p) => p.id)
 
+  const revisions = await getLatestRevisionSummaries("product", productIds)
+
   const visits =
     productIds.length > 0
       ? await db
@@ -75,6 +88,15 @@ export const getUserProducts = async (
 
   return userProducts.map((p) => ({
     ...(p as unknown as DbProduct),
+    reviewNote: p.reviewNote,
+    launchYear: p.launchYear,
+    launchWeek: p.launchWeek,
+    goesLiveAt:
+      p.launchYear && p.launchWeek && !hasLaunched(p)
+        ? formatLaunchStart(p.launchYear, p.launchWeek)
+        : null,
     externalVisitsCount: visitCounts.get(p.id) || 0,
+    hasPendingEdit: revisions.get(p.id)?.hasPendingEdit ?? false,
+    rejectedEditNote: revisions.get(p.id)?.rejectedEditNote ?? null,
   }))
 }

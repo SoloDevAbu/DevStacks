@@ -114,4 +114,26 @@ export const visitorItemRow =
 export const listingReviewNotice =
   "flex flex-col gap-1 border-b border-dashed border-amber-300 bg-amber-50/60 px-6 py-3 text-xs font-medium text-amber-900 md:px-8"
 
-export const listingReviewNoticeReason = "whitespace-pre-wrap font-normal text-amber-800"
+export const listingReviewNoticeReason = "flex flex-col gap-1 font-normal text-amber-800"
+
+export const listingStatusLine = (tone: "rejected" | "pending" | "scheduled") =>
+  cn(
+    "flex flex-col gap-2 border border-dashed px-4 py-3 text-xs",
+    tone === "rejected" && "border-rose-300 bg-rose-50/60 text-rose-900",
+    tone === "pending" && "border-amber-300 bg-amber-50/60 text-amber-900",
+    tone === "scheduled" && "border-sky-300 bg-sky-50/60 text-sky-900"
+  )
+
+export const dashboardStatusFilterBar =
+  "flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-2xs"
+
+export const dashboardStatusFilterButton = (status: string, isActive: boolean) =>
+  cn(
+    "h-auto rounded-md px-2.5 py-1 text-xs font-medium",
+    !isActive && "text-slate-600 hover:text-slate-900",
+    isActive && "font-semibold text-white hover:text-white",
+    isActive && status === "approved" && "bg-emerald-600 hover:bg-emerald-600",
+    isActive && status === "pending" && "bg-amber-600 hover:bg-amber-600",
+    isActive && status === "rejected" && "bg-rose-600 hover:bg-rose-600",
+    isActive && status === "all" && "bg-slate-900 hover:bg-slate-900"
+  )

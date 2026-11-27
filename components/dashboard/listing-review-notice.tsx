@@ -1,4 +1,5 @@
 import { LISTING_EDIT_MESSAGE, SUBMISSION_STATUS, type SubmissionStatus } from "@/constants/moderation"
+import { ReviewNotePoints } from "@/components/shared/review-note-points"
 import { listingReviewNotice, listingReviewNoticeReason } from "@/utils/dashboard/styles"
 
 export interface ListingReviewSummary {
@@ -31,7 +32,12 @@ export const ListingReviewNotice = ({ review }: { review: ListingReviewSummary }
   return (
     <div role="status" className={listingReviewNotice}>
       <p>{notice.message}</p>
-      {notice.reason && <p className={listingReviewNoticeReason}>Reviewer: {notice.reason}</p>}
+      {notice.reason && (
+        <div className={listingReviewNoticeReason}>
+          <p>What the reviewer asked you to fix:</p>
+          <ReviewNotePoints note={notice.reason} />
+        </div>
+      )}
     </div>
   )
 }

@@ -2,8 +2,16 @@ import { db } from "@/db"
 import { tools, categories, externalLinkVisits } from "@/db/schema"
 import { and, eq, desc, inArray } from "drizzle-orm"
 import type { DbTool } from "@/types/entities"
+import { hasLaunched } from "@/lib/catalog/visibility"
+import { formatLaunchStart } from "@/utils/iso-weeks"
+import { getLatestRevisionSummaries, type ListingRevisionSummary } from "@/db/queries/revisions"
 
-export interface UserDashboardTool extends DbTool {
+export interface UserDashboardTool extends DbTool, ListingRevisionSummary {
+  reviewNote: string | null
+  launchYear: number | null
+  launchWeek: number | null
+  // Set while an approved or pending listing is booked into a week that hasn't started.
+  goesLiveAt: string | null
   externalVisitsCount: number
 }
 
@@ -31,6 +39,9 @@ export const getUserTools = async (
       badgeVerified: tools.badgeVerified,
       badgeCheckFailures: tools.badgeCheckFailures,
       status: tools.status,
+      reviewNote: tools.reviewNote,
+      launchYear: tools.launchYear,
+      launchWeek: tools.launchWeek,
       logoUrl: tools.logoUrl,
       websiteUrl: tools.websiteUrl,
       githubUrl: tools.githubUrl,
@@ -57,6 +68,8 @@ export const getUserTools = async (
 
   const toolIds = userTools.map((t) => t.id)
 
+  const revisions = await getLatestRevisionSummaries("tool", toolIds)
+
   const visits =
     toolIds.length > 0
       ? await db
@@ -76,6 +89,15 @@ export const getUserTools = async (
 
   return userTools.map((t) => ({
     ...(t as unknown as DbTool),
+    reviewNote: t.reviewNote,
+    launchYear: t.launchYear,
+    launchWeek: t.launchWeek,
+    goesLiveAt:
+      t.launchYear && t.launchWeek && !hasLaunched(t)
+        ? formatLaunchStart(t.launchYear, t.launchWeek)
+        : null,
     externalVisitsCount: visitCounts.get(t.id) || 0,
+    hasPendingEdit: revisions.get(t.id)?.hasPendingEdit ?? false,
+    rejectedEditNote: revisions.get(t.id)?.rejectedEditNote ?? null,
   }))
 }

@@ -100,3 +100,14 @@ export const paymentStatusBadge = {
   refunded: "border-amber-200 bg-amber-50 text-amber-700",
   cancelled: "border-slate-200 bg-slate-50 text-slate-500",
 } as const
+
+export const rejectPointSection =
+  "flex flex-col gap-2 border-t border-dashed border-border pt-3"
+
+export const rejectPointSectionTitle =
+  "font-mono text-[11px] font-bold tracking-wider text-slate-700 uppercase"
+
+export const rejectPointPresetRow = "flex items-start gap-2.5 text-sm text-slate-700"
+
+export const rejectPointRow =
+  "flex items-center gap-2 border border-dashed border-border px-3 py-1.5 text-sm text-slate-700"

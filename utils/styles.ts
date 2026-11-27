@@ -1200,3 +1200,8 @@ export const freeToolCodeBlock =
 
 export const freeToolCtaRow =
   "flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+
+export const reviewNotePointList = "flex list-none flex-col gap-1 pl-0"
+
+export const reviewNotePointItem =
+  "relative pl-4 leading-relaxed whitespace-pre-wrap before:absolute before:left-0 before:content-['—']"
