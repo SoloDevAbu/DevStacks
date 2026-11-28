@@ -133,3 +133,43 @@ export const getListingReviewState = async ({ itemType, itemId }: ListingRef) =>
 }
 
 export type ListingReviewState = Awaited<ReturnType<typeof getListingReviewState>>
+
+export interface ListingRevisionSummary {
+  hasPendingEdit: boolean
+  rejectedEditNote: string | null
+}
+
+// One query for a whole dashboard list: the latest revision per listing decides its edit state.
+export const getLatestRevisionSummaries = async (
+  itemType: LaunchItemType,
+  itemIds: string[]
+): Promise<Map<string, ListingRevisionSummary>> => {
+  if (itemIds.length === 0) return new Map()
+  const column = itemColumn(itemType)
+  const rows = await db
+    .selectDistinctOn([column], {
+      itemId: column,
+      status: listingRevisions.status,
+      reviewNote: listingRevisions.reviewNote,
+    })
+    .from(listingRevisions)
+    .where(inArray(column, itemIds))
+    .orderBy(column, desc(listingRevisions.updatedAt))
+
+  return new Map(
+    rows.flatMap((row) =>
+      row.itemId
+        ? [
+            [
+              row.itemId,
+              {
+                hasPendingEdit: row.status === SUBMISSION_STATUS.PENDING,
+                rejectedEditNote:
+                  row.status === SUBMISSION_STATUS.REJECTED ? row.reviewNote : null,
+              },
+            ] as const,
+          ]
+        : []
+    )
+  )
+}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { ReviewNotePoints } from "@/components/shared/review-note-points"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { requireAdmin } from "@/lib/auth/admin"
@@ -86,7 +87,10 @@ export default async function AdminSubmissionDetailPage({
 
       {item.isDeleted && <p className={adminNotice}>The maker deleted this listing.</p>}
       {item.status === SUBMISSION_STATUS.REJECTED && item.reviewNote && (
-        <p className={adminNotice}>Rejection reason: {item.reviewNote}</p>
+        <div className={adminNotice}>
+          <p>Rejection reasons sent to the maker:</p>
+          <ReviewNotePoints note={item.reviewNote} />
+        </div>
       )}
 
       <div className={adminActionBar}>

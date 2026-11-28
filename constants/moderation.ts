@@ -37,6 +37,20 @@ export type RevisionAction =
 
 export const REVIEW_NOTE_MIN_LENGTH = 5
 export const REVIEW_NOTE_MAX_LENGTH = 1000
+export const REVIEW_NOTE_MAX_POINTS = 10
+export const REVIEW_NOTE_POINT_MAX_LENGTH = 200
+export const REVIEW_NOTE_POINT_PREFIX = "- "
+
+export const REJECTION_REASON_PRESETS = [
+  "The website is missing, broken or doesn't load.",
+  "The logo or screenshots are missing, low quality or don't show the product.",
+  "The tagline or description is unclear, too promotional or reads as spam.",
+  "This is a duplicate of a listing that already exists.",
+  "It isn't a product or tool launch (e.g. a blog, agency or service page).",
+  "The category or tags don't match what the product does.",
+  "Links in the description are broken or point somewhere unrelated.",
+  "The content breaks our listing policy (NSFW, gambling, scams or similar).",
+] as const
 
 export const ADMIN_PAGE_SIZE = 25
 
@@ -49,4 +63,25 @@ export const LISTING_EDIT_MESSAGE = {
   PENDING_LISTING: "This listing is waiting for review. Edits apply straight away.",
   REJECTED_LISTING: "This listing wasn't approved. Saving your edits resubmits it for review.",
   REJECTED_EDIT: "Your last edit request wasn't approved.",
+  RESUBMIT: "Resubmit for review",
+  RESUBMITTED: "Resubmitted. A reviewer will look at it again shortly. Redirecting…",
 } as const
+
+export const LISTING_STATUS_MESSAGE = {
+  REJECTED: "Not approved yet. Fix these points, then resubmit:",
+  REJECTED_EDIT: "Your last edit wasn't approved. The live version is unchanged:",
+  PENDING: "In review. A human checks every listing before it goes live.",
+  PENDING_EDIT: "Edit in review. The live version stays up until it's approved.",
+  SCHEDULED: "Approved and scheduled. Not live yet; it goes live",
+  PENDING_SCHEDULED: "Booked to go live",
+  FIX_AND_RESUBMIT: "Fix & resubmit",
+  EDIT_AGAIN: "Edit again",
+} as const
+
+export const DASHBOARD_STATUS_FILTER = {
+  ALL: "all",
+  ...SUBMISSION_STATUS,
+} as const
+
+export type DashboardStatusFilter =
+  (typeof DASHBOARD_STATUS_FILTER)[keyof typeof DASHBOARD_STATUS_FILTER]

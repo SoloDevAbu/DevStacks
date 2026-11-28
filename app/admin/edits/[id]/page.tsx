@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { ReviewNotePoints } from "@/components/shared/review-note-points"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { requireAdmin } from "@/lib/auth/admin"
@@ -49,7 +50,10 @@ export default async function AdminEditDetailPage({
         </p>
       )}
       {revision.status === SUBMISSION_STATUS.REJECTED && revision.reviewNote && (
-        <p className={adminNotice}>Rejection reason: {revision.reviewNote}</p>
+        <div className={adminNotice}>
+          <p>Rejection reasons sent to the maker:</p>
+          <ReviewNotePoints note={revision.reviewNote} />
+        </div>
       )}
 
       <div className={adminActionBar}>

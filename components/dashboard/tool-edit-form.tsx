@@ -1,6 +1,6 @@
 "use client"
 
-import { LISTING_EDIT_MESSAGE } from "@/constants/moderation"
+import { LISTING_EDIT_MESSAGE, SUBMISSION_STATUS } from "@/constants/moderation"
 import { ListingReviewNotice, type ListingReviewSummary } from "@/components/dashboard/listing-review-notice"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -51,6 +51,8 @@ interface ToolEditFormProps {
 }
 
 export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
+  const isResubmit = review.status === SUBMISSION_STATUS.REJECTED
+  const saveLabel = isResubmit ? LISTING_EDIT_MESSAGE.RESUBMIT : "Save Changes"
   const router = useRouter()
   const updateMutation = useUpdateTool(tool.slug)
 
@@ -165,7 +167,11 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
     updateMutation.mutate(payload, {
       onSuccess: ({ revisionPending }) => {
         setSuccessMessage(
-          revisionPending ? LISTING_EDIT_MESSAGE.QUEUED : LISTING_EDIT_MESSAGE.APPLIED
+          revisionPending
+            ? LISTING_EDIT_MESSAGE.QUEUED
+            : isResubmit
+              ? LISTING_EDIT_MESSAGE.RESUBMITTED
+              : LISTING_EDIT_MESSAGE.APPLIED
         )
         setTimeout(() => {
           router.push(ROUTES.DASHBOARD_TOOLS)
@@ -238,7 +244,7 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
               ) : (
                 <>
                   <Save className="size-3.5" />
-                  <span>Save Changes</span>
+                  <span>{saveLabel}</span>
                 </>
               )}
             </Button>
@@ -618,7 +624,7 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
             ) : (
               <>
                 <Save className="size-3.5" />
-                <span>Save Changes</span>
+                <span>{saveLabel}</span>
               </>
             )}
           </Button>

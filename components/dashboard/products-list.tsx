@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -39,12 +39,18 @@ import { ProductLogo } from "@/components/shared/product-logo"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { BadgeStatusNotice } from "@/components/shared/badge-status-notice"
 import { EmbedBadgeDialog } from "@/components/shared/embed-badge-dialog"
-import { toast } from "@/components/ui/toast"
 import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
 import { ROUTES } from "@/constants/routes"
+import {
+  DASHBOARD_STATUS_FILTER,
+  type DashboardStatusFilter,
+} from "@/constants/moderation"
+import { ListingStatusLine } from "@/components/dashboard/listing-status-line"
+import { ListingStatusFilter } from "@/components/dashboard/listing-status-filter"
+import { useListingDialogParams } from "@/hooks/dashboard/use-listing-dialog-params"
 import { TIER } from "@/constants/plans"
 import {
   dashboardRow,
@@ -68,9 +74,9 @@ interface ProductsListProps {
 export const ProductsList = ({ products }: ProductsListProps) => {
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState("")
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "approved" | "pending"
-  >("all")
+  const [statusFilter, setStatusFilter] = useState<DashboardStatusFilter>(
+    DASHBOARD_STATUS_FILTER.ALL
+  )
   const [upgradingProduct, setUpgradingProduct] =
     useState<UserDashboardProduct | null>(null)
   const [badgeProduct, setBadgeProduct] = useState<UserDashboardProduct | null>(
@@ -80,25 +86,29 @@ export const ProductsList = ({ products }: ProductsListProps) => {
     useState<DeleteItemTarget | null>(null)
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set())
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search)
-      if (params.get("upgraded") === "true") {
-        toast.success(
-          "Listing Upgraded!",
-          "Your product has been upgraded. Premium features, AI launch review, and verified status are now active."
-        )
-        params.delete("upgraded")
-        params.delete("id")
-        const newSearch = params.toString() ? `?${params.toString()}` : ""
-        window.history.replaceState(null, "", `${window.location.pathname}${newSearch}`)
-      }
-    }
-  }, [])
+  useListingDialogParams({
+    listings: products,
+    onUpgrade: setUpgradingProduct,
+    onBadge: setBadgeProduct,
+    upgradedMessage:
+      "Your product has been upgraded. Premium features, AI launch review, and verified status are now active.",
+  })
 
   const activeProducts = useMemo(() => {
     return products.filter((p) => !deletedIds.has(p.id))
   }, [products, deletedIds])
+
+  const statusCounts = useMemo(() => {
+    const counts = Object.fromEntries(
+      Object.values(DASHBOARD_STATUS_FILTER).map((key) => [key, 0])
+    ) as Record<DashboardStatusFilter, number>
+    for (const item of activeProducts) {
+      counts.all += 1
+      const status = item.status?.toLowerCase() as DashboardStatusFilter | undefined
+      if (status && status in counts) counts[status] += 1
+    }
+    return counts
+  }, [activeProducts])
 
   const filteredProducts = useMemo(() => {
     return activeProducts.filter((product) => {
@@ -112,7 +122,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
           ))
 
       const matchesStatus =
-        statusFilter === "all" ||
+        statusFilter === DASHBOARD_STATUS_FILTER.ALL ||
         (product.status && product.status.toLowerCase() === statusFilter)
 
       return matchesSearch && matchesStatus
@@ -140,41 +150,11 @@ export const ProductsList = ({ products }: ProductsListProps) => {
             />
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-2xs">
-            <button
-              onClick={() => setStatusFilter("all")}
-              className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors",
-                statusFilter === "all"
-                  ? "bg-slate-900 font-semibold text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              )}
-            >
-              All
-            </button>
-            <button
-              onClick={() => setStatusFilter("approved")}
-              className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors",
-                statusFilter === "approved"
-                  ? "bg-emerald-600 font-semibold text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              )}
-            >
-              Approved
-            </button>
-            <button
-              onClick={() => setStatusFilter("pending")}
-              className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors",
-                statusFilter === "pending"
-                  ? "bg-amber-600 font-semibold text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              )}
-            >
-              Pending
-            </button>
-          </div>
+          <ListingStatusFilter
+            value={statusFilter}
+            onChange={setStatusFilter}
+            counts={statusCounts}
+          />
         </div>
       </div>
 
@@ -226,15 +206,21 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                     <div className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
                         {/* Clicking product opens live product */}
-                        <Link
-                          href={ROUTES.PRODUCT(product.slug)}
-                          target="_blank"
-                          className="flex items-center gap-1.5 text-base font-bold text-slate-900 transition-colors hover:text-indigo-600"
-                          title="Open live product page"
-                        >
-                          <span>{product.name}</span>
-                          <ExternalLink className="size-3.5 text-slate-400" />
-                        </Link>
+                        {product.status === DASHBOARD_STATUS_FILTER.APPROVED && !product.goesLiveAt ? (
+                          <Link
+                            href={ROUTES.PRODUCT(product.slug)}
+                            target="_blank"
+                            className="flex items-center gap-1.5 text-base font-bold text-slate-900 transition-colors hover:text-indigo-600"
+                            title="Open live product page"
+                          >
+                            <span>{product.name}</span>
+                            <ExternalLink className="size-3.5 text-slate-400" />
+                          </Link>
+                        ) : (
+                          <span className="text-base font-bold text-slate-900" title="Not public yet">
+                            {product.name}
+                          </span>
+                        )}
 
                         <Badge
                           variant="outline"
@@ -382,6 +368,11 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                     </div>
                   </TooltipProvider>
                 </div>
+
+                <ListingStatusLine
+                  listing={product}
+                  editHref={ROUTES.DASHBOARD_PRODUCT_EDIT(product.slug)}
+                />
 
                 <BadgeStatusNotice
                   name={product.name}

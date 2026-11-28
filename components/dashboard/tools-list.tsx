@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
@@ -39,12 +39,18 @@ import { ProductLogo } from "@/components/shared/product-logo"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { BadgeStatusNotice } from "@/components/shared/badge-status-notice"
 import { EmbedBadgeDialog } from "@/components/shared/embed-badge-dialog"
-import { toast } from "@/components/ui/toast"
 import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
 import { ROUTES } from "@/constants/routes"
+import {
+  DASHBOARD_STATUS_FILTER,
+  type DashboardStatusFilter,
+} from "@/constants/moderation"
+import { ListingStatusLine } from "@/components/dashboard/listing-status-line"
+import { ListingStatusFilter } from "@/components/dashboard/listing-status-filter"
+import { useListingDialogParams } from "@/hooks/dashboard/use-listing-dialog-params"
 import { TIER } from "@/constants/plans"
 import {
   dashboardRow,
@@ -68,9 +74,9 @@ interface ToolsListProps {
 export const ToolsList = ({ tools }: ToolsListProps) => {
   const router = useRouter()
   const [searchQuery, setSearchQuery] = useState("")
-  const [statusFilter, setStatusFilter] = useState<
-    "all" | "approved" | "pending"
-  >("all")
+  const [statusFilter, setStatusFilter] = useState<DashboardStatusFilter>(
+    DASHBOARD_STATUS_FILTER.ALL
+  )
   const [upgradingTool, setUpgradingTool] = useState<UserDashboardTool | null>(
     null
   )
@@ -80,25 +86,29 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
   )
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set())
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search)
-      if (params.get("upgraded") === "true") {
-        toast.success(
-          "Listing Upgraded!",
-          "Your developer tool has been upgraded. Premium features and priority placement are now active."
-        )
-        params.delete("upgraded")
-        params.delete("id")
-        const newSearch = params.toString() ? `?${params.toString()}` : ""
-        window.history.replaceState(null, "", `${window.location.pathname}${newSearch}`)
-      }
-    }
-  }, [])
+  useListingDialogParams({
+    listings: tools,
+    onUpgrade: setUpgradingTool,
+    onBadge: setBadgeTool,
+    upgradedMessage:
+      "Your developer tool has been upgraded. Premium features and priority placement are now active.",
+  })
 
   const activeTools = useMemo(() => {
     return tools.filter((t) => !deletedIds.has(t.id))
   }, [tools, deletedIds])
+
+  const statusCounts = useMemo(() => {
+    const counts = Object.fromEntries(
+      Object.values(DASHBOARD_STATUS_FILTER).map((key) => [key, 0])
+    ) as Record<DashboardStatusFilter, number>
+    for (const item of activeTools) {
+      counts.all += 1
+      const status = item.status?.toLowerCase() as DashboardStatusFilter | undefined
+      if (status && status in counts) counts[status] += 1
+    }
+    return counts
+  }, [activeTools])
 
   const filteredTools = useMemo(() => {
     return activeTools.filter((tool) => {
@@ -112,7 +122,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
           ))
 
       const matchesStatus =
-        statusFilter === "all" ||
+        statusFilter === DASHBOARD_STATUS_FILTER.ALL ||
         (tool.status && tool.status.toLowerCase() === statusFilter)
 
       return matchesSearch && matchesStatus
@@ -140,41 +150,11 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
             />
           </div>
 
-          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-2xs">
-            <button
-              onClick={() => setStatusFilter("all")}
-              className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors",
-                statusFilter === "all"
-                  ? "bg-slate-900 font-semibold text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              )}
-            >
-              All
-            </button>
-            <button
-              onClick={() => setStatusFilter("approved")}
-              className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors",
-                statusFilter === "approved"
-                  ? "bg-emerald-600 font-semibold text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              )}
-            >
-              Approved
-            </button>
-            <button
-              onClick={() => setStatusFilter("pending")}
-              className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 font-medium transition-colors",
-                statusFilter === "pending"
-                  ? "bg-amber-600 font-semibold text-white"
-                  : "text-slate-600 hover:text-slate-900"
-              )}
-            >
-              Pending
-            </button>
-          </div>
+          <ListingStatusFilter
+            value={statusFilter}
+            onChange={setStatusFilter}
+            counts={statusCounts}
+          />
         </div>
       </div>
 
@@ -226,15 +206,21 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                     <div className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
                         {/* Clicking tool opens live tool */}
-                        <Link
-                          href={ROUTES.TOOL(tool.slug)}
-                          target="_blank"
-                          className="flex items-center gap-1.5 text-base font-bold text-slate-900 transition-colors hover:text-indigo-600"
-                          title="Open live tool page"
-                        >
-                          <span>{tool.name}</span>
-                          <ExternalLink className="size-3.5 text-slate-400" />
-                        </Link>
+                        {tool.status === DASHBOARD_STATUS_FILTER.APPROVED && !tool.goesLiveAt ? (
+                          <Link
+                            href={ROUTES.TOOL(tool.slug)}
+                            target="_blank"
+                            className="flex items-center gap-1.5 text-base font-bold text-slate-900 transition-colors hover:text-indigo-600"
+                            title="Open live tool page"
+                          >
+                            <span>{tool.name}</span>
+                            <ExternalLink className="size-3.5 text-slate-400" />
+                          </Link>
+                        ) : (
+                          <span className="text-base font-bold text-slate-900" title="Not public yet">
+                            {tool.name}
+                          </span>
+                        )}
 
                         <Badge
                           variant="outline"
@@ -380,6 +366,11 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                     </div>
                   </TooltipProvider>
                 </div>
+
+                <ListingStatusLine
+                  listing={tool}
+                  editHref={ROUTES.DASHBOARD_TOOL_EDIT(tool.slug)}
+                />
 
                 <BadgeStatusNotice
                   name={tool.name}
