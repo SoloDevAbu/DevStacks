@@ -29,8 +29,7 @@ import { MakerDetailSection } from "@/components/shared/maker-detail-section"
 import { RelatedToolsSection } from "@/components/tools/related-tools-section"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
-import { ALTERNATIVES_MIN_SIBLINGS } from "@/constants/rankings"
-import { isAlternativesIndexable } from "@/utils/indexing"
+import { isAlternativesIndexable, isBuiltWithIndexable } from "@/utils/indexing"
 import { isToolOpenSource } from "@/utils/alternatives"
 import {
   buildDerivedToolFaqs,
@@ -111,6 +110,7 @@ import {
   monoLabel,
   quickAnswerBlock,
   quickAnswerText,
+  smallTextLink,
 } from "@/utils/styles"
 import type { Tier, Pricing } from "@/constants/plans"
 
@@ -216,9 +216,8 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
       getLiveBlogForItem("tool", tool.id),
     ])
 
-  const hasAlternativesPage =
-    isAlternativesIndexable(tool.slug) ||
-    relatedTools.length >= ALTERNATIVES_MIN_SIBLINGS
+  const hasAlternativesPage = isAlternativesIndexable(tool.slug)
+  const hasBuiltWithPage = isBuiltWithIndexable(builtWithProducts.length)
   const categoryPath = getCategoryPath("tool", tool.categorySlug)
   const outboundRel = getLinkRel(tool.tier, tool.badgeVerified)
 
@@ -302,6 +301,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
       alternativeNames,
       hasAlternativesPage,
       builtWithNames: builtWithProducts.map(({ name }) => name),
+      hasBuiltWithPage,
       existingQuestions: makerFaqs.map(({ question }) => question),
     }),
   ]
@@ -468,7 +468,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
                       {tag}
                     </Badge>
                   ))}
-                  {tool.buildsCount > 0 && (
+                  {hasBuiltWithPage && (
                     <>
                       <Link
                         href={ROUTES.BUILT_WITH(tool.slug)}
@@ -956,7 +956,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
                   showTrendingBadge={false}
                 />
               ))}
-              {builtWithProducts.length >= 1 && (
+              {hasBuiltWithPage && (
                 <div className="border-t border-dashed border-border bg-slate-50/50 px-6 py-3 text-center md:px-8">
                   <Link
                     href={ROUTES.BUILT_WITH(tool.slug)}
@@ -1002,7 +1002,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
           <div className="border-b border-dashed border-border bg-slate-50/50 px-6 py-3 text-center md:px-8">
             <Link
               href={ROUTES.ALTERNATIVES(tool.slug)}
-              className="text-xs font-semibold text-indigo-600 hover:underline"
+              className={smallTextLink}
             >
               Compare {tool.name} alternatives & competitors ↗
             </Link>

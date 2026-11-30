@@ -19,6 +19,8 @@ export interface GlossaryTerm {
   // Grammar for the "What is …?" heading: "What is a backlink?", "What are AI Overviews?".
   article?: "a" | "an" | "the"
   plural?: true
+  // Overrides the generated "What is …? Definition" title, e.g. to name the tools the page compares.
+  metaTitle?: string
   aliases: readonly string[]
   category: GlossaryCategoryId
   shortDefinition: string

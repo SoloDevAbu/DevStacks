@@ -18,7 +18,7 @@ import { PopularBuildingBlocksContent } from "./popular-building-blocks-content"
 export const revalidate = 900
 
 export const metadata: Metadata = {
-  title: "Popular Building Blocks — Developer Tools & Infrastructure",
+  title: "Popular Developer Tools & Building Blocks",
   description: `Explore the most popular developer tools, APIs, and building blocks on ${SITE_CONFIG.name} ranked by verified project adoption and usage.`,
   keywords: [
     "popular developer tools",

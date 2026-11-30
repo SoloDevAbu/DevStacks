@@ -29,7 +29,10 @@ import { BlogSidebarCard } from "@/components/blog/blog-sidebar-card"
 import { BlogTableOfContents } from "@/components/blog/blog-table-of-contents"
 import { BlogMobileToc } from "@/components/blog/blog-mobile-toc"
 import { BlogFaqs } from "@/components/blog/blog-faqs"
-import { extractHeadingsFromMarkdown, type BlogTocItem } from "@/lib/blog/headings"
+import {
+  extractHeadingsFromMarkdown,
+  type BlogTocItem,
+} from "@/lib/blog/headings"
 import { AskAiBar } from "@/components/shared/ask-ai-bar"
 import { Button } from "@/components/ui/button"
 import {
@@ -51,7 +54,7 @@ import {
   toolSchema,
 } from "@/lib/seo/schema"
 import { getLinkRel, getOutboundUrl } from "@/utils/urls"
-import { cleanTitle, formatMetaDescription } from "@/utils/seo"
+import { formatColonTitle, formatMetaDescription } from "@/utils/seo"
 
 export const revalidate = 604800
 
@@ -83,12 +86,10 @@ export const generateMetadata = async ({
   const canonicalUrl = `${SITE_CONFIG.url}/blog/${blog.slug}`
 
   const now = new Date()
-  const isScheduledPreview = Boolean(
-    blog.publishedAt && blog.publishedAt > now
-  )
+  const isScheduledPreview = Boolean(blog.publishedAt && blog.publishedAt > now)
 
   return {
-    title: cleanTitle(blog.metaTitle),
+    title: formatColonTitle(blog.metaTitle),
     description: formatMetaDescription(blog.metaDescription),
     robots: isScheduledPreview
       ? { index: false, follow: false }
@@ -139,9 +140,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   }
 
   const now = new Date()
-  const isScheduledPreview = Boolean(
-    blog.publishedAt && blog.publishedAt > now
-  )
+  const isScheduledPreview = Boolean(blog.publishedAt && blog.publishedAt > now)
 
   const formattedDate = (blog.publishedAt || blog.createdAt).toLocaleDateString(
     "en-US",
@@ -288,7 +287,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </nav>
 
         {/* Hero Section (matches comparisonHeroWrapper) */}
-        <header className="w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-8 pt-8 sm:pt-12 pb-10 flex flex-col gap-5 border-b border-dashed border-border text-center items-center">
+        <header className="mx-auto flex w-full max-w-6xl flex-col items-center gap-5 border-b border-dashed border-border px-4 pt-8 pb-10 text-center sm:px-6 sm:pt-12 md:px-8">
           <div className={comparisonCategoryPill}>
             <Sparkles className="size-3.5" />
             <span>LAUNCH SPOTLIGHT & TECH ARCHITECTURE</span>
@@ -365,20 +364,20 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         </header>
 
         {/* Content Layout with Left Sticky TOC + Center Article + Right Sticky Product Card */}
-        <div className="mx-auto flex w-full max-w-7xl min-h-[calc(100vh-4rem)] min-w-0 bg-white items-start">
+        <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-7xl min-w-0 items-start bg-white">
           {/* Left Column: Sticky Table of Contents */}
           <BlogTableOfContents items={allTocItems} />
 
           {/* Center Main Article Column: bounded by the two vertical dashed lines */}
-          <div className="flex-1 min-w-0 lg:border-l xl:border-r border-dashed border-border flex flex-col divide-y divide-dashed divide-border bg-white">
+          <div className="flex min-w-0 flex-1 flex-col divide-y divide-dashed divide-border border-dashed border-border bg-white lg:border-l xl:border-r">
             {/* Mobile collapsible TOC (< lg) */}
-            <div className="p-4 sm:p-6 block lg:hidden">
+            <div className="block p-4 sm:p-6 lg:hidden">
               <BlogMobileToc items={allTocItems} />
             </div>
 
             {/* Scheduled Preview Banner if not live yet */}
             {isScheduledPreview && (
-              <div className="p-4 sm:p-6 bg-amber-50/40">
+              <div className="bg-amber-50/40 p-4 sm:p-6">
                 <BlogPreviewBanner launchDate={blog.publishedAt} />
               </div>
             )}
@@ -397,9 +396,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
 
             {/* Technical FAQs (matches producthunt-alternative) */}
-            {blog.faqs && blog.faqs.length > 0 && (
-              <BlogFaqs faqs={blog.faqs} />
-            )}
+            {blog.faqs && blog.faqs.length > 0 && <BlogFaqs faqs={blog.faqs} />}
 
             <BlogContextLinks
               itemName={item.name}
@@ -409,7 +406,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             />
 
             {/* Mobile / Tablet Inlined Product Card (shown only when right sidebar is hidden on < xl) */}
-            <div className="p-6 sm:p-8 block xl:hidden bg-slate-50/20">
+            <div className="block bg-slate-50/20 p-6 sm:p-8 xl:hidden">
               <BlogSidebarCard
                 itemType={data.product ? "product" : "tool"}
                 item={item}
@@ -420,16 +417,20 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             {/* Similar Launch Stories / Related Architecture Breakdowns */}
             {similarBlogs && similarBlogs.length > 0 && (
-              <section id="similar-stories" className="flex flex-col scroll-mt-24">
+              <section
+                id="similar-stories"
+                className="flex scroll-mt-24 flex-col"
+              >
                 <div className="flex flex-col gap-1.5 border-b border-dashed border-border bg-slate-50/50 px-6 py-5 sm:px-8 md:px-10">
                   <div className="flex items-center gap-2">
                     <Sparkles className="size-4 text-indigo-600" />
-                    <h3 className="font-mono text-xs sm:text-sm font-bold tracking-wider text-slate-900 uppercase">
+                    <h3 className="font-mono text-xs font-bold tracking-wider text-slate-900 uppercase sm:text-sm">
                       Similar Launch Stories
                     </h3>
                   </div>
                   <p className="text-xs text-slate-500">
-                    Explore more deep-dive architectural breakdowns, technical spotlights, and verified developer launches.
+                    Explore more deep-dive architectural breakdowns, technical
+                    spotlights, and verified developer launches.
                   </p>
                 </div>
 
@@ -455,7 +456,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     Get Discovered by AI Search Engines & Verified Developers
                   </h3>
                   <p className={comparisonSectionSubtitle}>
-                    Submit your project to {SITE_CONFIG.name} to index and get cited across modern AI answer engines including ChatGPT, Perplexity, Claude, Gemini, and Grok. Unlock permanent Do-Follow SEO backlinks by embedding our verified launch badge or upgrading to a Premium listing, complete with in-depth technical architecture spotlights.
+                    Submit your project to {SITE_CONFIG.name} to index and get
+                    cited across modern AI answer engines including ChatGPT,
+                    Perplexity, Claude, Gemini, and Grok. Unlock permanent
+                    Do-Follow SEO backlinks by embedding our verified launch
+                    badge or upgrading to a Premium listing, complete with
+                    in-depth technical architecture spotlights.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -483,7 +489,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
 
           {/* Right Column: Sticky Product Card on XL screens */}
-          <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-80 shrink-0 flex-col overflow-y-auto bg-white p-5 sm:p-6 xl:flex scrollbar-thin">
+          <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-80 shrink-0 scrollbar-thin flex-col overflow-y-auto bg-white p-5 sm:p-6 xl:flex">
             <BlogSidebarCard
               itemType={data.product ? "product" : "tool"}
               item={item}

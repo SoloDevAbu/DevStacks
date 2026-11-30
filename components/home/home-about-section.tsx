@@ -2,7 +2,7 @@ import Link from "next/link"
 import { HOME_ABOUT } from "@/constants/about"
 import { ROUTES } from "@/constants/routes"
 import { SectionHeader } from "@/components/shared/section-header"
-import { homeAboutSection, proseParagraph } from "@/utils/styles"
+import { homeAboutSection, proseParagraph, smallTextLink } from "@/utils/styles"
 
 export const HomeAboutSection = () => (
   <section className="flex w-full flex-col">
@@ -13,10 +13,7 @@ export const HomeAboutSection = () => (
           {paragraph}
         </p>
       ))}
-      <Link
-        href={ROUTES.ABOUT}
-        className="text-xs font-semibold text-indigo-600 hover:underline"
-      >
+      <Link href={ROUTES.ABOUT} className={smallTextLink}>
         {HOME_ABOUT.linkLabel} →
       </Link>
     </div>

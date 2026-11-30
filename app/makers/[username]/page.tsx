@@ -25,7 +25,7 @@ import {
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
-import { formatMetaDescription } from "@/utils/seo"
+import { formatMakerTitle, formatMetaDescription } from "@/utils/seo"
 
 export const revalidate = 604800
 
@@ -57,7 +57,7 @@ export const generateMetadata = async ({
   })
 
   const displayName = maker.name || `@${maker.username}`
-  const baseTitle = `${displayName} — Maker Profile & Launches`
+  const baseTitle = formatMakerTitle(displayName)
   const title = baseTitle
   const description = formatMetaDescription(
     maker.bio ||

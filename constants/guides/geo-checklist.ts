@@ -7,7 +7,7 @@ export const GEO_CHECKLIST_GUIDE: Guide = {
   slug: GUIDE_SLUGS.GEO_CHECKLIST,
   title:
     "Generative Engine Optimization (GEO) for SaaS and Developer Tools: A Practical Checklist",
-  metaTitle: "Generative Engine Optimization Checklist for SaaS (GEO & AEO)",
+  metaTitle: "Generative Engine Optimization Checklist for SaaS",
   description:
     "A 20-point GEO and AEO checklist for SaaS, AI and developer tools: crawl access, answer-first pages, structured data, markdown for agents, and third-party mentions.",
   publishedOn: "2026-11-24",

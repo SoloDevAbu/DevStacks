@@ -2,6 +2,12 @@ import { ROUTES } from "@/constants/routes"
 import { PRICING, type Pricing } from "@/constants/plans"
 import { SERP_TITLE_MAX_CHARS } from "@/utils/seo"
 import { toAbsoluteUrl } from "@/utils/urls"
+import { listNames } from "@/utils/text"
+import type { FaqItem } from "@/constants/faqs"
+import {
+  CURATED_ALTERNATIVES,
+  CURATED_ALTERNATIVES_SLUGS,
+} from "@/constants/alternatives"
 import type {
   CuratedAlternative,
   CuratedAlternatives,
@@ -104,7 +110,8 @@ export const buildAlternativeEntries = (
   })
 }
 
-export const shortAlternativeName = (name: string) => name.replace(/\s*\(.*\)\s*$/, "")
+export const shortAlternativeName = (name: string) =>
+  name.replace(/\s*\(.*\)\s*$/, "")
 
 // Names as many alternatives as fit in a search result title, e.g.
 // "8 Docker Alternatives (2026): Podman, OrbStack, Colima".
@@ -128,6 +135,99 @@ export const getAlternativesSubject = (
   toolName: string,
   curated: Pick<CuratedAlternatives, "searchName"> | null | undefined
 ) => curated?.searchName ?? toolName
+
+const RELATED_ALTERNATIVES_LIMIT = 8
+
+export interface RelatedAlternativesLink {
+  slug: string
+  subject: string
+}
+
+// Same-category lists first, then the next lists in registry order, so every curated page
+// receives links from several others instead of only from the hub.
+export const getRelatedAlternatives = (
+  toolSlug: string,
+  siblingSlugs: readonly string[]
+): RelatedAlternativesLink[] => {
+  const start = CURATED_ALTERNATIVES_SLUGS.indexOf(toolSlug) + 1
+  const rotated = [
+    ...CURATED_ALTERNATIVES_SLUGS.slice(start),
+    ...CURATED_ALTERNATIVES_SLUGS.slice(0, start),
+  ]
+  const ordered = new Set([
+    ...siblingSlugs.filter((slug) => slug in CURATED_ALTERNATIVES),
+    ...rotated,
+  ])
+  ordered.delete(toolSlug)
+
+  return [...ordered].slice(0, RELATED_ALTERNATIVES_LIMIT).map((slug) => {
+    const curated = CURATED_ALTERNATIVES[slug]
+    return { slug, subject: getAlternativesSubject(curated.toolName, curated) }
+  })
+}
+
+const TOP_PICKS_IN_ANSWER = 3
+
+const isOpenSourceAlternative = ({ license }: CuratedAlternative) =>
+  license === OPEN_SOURCE_LABEL
+
+const hasFreeTier = ({ pricing }: CuratedAlternative) =>
+  pricing === PRICING.FREE || pricing === PRICING.FREEMIUM
+
+const pluralVerb = (count: number, singular: string, plural: string) =>
+  count === 1 ? singular : plural
+
+const freeAlternativesAnswer = (
+  alternatives: readonly CuratedAlternative[]
+): string | null => {
+  const openSource = alternatives.filter(isOpenSourceAlternative)
+  const freeTier = alternatives.filter(
+    (alternative) =>
+      !isOpenSourceAlternative(alternative) && hasFreeTier(alternative)
+  )
+  const sentences = [
+    openSource.length > 0 &&
+      `${listNames(openSource.map(({ name }) => name))} ${pluralVerb(openSource.length, "is", "are")} open source.`,
+    freeTier.length > 0 &&
+      `${listNames(freeTier.map(({ name }) => name))} ${pluralVerb(freeTier.length, "has", "have")} a free tier.`,
+  ].filter(Boolean)
+  return sentences.length > 0 ? `Yes. ${sentences.join(" ")}` : null
+}
+
+// Answers the wordings people search besides "alternatives to X": "free X alternative",
+// "open source X alternative" and whether to switch at all.
+export const buildAlternativesFaqs = (
+  curated: CuratedAlternatives
+): FaqItem[] => {
+  const subject = getAlternativesSubject(curated.toolName, curated)
+  const topPicks = curated.alternatives.slice(0, TOP_PICKS_IN_ANSWER)
+  const freeAnswer = freeAlternativesAnswer(curated.alternatives)
+
+  return [
+    {
+      question: `What is the best alternative to ${subject}?`,
+      answer: `The most common ${subject} alternatives are ${listNames(curated.alternatives.map(({ name }) => name))}. ${topPicks
+        .map(({ name, bestFor }) => `${name}: ${bestFor}`)
+        .join(" ")}`,
+    },
+    ...(freeAnswer
+      ? [
+          {
+            question: `Is there a free or open source alternative to ${subject}?`,
+            answer: freeAnswer,
+          },
+        ]
+      : []),
+    {
+      question: `When should you switch from ${subject}?`,
+      answer: curated.switchWhen.join(" "),
+    },
+    {
+      question: `When should you stick with ${subject}?`,
+      answer: curated.stickWith.join(" "),
+    },
+  ]
+}
 
 export const formatFactsCheckedOn = (isoDate: string) =>
   new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-US", {

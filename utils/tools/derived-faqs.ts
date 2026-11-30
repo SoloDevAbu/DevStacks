@@ -2,6 +2,7 @@ import { PRICING, type Pricing } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { toAbsoluteUrl } from "@/utils/urls"
+import { listNames } from "@/utils/text"
 
 export interface Faq {
   id?: string
@@ -18,16 +19,8 @@ interface DerivedFaqInput {
   alternativeNames: readonly string[]
   hasAlternativesPage: boolean
   builtWithNames: readonly string[]
+  hasBuiltWithPage: boolean
   existingQuestions: readonly string[]
-}
-
-const MAX_LISTED_NAMES = 4
-
-const listNames = (names: readonly string[]) => {
-  const shown = names.slice(0, MAX_LISTED_NAMES)
-  return shown.length > 1
-    ? `${shown.slice(0, -1).join(", ")} and ${shown.at(-1)}`
-    : (shown[0] ?? "")
 }
 
 const pricingAnswer = (name: string, pricing: Pricing): string => {
@@ -54,6 +47,7 @@ export const buildDerivedToolFaqs = ({
   alternativeNames,
   hasAlternativesPage,
   builtWithNames,
+  hasBuiltWithPage,
   existingQuestions,
 }: DerivedFaqInput): Faq[] => {
   const asked = existingQuestions.join(" ").toLowerCase()
@@ -98,7 +92,11 @@ export const buildDerivedToolFaqs = ({
         builtWithNames.length > 0
           ? {
               question: `What is built with ${name}?`,
-              answer: `Products listed on ${SITE_CONFIG.name} that are built with ${name} include ${listNames(builtWithNames)}. See the full list at ${toAbsoluteUrl(ROUTES.BUILT_WITH(slug))}.`,
+              answer: `Products listed on ${SITE_CONFIG.name} that are built with ${name} include ${listNames(builtWithNames)}.${
+                hasBuiltWithPage
+                  ? ` See the full list at ${toAbsoluteUrl(ROUTES.BUILT_WITH(slug))}.`
+                  : ""
+              }`,
             }
           : null,
     },

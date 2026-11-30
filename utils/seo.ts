@@ -26,7 +26,9 @@ export const fitTitleSuffix = (
   suffixes: readonly string[],
   maxChars = SERP_TITLE_MAX_CHARS
 ) => {
-  const suffix = suffixes.find((candidate) => `${base}${candidate}`.length <= maxChars)
+  const suffix = suffixes.find(
+    (candidate) => `${base}${candidate}`.length <= maxChars
+  )
   return suffix ? `${base}${suffix}` : base
 }
 
@@ -35,7 +37,8 @@ const truncateTitle = (text: string, maxChars: number): string => {
   if (text.length <= maxChars) return text
   const cut = text.slice(0, maxChars + 1)
   const lastSpace = cut.lastIndexOf(" ")
-  const words = lastSpace > 0 ? cut.slice(0, lastSpace) : text.slice(0, maxChars)
+  const words =
+    lastSpace > 0 ? cut.slice(0, lastSpace) : text.slice(0, maxChars)
   return words.replace(/[\s,:;&|–—-]+$/, "")
 }
 
@@ -64,6 +67,34 @@ export const formatToolTitle = (name: string, tagline?: string | null) => {
   const title = `${sanitizedName} ${TOOL_TITLE_SUFFIX}`
   return title.length <= TITLE_MAX_CHARS ? title : formatTitle(name, tagline)
 }
+
+// For titles that go through the root " | <brand>" template.
+export const fitTemplateTitle = (base: string, suffixes: readonly string[]) =>
+  fitTitleSuffix(cleanTitle(base), suffixes, TITLE_MAX_CHARS)
+
+// "Name: tagline" titles keep the name whole and shorten only the part after the colon.
+export const formatColonTitle = (title: string) => {
+  const [name, ...rest] = title.split(": ")
+  return formatTitle(name, rest.join(": ") || null)
+}
+
+export const formatBuiltWithTitle = (toolName: string) =>
+  fitTemplateTitle(`Products Built With ${toolName}`, [
+    " — Production Showcase",
+    " — Showcase",
+  ])
+
+export const formatMakerTitle = (displayName: string) =>
+  fitTemplateTitle(displayName, [
+    " — Maker Profile & Launches",
+    " — Maker Profile",
+  ])
+
+export const formatLaunchWeekTitle = (weekLabel: string, year: number) =>
+  fitTemplateTitle(`${weekLabel}, ${year} Launches`, [
+    ": New Products & Dev Tools",
+    ": Products & Dev Tools",
+  ])
 
 export const firstText = (
   ...values: ReadonlyArray<string | null | undefined>

@@ -13,6 +13,7 @@ import {
   isBuiltWithIndexable,
   isCategoryIndexable,
 } from "@/utils/indexing"
+import { getBuiltWithCountsBySlug } from "@/lib/tools/resolve-tool"
 import type { DbTool } from "@/types/entities"
 
 // Pages listed here are rendered during the build and uploaded to the cache, so the Worker serves
@@ -43,14 +44,24 @@ export const getToolStaticParams = () =>
     toSlugParams(await getTools({ limit: STATIC_PARAMS_LIMIT }))
   )
 
-export const getBuiltWithStaticParams = () =>
-  safely(async () =>
-    toSlugParams(
-      (await getTools({ limit: STATIC_PARAMS_LIMIT })).filter((tool) =>
-        isBuiltWithIndexable(tool.buildsCount ?? 0)
-      )
-    )
+// tools.builds_count only ever increments, so it still counts rejected and unlaunched products.
+// The live count is what the page itself uses to decide noindex.
+export const filterBuiltWithIndexable = (
+  tools: readonly DbTool[],
+  builtWithCounts: ReadonlyMap<string, number>
+): DbTool[] =>
+  tools.filter(({ slug }) =>
+    isBuiltWithIndexable(builtWithCounts.get(slug) ?? 0)
   )
+
+export const getBuiltWithStaticParams = () =>
+  safely(async () => {
+    const [allTools, builtWithCounts] = await Promise.all([
+      getTools({ limit: STATIC_PARAMS_LIMIT }),
+      getBuiltWithCountsBySlug(),
+    ])
+    return toSlugParams(filterBuiltWithIndexable(allTools, builtWithCounts))
+  })
 
 export const getAlternativesStaticParams = () =>
   safely(async () =>

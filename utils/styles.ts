@@ -1146,6 +1146,9 @@ export const compareLinkPill =
 
 export const inlineTextLink = "font-semibold text-indigo-600 hover:underline"
 
+export const smallTextLink =
+  "text-xs font-semibold text-indigo-600 hover:underline"
+
 export const freeToolWidget =
   "flex flex-col gap-4 border-b border-dashed border-border bg-slate-50/40 px-6 py-6 md:px-8"
 
