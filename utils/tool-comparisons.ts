@@ -182,6 +182,10 @@ export const buildComparisonMetaTitle = (
     maxChars
   )
 
+// The written verdict answers "X vs Y" directly, so it leads the snippet instead of boilerplate.
+export const buildComparisonMetaDescription = (comparison: ToolComparison) =>
+  `${getComparisonTitle(comparison)}: ${comparison.verdict}`
+
 export const buildToolComparisonMarkdown = (
   comparison: ToolComparison,
   pageUrl: string

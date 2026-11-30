@@ -131,6 +131,29 @@ export const buildAlternativesTitle = (
   return names.length > 0 ? `${base}: ${names.join(", ")}` : base
 }
 
+const isFreeRow = (row: AlternativeRow) =>
+  row.isOpenSource ||
+  row.pricing === PRICING.FREE ||
+  row.pricing === PRICING.OPEN_SOURCE
+
+// Answer-first snippet for "alternatives to X" searches: the names, then how many cost nothing.
+export const buildAlternativesMetaDescription = (
+  subject: string,
+  rows: readonly AlternativeRow[],
+  year: number
+) => {
+  const names = listNames(rows.map(({ name }) => shortAlternativeName(name)))
+  const freeCount = rows.filter(isFreeRow).length
+  return [
+    `The best alternatives to ${subject} in ${year}: ${names}${rows.length > 4 ? ` and ${rows.length - 4} more` : ""}.`,
+    freeCount > 0 &&
+      `${freeCount} of ${rows.length} are free or open source.`,
+    "Compared on license, pricing and when to switch.",
+  ]
+    .filter(Boolean)
+    .join(" ")
+}
+
 export const getAlternativesSubject = (
   toolName: string,
   curated: Pick<CuratedAlternatives, "searchName"> | null | undefined

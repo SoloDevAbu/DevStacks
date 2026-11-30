@@ -5,6 +5,7 @@ import {
   type EmailTemplate,
   type ModerationEmailKind,
 } from "@/constants/email"
+import { DASHBOARD_LISTING_PARAMS } from "@/constants/routes"
 import { hasLaunched } from "@/lib/catalog/visibility"
 import { formatLaunchStart } from "@/utils/iso-weeks"
 import { sendTemplateEmail, withHtmlVariant, type TemplateVariables } from "@/lib/email/send"
@@ -39,23 +40,29 @@ const buildEmail = ({ kind, listing, reviewNote }: ModerationEmail): {
   const viewUrl = isLive ? getPublicListingUrl(listing) : getDashboardListingsUrl(listing)
 
   switch (kind) {
-    case MODERATION_EMAIL_KIND.SUBMISSION_APPROVED:
+    case MODERATION_EMAIL_KIND.SUBMISSION_APPROVED: {
+      // Approval is when makers are most likely to add the badge, which links back to the site.
+      const approved = {
+        ...base,
+        BADGE_URL: getDashboardListingsUrl(listing, DASHBOARD_LISTING_PARAMS.BADGE),
+      }
       if (isLive || !listing.launchYear || !listing.launchWeek) {
         return {
           template: EMAIL_TEMPLATE.SUBMISSION_APPROVED_LIVE,
-          variables: { ...base, ACTION_URL: getPublicListingUrl(listing) },
+          variables: { ...approved, ACTION_URL: getPublicListingUrl(listing) },
         }
       }
       return {
         template: EMAIL_TEMPLATE.SUBMISSION_APPROVED_SCHEDULED,
         variables: {
-          ...base,
+          ...approved,
           GO_LIVE_AT: formatLaunchStart(listing.launchYear, listing.launchWeek),
           LAUNCH_WEEK: formatEmailLaunchWeek(listing),
           LISTING_URL: getPublicListingUrl(listing),
           ACTION_URL: viewUrl,
         },
       }
+    }
     case MODERATION_EMAIL_KIND.SUBMISSION_REJECTED:
       return {
         template: EMAIL_TEMPLATE.SUBMISSION_REJECTED,
