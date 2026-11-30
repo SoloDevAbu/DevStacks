@@ -41,7 +41,7 @@ import {
 export const revalidate = 86400
 
 export const metadata: Metadata = {
-  title: "SaaS Directory: Discover & Submit SaaS Products",
+  title: "SaaS Directory: Discover & Submit Products",
   description:
     "Explore the curated directory of verified SaaS products, indie software tools, and tech-stack architectures. Submit your SaaS for permanent discovery, Do-Follow backlinks, and AI agent citations.",
   keywords: [

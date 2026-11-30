@@ -12,7 +12,7 @@ import { SUBMISSION_FAQS } from "@/constants/submit"
 import { Spinner } from "@/components/ui/spinner"
 
 export const metadata: Metadata = {
-  title: "New Launch — Submit a Product or Developer Tool",
+  title: "Submit a Product or Developer Tool",
   description: `Launch your product, SaaS, developer tool, or API on ${SITE_CONFIG.name} in seconds with AI Autofill. Permanent indexing, verified dofollow backlinks, and structured discovery across Google, ChatGPT, Claude, and Perplexity.`,
   keywords: [
     "submit product",
@@ -123,7 +123,9 @@ const SubmitPage = async (props: SubmitPageProps) => {
           fallback={
             <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-slate-50/50 p-12 text-center">
               <Spinner className="size-8 text-slate-400" />
-              <p className="text-sm text-slate-500">Loading submission studio...</p>
+              <p className="text-sm text-slate-500">
+                Loading submission studio...
+              </p>
             </div>
           }
         >

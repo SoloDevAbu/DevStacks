@@ -17,8 +17,12 @@ import { getCuratedAlternatives } from "@/constants/alternatives"
 import { FREE_TOOLS } from "@/constants/free-tools"
 import { DIRECTORY_FACTS_CHECKED_ON } from "@/constants/directories"
 import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
-import { isBuiltWithIndexable, isCategoryIndexable } from "@/utils/indexing"
-import { filterToolsWithAlternatives } from "@/lib/catalog/static-params"
+import { isCategoryIndexable } from "@/utils/indexing"
+import {
+  filterBuiltWithIndexable,
+  filterToolsWithAlternatives,
+} from "@/lib/catalog/static-params"
+import { getBuiltWithCountsBySlug } from "@/lib/tools/resolve-tool"
 import { getCachedLaunchWeekSummaries } from "@/lib/launches/launch-archive"
 
 export const revalidate = 86400
@@ -201,6 +205,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     productCategories,
     publishedBlogs,
     launchWeeks,
+    builtWithCounts,
   ] = await Promise.all([
     getProducts({ limit: 5000 }),
     getTools({ limit: 5000 }),
@@ -209,6 +214,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     getProductCategories().catch(() => []),
     listPublishedBlogs({ limit: 5000 }).catch(() => ({ items: [] })),
     getCachedLaunchWeekSummaries().catch(() => []),
+    getBuiltWithCountsBySlug(),
   ])
 
   const dynamicRoutes: MetadataRoute.Sitemap = launchWeeks.map(
@@ -270,14 +276,12 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     )
 
     dynamicRoutes.push(
-      ...dbTools
-        .filter((tool) => isBuiltWithIndexable(tool.buildsCount ?? 0))
-        .map((tool) => ({
-          url: normalizeSitemapUrl(`/built-with/${tool.slug}`),
-          lastModified: tool.updatedAt ?? now,
-          changeFrequency: "weekly" as const,
-          priority: 0.75,
-        }))
+      ...filterBuiltWithIndexable(dbTools, builtWithCounts).map((tool) => ({
+        url: normalizeSitemapUrl(`/built-with/${tool.slug}`),
+        lastModified: tool.updatedAt ?? now,
+        changeFrequency: "weekly" as const,
+        priority: 0.75,
+      }))
     )
 
     dynamicRoutes.push(

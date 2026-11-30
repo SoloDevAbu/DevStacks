@@ -15,6 +15,7 @@ import type { LaunchWeekSnapshot } from "@/lib/launches/launch-week"
 import { formatWeekTitle } from "@/utils/iso-weeks"
 import { RotatingHeadline } from "@/components/home/rotating-headline"
 import { HomeAboutSection } from "@/components/home/home-about-section"
+import { HomeCompareSection } from "@/components/home/home-compare-section"
 import { FeaturedOnStrip } from "@/components/home/featured-on-strip"
 
 interface MainContentProps {
@@ -63,6 +64,7 @@ export const MainContent = ({
           weekTitle={weekTitle}
         />
         <PopularBuildingBlocksSection items={popularBuildingBlocks} />
+        <HomeCompareSection />
         <HomeAboutSection />
         <FeaturedOnStrip />
       </div>

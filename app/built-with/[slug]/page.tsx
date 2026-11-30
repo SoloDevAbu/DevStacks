@@ -35,6 +35,7 @@ import { getBuiltWithStaticParams } from "@/lib/catalog/static-params"
 import { ROUTES } from "@/constants/routes"
 
 import { indexingRobots, isBuiltWithIndexable } from "@/utils/indexing"
+import { formatBuiltWithTitle } from "@/utils/seo"
 
 export const revalidate = 86400
 
@@ -67,7 +68,7 @@ export const generateMetadata = async (
   )
   const isIndexable = isBuiltWithIndexable(builtWithProducts.length)
 
-  const baseTitle = `Products Built With ${tool.name} — Production Showcase`
+  const baseTitle = formatBuiltWithTitle(tool.name)
   const title = baseTitle
   const description = `See ${builtWithProducts.length} products launched on ${SITE_CONFIG.name} that are built with ${tool.name}. Explore tech stacks, maker profiles, and architectures on ${SITE_CONFIG.name}.`
   const canonicalUrl = `${SITE_CONFIG.url}/built-with/${tool.slug}`

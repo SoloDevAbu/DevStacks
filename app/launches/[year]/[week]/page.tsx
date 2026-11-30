@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { buildSocialMetadata } from "@/utils/seo"
+import { buildSocialMetadata, formatLaunchWeekTitle } from "@/utils/seo"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { PageHeader } from "@/components/shared/page-header"
@@ -53,16 +53,14 @@ export const generateMetadata = async ({
   const canonical = toAbsoluteUrl(
     ROUTES.LAUNCH_WEEK(snapshot.year, snapshot.week)
   )
-  const title = `${snapshot.weekLabel}, ${snapshot.year} Launches: New Products & Dev Tools`
+  const title = formatLaunchWeekTitle(snapshot.weekLabel, snapshot.year)
   const description = `${snapshot.items.length} products and developer tools launched on ${SITE_CONFIG.name} in ${snapshot.weekLabel} of ${snapshot.year} (${snapshot.dateRange}), ranked by community votes.`
 
   return {
     title,
     description,
     robots:
-      snapshot.items.length === 0
-        ? { index: false, follow: true }
-        : undefined,
+      snapshot.items.length === 0 ? { index: false, follow: true } : undefined,
     alternates: {
       canonical,
       types: {

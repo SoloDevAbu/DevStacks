@@ -9,6 +9,7 @@ import { FramedGrid } from "@/components/shared/framed-grid"
 import { ToolCard } from "@/components/shared/tool-card"
 import { ToolComparisonLinks } from "@/components/shared/tool-comparison-links"
 import { CuratedAlternativeCard } from "@/components/alternatives/curated-alternative-card"
+import { RelatedAlternativesLinks } from "@/components/alternatives/related-alternatives-links"
 import { ProductLogo } from "@/components/shared/product-logo"
 import {
   NOFOLLOW_LINK_REL,
@@ -18,6 +19,7 @@ import {
   toAbsoluteUrl,
 } from "@/utils/urls"
 import {
+  buildAlternativesFaqs,
   buildAlternativesTitle,
   formatFactsCheckedOn,
   getAlternativesSubject,
@@ -32,8 +34,10 @@ import {
   breadcrumbSchema,
   collectionPageSchema,
   buildEntityGraph,
+  faqSchema,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { CategoryFaqSection } from "@/components/shared/category-faqs"
 import { SITE_CONFIG } from "@/constants/site"
 import {
   DEFAULT_STICK_WITH,
@@ -126,7 +130,14 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
     notFound()
   }
 
-  const { tool, curated, entries, rows } = data
+  const {
+    tool,
+    curated,
+    entries,
+    rows,
+    hasBuiltWithPage,
+    relatedAlternatives,
+  } = data
   const subject = getAlternativesSubject(tool.name, curated)
   const heading = curated
     ? `${rows.length} ${subject} Alternatives & Competitors`
@@ -165,7 +176,13 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
     })),
   })
 
-  const unifiedLd = buildEntityGraph([breadcrumbs, collectionLd])
+  const faqs = curated ? buildAlternativesFaqs(curated) : []
+
+  const unifiedLd = buildEntityGraph([
+    breadcrumbs,
+    collectionLd,
+    faqs.length > 0 ? faqSchema(faqs, `${pageUrl}#faq`) : null,
+  ])
 
   return (
     <>
@@ -363,18 +380,20 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
 
             {/* Contextual Architecture Cross-Link Banner */}
             <div className="mt-2 flex flex-wrap items-center justify-between gap-3 border-y border-dashed border-border py-3 text-xs">
-              <div className="flex items-center gap-2 text-slate-700">
-                <span>
-                  Want to inspect real projects using this stack? See live tech
-                  stacks in the{" "}
-                  <Link
-                    href={ROUTES.BUILT_WITH(tool.slug)}
-                    className="font-semibold text-blue-600 hover:underline"
-                  >
-                    Built with {tool.name} showcase →
-                  </Link>
-                </span>
-              </div>
+              {hasBuiltWithPage && (
+                <div className="flex items-center gap-2 text-slate-700">
+                  <span>
+                    Want to inspect real projects using this stack? See live
+                    tech stacks in the{" "}
+                    <Link
+                      href={ROUTES.BUILT_WITH(tool.slug)}
+                      className="font-semibold text-blue-600 hover:underline"
+                    >
+                      Built with {tool.name} showcase →
+                    </Link>
+                  </span>
+                </div>
+              )}
               {tool.categorySlug && (
                 <Link
                   href={ROUTES.TOOL_CATEGORY(tool.categorySlug)}
@@ -534,6 +553,7 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
         )}
 
         <ToolComparisonLinks toolSlug={tool.slug} toolName={tool.name} />
+        <RelatedAlternativesLinks links={relatedAlternatives} />
 
         {/* Evaluation & Decision Framework */}
         <section className="border-b border-dashed border-border bg-white px-6 py-8 md:px-8">
@@ -660,6 +680,16 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
             </div>
           )}
         </div>
+
+        {curated && faqs.length > 0 && (
+          <div className="border-t border-dashed border-border">
+            <CategoryFaqSection
+              title={`${subject} alternatives: frequently asked questions`}
+              description={`Quick answers about replacing ${subject}, checked on ${formatFactsCheckedOn(curated.factsCheckedOn)}.`}
+              faqs={faqs}
+            />
+          </div>
+        )}
       </div>
     </>
   )

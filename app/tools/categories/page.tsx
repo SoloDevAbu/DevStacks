@@ -19,7 +19,7 @@ import { ROUTES } from "@/constants/routes"
 export const revalidate = 86400
 
 export const generateMetadata = async (): Promise<Metadata> => {
-  const title = `Developer Tools Categories — APIs, Infrastructure & SDKs`
+  const title = `Developer Tool Categories: APIs, Infra & SDKs`
   const description = `Explore all verified developer tool categories, APIs, frameworks, and infrastructure on ${SITE_CONFIG.name}. Browse ecosystem categories ranked by production builds and upvotes.`
   const canonicalUrl = `${SITE_CONFIG.url}${ROUTES.TOOL_CATEGORIES}`
 

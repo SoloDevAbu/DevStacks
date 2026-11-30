@@ -58,7 +58,7 @@ export const getToolsMetadata = async (
       ? `Search "${q}" Developer Tools`
       : filterSuffix.length > 0
         ? `Developer Tools (${filterSuffix})`
-        : `Developer Tools Directory — APIs, Infrastructure & SDKs`
+        : `Developer Tools Directory: APIs, Infra & SDKs`
 
   const title = baseTitle
 

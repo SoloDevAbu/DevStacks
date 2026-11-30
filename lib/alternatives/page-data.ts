@@ -1,9 +1,15 @@
 import { cache } from "react"
-import { resolveTool } from "@/lib/tools/resolve-tool"
+import { getProductsBuiltWithTool, resolveTool } from "@/lib/tools/resolve-tool"
+import { INDEX_THRESHOLDS } from "@/constants/indexing"
+import { isBuiltWithIndexable } from "@/utils/indexing"
 import { getRelatedTools } from "@/db/queries/tools/get"
 import { getCuratedAlternatives } from "@/constants/alternatives"
 import { ALTERNATIVES_SIBLINGS_LIMIT } from "@/constants/rankings"
-import { buildAlternativeEntries, toAlternativeRow } from "@/utils/alternatives"
+import {
+  buildAlternativeEntries,
+  getRelatedAlternatives,
+  toAlternativeRow,
+} from "@/utils/alternatives"
 
 // Metadata and the page both need this, so it is loaded once per request.
 export const getAlternativesPageData = cache(async (slug: string) => {
@@ -11,15 +17,30 @@ export const getAlternativesPageData = cache(async (slug: string) => {
   if (!tool) return null
 
   const curated = getCuratedAlternatives(tool.slug)
-  const siblings = await getRelatedTools(
-    tool.categoryId,
-    tool.id,
-    ALTERNATIVES_SIBLINGS_LIMIT
-  )
+  const [siblings, builtWithProducts] = await Promise.all([
+    getRelatedTools(tool.categoryId, tool.id, ALTERNATIVES_SIBLINGS_LIMIT),
+    getProductsBuiltWithTool(
+      tool.slug,
+      tool.name,
+      INDEX_THRESHOLDS.BUILT_WITH_MIN_PRODUCTS
+    ),
+  ])
   const entries = buildAlternativeEntries(
     curated?.alternatives ?? null,
     siblings
   )
 
-  return { tool, curated, entries, rows: entries.map(toAlternativeRow) }
+  return {
+    tool,
+    curated,
+    entries,
+    rows: entries.map(toAlternativeRow),
+    hasBuiltWithPage: isBuiltWithIndexable(builtWithProducts.length),
+    relatedAlternatives: curated
+      ? getRelatedAlternatives(
+          tool.slug,
+          siblings.map(({ slug }) => slug)
+        )
+      : [],
+  }
 })

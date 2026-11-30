@@ -1,7 +1,7 @@
 import { cache } from "react"
 import { db } from "@/db"
 import { products, productTools, tools, categories } from "@/db/schema"
-import { and, eq, ilike, or } from "drizzle-orm"
+import { and, countDistinct, eq, ilike, or, sql } from "drizzle-orm"
 import { getToolBySlug } from "@/db/queries/tools/get"
 import { isPubliclyVisible } from "@/lib/catalog/visibility"
 import type { DbTool, DbProduct } from "@/types/entities"
@@ -55,17 +55,49 @@ export const resolveTool = cache(
   }
 )
 
+const builtWithProductConditions = () => [
+  eq(products.status, "approved"),
+  launchedByNow(products),
+  eq(products.isDeleted, false),
+]
+
+const uniqueById = <T extends { id: string }>(rows: readonly T[]): T[] => [
+  ...new Map(rows.map((row) => [row.id, row])).values(),
+]
+
+// Same match as getProductsBuiltWithTool (linked tool, or a free-text stack entry with the tool's
+// name), so the sitemap and the page agree on which showcases are indexable.
+export const getBuiltWithCountsBySlug = async (): Promise<
+  Map<string, number>
+> => {
+  try {
+    const rows = await db
+      .select({ slug: tools.slug, count: countDistinct(products.id) })
+      .from(tools)
+      .innerJoin(
+        productTools,
+        or(
+          eq(productTools.toolId, tools.id),
+          sql`${productTools.name} ilike ${tools.name}`
+        )
+      )
+      .innerJoin(products, eq(products.id, productTools.productId))
+      .where(and(...builtWithProductConditions()))
+      .groupBy(tools.slug)
+
+    return new Map(rows.map(({ slug, count }) => [slug, Number(count)]))
+  } catch {
+    return new Map()
+  }
+}
+
 export const getProductsBuiltWithTool = async (
   toolSlug: string,
   toolName?: string,
   limit = 10
 ): Promise<DbProduct[]> => {
   try {
-    const conditions = [
-      eq(products.status, "approved"),
-      launchedByNow(products),
-      eq(products.isDeleted, false),
-    ]
+    const conditions = builtWithProductConditions()
 
     if (toolName && toolName.trim()) {
       conditions.push(
@@ -103,7 +135,7 @@ export const getProductsBuiltWithTool = async (
       .where(and(...conditions))
       .limit(limit)
 
-    return rows as unknown as DbProduct[]
+    return uniqueById(rows) as unknown as DbProduct[]
   } catch {
     return []
   }

@@ -5,6 +5,7 @@ import type { GlossaryTerm } from "@/types/glossary"
 export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   {
     slug: "orm",
+    metaTitle: "What Is an ORM? Prisma, Drizzle & TypeORM Compared",
     term: "ORM (Object-Relational Mapper)",
     article: "an",
     aliases: ["ORM", "object-relational mapping"],
@@ -45,6 +46,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "in-memory-database",
+    metaTitle: "What Is an In-Memory Database? Redis, Valkey & Memcached",
     term: "In-Memory Database",
     article: "an",
     aliases: ["in-memory data store", "key-value cache"],
@@ -85,6 +87,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "container-runtime",
+    metaTitle: "What Is a Container Runtime? Docker, Podman & containerd",
     term: "Container Runtime",
     article: "a",
     aliases: ["container engine", "OCI runtime"],
@@ -125,6 +128,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "headless-browser",
+    metaTitle: "What Is a Headless Browser? Playwright vs Puppeteer",
     term: "Headless Browser",
     article: "a",
     aliases: ["headless Chrome", "browser automation"],
@@ -171,6 +175,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "end-to-end-testing",
+    metaTitle: "What Is End-to-End Testing? Playwright vs Cypress",
     term: "End-to-End Testing",
     aliases: ["E2E testing", "e2e tests"],
     category: "dev-tools",
@@ -260,6 +265,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "cdn",
+    metaTitle: "What Is a CDN? Cloudflare, Fastly & Bunny.net Compared",
     term: "CDN (Content Delivery Network)",
     article: "a",
     aliases: ["CDN", "content delivery network", "edge network"],
@@ -306,6 +312,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "serverless",
+    metaTitle: "What Is Serverless? Vercel, Netlify & Cloudflare",
     term: "Serverless",
     aliases: ["serverless functions", "functions as a service", "FaaS"],
     category: "dev-tools",
@@ -345,6 +352,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "backend-as-a-service",
+    metaTitle: "What Is Backend as a Service? Supabase vs Firebase",
     term: "Backend as a Service (BaaS)",
     aliases: ["BaaS", "backend platform"],
     category: "dev-tools",
@@ -388,6 +396,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "merchant-of-record",
+    metaTitle: "What Is a Merchant of Record? Paddle vs Stripe",
     term: "Merchant of Record (MoR)",
     article: "a",
     aliases: ["MoR", "merchant of record"],

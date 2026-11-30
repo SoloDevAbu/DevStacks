@@ -22,6 +22,7 @@ export const buildGlossaryQuestion = (
 }
 
 export const buildGlossaryMetaTitle = (term: GlossaryTerm) =>
+  term.metaTitle ??
   fitTitleSuffix(buildGlossaryQuestion(term, "title"), TITLE_SUFFIXES)
 
 export const buildGlossaryTermMarkdown = (term: GlossaryTerm) => {

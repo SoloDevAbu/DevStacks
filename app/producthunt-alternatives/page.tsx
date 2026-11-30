@@ -52,7 +52,7 @@ const ALTERNATIVE_NAMES = PRODUCT_HUNT_ALTERNATIVES.map(
 const PAGE_DESCRIPTION = `${PRODUCT_HUNT_ALTERNATIVES.length} Product Hunt alternatives ranked for launching a developer tool: ${ALTERNATIVE_NAMES}. Costs, launch windows and link policies, sourced from each site.`
 
 export const metadata: Metadata = {
-  title: `Best Product Hunt Alternatives for Developer Tools (${new Date().getFullYear()})`,
+  title: `Product Hunt Alternatives for Dev Tools (${new Date().getFullYear()})`,
   description: PAGE_DESCRIPTION,
   keywords: [
     "Product Hunt alternatives",

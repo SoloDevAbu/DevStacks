@@ -58,7 +58,7 @@ export const getProductsMetadata = async (
       ? `Search "${q}" Developer Products`
       : filterSuffix.length > 0
         ? `Developer Products (${filterSuffix})`
-        : `Developer Products Directory — Software & Tech Stacks`
+        : `Developer Products Directory & Tech Stacks`
 
   const title = baseTitle
 
