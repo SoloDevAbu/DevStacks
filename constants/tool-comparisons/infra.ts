@@ -347,3 +347,147 @@ export const SENTRY_PAIRS: ToolPairNotes = {
     ],
   },
 }
+
+export const NETLIFY_PAIRS: ToolPairNotes = {
+  cloudflare: {
+    verdict:
+      "Netlify is a Git-based hosting platform with deploy previews, forms and functions, billed through monthly credits. Cloudflare Workers and Pages run sites and functions on Cloudflare's edge with a large free tier and unmetered bandwidth for static assets.",
+    chooseTool: [
+      "You want deploy previews, forms and framework adapters with little setup.",
+      "Your team already uses Netlify's build plugins and workflow.",
+    ],
+    chooseAlternative: [
+      "Bandwidth or request volume is high and cost matters most.",
+      "You want edge storage and databases such as KV, D1 and R2 next to your functions.",
+    ],
+  },
+  render: {
+    verdict:
+      "Netlify focuses on frontends: static sites, SSR adapters, functions and previews. Render runs full backends too, with long-running web services, background workers, cron jobs and managed Postgres.",
+    chooseTool: [
+      "Your project is mainly a frontend or Jamstack site.",
+      "Per-pull-request previews and built-in forms matter most.",
+    ],
+    chooseAlternative: [
+      "You need always-on servers, workers or WebSockets.",
+      "You want your database and app on one platform.",
+    ],
+  },
+}
+
+export const HEROKU_PAIRS: ToolPairNotes = {
+  render: {
+    verdict:
+      "Heroku and Render both deploy web services, workers and managed Postgres from Git. Render has a free tier for small services, Dockerfile and blueprint deploys and an active roadmap, while Heroku offers its add-on marketplace and Salesforce integrations.",
+    chooseTool: [
+      "You depend on Heroku add-ons, pipelines or Heroku Connect for Salesforce.",
+      "Your apps run smoothly and moving would cost more than it saves.",
+    ],
+    chooseAlternative: [
+      "You want a free tier for small services and lower prices as you grow.",
+      "You prefer infrastructure as code through Render blueprints.",
+    ],
+  },
+  railway: {
+    verdict:
+      "Heroku prices dynos and add-ons per plan. Railway bills by actual CPU, memory and storage use and deploys apps and databases together on a visual canvas.",
+    chooseTool: [
+      "You want fixed monthly prices per dyno and a mature add-on marketplace.",
+      "Your team relies on Heroku review apps and pipelines.",
+    ],
+    chooseAlternative: [
+      "Your apps are idle much of the time and usage-based billing is cheaper.",
+      "You want to spin up databases, queues and services in one project quickly.",
+    ],
+  },
+  flyio: {
+    verdict:
+      "Heroku runs apps in a single region per app with managed add-ons. Fly.io runs apps as lightweight VMs in many regions close to users, with private networking and volumes.",
+    chooseTool: [
+      "You want a fully managed platform with minimal infrastructure decisions.",
+      "One region is enough for your users.",
+    ],
+    chooseAlternative: [
+      "Latency matters and you want to run the app near users worldwide.",
+      "You want more control over machines, volumes and networking.",
+    ],
+  },
+}
+
+export const NGINX_PAIRS: ToolPairNotes = {
+  caddy: {
+    verdict:
+      "NGINX is the long-standing, highly tuned web server and proxy with a large module ecosystem. Caddy is a Go server that gets and renews HTTPS certificates automatically and needs a much shorter config.",
+    chooseTool: [
+      "You need maximum performance tuning and mature modules.",
+      "Your team already maintains NGINX configs and runbooks.",
+    ],
+    chooseAlternative: [
+      "You want automatic HTTPS with almost no configuration.",
+      "You run a few sites or services and value a simple, readable config.",
+    ],
+  },
+  traefik: {
+    verdict:
+      "NGINX is configured with static files that you reload. Traefik discovers services from Docker, Kubernetes and other providers and updates routes and certificates automatically.",
+    chooseTool: [
+      "Your routes change rarely and you want a fast, proven server.",
+      "You also need static file serving and HTTP caching.",
+    ],
+    chooseAlternative: [
+      "Containers come and go and routes should follow them automatically.",
+      "You need a maintained Kubernetes ingress or Gateway API controller.",
+    ],
+  },
+  haproxy: {
+    verdict:
+      "NGINX is a web server that also proxies and load balances. HAProxy is a dedicated TCP and HTTP load balancer with very detailed health checks, stats and traffic control.",
+    chooseTool: [
+      "You need a web server, cache and reverse proxy in one process.",
+      "You serve static files directly to users.",
+    ],
+    chooseAlternative: [
+      "Load balancing is the main job and you need fine-grained traffic control.",
+      "You balance TCP services such as databases as well as HTTP.",
+    ],
+  },
+}
+
+export const KUBERNETES_PAIRS: ToolPairNotes = {
+  nomad: {
+    verdict:
+      "Kubernetes is the standard orchestrator with a huge ecosystem and managed services on every cloud. Nomad is a single binary that schedules containers, VMs and plain executables, and is now under HashiCorp's Business Source License.",
+    chooseTool: [
+      "You want the largest ecosystem, hiring pool and managed services.",
+      "Portability across clouds and vendors matters.",
+    ],
+    chooseAlternative: [
+      "You want a simpler scheduler that a small team can run.",
+      "You need to schedule non-container workloads alongside containers.",
+    ],
+  },
+  "docker-swarm": {
+    verdict:
+      "Kubernetes handles large, multi-team platforms with autoscaling, operators and rich networking. Docker Swarm is built into Docker Engine and runs Compose-style stacks across a few machines with very little setup.",
+    chooseTool: [
+      "You run many services and need autoscaling and a large ecosystem.",
+      "You use managed Kubernetes on a cloud provider.",
+    ],
+    chooseAlternative: [
+      "You run a small number of services on a few servers.",
+      "Your team already uses Docker Compose and wants the simplest step up.",
+    ],
+  },
+  "amazon-ecs": {
+    verdict:
+      "Kubernetes (or EKS on AWS) gives portable, standard orchestration. Amazon ECS is AWS's own scheduler, with no control plane to run, deep IAM integration and Fargate for serverless containers.",
+    chooseTool: [
+      "You want portability across clouds or on-premises.",
+      "You rely on Kubernetes tools such as Helm, operators and Argo CD.",
+    ],
+    chooseAlternative: [
+      "You are committed to AWS and want the least operational work.",
+      "You want IAM, load balancers and Fargate integrated out of the box.",
+    ],
+  },
+}

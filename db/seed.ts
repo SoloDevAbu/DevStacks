@@ -2154,6 +2154,458 @@ export const seedToolsData: SeedToolDefinition[] = [
       },
     ],
   },
+  {
+    name: "Netlify",
+    slug: "netlify",
+    tagline:
+      "Git-Based Web Hosting with Deploy Previews and Serverless Functions",
+    description:
+      "Netlify builds and deploys websites and web apps from Git, with deploy previews, serverless and edge functions, forms and a global CDN.",
+    problemStatement:
+      "Setting up builds, hosting, previews and CDN caching for every frontend project takes time away from shipping.",
+    solution:
+      "Connect a repository and Netlify builds each commit, publishes it to its CDN and gives every pull request a preview URL.",
+    uniqueValue:
+      "Deploy previews, framework detection and built-in forms and functions on a credit-based free plan.",
+    websiteUrl: "https://www.netlify.com",
+    githubUrl: "https://github.com/netlify",
+    twitterUrl: "https://twitter.com/netlify",
+    linkedinUrl: "https://linkedin.com/company/netlify",
+    useCases:
+      "Marketing sites, documentation, Jamstack apps, framework SSR apps and pull request previews.",
+    keywords:
+      "netlify, web hosting, jamstack, deploy previews, serverless functions, frontend hosting",
+    targetAudience:
+      "Frontend developers, agencies and teams shipping marketing sites and web apps.",
+    metaTitle: "Netlify - Git-Based Web Hosting | LaunchNests",
+    metaDescription:
+      "Netlify deploys websites from Git with deploy previews, functions and a global CDN.",
+    aiContext:
+      "Netlify is a commercial frontend hosting platform with a credit-based free plan and paid plans.",
+    categoryName: "Hosting & Deployment",
+    categorySlug: "hosting-deployment",
+    tags: ["hosting", "jamstack", "deploy-previews", "serverless", "cdn"],
+    platforms: ["Cloud", "Web", "CLI"],
+    pricing: "Freemium",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is Netlify free?",
+        answer:
+          "Yes. Netlify has a free plan with a monthly credit allowance; paid plans add more credits and team features.",
+      },
+      {
+        question: "Does Netlify support Next.js?",
+        answer:
+          "Yes. Netlify runs Next.js through its framework adapter, including server rendering and middleware.",
+      },
+    ],
+  },
+  {
+    name: "Heroku",
+    slug: "heroku",
+    tagline: "Platform as a Service for Deploying Apps with git push",
+    description:
+      "Heroku runs web apps and workers in managed containers called dynos, with add-ons for Postgres, Redis and other services.",
+    problemStatement:
+      "Running servers, scaling processes and wiring databases distracts small teams from building their product.",
+    solution:
+      "Push code with Git and Heroku builds it with buildpacks, runs it on dynos and attaches managed add-ons.",
+    uniqueValue:
+      "The original git-push PaaS, with buildpacks, review apps and a large add-on marketplace.",
+    websiteUrl: "https://www.heroku.com",
+    githubUrl: "https://github.com/heroku",
+    twitterUrl: "https://twitter.com/heroku",
+    linkedinUrl: "https://linkedin.com/company/heroku",
+    useCases:
+      "Web apps, APIs, background workers, internal tools and prototypes.",
+    keywords: "heroku, paas, dynos, buildpacks, app hosting, git push deploy",
+    targetAudience:
+      "Startups, product teams and developers who want managed app hosting.",
+    metaTitle: "Heroku - Platform as a Service | LaunchNests",
+    metaDescription:
+      "Heroku deploys and scales web apps on managed dynos with Postgres and Redis add-ons.",
+    aiContext:
+      "Heroku is a Salesforce-owned PaaS with paid dyno plans; it has had no free dynos since 2022.",
+    categoryName: "Hosting & Deployment",
+    categorySlug: "hosting-deployment",
+    tags: ["paas", "hosting", "dynos", "buildpacks", "deployment"],
+    platforms: ["Cloud", "CLI"],
+    pricing: "Paid",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Does Heroku have a free plan?",
+        answer:
+          "No. Heroku removed free dynos in November 2022. The cheapest option is the Eco plan, a flat monthly fee shared across Eco dynos.",
+      },
+      {
+        question: "Who owns Heroku?",
+        answer: "Heroku has been part of Salesforce since 2010.",
+      },
+    ],
+  },
+  {
+    name: "Auth0",
+    slug: "auth0",
+    tagline: "Customer Identity and Authentication Platform by Okta",
+    description:
+      "Auth0 adds login, social sign-in, multi-factor authentication, single sign-on and user management to apps through hosted pages and SDKs.",
+    problemStatement:
+      "Building secure login, MFA and enterprise SSO in-house is slow and easy to get wrong.",
+    solution:
+      "A hosted Universal Login, SDKs for every major stack and enterprise connections such as SAML and OIDC.",
+    uniqueValue:
+      "Broad enterprise identity features, extensibility through Actions and support for B2C and B2B apps.",
+    websiteUrl: "https://auth0.com",
+    githubUrl: "https://github.com/auth0",
+    twitterUrl: "https://twitter.com/auth0",
+    linkedinUrl: "https://linkedin.com/company/auth0",
+    useCases:
+      "Customer login, social sign-in, MFA, B2B single sign-on and API authorization.",
+    keywords:
+      "auth0, authentication, identity, sso, oauth, oidc, mfa, customer identity",
+    targetAudience:
+      "Product engineers, security teams and SaaS companies selling to enterprises.",
+    metaTitle: "Auth0 - Customer Identity Platform | LaunchNests",
+    metaDescription:
+      "Auth0 provides login, MFA, social sign-in and enterprise SSO for web and mobile apps.",
+    aiContext:
+      "Auth0 is a commercial identity platform owned by Okta, with a free plan for up to 25,000 monthly active users.",
+    categoryName: "Authentication",
+    categorySlug: "authentication",
+    tags: ["authentication", "identity", "sso", "oauth", "mfa"],
+    platforms: ["Cloud", "API", "Web"],
+    pricing: "Freemium",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is Auth0 free?",
+        answer:
+          "Auth0 has a free plan for up to 25,000 monthly active users. Paid plans add features such as more organizations, enterprise connections and higher limits.",
+      },
+      {
+        question: "Is Auth0 part of Okta?",
+        answer:
+          "Yes. Okta acquired Auth0 in 2021 and sells it as its customer identity product.",
+      },
+    ],
+  },
+  {
+    name: "Cypress",
+    slug: "cypress",
+    tagline: "JavaScript End-to-End and Component Testing for the Browser",
+    description:
+      "Cypress is an open-source test runner for end-to-end and component tests that runs inside the browser, with time-travel debugging and an interactive runner.",
+    problemStatement:
+      "Browser tests are slow to write and hard to debug when they fail in CI.",
+    solution:
+      "Tests run in the browser next to the app, with automatic waiting, snapshots of every step and readable errors.",
+    uniqueValue:
+      "An interactive runner and time-travel debugging, plus the optional Cypress Cloud for recordings and parallel runs.",
+    websiteUrl: "https://www.cypress.io",
+    githubUrl: "https://github.com/cypress-io/cypress",
+    twitterUrl: "https://twitter.com/cypress_io",
+    linkedinUrl: "https://linkedin.com/company/cypress.io",
+    useCases:
+      "End-to-end tests, component tests, regression suites and CI test recordings.",
+    keywords:
+      "cypress, end-to-end testing, e2e, component testing, javascript testing, test runner",
+    targetAudience: "Frontend developers and QA engineers testing web apps.",
+    metaTitle: "Cypress - End-to-End Testing for the Web | LaunchNests",
+    metaDescription:
+      "Cypress runs end-to-end and component tests in the browser with time-travel debugging.",
+    aiContext:
+      "Cypress is MIT-licensed; Cypress Cloud is a paid service with a limited free Starter plan.",
+    categoryName: "Testing",
+    categorySlug: "testing",
+    tags: ["testing", "e2e", "component-testing", "javascript", "browser"],
+    platforms: ["macOS", "Windows", "Linux", "CLI"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is Cypress free?",
+        answer:
+          "The Cypress test runner is free and open source under the MIT license. Cypress Cloud, for recordings and parallelization, has a free Starter plan and paid tiers.",
+      },
+      {
+        question: "Which browsers does Cypress support?",
+        answer:
+          "Chrome-family browsers, Firefox and Electron, with experimental WebKit support.",
+      },
+    ],
+  },
+  {
+    name: "Jest",
+    slug: "jest",
+    tagline: "JavaScript Testing Framework with Snapshots and Mocking",
+    description:
+      "Jest is an open-source JavaScript and TypeScript test framework with a built-in runner, assertions, mocking, snapshots and coverage.",
+    problemStatement:
+      "Wiring a test runner, assertion library, mocks and coverage separately slows teams down.",
+    solution:
+      "One package that finds tests, runs them in parallel, mocks modules and reports coverage.",
+    uniqueValue:
+      "A zero-config default for many React and Node.js projects, with a very large ecosystem.",
+    websiteUrl: "https://jestjs.io",
+    githubUrl: "https://github.com/jestjs/jest",
+    useCases:
+      "Unit tests, snapshot tests, React component tests and Node.js service tests.",
+    keywords:
+      "jest, javascript testing, unit testing, snapshot testing, mocking, test framework",
+    targetAudience: "JavaScript and TypeScript developers writing unit tests.",
+    metaTitle: "Jest - JavaScript Testing Framework | LaunchNests",
+    metaDescription:
+      "Jest runs JavaScript and TypeScript tests with built-in mocking, snapshots and coverage.",
+    aiContext:
+      "Jest is an MIT-licensed test framework maintained by the OpenJS Foundation community; Jest 30 shipped in 2025.",
+    categoryName: "Testing",
+    categorySlug: "testing",
+    tags: ["testing", "unit-testing", "javascript", "typescript", "snapshots"],
+    platforms: ["CLI", "macOS", "Windows", "Linux"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is Jest still maintained?",
+        answer:
+          "Yes. Jest 30 was released in June 2025 and the project continues under the OpenJS Foundation.",
+      },
+      {
+        question: "Does Jest work with ES modules?",
+        answer:
+          "Jest supports ES modules, but the support is still marked experimental and needs extra configuration.",
+      },
+    ],
+  },
+  {
+    name: "Webpack",
+    slug: "webpack",
+    tagline: "Configurable Module Bundler for JavaScript Applications",
+    description:
+      "Webpack bundles JavaScript, CSS and assets for the browser, with loaders, plugins, code splitting and Module Federation.",
+    problemStatement:
+      "Large apps need fine control over how modules, assets and chunks are built and loaded.",
+    solution:
+      "A dependency graph processed by loaders and plugins, producing optimized bundles and lazy-loaded chunks.",
+    uniqueValue:
+      "The largest loader and plugin ecosystem and the original Module Federation implementation.",
+    websiteUrl: "https://webpack.js.org",
+    githubUrl: "https://github.com/webpack/webpack",
+    twitterUrl: "https://twitter.com/webpack",
+    useCases:
+      "Bundling large single-page apps, micro-frontends with Module Federation and custom asset pipelines.",
+    keywords:
+      "webpack, bundler, module bundler, javascript build, module federation, code splitting",
+    targetAudience:
+      "Frontend engineers maintaining large or highly customized builds.",
+    metaTitle: "Webpack - JavaScript Module Bundler | LaunchNests",
+    metaDescription:
+      "Webpack bundles JavaScript and assets with loaders, plugins, code splitting and Module Federation.",
+    aiContext:
+      "Webpack is an MIT-licensed bundler maintained under the OpenJS Foundation.",
+    categoryName: "Build Tools",
+    categorySlug: "build-tools",
+    tags: ["bundler", "build-tool", "javascript", "module-federation"],
+    platforms: ["CLI"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is webpack still used?",
+        answer:
+          "Yes. Many large production apps still build with webpack, though most new projects start with Vite, Rspack or a framework's own bundler.",
+      },
+      {
+        question: "What is a faster drop-in for webpack?",
+        answer:
+          "Rspack is a Rust bundler that runs most webpack loaders and plugins with far faster builds.",
+      },
+    ],
+  },
+  {
+    name: "Express",
+    slug: "express",
+    tagline: "Minimal Web Framework for Node.js",
+    description:
+      "Express is a minimal, unopinionated Node.js web framework for building APIs and web servers with routing and middleware.",
+    problemStatement:
+      "Node's built-in HTTP module leaves routing, middleware and request parsing to every project.",
+    solution:
+      "A small routing and middleware layer on top of Node.js with a huge middleware ecosystem.",
+    uniqueValue:
+      "The most widely used Node.js framework, with middleware for almost every need.",
+    websiteUrl: "https://expressjs.com",
+    githubUrl: "https://github.com/expressjs/express",
+    useCases:
+      "REST APIs, backend-for-frontend services, webhooks and server-rendered apps.",
+    keywords:
+      "express, expressjs, node.js framework, rest api, middleware, web server",
+    targetAudience: "Node.js developers building APIs and web servers.",
+    metaTitle: "Express - Node.js Web Framework | LaunchNests",
+    metaDescription:
+      "Express is a minimal Node.js framework for APIs and web servers with routing and middleware.",
+    aiContext:
+      "Express is an MIT-licensed OpenJS Foundation project; Express 5 is the current major version.",
+    categoryName: "Frameworks",
+    categorySlug: "frameworks",
+    tags: ["nodejs", "framework", "api", "middleware", "backend"],
+    platforms: ["CLI", "Linux", "macOS", "Windows"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is Express still maintained?",
+        answer:
+          "Yes. Express 5 is the current major version, with async error handling and updated path matching.",
+      },
+      {
+        question: "Is Express good for TypeScript?",
+        answer:
+          "It works with TypeScript through community type definitions, though frameworks such as NestJS, Fastify and Hono have typing built in.",
+      },
+    ],
+  },
+  {
+    name: "NGINX",
+    slug: "nginx",
+    tagline: "Web Server, Reverse Proxy and Load Balancer",
+    description:
+      "NGINX is an open-source web server that also works as a reverse proxy, load balancer and HTTP cache, with a commercial edition from F5.",
+    problemStatement:
+      "Apps need TLS termination, static file serving, caching and load balancing in front of them.",
+    solution:
+      "An event-driven server configured with declarative blocks for proxying, caching, rate limiting and TLS.",
+    uniqueValue:
+      "A fast, battle-tested server that runs a large share of the web's busiest sites.",
+    websiteUrl: "https://nginx.org",
+    githubUrl: "https://github.com/nginx/nginx",
+    twitterUrl: "https://twitter.com/nginx",
+    useCases:
+      "Reverse proxy, TLS termination, static file hosting, load balancing and HTTP caching.",
+    keywords:
+      "nginx, web server, reverse proxy, load balancer, http cache, tls termination",
+    targetAudience: "DevOps engineers, SREs and backend developers.",
+    metaTitle: "NGINX - Web Server and Reverse Proxy | LaunchNests",
+    metaDescription:
+      "NGINX serves static files and acts as a reverse proxy, load balancer and HTTP cache.",
+    aiContext:
+      "NGINX is open source under a BSD-style license; NGINX Plus is F5's paid edition.",
+    categoryName: "Infrastructure & CDN",
+    categorySlug: "infrastructure-cdn",
+    tags: ["web-server", "reverse-proxy", "load-balancer", "infrastructure"],
+    platforms: ["Linux", "Self-Hosted"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is NGINX free?",
+        answer:
+          "Yes. Open-source NGINX is free. NGINX Plus is a paid edition from F5 with extra load balancing, monitoring and support.",
+      },
+      {
+        question: "What happened to ingress-nginx?",
+        answer:
+          "The Kubernetes ingress-nginx controller was retired in March 2026. NGINX itself is unaffected; Kubernetes users are moving to Gateway API implementations or other controllers.",
+      },
+    ],
+  },
+  {
+    name: "Kubernetes",
+    slug: "kubernetes",
+    tagline: "Open-Source Container Orchestration",
+    description:
+      "Kubernetes schedules, scales and heals containerized workloads across a cluster of machines, with declarative configuration and a large ecosystem.",
+    problemStatement:
+      "Running many containers across many machines needs scheduling, networking, rollouts and self-healing.",
+    solution:
+      "A control plane that keeps the cluster matching the desired state described in YAML manifests.",
+    uniqueValue:
+      "The industry-standard orchestrator, available as a managed service on every major cloud.",
+    websiteUrl: "https://kubernetes.io",
+    githubUrl: "https://github.com/kubernetes/kubernetes",
+    twitterUrl: "https://twitter.com/kubernetesio",
+    linkedinUrl: "https://linkedin.com/company/kubernetes",
+    useCases:
+      "Microservices, multi-team platforms, batch jobs and portable workloads across clouds.",
+    keywords:
+      "kubernetes, k8s, container orchestration, containers, devops, cloud native",
+    targetAudience: "Platform engineers, SREs and DevOps teams.",
+    metaTitle: "Kubernetes - Container Orchestration | LaunchNests",
+    metaDescription:
+      "Kubernetes schedules, scales and heals containers across clusters with declarative config.",
+    aiContext:
+      "Kubernetes is an Apache 2.0 CNCF project, run self-managed or as EKS, GKE, AKS and other managed services.",
+    categoryName: "DevOps & Containers",
+    categorySlug: "devops-containers",
+    tags: [
+      "kubernetes",
+      "containers",
+      "orchestration",
+      "devops",
+      "cloud-native",
+    ],
+    platforms: ["Linux", "Cloud", "Self-Hosted", "CLI"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is Kubernetes free?",
+        answer:
+          "Kubernetes itself is free and open source. Managed services such as EKS, GKE and AKS charge for the control plane and the machines you run.",
+      },
+      {
+        question: "Do small teams need Kubernetes?",
+        answer:
+          "Often not. A PaaS, a container platform or Docker Compose on a VM is usually simpler until you run many services across many machines.",
+      },
+    ],
+  },
+  {
+    name: "MySQL",
+    slug: "mysql",
+    tagline: "Open-Source Relational Database from Oracle",
+    description:
+      "MySQL is a widely used open-source relational database, known for simple operations, fast reads and broad hosting support.",
+    problemStatement:
+      "Web apps need a reliable SQL database that every host and framework supports.",
+    solution:
+      "A mature relational database with InnoDB transactions, replication and managed versions on every cloud.",
+    uniqueValue:
+      "Huge adoption across web stacks, with managed offerings from AWS, Google Cloud, Azure and PlanetScale.",
+    websiteUrl: "https://www.mysql.com",
+    githubUrl: "https://github.com/mysql/mysql-server",
+    twitterUrl: "https://twitter.com/mysql",
+    linkedinUrl: "https://linkedin.com/company/mysql",
+    useCases:
+      "Web application backends, content management systems, e-commerce and read-heavy workloads.",
+    keywords: "mysql, relational database, sql, innodb, open source database",
+    targetAudience: "Backend developers, DBAs and teams running web apps.",
+    metaTitle: "MySQL - Open-Source Relational Database | LaunchNests",
+    metaDescription:
+      "MySQL is an open-source relational database with broad hosting and framework support.",
+    aiContext:
+      "MySQL Community Edition is GPLv2; Oracle sells MySQL Enterprise Edition and the HeatWave cloud service.",
+    categoryName: "Databases",
+    categorySlug: "databases",
+    tags: ["database", "sql", "relational", "open-source"],
+    platforms: ["Linux", "macOS", "Windows", "Cloud", "Self-Hosted"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is MySQL free?",
+        answer:
+          "MySQL Community Edition is free and open source under GPLv2. Oracle sells an Enterprise Edition and the HeatWave managed service.",
+      },
+      {
+        question: "Is MariaDB the same as MySQL?",
+        answer:
+          "MariaDB is a fork of MySQL by its original creators. It stays largely compatible but has diverged in features and versions.",
+      },
+    ],
+  },
 ]
 
 const ensureCategory = async (name: string, slug: string): Promise<string> => {

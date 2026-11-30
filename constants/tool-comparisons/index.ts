@@ -5,6 +5,10 @@ import {
   DATADOG_PAIRS,
   DOCKER_PAIRS,
   GITHUB_PAIRS,
+  HEROKU_PAIRS,
+  KUBERNETES_PAIRS,
+  NETLIFY_PAIRS,
+  NGINX_PAIRS,
   REDIS_PAIRS,
   SENTRY_PAIRS,
   TERRAFORM_PAIRS,
@@ -25,18 +29,24 @@ import {
 } from "@/constants/tool-comparisons/work"
 import {
   BUN_PAIRS,
+  CYPRESS_PAIRS,
+  EXPRESS_PAIRS,
+  JEST_PAIRS,
   NEXTJS_PAIRS,
   PLAYWRIGHT_PAIRS,
   POSTMAN_PAIRS,
   PRISMA_PAIRS,
   TURBOREPO_PAIRS,
   VITE_PAIRS,
+  WEBPACK_PAIRS,
 } from "@/constants/tool-comparisons/dev"
 import {
   ALGOLIA_PAIRS,
+  AUTH0_PAIRS,
   CLERK_PAIRS,
   FIREBASE_PAIRS,
   MONGODB_PAIRS,
+  MYSQL_PAIRS,
   NEON_PAIRS,
   OPENAI_API_PAIRS,
   POSTGRESQL_PAIRS,
@@ -82,6 +92,16 @@ export const TOOL_PAIR_NOTES: Readonly<Record<string, ToolPairNotes>> = {
   vite: VITE_PAIRS,
   bun: BUN_PAIRS,
   turborepo: TURBOREPO_PAIRS,
+  netlify: NETLIFY_PAIRS,
+  heroku: HEROKU_PAIRS,
+  auth0: AUTH0_PAIRS,
+  cypress: CYPRESS_PAIRS,
+  jest: JEST_PAIRS,
+  webpack: WEBPACK_PAIRS,
+  express: EXPRESS_PAIRS,
+  nginx: NGINX_PAIRS,
+  kubernetes: KUBERNETES_PAIRS,
+  mysql: MYSQL_PAIRS,
 }
 
 export const TOOL_COMPARISON_SEPARATOR = "-vs-"

@@ -1,22 +1,31 @@
 import type { CuratedAlternatives } from "@/types/alternatives"
 import { ALGOLIA_ALTERNATIVES } from "@/constants/alternatives/algolia"
+import { AUTH0_ALTERNATIVES } from "@/constants/alternatives/auth0"
 import { BUN_ALTERNATIVES } from "@/constants/alternatives/bun"
 import { CLAUDE_CODE_ALTERNATIVES } from "@/constants/alternatives/claude-code"
 import { CLERK_ALTERNATIVES } from "@/constants/alternatives/clerk"
 import { CLOUDFLARE_ALTERNATIVES } from "@/constants/alternatives/cloudflare"
 import { CURSOR_ALTERNATIVES } from "@/constants/alternatives/cursor"
+import { CYPRESS_ALTERNATIVES } from "@/constants/alternatives/cypress"
 import { DATADOG_ALTERNATIVES } from "@/constants/alternatives/datadog"
 import { DOCKER_ALTERNATIVES } from "@/constants/alternatives/docker"
+import { EXPRESS_ALTERNATIVES } from "@/constants/alternatives/express"
 import { FIREBASE_ALTERNATIVES } from "@/constants/alternatives/firebase"
 import { GITHUB_ALTERNATIVES } from "@/constants/alternatives/github"
 import { GITHUB_COPILOT_ALTERNATIVES } from "@/constants/alternatives/github-copilot"
+import { HEROKU_ALTERNATIVES } from "@/constants/alternatives/heroku"
+import { JEST_ALTERNATIVES } from "@/constants/alternatives/jest"
 import { JIRA_ALTERNATIVES } from "@/constants/alternatives/jira"
+import { KUBERNETES_ALTERNATIVES } from "@/constants/alternatives/kubernetes"
 import { LINEAR_ALTERNATIVES } from "@/constants/alternatives/linear"
 import { LOVABLE_ALTERNATIVES } from "@/constants/alternatives/lovable"
 import { MONGODB_ALTERNATIVES } from "@/constants/alternatives/mongodb"
+import { MYSQL_ALTERNATIVES } from "@/constants/alternatives/mysql"
 import { N8N_ALTERNATIVES } from "@/constants/alternatives/n8n"
 import { NEON_ALTERNATIVES } from "@/constants/alternatives/neon"
+import { NETLIFY_ALTERNATIVES } from "@/constants/alternatives/netlify"
 import { NEXTJS_ALTERNATIVES } from "@/constants/alternatives/nextjs"
+import { NGINX_ALTERNATIVES } from "@/constants/alternatives/nginx"
 import { OPENAI_API_ALTERNATIVES } from "@/constants/alternatives/openai-api"
 import { PLAYWRIGHT_ALTERNATIVES } from "@/constants/alternatives/playwright"
 import { POSTGRESQL_ALTERNATIVES } from "@/constants/alternatives/postgresql"
@@ -32,6 +41,7 @@ import { TERRAFORM_ALTERNATIVES } from "@/constants/alternatives/terraform"
 import { TURBOREPO_ALTERNATIVES } from "@/constants/alternatives/turborepo"
 import { VERCEL_ALTERNATIVES } from "@/constants/alternatives/vercel"
 import { VITE_ALTERNATIVES } from "@/constants/alternatives/vite"
+import { WEBPACK_ALTERNATIVES } from "@/constants/alternatives/webpack"
 import { ZAPIER_ALTERNATIVES } from "@/constants/alternatives/zapier"
 
 // Hand-checked alternatives keyed by the catalog tool slug. Only these alternatives pages are
@@ -74,6 +84,16 @@ export const CURATED_ALTERNATIVES: Readonly<
     VITE_ALTERNATIVES,
     BUN_ALTERNATIVES,
     TURBOREPO_ALTERNATIVES,
+    NETLIFY_ALTERNATIVES,
+    HEROKU_ALTERNATIVES,
+    AUTH0_ALTERNATIVES,
+    CYPRESS_ALTERNATIVES,
+    JEST_ALTERNATIVES,
+    WEBPACK_ALTERNATIVES,
+    EXPRESS_ALTERNATIVES,
+    NGINX_ALTERNATIVES,
+    KUBERNETES_ALTERNATIVES,
+    MYSQL_ALTERNATIVES,
   ].map((entry) => [entry.toolSlug, entry])
 )
 
