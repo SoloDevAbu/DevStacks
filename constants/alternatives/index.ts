@@ -1,5 +1,6 @@
 import type { CuratedAlternatives } from "@/types/alternatives"
 import { ALGOLIA_ALTERNATIVES } from "@/constants/alternatives/algolia"
+import { BUN_ALTERNATIVES } from "@/constants/alternatives/bun"
 import { CLAUDE_CODE_ALTERNATIVES } from "@/constants/alternatives/claude-code"
 import { CLERK_ALTERNATIVES } from "@/constants/alternatives/clerk"
 import { CLOUDFLARE_ALTERNATIVES } from "@/constants/alternatives/cloudflare"
@@ -10,21 +11,27 @@ import { FIREBASE_ALTERNATIVES } from "@/constants/alternatives/firebase"
 import { GITHUB_ALTERNATIVES } from "@/constants/alternatives/github"
 import { GITHUB_COPILOT_ALTERNATIVES } from "@/constants/alternatives/github-copilot"
 import { JIRA_ALTERNATIVES } from "@/constants/alternatives/jira"
+import { LINEAR_ALTERNATIVES } from "@/constants/alternatives/linear"
 import { LOVABLE_ALTERNATIVES } from "@/constants/alternatives/lovable"
 import { MONGODB_ALTERNATIVES } from "@/constants/alternatives/mongodb"
 import { N8N_ALTERNATIVES } from "@/constants/alternatives/n8n"
+import { NEON_ALTERNATIVES } from "@/constants/alternatives/neon"
 import { NEXTJS_ALTERNATIVES } from "@/constants/alternatives/nextjs"
 import { OPENAI_API_ALTERNATIVES } from "@/constants/alternatives/openai-api"
 import { PLAYWRIGHT_ALTERNATIVES } from "@/constants/alternatives/playwright"
 import { POSTGRESQL_ALTERNATIVES } from "@/constants/alternatives/postgresql"
+import { POSTHOG_ALTERNATIVES } from "@/constants/alternatives/posthog"
 import { POSTMAN_ALTERNATIVES } from "@/constants/alternatives/postman"
 import { PRISMA_ALTERNATIVES } from "@/constants/alternatives/prisma"
 import { REDIS_ALTERNATIVES } from "@/constants/alternatives/redis"
 import { REPLIT_ALTERNATIVES } from "@/constants/alternatives/replit"
+import { SENTRY_ALTERNATIVES } from "@/constants/alternatives/sentry"
 import { STRIPE_ALTERNATIVES } from "@/constants/alternatives/stripe"
 import { SUPABASE_ALTERNATIVES } from "@/constants/alternatives/supabase"
 import { TERRAFORM_ALTERNATIVES } from "@/constants/alternatives/terraform"
+import { TURBOREPO_ALTERNATIVES } from "@/constants/alternatives/turborepo"
 import { VERCEL_ALTERNATIVES } from "@/constants/alternatives/vercel"
+import { VITE_ALTERNATIVES } from "@/constants/alternatives/vite"
 import { ZAPIER_ALTERNATIVES } from "@/constants/alternatives/zapier"
 
 // Hand-checked alternatives keyed by the catalog tool slug. Only these alternatives pages are
@@ -60,6 +67,13 @@ export const CURATED_ALTERNATIVES: Readonly<
     REPLIT_ALTERNATIVES,
     TERRAFORM_ALTERNATIVES,
     DATADOG_ALTERNATIVES,
+    SENTRY_ALTERNATIVES,
+    LINEAR_ALTERNATIVES,
+    POSTHOG_ALTERNATIVES,
+    NEON_ALTERNATIVES,
+    VITE_ALTERNATIVES,
+    BUN_ALTERNATIVES,
+    TURBOREPO_ALTERNATIVES,
   ].map((entry) => [entry.toolSlug, entry])
 )
 

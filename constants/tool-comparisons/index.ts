@@ -6,6 +6,7 @@ import {
   DOCKER_PAIRS,
   GITHUB_PAIRS,
   REDIS_PAIRS,
+  SENTRY_PAIRS,
   TERRAFORM_PAIRS,
   VERCEL_PAIRS,
 } from "@/constants/tool-comparisons/infra"
@@ -18,22 +19,28 @@ import {
 } from "@/constants/tool-comparisons/ai"
 import {
   JIRA_PAIRS,
+  LINEAR_PAIRS,
   N8N_PAIRS,
   ZAPIER_PAIRS,
 } from "@/constants/tool-comparisons/work"
 import {
+  BUN_PAIRS,
   NEXTJS_PAIRS,
   PLAYWRIGHT_PAIRS,
   POSTMAN_PAIRS,
   PRISMA_PAIRS,
+  TURBOREPO_PAIRS,
+  VITE_PAIRS,
 } from "@/constants/tool-comparisons/dev"
 import {
   ALGOLIA_PAIRS,
   CLERK_PAIRS,
   FIREBASE_PAIRS,
   MONGODB_PAIRS,
+  NEON_PAIRS,
   OPENAI_API_PAIRS,
   POSTGRESQL_PAIRS,
+  POSTHOG_PAIRS,
   STRIPE_PAIRS,
   SUPABASE_PAIRS,
 } from "@/constants/tool-comparisons/data"
@@ -68,6 +75,13 @@ export const TOOL_PAIR_NOTES: Readonly<Record<string, ToolPairNotes>> = {
   replit: REPLIT_PAIRS,
   terraform: TERRAFORM_PAIRS,
   datadog: DATADOG_PAIRS,
+  sentry: SENTRY_PAIRS,
+  linear: LINEAR_PAIRS,
+  posthog: POSTHOG_PAIRS,
+  neon: NEON_PAIRS,
+  vite: VITE_PAIRS,
+  bun: BUN_PAIRS,
+  turborepo: TURBOREPO_PAIRS,
 }
 
 export const TOOL_COMPARISON_SEPARATOR = "-vs-"
