@@ -68,3 +68,30 @@ export const JIRA_PAIRS: ToolPairNotes = {
     ],
   },
 }
+
+export const LINEAR_PAIRS: ToolPairNotes = {
+  github: {
+    verdict:
+      "Linear is a dedicated issue tracker built for speed, with cycles, triage and roadmaps, and syncs with GitHub pull requests. GitHub Issues and Projects keep issues, sub-issues and boards next to the code and are included with GitHub.",
+    chooseTool: [
+      "You want a fast, opinionated tracker with cycles, triage and project roadmaps.",
+      "Product, design and engineering plan work together outside the repository.",
+    ],
+    chooseAlternative: [
+      "You want issues in the same place as your code, with no extra tool or seat cost.",
+      "You run open-source projects where contributors already use GitHub.",
+    ],
+  },
+  plane: {
+    verdict:
+      "Linear is a polished commercial tracker whose free plan stops at 250 open issues. Plane is an open-source tracker with similar issues, cycles and modules that you can use in the cloud or self-host.",
+    chooseTool: [
+      "You want the most polished, fastest tracker and accept a hosted product.",
+      "You rely on Linear's integrations, triage and Git automation.",
+    ],
+    chooseAlternative: [
+      "You need to self-host for compliance or data residency.",
+      "You want an open-source tracker without per-seat limits on self-hosting.",
+    ],
+  },
+}

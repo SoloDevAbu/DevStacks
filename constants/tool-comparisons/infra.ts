@@ -308,3 +308,42 @@ export const DATADOG_PAIRS: ToolPairNotes = {
     ],
   },
 }
+
+export const SENTRY_PAIRS: ToolPairNotes = {
+  glitchtip: {
+    verdict:
+      "Sentry is the full platform: errors, tracing, session replay and release health, with code under the Functional Source License. GlitchTip is an MIT-licensed, much lighter server that accepts the same Sentry SDKs and covers errors plus basic uptime and performance.",
+    chooseTool: [
+      "You want tracing, session replay, release health and suspect commits.",
+      "You prefer a managed service with the widest SDK and integration support.",
+    ],
+    chooseAlternative: [
+      "You want an OSI open-source server that is simple to self-host.",
+      "You only need error tracking and want to keep using Sentry SDKs.",
+    ],
+  },
+  rollbar: {
+    verdict:
+      "Sentry covers errors, performance tracing and session replay across most languages. Rollbar focuses on real-time error grouping and deploy tracking, and its free plan also includes a small session replay allowance.",
+    chooseTool: [
+      "You want error tracking and performance tracing in one product.",
+      "You rely on release health and source maps for frontend and mobile apps.",
+    ],
+    chooseAlternative: [
+      "You only need error grouping and deploy tracking with a simple plan.",
+      "Your team already uses Rollbar's grouping rules and integrations.",
+    ],
+  },
+  posthog: {
+    verdict:
+      "Sentry is a specialist in errors and performance with deep SDK support. PostHog adds error tracking to product analytics, session replay and feature flags, so engineers can see how errors affect users and conversions in one place.",
+    chooseTool: [
+      "Error and performance monitoring is the main job and you need deep stack trace tooling.",
+      "You track many platforms, including native mobile and backend services.",
+    ],
+    chooseAlternative: [
+      "You already use PostHog for analytics or replay and want errors in the same tool.",
+      "You want to link errors to user sessions, funnels and feature flags.",
+    ],
+  },
+}

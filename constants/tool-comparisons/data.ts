@@ -335,3 +335,57 @@ export const FIREBASE_PAIRS: ToolPairNotes = {
     ],
   },
 }
+
+export const NEON_PAIRS: ToolPairNotes = {
+  planetscale: {
+    verdict:
+      "Neon is serverless Postgres that scales compute to zero and branches databases in seconds. PlanetScale runs always-on Postgres and MySQL clusters on local NVMe storage with fixed monthly pricing, from $5 a month for a single node.",
+    chooseTool: [
+      "You want a database branch per preview environment or pull request.",
+      "Your traffic is spiky or idle often, so scale-to-zero cuts cost.",
+    ],
+    chooseAlternative: [
+      "You run steady production load and want predictable latency and pricing.",
+      "You want high-availability clusters with replicas across zones.",
+    ],
+  },
+  "prisma-postgres": {
+    verdict:
+      "Neon bills Postgres by compute-hour and storage and offers branching for any stack. Prisma Postgres bills per operation and is built around Prisma ORM, with connection pooling and query caching included.",
+    chooseTool: [
+      "You use any ORM or driver and want branching for previews and tests.",
+      "You want direct Postgres access and control of compute size.",
+    ],
+    chooseAlternative: [
+      "Your app already uses Prisma ORM and you want one vendor for both.",
+      "You prefer pricing by operation over compute-hours.",
+    ],
+  },
+}
+
+export const POSTHOG_PAIRS: ToolPairNotes = {
+  mixpanel: {
+    verdict:
+      "PostHog bundles product analytics with session replay, feature flags, experiments and error tracking, priced per product by usage. Mixpanel focuses on self-serve event analytics, with polished funnels, retention and cohort reports for product teams.",
+    chooseTool: [
+      "You want analytics, replay and feature flags from one SDK and one bill.",
+      "Engineers own analytics and want SQL access or self-hosting.",
+    ],
+    chooseAlternative: [
+      "Product managers need fast self-serve reports with little setup.",
+      "Analytics is the only product you need and you want the most mature reports.",
+    ],
+  },
+  amplitude: {
+    verdict:
+      "PostHog is an engineer-oriented suite covering analytics, replay, flags and errors, with open-source code. Amplitude is a digital analytics platform aimed at product and growth teams, with behavioral cohorts, experiments and governance for larger organizations.",
+    chooseTool: [
+      "You are an early-stage team that wants many tools under one free allowance.",
+      "You want to self-host or keep data in your own infrastructure.",
+    ],
+    chooseAlternative: [
+      "Growth and product teams need advanced cohorts, predictions and governance.",
+      "You want an enterprise analytics vendor with account management.",
+    ],
+  },
+}

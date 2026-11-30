@@ -203,3 +203,84 @@ export const POSTMAN_PAIRS: ToolPairNotes = {
     ],
   },
 }
+
+export const TURBOREPO_PAIRS: ToolPairNotes = {
+  nx: {
+    verdict:
+      "Turborepo runs your existing package.json scripts with caching and stays out of the way. Nx does the same and adds a project graph, affected commands, generators, module boundary rules and distributed CI through Nx Cloud.",
+    chooseTool: [
+      "You want caching on top of existing scripts with a single small config file.",
+      "You deploy on Vercel and want its remote cache with no extra setup.",
+    ],
+    chooseAlternative: [
+      "You want code generators, enforced module boundaries and a visual project graph.",
+      "You want CI work split across machines and flaky tasks retried automatically (Nx Cloud).",
+    ],
+  },
+  moon: {
+    verdict:
+      "Turborepo focuses on JavaScript and TypeScript workspaces. moon is a Rust task runner that also manages tool versions through proto, so it suits monorepos that mix Node.js with Rust, Go or Python.",
+    chooseTool: [
+      "Your monorepo is JavaScript or TypeScript only.",
+      "You want the larger community, more examples and Vercel integration.",
+    ],
+    chooseAlternative: [
+      "Your repo mixes several languages and you want one runner and pinned toolchains.",
+      "You want task inheritance and project constraints defined in config.",
+    ],
+  },
+}
+
+export const VITE_PAIRS: ToolPairNotes = {
+  webpack: {
+    verdict:
+      "Vite serves native ES modules in development and builds with Rolldown, so start-up and hot reload stay fast as the app grows. Webpack bundles everything up front, and in exchange it offers the largest loader and plugin ecosystem and mature Module Federation.",
+    chooseTool: [
+      "You are starting a new app and want fast dev start-up with minimal config.",
+      "Your framework (Vue, Svelte, Solid, React SPA) recommends Vite by default.",
+    ],
+    chooseAlternative: [
+      "You depend on webpack-only loaders, plugins or Module Federation in production.",
+      "A large existing webpack config works and migration risk outweighs the speed gain.",
+    ],
+  },
+  rspack: {
+    verdict:
+      "Vite has its own plugin API and an unbundled dev server. Rspack is a Rust rewrite of webpack's architecture that runs most webpack loaders and plugins, so existing webpack projects can move to it with far fewer changes.",
+    chooseTool: [
+      "You are starting fresh and want the ecosystem most frameworks now target.",
+      "You use Vitest and want tests and builds on one config.",
+    ],
+    chooseAlternative: [
+      "You have a large webpack codebase and want much faster builds with minimal rewrites.",
+      "You rely on Module Federation or webpack-compatible plugins.",
+    ],
+  },
+}
+
+export const BUN_PAIRS: ToolPairNotes = {
+  nodejs: {
+    verdict:
+      "Bun is a faster all-in-one runtime with its own package manager, test runner and bundler, and aims for drop-in Node.js compatibility. Node.js is the standard runtime with LTS releases and the broadest support for native addons, hosts and tooling.",
+    chooseTool: [
+      "Faster installs, start-up and tests would noticeably speed up your local loop and CI.",
+      "You want fewer tools: one binary for runtime, packages, tests and bundling.",
+    ],
+    chooseAlternative: [
+      "You need LTS support windows and maximum compatibility with native addons.",
+      "Your host, APM agent or framework only officially supports Node.js.",
+    ],
+  },
+  deno: {
+    verdict:
+      "Bun focuses on speed and Node.js compatibility. Deno focuses on security and a complete toolchain, with permission flags, a standard library, formatter, linter and first-class TypeScript, and also runs most npm packages.",
+    chooseTool: [
+      "You want to run existing Node.js projects faster with few changes.",
+      "Install and test speed matter most to your team.",
+    ],
+    chooseAlternative: [
+      "You want scripts and servers sandboxed by explicit permission flags.",
+      "You prefer a batteries-included toolchain with web-standard APIs.",
+    ],
+  },
+}
