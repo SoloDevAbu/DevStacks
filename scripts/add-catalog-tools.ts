@@ -27,6 +27,16 @@ const NEW_CATALOG_TOOL_SLUGS = [
   "replit",
   "terraform",
   "datadog",
+  "netlify",
+  "heroku",
+  "auth0",
+  "cypress",
+  "jest",
+  "webpack",
+  "express",
+  "nginx",
+  "kubernetes",
+  "mysql",
 ] as const
 
 // Week 39 of 2026 holds the original catalog tools and no maker launches, so these join them there

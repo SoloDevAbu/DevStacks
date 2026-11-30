@@ -1727,13 +1727,7 @@ export const seedToolsData: SeedToolDefinition[] = [
       "n8n is a fair-code workflow automation platform licensed under the Sustainable Use License, which is source-available rather than OSI open source. The Community Edition is free to self-host for internal use; n8n Cloud is paid.",
     categoryName: "Developer Productivity",
     categorySlug: "developer-productivity",
-    tags: [
-      "automation",
-      "workflows",
-      "self-hosted",
-      "ai-agents",
-      "integrations",
-    ],
+    tags: ["automation", "workflows", "self-hosted", "ai-agents", "integrations"],
     platforms: ["Cloud", "Self-Hosted", "Web"],
     pricing: "Freemium",
     tier: "premium",
@@ -1823,13 +1817,7 @@ export const seedToolsData: SeedToolDefinition[] = [
       "GitHub Copilot is a commercial AI coding assistant from GitHub with a free plan and usage-based paid plans for individuals and organisations.",
     categoryName: "AI & Machine Learning",
     categorySlug: "ai-machine-learning",
-    tags: [
-      "ai",
-      "code-completion",
-      "coding-agent",
-      "github",
-      "developer-tools",
-    ],
+    tags: ["ai", "code-completion", "coding-agent", "github", "developer-tools"],
     platforms: ["Plugin", "CLI", "Web"],
     pricing: "Freemium",
     tier: "premium+",
@@ -1912,7 +1900,8 @@ export const seedToolsData: SeedToolDefinition[] = [
       "Content and catalog data, user profiles, event data, mobile backends and AI apps with vector search.",
     keywords:
       "mongodb, document database, nosql, atlas, json database, vector search",
-    targetAudience: "Backend developers, full-stack engineers and data teams.",
+    targetAudience:
+      "Backend developers, full-stack engineers and data teams.",
     metaTitle: "MongoDB - Document Database | LaunchNests",
     metaDescription:
       "MongoDB is the popular document database, self-managed or as the managed MongoDB Atlas service.",
@@ -2010,13 +1999,7 @@ export const seedToolsData: SeedToolDefinition[] = [
       "Jira is a commercial issue and project tracker from Atlassian, free for up to 10 users with paid Standard, Premium and Enterprise plans.",
     categoryName: "Developer Productivity",
     categorySlug: "developer-productivity",
-    tags: [
-      "project-management",
-      "issue-tracking",
-      "agile",
-      "scrum",
-      "atlassian",
-    ],
+    tags: ["project-management", "issue-tracking", "agile", "scrum", "atlassian"],
     platforms: ["Web", "macOS", "Windows", "iOS", "Android"],
     pricing: "Freemium",
     tier: "premium",
@@ -2099,7 +2082,8 @@ export const seedToolsData: SeedToolDefinition[] = [
       "Multi-cloud provisioning, reusable infrastructure modules, environment management and policy as code.",
     keywords:
       "terraform, infrastructure as code, iac, hcl, hashicorp, devops, cloud provisioning",
-    targetAudience: "DevOps engineers, platform teams and SREs.",
+    targetAudience:
+      "DevOps engineers, platform teams and SREs.",
     metaTitle: "Terraform - Infrastructure as Code | LaunchNests",
     metaDescription:
       "Terraform provisions cloud infrastructure from declarative HCL with thousands of providers.",
@@ -2142,7 +2126,8 @@ export const seedToolsData: SeedToolDefinition[] = [
     linkedinUrl: "https://linkedin.com/company/datadog",
     useCases:
       "Infrastructure monitoring, APM, log analytics, incident response, synthetic tests and cloud security.",
-    keywords: "datadog, observability, monitoring, apm, logs, metrics, tracing",
+    keywords:
+      "datadog, observability, monitoring, apm, logs, metrics, tracing",
     targetAudience:
       "SREs, DevOps engineers, platform teams and engineering leaders.",
     metaTitle: "Datadog - Observability Platform | LaunchNests",
@@ -2670,81 +2655,53 @@ export const buildSeedToolValues = (
   launch: SeedLaunchWeek,
   now: Date
 ) => ({
-  slug: item.slug,
-  submitterId: null,
-  name: item.name,
-  tagline: item.tagline,
-  description: item.description,
-  problemStatement: item.problemStatement,
-  solution: item.solution,
-  uniqueValue: item.uniqueValue,
-  websiteUrl: item.websiteUrl,
-  logoUrl: getFaviconUrl(item.websiteUrl),
-  githubUrl: item.githubUrl ?? null,
-  twitterUrl: item.twitterUrl ?? null,
-  linkedinUrl: item.linkedinUrl ?? null,
-  discordUrl: item.discordUrl ?? null,
-  appStoreUrl: null,
-  playStoreUrl: null,
-  chromeExtensionUrl: null,
-  images: [] as string[],
-  demoVideoUrl: null,
-  useCases: item.useCases,
-  keywords: item.keywords,
-  targetAudience: item.targetAudience,
-  metaTitle: item.metaTitle,
-  metaDescription: item.metaDescription,
-  aiContext: item.aiContext,
-  geoTarget: "Global",
-  asoCategory: "Developer Tools",
-  categoryId,
-  tags: item.tags,
-  platforms: item.platforms,
-  pricing: item.pricing,
-  tier: item.tier,
-  status: "approved" as const,
-  upvotesCount: 0,
-  buildsCount: 0,
-  commentsCount: 0,
-  viewsCount: 0,
-  launchYear: launch.year,
-  launchWeek: launch.week,
-  launchDate: launch.startDate,
-  updatedAt: now,
+    slug: item.slug,
+    submitterId: null,
+    name: item.name,
+    tagline: item.tagline,
+    description: item.description,
+    problemStatement: item.problemStatement,
+    solution: item.solution,
+    uniqueValue: item.uniqueValue,
+    websiteUrl: item.websiteUrl,
+    logoUrl: getFaviconUrl(item.websiteUrl),
+    githubUrl: item.githubUrl ?? null,
+    twitterUrl: item.twitterUrl ?? null,
+    linkedinUrl: item.linkedinUrl ?? null,
+    discordUrl: item.discordUrl ?? null,
+    appStoreUrl: null,
+    playStoreUrl: null,
+    chromeExtensionUrl: null,
+    images: [] as string[],
+    demoVideoUrl: null,
+    useCases: item.useCases,
+    keywords: item.keywords,
+    targetAudience: item.targetAudience,
+    metaTitle: item.metaTitle,
+    metaDescription: item.metaDescription,
+    aiContext: item.aiContext,
+    geoTarget: "Global",
+    asoCategory: "Developer Tools",
+    categoryId,
+    tags: item.tags,
+    platforms: item.platforms,
+    pricing: item.pricing,
+    tier: item.tier,
+    status: "approved" as const,
+    upvotesCount: 0,
+    buildsCount: 0,
+    commentsCount: 0,
+    viewsCount: 0,
+    launchYear: launch.year,
+    launchWeek: launch.week,
+    launchDate: launch.startDate,
+    updatedAt: now,
 })
 
-interface SeedOptions {
-  // Insert only these slugs and leave every existing row untouched. A full seed resets the
-  // counters and launch week of every seeded tool, so production additions use this instead.
-  only?: readonly string[]
-}
+export const seedDatabase = async () => {
+  console.log("🌱 Starting developer tools database seed...")
 
-const ONLY_ARG_PREFIX = "--only="
-
-const parseOnlyArg = (argv: readonly string[]) => {
-  const value = argv
-    .find((arg) => arg.startsWith(ONLY_ARG_PREFIX))
-    ?.slice(ONLY_ARG_PREFIX.length)
-  const slugs = value
-    ?.split(",")
-    .map((slug) => slug.trim())
-    .filter(Boolean)
-  return slugs && slugs.length > 0 ? slugs : undefined
-}
-
-const selectSeedItems = (only?: readonly string[]) => {
-  if (!only) return seedToolsData
-  const unknown = only.filter(
-    (slug) => !seedToolsData.some((item) => item.slug === slug)
-  )
-  if (unknown.length > 0) {
-    throw new Error(`Unknown seed slugs: ${unknown.join(", ")}`)
-  }
-  return seedToolsData.filter((item) => only.includes(item.slug))
-}
-
-// Clean up any historical seed associations linked to "user_launchnests"
-const cleanUpLegacySeedRows = async () => {
+  // Clean up any historical seed associations linked to "user_launchnests"
   try {
     await db
       .update(tools)
@@ -2762,12 +2719,6 @@ const cleanUpLegacySeedRows = async () => {
   } catch {
     // Ignore cleanup errors
   }
-}
-
-export const seedDatabase = async ({ only }: SeedOptions = {}) => {
-  console.log("🌱 Starting developer tools database seed...")
-  const items = selectSeedItems(only)
-  if (!only) await cleanUpLegacySeedRows()
 
   const now = new Date()
   const {
@@ -2781,7 +2732,7 @@ export const seedDatabase = async ({ only }: SeedOptions = {}) => {
 
   let seededCount = 0
 
-  for (const item of items) {
+  for (const item of seedToolsData) {
     let categoryId = categoryCache.get(item.categorySlug)
     if (!categoryId) {
       categoryId = await ensureCategory(item.categoryName, item.categorySlug)
@@ -2795,56 +2746,52 @@ export const seedDatabase = async ({ only }: SeedOptions = {}) => {
       now
     )
 
-    const insertTool = db.insert(tools).values(toolPayload)
-    const returnedColumns = { id: tools.id, slug: tools.slug }
-    const [upsertedTool] = only
-      ? await insertTool
-          .onConflictDoNothing({ target: tools.slug })
-          .returning(returnedColumns)
-      : await insertTool
-          .onConflictDoUpdate({
-            target: tools.slug,
-            set: {
-              submitterId: null,
-              name: toolPayload.name,
-              tagline: toolPayload.tagline,
-              description: toolPayload.description,
-              problemStatement: toolPayload.problemStatement,
-              solution: toolPayload.solution,
-              uniqueValue: toolPayload.uniqueValue,
-              websiteUrl: toolPayload.websiteUrl,
-              logoUrl: toolPayload.logoUrl,
-              githubUrl: toolPayload.githubUrl,
-              twitterUrl: toolPayload.twitterUrl,
-              linkedinUrl: toolPayload.linkedinUrl,
-              discordUrl: toolPayload.discordUrl,
-              images: [] as string[],
-              demoVideoUrl: null,
-              useCases: toolPayload.useCases,
-              keywords: toolPayload.keywords,
-              targetAudience: toolPayload.targetAudience,
-              metaTitle: toolPayload.metaTitle,
-              metaDescription: toolPayload.metaDescription,
-              aiContext: toolPayload.aiContext,
-              geoTarget: toolPayload.geoTarget,
-              asoCategory: toolPayload.asoCategory,
-              categoryId: toolPayload.categoryId,
-              tags: toolPayload.tags,
-              platforms: toolPayload.platforms,
-              pricing: toolPayload.pricing,
-              tier: toolPayload.tier,
-              status: toolPayload.status,
-              upvotesCount: 0,
-              buildsCount: 0,
-              commentsCount: 0,
-              viewsCount: 0,
-              launchYear: toolPayload.launchYear,
-              launchWeek: toolPayload.launchWeek,
-              launchDate: toolPayload.launchDate,
-              updatedAt: now,
-            },
-          })
-          .returning(returnedColumns)
+    const [upsertedTool] = await db
+      .insert(tools)
+      .values(toolPayload)
+      .onConflictDoUpdate({
+        target: tools.slug,
+        set: {
+          submitterId: null,
+          name: toolPayload.name,
+          tagline: toolPayload.tagline,
+          description: toolPayload.description,
+          problemStatement: toolPayload.problemStatement,
+          solution: toolPayload.solution,
+          uniqueValue: toolPayload.uniqueValue,
+          websiteUrl: toolPayload.websiteUrl,
+          logoUrl: toolPayload.logoUrl,
+          githubUrl: toolPayload.githubUrl,
+          twitterUrl: toolPayload.twitterUrl,
+          linkedinUrl: toolPayload.linkedinUrl,
+          discordUrl: toolPayload.discordUrl,
+          images: [] as string[],
+          demoVideoUrl: null,
+          useCases: toolPayload.useCases,
+          keywords: toolPayload.keywords,
+          targetAudience: toolPayload.targetAudience,
+          metaTitle: toolPayload.metaTitle,
+          metaDescription: toolPayload.metaDescription,
+          aiContext: toolPayload.aiContext,
+          geoTarget: toolPayload.geoTarget,
+          asoCategory: toolPayload.asoCategory,
+          categoryId: toolPayload.categoryId,
+          tags: toolPayload.tags,
+          platforms: toolPayload.platforms,
+          pricing: toolPayload.pricing,
+          tier: toolPayload.tier,
+          status: toolPayload.status,
+          upvotesCount: 0,
+          buildsCount: 0,
+          commentsCount: 0,
+          viewsCount: 0,
+          launchYear: toolPayload.launchYear,
+          launchWeek: toolPayload.launchWeek,
+          launchDate: toolPayload.launchDate,
+          updatedAt: now,
+        },
+      })
+      .returning({ id: tools.id, slug: tools.slug })
 
     if (upsertedTool) {
       await db.delete(toolFaqs).where(eq(toolFaqs.toolId, upsertedTool.id))
@@ -2865,10 +2812,8 @@ export const seedDatabase = async ({ only }: SeedOptions = {}) => {
 
       seededCount++
       console.log(
-        `[${seededCount}/${items.length}] Seeded: ${item.name} (${item.slug})`
+        `[${seededCount}/${seedToolsData.length}] Seeded: ${item.name} (${item.slug})`
       )
-    } else {
-      console.log(`Skipped: ${item.slug} already exists`)
     }
   }
 
@@ -2881,7 +2826,7 @@ export const seed = seedDatabase
 
 // Runs only when this file is the entry point, so importing the seed data never reseeds a database.
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("db/seed.ts")) {
-  seedDatabase({ only: parseOnlyArg(process.argv) })
+  seedDatabase()
     .then(() => process.exit(0))
     .catch((err) => {
       console.error("❌ Failed to seed database:", err)
