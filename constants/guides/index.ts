@@ -1,6 +1,7 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { AI_RECOMMENDATIONS_GUIDE } from "@/constants/guides/ai-recommendations"
 import { GEO_CHECKLIST_GUIDE } from "@/constants/guides/geo-checklist"
+import { LAUNCH_DATA_GUIDE } from "@/constants/guides/launch-data"
 import { LLMS_TXT_GUIDE } from "@/constants/guides/llms-txt"
 import { MARKDOWN_FOR_AGENTS_GUIDE } from "@/constants/guides/markdown-for-agents"
 import { SHOW_HN_GUIDE } from "@/constants/guides/show-hn"
@@ -19,6 +20,7 @@ export const GUIDES: readonly Guide[] = [
   MARKDOWN_FOR_AGENTS_GUIDE,
   SUBMIT_STARTUP_GUIDE,
   SHOW_HN_GUIDE,
+  LAUNCH_DATA_GUIDE,
 ]
 
 const GUIDES_BY_SLUG = new Map(GUIDES.map((guide) => [guide.slug, guide]))

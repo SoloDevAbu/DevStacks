@@ -6,4 +6,5 @@ export const GUIDE_SLUGS = {
   MARKDOWN_FOR_AGENTS: "markdown-for-ai-agents-nextjs",
   SUBMIT_STARTUP: "how-to-submit-your-startup-or-ai-tool",
   SHOW_HN: "show-hn-guide",
+  LAUNCH_DATA: "startup-launch-data-2026",
 } as const
