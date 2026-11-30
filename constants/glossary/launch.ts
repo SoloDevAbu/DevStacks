@@ -126,6 +126,7 @@ export const LAUNCH_TERMS: readonly GlossaryTerm[] = [
   {
     slug: "show-hn",
     term: "Show HN",
+    metaTitle: "Show HN: What It Is & How to Post on Hacker News",
     aliases: ["Show Hacker News"],
     category: "launch",
     shortDefinition:

@@ -222,6 +222,7 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   {
     slug: "api-client",
     term: "API Client",
+    metaTitle: "What Is an API Client? Meaning, Examples & Tools",
     article: "an",
     aliases: ["REST client", "HTTP client"],
     category: "dev-tools",

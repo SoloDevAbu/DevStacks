@@ -20,6 +20,7 @@ import {
 } from "@/utils/urls"
 import {
   buildAlternativesFaqs,
+  buildAlternativesMetaDescription,
   buildAlternativesTitle,
   formatFactsCheckedOn,
   getAlternativesSubject,
@@ -93,12 +94,7 @@ export const generateMetadata = async (
     : `Top ${subject} Alternatives & Competitors (${currentYear})`
   const description = curated
     ? formatMetaDescription(
-        `Alternatives to ${subject} in ${currentYear}: ${rows
-          .slice(0, 4)
-          .map(({ name }) => shortAlternativeName(name))
-          .join(
-            ", "
-          )} ${rows.length > 4 ? `and ${rows.length - 4} more, ` : ""}compared on license, pricing and when to switch.`
+        buildAlternativesMetaDescription(subject, rows, currentYear)
       )
     : `Compare ${tool.name} alternatives in ${tool.category ?? "developer tools"} for ${currentYear}, ranked by community upvotes and the products built with them on ${SITE_CONFIG.name}.`
 

@@ -19,6 +19,7 @@ import {
 } from "@/utils/seo"
 import { toAbsoluteUrl } from "@/utils/urls"
 import {
+  buildComparisonMetaDescription,
   buildComparisonMetaTitle,
   buildToolComparisonFaqs,
   getAllToolComparisons,
@@ -57,7 +58,7 @@ export const generateMetadata = async ({
   const year = new Date().getFullYear()
   const title = buildComparisonMetaTitle(comparison, year, SERP_TITLE_MAX_CHARS)
   const description = formatMetaDescription(
-    `${getComparisonTitle(comparison)} compared on license, pricing and platforms. ${comparison.verdict}`
+    buildComparisonMetaDescription(comparison)
   )
   const canonicalUrl = toAbsoluteUrl(ROUTES.COMPARE(comparison.slug))
 

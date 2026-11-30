@@ -1,6 +1,6 @@
 import { ROUTES } from "@/constants/routes"
 import { PRICING, type Pricing } from "@/constants/plans"
-import { SERP_TITLE_MAX_CHARS } from "@/utils/seo"
+import { META_DESCRIPTION_MAX_CHARS, SERP_TITLE_MAX_CHARS } from "@/utils/seo"
 import { toAbsoluteUrl } from "@/utils/urls"
 import { listNames } from "@/utils/text"
 import type { FaqItem } from "@/constants/faqs"
@@ -129,6 +129,49 @@ export const buildAlternativesTitle = (
     }
   }
   return names.length > 0 ? `${base}: ${names.join(", ")}` : base
+}
+
+const isFreeRow = (row: AlternativeRow) =>
+  row.isOpenSource ||
+  row.pricing === PRICING.FREE ||
+  row.pricing === PRICING.OPEN_SOURCE
+
+const DESCRIPTION_LISTED_NAMES = 4
+
+const describeNames = (names: readonly string[]) => {
+  const extra = names.length - DESCRIPTION_LISTED_NAMES
+  return extra > 0
+    ? `${names.slice(0, DESCRIPTION_LISTED_NAMES).join(", ")} and ${extra} more`
+    : listNames(names)
+}
+
+const describeFreeCount = (freeCount: number, total: number) => {
+  if (freeCount === 0) return null
+  return freeCount === total
+    ? `All ${total} are free or open source.`
+    : `${freeCount} of ${total} are free or open source.`
+}
+
+// Answer-first snippet for "alternatives to X" searches: the names, then how many cost nothing.
+// Trailing sentences are dropped rather than cut, so the snippet never ends mid-sentence.
+export const buildAlternativesMetaDescription = (
+  subject: string,
+  rows: readonly AlternativeRow[],
+  year: number
+) => {
+  const names = rows.map(({ name }) => shortAlternativeName(name))
+  const [lead, ...rest] = [
+    `The best alternatives to ${subject} in ${year}: ${describeNames(names)}.`,
+    describeFreeCount(rows.filter(isFreeRow).length, rows.length),
+    "Compared on license, pricing and when to switch.",
+  ].filter((sentence): sentence is string => Boolean(sentence))
+  return rest.reduce(
+    (text, sentence) =>
+      `${text} ${sentence}`.length <= META_DESCRIPTION_MAX_CHARS
+        ? `${text} ${sentence}`
+        : text,
+    lead
+  )
 }
 
 export const getAlternativesSubject = (
