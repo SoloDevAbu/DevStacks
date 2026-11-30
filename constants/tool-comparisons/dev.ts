@@ -284,3 +284,111 @@ export const BUN_PAIRS: ToolPairNotes = {
     ],
   },
 }
+
+export const CYPRESS_PAIRS: ToolPairNotes = {
+  selenium: {
+    verdict:
+      "Cypress runs tests inside the browser with an interactive runner and time-travel debugging, in JavaScript only. Selenium drives browsers through the W3C WebDriver standard, with bindings for most languages and Selenium Grid for scale.",
+    chooseTool: [
+      "Your team writes JavaScript or TypeScript and wants fast, debuggable tests.",
+      "You also want component tests in the same tool.",
+    ],
+    chooseAlternative: [
+      "Your testers write Java, Python or C#.",
+      "You need a WebDriver grid or real-device clouds.",
+    ],
+  },
+  webdriverio: {
+    verdict:
+      "Cypress runs inside the browser and is focused on web apps. WebdriverIO drives browsers and native mobile apps over WebDriver and WebDriver BiDi, with parallel runs built in.",
+    chooseTool: [
+      "You test web apps and value Cypress's interactive runner.",
+      "Cypress Cloud's recordings fit your CI workflow.",
+    ],
+    chooseAlternative: [
+      "You also need to test native iOS and Android apps.",
+      "You want free parallel runs and cloud device providers.",
+    ],
+  },
+}
+
+export const JEST_PAIRS: ToolPairNotes = {
+  vitest: {
+    verdict:
+      "Jest is the long-standing JavaScript test framework with a huge ecosystem. Vitest offers a Jest-compatible API on top of Vite, with native ES modules and TypeScript, faster watch mode and a browser mode.",
+    chooseTool: [
+      "A large suite runs reliably on Jest and migration would not pay off.",
+      "You use React Native or Jest-specific presets and environments.",
+    ],
+    chooseAlternative: [
+      "You use Vite or native ES modules and want no transform config.",
+      "You want faster runs and to share config between your app and tests.",
+    ],
+  },
+  mocha: {
+    verdict:
+      "Jest includes a runner, assertions, mocking, snapshots and coverage in one package. Mocha is just the runner, so you choose your own assertion and mocking libraries such as Chai and Sinon.",
+    chooseTool: [
+      "You want everything built in with sensible defaults.",
+      "Snapshot testing is part of your workflow.",
+    ],
+    chooseAlternative: [
+      "You want to pick each piece of your test stack yourself.",
+      "You maintain an older Node.js codebase already built around Mocha.",
+    ],
+  },
+}
+
+export const WEBPACK_PAIRS: ToolPairNotes = {
+  rspack: {
+    verdict:
+      "Webpack is the original configurable bundler written in JavaScript. Rspack reimplements its architecture in Rust and runs most webpack loaders and plugins, so builds get much faster with few config changes.",
+    chooseTool: [
+      "You rely on a plugin or loader that Rspack does not support yet.",
+      "Build time is not a problem for your project.",
+    ],
+    chooseAlternative: [
+      "Builds and dev-server start-up are slow and you want a low-risk speedup.",
+      "You want to keep Module Federation and your existing config.",
+    ],
+  },
+}
+
+export const EXPRESS_PAIRS: ToolPairNotes = {
+  fastify: {
+    verdict:
+      "Express is the minimal, most widely used Node.js framework. Fastify is built for speed, with JSON schema validation and serialization, typed routes and an encapsulated plugin system.",
+    chooseTool: [
+      "You want the largest middleware ecosystem and the most examples.",
+      "Your service is small and raw throughput is not a concern.",
+    ],
+    chooseAlternative: [
+      "You want request validation and response serialization built in.",
+      "Throughput and latency matter for your API.",
+    ],
+  },
+  nestjs: {
+    verdict:
+      "Express leaves structure up to you. NestJS adds an opinionated architecture with modules, dependency injection and decorators, and runs on top of Express or Fastify.",
+    chooseTool: [
+      "You want a minimal framework for a small API or service.",
+      "Your team prefers to choose its own structure.",
+    ],
+    chooseAlternative: [
+      "A growing team needs consistent conventions across many modules.",
+      "You want built-in support for GraphQL, microservices and testing.",
+    ],
+  },
+  hono: {
+    verdict:
+      "Express is built on Node.js's HTTP module. Hono is built on Web Standard Request and Response objects, so the same app runs on Cloudflare Workers, Deno, Bun and Node.js.",
+    chooseTool: [
+      "You deploy to Node.js servers and rely on Express middleware.",
+      "You want the most mature ecosystem.",
+    ],
+    chooseAlternative: [
+      "You deploy to edge runtimes such as Cloudflare Workers.",
+      "You want a small, typed router with built-in validation helpers.",
+    ],
+  },
+}

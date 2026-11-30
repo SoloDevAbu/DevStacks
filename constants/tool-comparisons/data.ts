@@ -389,3 +389,57 @@ export const POSTHOG_PAIRS: ToolPairNotes = {
     ],
   },
 }
+
+export const AUTH0_PAIRS: ToolPairNotes = {
+  workos: {
+    verdict:
+      "Auth0 is a broad customer identity platform for B2C and B2B apps, priced per monthly active user. WorkOS focuses on B2B SaaS, with enterprise SSO and directory sync priced per connection and AuthKit login free for a large number of users.",
+    chooseTool: [
+      "You need consumer login features such as social, passwordless and MFA at scale.",
+      "You want fine-grained authorization and extensibility through Actions.",
+    ],
+    chooseAlternative: [
+      "You sell to enterprises and mainly need SAML SSO and SCIM directory sync.",
+      "You want user management free for most of your users.",
+    ],
+  },
+  keycloak: {
+    verdict:
+      "Auth0 is a managed service with SDKs, hosted login and support. Keycloak is an Apache-licensed identity server you run yourself, with SSO, OIDC, SAML and user federation and no per-user fees.",
+    chooseTool: [
+      "You want identity fully managed, with no servers to patch or scale.",
+      "Vendor support and compliance certifications matter.",
+    ],
+    chooseAlternative: [
+      "You need to self-host for data residency or cost reasons.",
+      "You have the team to operate and upgrade an identity server.",
+    ],
+  },
+}
+
+export const MYSQL_PAIRS: ToolPairNotes = {
+  mariadb: {
+    verdict:
+      "MySQL is developed by Oracle, with a GPL Community Edition and paid Enterprise and HeatWave offerings. MariaDB is a community-governed fork by MySQL's original creators that stays largely compatible but has diverged in features and versions.",
+    chooseTool: [
+      "You want the version most managed services and tools target first.",
+      "You use MySQL-specific features or Oracle support.",
+    ],
+    chooseAlternative: [
+      "You prefer a community-governed project over an Oracle-led one.",
+      "Your Linux distribution or host ships MariaDB by default.",
+    ],
+  },
+  sqlite: {
+    verdict:
+      "MySQL is a client-server database for many concurrent users and writers. SQLite is an embedded database in a single file inside your app, with no server to run.",
+    chooseTool: [
+      "Many app servers write to the same database at once.",
+      "You need user accounts, replication and network access.",
+    ],
+    chooseAlternative: [
+      "You build a local app, CLI, test suite or small site.",
+      "You want zero setup and a database file you can copy.",
+    ],
+  },
+}
