@@ -100,9 +100,11 @@ export const firstText = (
   ...values: ReadonlyArray<string | null | undefined>
 ): string | undefined => values.find((value) => value?.trim()) ?? undefined
 
+export const META_DESCRIPTION_MAX_CHARS = 155
+
 export const formatMetaDescription = (
   description?: string | null,
-  maxChars = 155
+  maxChars = META_DESCRIPTION_MAX_CHARS
 ): string => {
   if (!description) return SITE_CONFIG.description
   const clean = description.replace(/\s+/g, " ").trim()
