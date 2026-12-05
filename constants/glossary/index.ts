@@ -45,7 +45,7 @@ export const GLOSSARY_TERMS: readonly GlossaryTerm[] = [
 const TERMS_BY_SLUG = new Map(GLOSSARY_TERMS.map((term) => [term.slug, term]))
 
 // Bump when term copy changes; drives sitemap lastmod and the visible "updated" date.
-export const GLOSSARY_UPDATED_ON = "2026-11-23"
+export const GLOSSARY_UPDATED_ON = "2026-12-05"
 
 export const GLOSSARY_HUB = {
   title: "Launch, SEO & Developer Tools Glossary",

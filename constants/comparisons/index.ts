@@ -5,9 +5,11 @@ import { MICROLAUNCH_COMPARISON } from "@/constants/comparisons/microlaunch"
 import { BETALIST_COMPARISON } from "@/constants/comparisons/betalist"
 import { DEVHUNT_COMPARISON } from "@/constants/comparisons/devhunt"
 import { CODEHYPE_COMPARISON } from "@/constants/comparisons/codehype"
+import { FAZIER_COMPARISON } from "@/constants/comparisons/fazier"
 
 export const COMPARISON_AUTHOR_LABEL = "Written by the LaunchNests team"
-export const COMPARISON_BIAS_NOTE = "We run LaunchNests, so weigh this accordingly"
+export const COMPARISON_BIAS_NOTE =
+  "We run LaunchNests, so weigh this accordingly"
 
 export const COMPARISONS_REGISTRY: Record<string, PlatformComparison> = {
   producthunt: PRODUCT_HUNT_COMPARISON,
@@ -27,12 +29,15 @@ export const COMPARISONS_REGISTRY: Record<string, PlatformComparison> = {
   codehype: CODEHYPE_COMPARISON,
   "code-hype": CODEHYPE_COMPARISON,
   "codehype-alternative": CODEHYPE_COMPARISON,
+  fazier: FAZIER_COMPARISON,
+  "fazier-alternative": FAZIER_COMPARISON,
 }
 
 export const getAllComparisons = (): PlatformComparison[] => [
   PRODUCT_HUNT_COMPARISON,
   DEVHUNT_COMPARISON,
   CODEHYPE_COMPARISON,
+  FAZIER_COMPARISON,
   UNEED_COMPARISON,
   MICROLAUNCH_COMPARISON,
   BETALIST_COMPARISON,
@@ -51,3 +56,4 @@ export * from "@/constants/comparisons/microlaunch"
 export * from "@/constants/comparisons/betalist"
 export * from "@/constants/comparisons/devhunt"
 export * from "@/constants/comparisons/codehype"
+export * from "@/constants/comparisons/fazier"

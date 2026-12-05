@@ -7,4 +7,5 @@ export const GUIDE_SLUGS = {
   SUBMIT_STARTUP: "how-to-submit-your-startup-or-ai-tool",
   SHOW_HN: "show-hn-guide",
   LAUNCH_DATA: "startup-launch-data-2026",
+  SOLO_FOUNDER_LAUNCH_PLAN: "product-launch-plan-solo-founders",
 } as const

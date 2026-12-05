@@ -38,7 +38,9 @@ export const generateMetadata = async ({
   if (!term) return {}
 
   const title = buildGlossaryMetaTitle(term)
-  const description = formatMetaDescription(term.shortDefinition)
+  const description = formatMetaDescription(
+    term.metaDescription ?? term.shortDefinition
+  )
   const url = toAbsoluteUrl(ROUTES.GLOSSARY_TERM(term.slug))
 
   return {
