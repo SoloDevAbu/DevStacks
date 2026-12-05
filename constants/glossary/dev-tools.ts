@@ -266,7 +266,9 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "cdn",
-    metaTitle: "What Is a CDN? Cloudflare, Fastly & Bunny.net Compared",
+    metaTitle: "CDN Service Explained: Cloudflare, Fastly, Bunny.net",
+    metaDescription:
+      "A CDN service caches your site on servers close to each visitor so pages load faster. Here's how Cloudflare, Fastly and Bunny.net compare.",
     term: "CDN (Content Delivery Network)",
     article: "a",
     aliases: ["CDN", "content delivery network", "edge network"],

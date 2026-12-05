@@ -21,6 +21,7 @@ export interface GlossaryTerm {
   plural?: true
   // Overrides the generated "What is …? Definition" title, e.g. to name the tools the page compares.
   metaTitle?: string
+  metaDescription?: string
   aliases: readonly string[]
   category: GlossaryCategoryId
   shortDefinition: string

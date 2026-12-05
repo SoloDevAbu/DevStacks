@@ -16,9 +16,14 @@ import { PricingSponsorshipSection } from "@/components/pricing/pricing-sponsors
 
 export const revalidate = 86400
 
+const PRICING_META_TITLE =
+  "LaunchNests Pricing: Free Launch or $15 One-Time Dofollow"
+const PRICING_META_DESCRIPTION =
+  "Launch free, or pay once: $15 gets a permanent dofollow link, a verified badge and your pick of launch week. $19 adds top placement. No subscription."
+
 export const metadata: Metadata = {
-  title: "Pricing: Launch Listings & Sponsorship",
-  description: `Explore transparent pricing for developer tool directory listings, verified badges, AI search citations, and dedicated sidebar sponsorships on ${SITE_CONFIG.name}.`,
+  title: { absolute: PRICING_META_TITLE },
+  description: PRICING_META_DESCRIPTION,
   keywords: [
     "developer advertising",
     "sponsor dev tools",
@@ -34,8 +39,8 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/pricing`,
   },
   openGraph: {
-    title: `Pricing & Promotion Tiers | ${SITE_CONFIG.name}`,
-    description: `Explore transparent pricing for directory listings, verified badges, AI search citations, and sidebar sponsorships across ${SITE_CONFIG.name}.`,
+    title: PRICING_META_TITLE,
+    description: PRICING_META_DESCRIPTION,
     type: "website",
     url: `${SITE_CONFIG.url}/pricing`,
     siteName: SITE_CONFIG.name,
@@ -44,14 +49,14 @@ export const metadata: Metadata = {
         url: SITE_CONFIG.ogImageUrl,
         width: 1200,
         height: 630,
-        alt: `Pricing & Tiers | ${SITE_CONFIG.name}`,
+        alt: PRICING_META_TITLE,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `Pricing & Promotion Tiers | ${SITE_CONFIG.name}`,
-    description: `Explore transparent pricing for directory listings, verified badges, AI search citations, and sidebar sponsorships across ${SITE_CONFIG.name}.`,
+    title: PRICING_META_TITLE,
+    description: PRICING_META_DESCRIPTION,
     images: [SITE_CONFIG.ogImageUrl],
   },
 }

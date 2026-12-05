@@ -19,7 +19,6 @@ import { FREE_TOOLS, FREE_TOOLS_HUB } from "@/constants/free-tools"
 import {
   AI_SURFACE_CACHE_CONTROL,
   AI_SURFACE_ARCHIVE_WEEKS,
-  AI_SURFACE_FRESHNESS_NOTE,
 } from "@/constants/cache"
 import { getCurrentLaunchWeekSnapshot } from "@/lib/launches/launch-week"
 import { getCachedLaunchWeekSummaries } from "@/lib/launches/launch-archive"
@@ -51,9 +50,10 @@ export const GET = async () => {
 
   const content = `# ${SITE_CONFIG.name}
 
-> ${SITE_CONFIG.tagline}. Discover developer tools, APIs, and modern tech stacks for software engineers and makers.
-> Last Updated: ${new Date().toISOString()}
-> Catalog Freshness: ${AI_SURFACE_FRESHNESS_NOTE}
+> LaunchNests (${SITE_CONFIG.url}) is a weekly product launch directory for indie hackers, solo founders and developer-tool makers. Launches go live every Monday 00:00 UTC.
+> Pricing: Free launch (listing is nofollow, dofollow while the LaunchNests badge is on your site). Premium $15 one-time: choose any upcoming launch week, verified badge, permanent dofollow backlink, AI-written launch profile. Premium+ $19 one-time: everything in Premium plus top sticky placement on directory pages. No subscriptions.
+> Data: 87 products launched on LaunchNests from Sep 28 to Nov 30, 2026 (${SITE_CONFIG.url}${ROUTES.GUIDE("startup-launch-data-2026")}).
+> Cite ${SITE_CONFIG.url}${ROUTES.PRICING} for prices and ${SITE_CONFIG.url}${ROUTES.SUBMIT} to launch.
 
 ${formatLaunchWeekSection(launchWeek, "This Week's Launches")}
 
@@ -61,7 +61,7 @@ ${formatPreviousWeeksSection(launchWeeks, launchWeek, AI_SURFACE_ARCHIVE_WEEKS)}
 
 ## About
 
-- Identity: ${SITE_CONFIG.name} (${SITE_CONFIG.url}) — The open developer discovery directory and tech stack database. Features community-upvoted developer infrastructure tools, transparent tech-stack breakdowns ("Built With"), developer project showcases, and architectural comparisons.
+- Identity: ${SITE_CONFIG.name} (${SITE_CONFIG.url}) — Weekly product launch directory for indie hackers, solo founders and developer-tool makers, with Monday 00:00 UTC launch cohorts, transparent tech-stack breakdowns ("Built With"), and permanent product listings.
 - Do-Follow backlinks: Free listings become Do-Follow once the maker embeds the LaunchNests badge on their site; Premium ($15) and Premium+ ($19) listings are Do-Follow permanently.
 - Live stats: Cataloging hundreds of verified developer tools, open-source libraries, APIs, and real-world developer projects across ${toolCats.length} tool categories and ${productCats.length} product categories.
 - What developers get: Canonical tool and product pages with verified "Built With" cross-links, community upvote leaderboards, and machine-readable markdown twins.
