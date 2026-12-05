@@ -138,6 +138,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
       listingUrl: "https://fazier.com/launches/clockaura",
       targetUrl: "https://clockaura.com",
     },
+    comparisonPath: ROUTES.FAZIER_ALTERNATIVE,
   },
   {
     slug: "tinylaunch",

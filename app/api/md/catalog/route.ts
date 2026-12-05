@@ -55,6 +55,9 @@ Every markdown twin returns:
 - \`/uneed-alternative\` — Uneed Alternative: LaunchNests vs Uneed
 - \`/microlaunch-alternative\` — MicroLaunch Alternative: LaunchNests vs MicroLaunch
 - \`/betalist-alternative\` — BetaList Alternative: LaunchNests vs BetaList
+- \`/devhunt-alternative\` — DevHunt Alternative: LaunchNests vs DevHunt
+- \`/codehype-alternative\` — CodeHype Alternative: LaunchNests vs CodeHype
+- \`/fazier-alternative\` — Fazier Alternative: LaunchNests vs Fazier
 - \`/mcp\` — MCP documentation for agents (JSON-RPC tools)
 - \`/cli\` — CLI and Public REST API documentation
 - \`/auth.md\` — Agent authentication guidance

@@ -197,6 +197,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: "BetaList Alternative", href: ROUTES.BETALIST_ALTERNATIVE },
       { label: "DevHunt Alternative", href: ROUTES.DEVHUNT_ALTERNATIVE },
       { label: "CodeHype Alternative", href: ROUTES.CODEHYPE_ALTERNATIVE },
+      { label: "Fazier Alternative", href: ROUTES.FAZIER_ALTERNATIVE },
     ],
   },
   {

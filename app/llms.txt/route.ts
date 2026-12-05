@@ -104,7 +104,9 @@ ${Object.values(CURATED_ALTERNATIVES)
       `- [${toolName} alternatives](${SITE_CONFIG.url}${ROUTES.ALTERNATIVES(toolSlug)}): ${alternatives.length} alternatives (${alternatives
         .slice(0, 4)
         .map(({ name }) => name)
-        .join(", ")} and more) with license, pricing and when to switch, checked ${factsCheckedOn} (markdown twin at /api/md/alternatives/${toolSlug})`
+        .join(
+          ", "
+        )} and more) with license, pricing and when to switch, checked ${factsCheckedOn} (markdown twin at /api/md/alternatives/${toolSlug})`
   )
   .join("\n")}
 
@@ -121,7 +123,8 @@ ${getAllToolComparisons()
 ## Free Tools
 - [${FREE_TOOLS_HUB.title}](${SITE_CONFIG.url}${ROUTES.FREE_TOOLS}): ${FREE_TOOLS_HUB.description}
 ${FREE_TOOLS.map(
-  (tool) => `- [${tool.name}](${SITE_CONFIG.url}${ROUTES.FREE_TOOL(tool.slug)}): ${tool.metaDescription}`
+  (tool) =>
+    `- [${tool.name}](${SITE_CONFIG.url}${ROUTES.FREE_TOOL(tool.slug)}): ${tool.metaDescription}`
 ).join("\n")}
 
 ## Guides
@@ -160,6 +163,7 @@ ${GLOSSARY_TERMS.map(
 - [/uneed-alternative](${SITE_CONFIG.url}/uneed-alternative): Uneed vs LaunchNests editorial comparison
 - [/microlaunch-alternative](${SITE_CONFIG.url}/microlaunch-alternative): MicroLaunch vs LaunchNests editorial comparison
 - [/betalist-alternative](${SITE_CONFIG.url}/betalist-alternative): BetaList vs LaunchNests editorial comparison
+- [/fazier-alternative](${SITE_CONFIG.url}/fazier-alternative): Fazier vs LaunchNests editorial comparison
 - [/submit](${SITE_CONFIG.url}/submit): Submit and launch products or developer tools
 - [/pricing.md](${SITE_CONFIG.url}/pricing.md): Machine-readable pricing & sponsorship specification for AI agents
 - [/faq.md](${SITE_CONFIG.url}/faq.md): Frequently asked questions knowledge base

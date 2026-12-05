@@ -37,6 +37,8 @@ const getComparisonSlugFromPath = (path: string): string | null => {
     return "microlaunch"
   if (path === "/betalist-alternative" || path === "/betalist-alternative.md")
     return "betalist"
+  if (path === "/fazier-alternative" || path === "/fazier-alternative.md")
+    return "fazier"
   const compMatch = path.match(/^\/compare\/([^/]+?)(?:\.md)?$/)
   if (compMatch && compMatch[1]) return compMatch[1]
   const altSuffixMatch = path.match(/^\/([^/]+)-alternative(?:\.md)?$/)
@@ -145,10 +147,7 @@ export const middleware = (request: NextRequest) => {
 
   // Cheap first gate: no session cookie means no admin, so answer 404 without rendering. The real
   // allowlist check runs in the admin layout, every admin page and every admin API route.
-  if (
-    isAdminRoute(pathname) &&
-    !getSessionCookie(request)
-  ) {
+  if (isAdminRoute(pathname) && !getSessionCookie(request)) {
     return rewriteWithHeaders(NOT_FOUND_PATH)
   }
 
@@ -252,6 +251,8 @@ export const config = {
     "/devhunt-alternative.md",
     "/codehype-alternative",
     "/codehype-alternative.md",
+    "/fazier-alternative",
+    "/fazier-alternative.md",
     "/pricing",
     "/faq",
     "/terms",
