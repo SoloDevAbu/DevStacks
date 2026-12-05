@@ -1,4 +1,5 @@
 import { SHOW_HN_GUIDE } from "@/constants/guides/show-hn"
+import { SOLO_FOUNDER_LAUNCH_PLAN_GUIDE } from "@/constants/guides/solo-founder-launch-plan"
 import { SUBMIT_STARTUP_GUIDE } from "@/constants/guides/submit-startup"
 import { ROUTES } from "@/constants/routes"
 import type { Guide } from "@/types/guides"
@@ -34,6 +35,7 @@ export const STANDALONE_GUIDE_LINKS: readonly ResourceLink[] = [
 // The editorial pages that answer "where should I launch?". Each one links to the others, so a
 // visitor or crawler landing on any of them can reach the whole set.
 export const LAUNCH_RESOURCE_LINKS: readonly ResourceLink[] = [
+  toGuideLink(SOLO_FOUNDER_LAUNCH_PLAN_GUIDE),
   ...STANDALONE_GUIDE_LINKS,
   toGuideLink(SUBMIT_STARTUP_GUIDE),
   toGuideLink(SHOW_HN_GUIDE),

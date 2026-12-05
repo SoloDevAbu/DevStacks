@@ -5,6 +5,7 @@ import { LAUNCH_DATA_GUIDE } from "@/constants/guides/launch-data"
 import { LLMS_TXT_GUIDE } from "@/constants/guides/llms-txt"
 import { MARKDOWN_FOR_AGENTS_GUIDE } from "@/constants/guides/markdown-for-agents"
 import { SHOW_HN_GUIDE } from "@/constants/guides/show-hn"
+import { SOLO_FOUNDER_LAUNCH_PLAN_GUIDE } from "@/constants/guides/solo-founder-launch-plan"
 import { SUBMIT_STARTUP_GUIDE } from "@/constants/guides/submit-startup"
 import {
   type ResourceLink,
@@ -14,6 +15,7 @@ import {
 import type { Guide } from "@/types/guides"
 
 export const GUIDES: readonly Guide[] = [
+  SOLO_FOUNDER_LAUNCH_PLAN_GUIDE,
   AI_RECOMMENDATIONS_GUIDE,
   LLMS_TXT_GUIDE,
   GEO_CHECKLIST_GUIDE,

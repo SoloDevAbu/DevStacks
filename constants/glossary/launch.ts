@@ -1,3 +1,4 @@
+import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import type { GlossaryTerm } from "@/types/glossary"
@@ -23,6 +24,10 @@ export const LAUNCH_TERMS: readonly GlossaryTerm[] = [
     onLaunchNests: `${SITE_CONFIG.name} gives every launch a permanent, indexed listing page instead of a 24-hour slot, and each launch also enters that week's community ranking.`,
     relatedTerms: ["launch-directory", "soft-launch", "show-hn", "waitlist"],
     relatedLinks: [
+      {
+        label: "The full 4-week plan →",
+        href: ROUTES.GUIDE(GUIDE_SLUGS.SOLO_FOUNDER_LAUNCH_PLAN),
+      },
       { label: "Launch your product", href: ROUTES.SUBMIT },
       {
         label: "Where to launch developer tools",
