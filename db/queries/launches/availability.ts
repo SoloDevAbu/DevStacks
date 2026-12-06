@@ -1,6 +1,6 @@
 import { db } from "@/db"
-import { launches } from "@/db/schema"
-import { and, eq, ne, sql } from "drizzle-orm"
+import { launches, products, tools } from "@/db/schema"
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import {
   getUpcomingLaunchWeeks,
@@ -19,6 +19,14 @@ export interface LaunchWeekAvailability {
   isFreeFull: boolean
 }
 
+const activeFreeLaunchConditions = () => [
+  eq(launches.tier, "free"),
+  ne(launches.status, "rejected"),
+  ne(launches.launchStatus, "cancelled"),
+  or(isNull(tools.id), eq(tools.isDeleted, false)),
+  or(isNull(products.id), eq(products.isDeleted, false)),
+]
+
 export const getLaunchWeekAvailability = async (): Promise<{
   weeks: LaunchWeekAvailability[]
 }> => {
@@ -28,7 +36,7 @@ export const getLaunchWeekAvailability = async (): Promise<{
     return { weeks: [] }
   }
 
-  // Count free listings booked in launches table where status is not rejected
+  // Count free listings booked in launches table where status is not rejected and listing is active
   const bookedCounts = await db
     .select({
       isoYear: launches.isoYear,
@@ -36,7 +44,9 @@ export const getLaunchWeekAvailability = async (): Promise<{
       count: sql<number>`count(${launches.id})::int`,
     })
     .from(launches)
-    .where(and(eq(launches.tier, "free"), ne(launches.status, "rejected")))
+    .leftJoin(tools, eq(launches.toolId, tools.id))
+    .leftJoin(products, eq(launches.productId, products.id))
+    .where(and(...activeFreeLaunchConditions()))
     .groupBy(launches.isoYear, launches.isoWeek)
 
   const bookedMap = new Map<string, number>()
@@ -71,17 +81,18 @@ export const getLaunchWeekAvailability = async (): Promise<{
   return { weeks }
 }
 
-// Rejected launches don't hold a free slot.
+// Rejected or soft-deleted launches don't hold a free slot.
 export const countFreeLaunchesBooked = async (isoYear: number, isoWeek: number) => {
   const [booked] = await db
     .select({ count: sql<number>`count(${launches.id})::int` })
     .from(launches)
+    .leftJoin(tools, eq(launches.toolId, tools.id))
+    .leftJoin(products, eq(launches.productId, products.id))
     .where(
       and(
         eq(launches.isoYear, isoYear),
         eq(launches.isoWeek, isoWeek),
-        eq(launches.tier, "free"),
-        ne(launches.status, "rejected")
+        ...activeFreeLaunchConditions()
       )
     )
   return booked?.count ?? 0

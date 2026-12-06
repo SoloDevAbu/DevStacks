@@ -24,8 +24,11 @@ export const hasLaunched = (
   return launchYear < year || (launchYear === year && launchWeek <= week)
 }
 
+export const isApprovedListing = (listing: ListingVisibility): boolean =>
+  listing.status === "approved" && !listing.isDeleted
+
 export const isPubliclyVisible = (listing: ListingVisibility): boolean =>
-  listing.status === "approved" && !listing.isDeleted && hasLaunched(listing)
+  isApprovedListing(listing) && hasLaunched(listing)
 
 interface BlogSchedule {
   status: string

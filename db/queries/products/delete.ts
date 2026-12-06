@@ -1,5 +1,5 @@
 import { db } from "@/db"
-import { products } from "@/db/schema"
+import { launches, products } from "@/db/schema"
 import { and, eq } from "drizzle-orm"
 
 export const softDeleteProduct = async (slug: string, userId: string) => {
@@ -19,15 +19,27 @@ export const softDeleteProduct = async (slug: string, userId: string) => {
     throw new Error("Product not found or you are not authorized to delete it.")
   }
 
-  const [deleted] = await db
-    .update(products)
-    .set({
-      isDeleted: true,
-      deletedAt: new Date(),
-      updatedAt: new Date(),
-    })
-    .where(eq(products.id, existing.id))
-    .returning()
+  return db.transaction(async (tx) => {
+    const now = new Date()
+    const [deleted] = await tx
+      .update(products)
+      .set({
+        isDeleted: true,
+        deletedAt: now,
+        updatedAt: now,
+      })
+      .where(eq(products.id, existing.id))
+      .returning()
 
-  return deleted
+    await tx
+      .update(launches)
+      .set({
+        status: "rejected",
+        launchStatus: "cancelled",
+        updatedAt: now,
+      })
+      .where(eq(launches.productId, existing.id))
+
+    return deleted
+  })
 }
