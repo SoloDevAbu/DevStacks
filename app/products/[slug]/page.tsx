@@ -20,6 +20,9 @@ import {
 } from "lucide-react"
 import { resolveProduct } from "@/lib/products/resolve-product"
 import { resolveTool } from "@/lib/tools/resolve-tool"
+import { hasLaunched } from "@/lib/catalog/visibility"
+import { getISOWeekRange } from "@/utils/iso-weeks"
+import { ScheduledLaunchBanner } from "@/components/shared/scheduled-launch-banner"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { getSocialCardImage } from "@/lib/seo/social-image"
@@ -200,6 +203,17 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
   ])
   const categoryPath = getCategoryPath("product", product.categorySlug)
   const outboundRel = getLinkRel(product.tier, product.badgeVerified)
+  const isFutureLaunch = !hasLaunched({
+    launchYear: product.launchYear,
+    launchWeek: product.launchWeek,
+  })
+  const releaseDate =
+    isFutureLaunch && product.launchYear && product.launchWeek
+      ? getISOWeekRange(
+          product.launchYear,
+          product.launchWeek
+        ).startDate.toISOString()
+      : undefined
 
   const prodJsonLd = productSchema({
     name: product.name,
@@ -216,6 +230,7 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
     likesCount: product.likesCount,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
+    releaseDate,
     targetAudience: product.targetAudience,
     problemStatement: product.problemStatement,
     solution: product.solution,
@@ -300,14 +315,16 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedJsonLd) }}
       />
 
-      <GaItemViewTracker
-        itemId={product.id}
-        itemName={product.name}
-        itemCategory={product.category}
-        itemType="product"
-        slug={product.slug}
-        tier={product.tier}
-      />
+      {!isFutureLaunch && (
+        <GaItemViewTracker
+          itemId={product.id}
+          itemName={product.name}
+          itemCategory={product.category}
+          itemType="product"
+          slug={product.slug}
+          tier={product.tier}
+        />
+      )}
 
       <article className="relative flex min-h-full flex-col bg-white">
         {/* Top Breadcrumbs */}
@@ -361,6 +378,13 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
             </li>
           </ol>
         </nav>
+
+        {isFutureLaunch && product.launchYear && product.launchWeek && (
+          <ScheduledLaunchBanner
+            launchYear={product.launchYear}
+            launchWeek={product.launchWeek}
+          />
+        )}
 
         {/* Hero Header */}
         <header className="flex flex-col gap-6 border-b border-dashed border-border bg-white px-6 py-8 md:px-8">
@@ -458,6 +482,7 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
               badgeVerified={product.badgeVerified}
               initialLikes={product.likesCount}
               websiteUrl={product.websiteUrl}
+              isViewOnly={isFutureLaunch}
             />
           </div>
 
@@ -877,11 +902,19 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
         />
 
         {/* Section: Comments & Community Discussion */}
-        <CommentsSection
-          entityType="product"
-          slug={product.slug}
-          entityName={product.name}
-        />
+        {isFutureLaunch ? (
+          <section className="border-b border-dashed border-border bg-slate-50/40 px-6 py-6 text-xs text-slate-600 md:px-8">
+            Community voting, bookmarking, and comments open when{" "}
+            <span className="font-semibold text-slate-900">{product.name}</span>{" "}
+            launches in Week {product.launchWeek}, {product.launchYear}.
+          </section>
+        ) : (
+          <CommentsSection
+            entityType="product"
+            slug={product.slug}
+            entityName={product.name}
+          />
+        )}
 
         {/* Section: Related Products in the same category */}
         <RelatedProductsSection

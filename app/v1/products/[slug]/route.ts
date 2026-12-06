@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { resolveProduct } from "@/lib/products/resolve-product"
+import { resolveLaunchedProduct } from "@/lib/products/resolve-product"
 import { SITE_CONFIG } from "@/constants/site"
 
 export const revalidate = 3600
@@ -9,7 +9,7 @@ export const GET = async (
   props: { params: Promise<{ slug: string }> }
 ) => {
   const { slug } = await props.params
-  const product = await resolveProduct(slug)
+  const product = await resolveLaunchedProduct(slug)
 
   if (!product) {
     return NextResponse.json(

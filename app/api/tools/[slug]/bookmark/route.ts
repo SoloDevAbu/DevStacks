@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { toggleToolBookmark } from "@/db/queries/tools/toggle-bookmark"
-import { getToolBySlug } from "@/db/queries/tools/get"
+import { getToolLaunchTargetBySlug } from "@/db/queries/tools/get"
+import { getViewOnlyGuardError } from "@/lib/catalog/launch-guard"
 
 export const POST = async (
   req: NextRequest,
@@ -17,12 +18,11 @@ export const POST = async (
     }
 
     const { slug } = await params
-    const tool = await getToolBySlug(slug)
-    if (!tool) {
-      return NextResponse.json({ error: "Tool not found" }, { status: 404 })
-    }
+    const tool = await getToolLaunchTargetBySlug(slug)
+    const guardError = getViewOnlyGuardError(tool, "Tool")
+    if (guardError) return guardError
 
-    const result = await toggleToolBookmark(tool.id, session.user.id)
+    const result = await toggleToolBookmark(tool!.id, session.user.id)
     return NextResponse.json({ data: result }, { status: 200 })
   } catch {
     return NextResponse.json(

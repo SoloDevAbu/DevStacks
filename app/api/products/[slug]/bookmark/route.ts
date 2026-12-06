@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { toggleProductBookmark } from "@/db/queries/products/toggle-bookmark"
-import { getProductBySlug } from "@/db/queries/products/get"
+import { getProductLaunchTargetBySlug } from "@/db/queries/products/get"
+import { getViewOnlyGuardError } from "@/lib/catalog/launch-guard"
 
 export const POST = async (
   req: NextRequest,
@@ -17,12 +18,11 @@ export const POST = async (
     }
 
     const { slug } = await params
-    const product = await getProductBySlug(slug)
-    if (!product) {
-      return NextResponse.json({ error: "Product not found" }, { status: 404 })
-    }
+    const product = await getProductLaunchTargetBySlug(slug)
+    const guardError = getViewOnlyGuardError(product, "Product")
+    if (guardError) return guardError
 
-    const result = await toggleProductBookmark(product.id, session.user.id)
+    const result = await toggleProductBookmark(product!.id, session.user.id)
     return NextResponse.json({ data: result }, { status: 200 })
   } catch {
     return NextResponse.json(

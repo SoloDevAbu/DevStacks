@@ -4,16 +4,20 @@ import { and, desc, eq, ne, sql } from "drizzle-orm"
 import type { DbProduct, ProductBuiltWith } from "@/types/entities"
 import { launchedByNow } from "@/lib/catalog/visibility"
 
-export const getProductIdBySlug = async (
-  slug: string
-): Promise<string | null> => {
+export const getProductLaunchTargetBySlug = async (slug: string) => {
   const [product] = await db
-    .select({ id: products.id })
+    .select({
+      id: products.id,
+      status: products.status,
+      isDeleted: products.isDeleted,
+      launchYear: products.launchYear,
+      launchWeek: products.launchWeek,
+    })
     .from(products)
     .where(and(eq(products.slug, slug), eq(products.isDeleted, false)))
     .limit(1)
 
-  return product?.id ?? null
+  return product ?? null
 }
 
 export const getProductBySlug = async (slug: string) => {

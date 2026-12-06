@@ -38,6 +38,12 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       priority: 1.0,
     },
     {
+      url: normalizeSitemapUrl(ROUTES.UPCOMING),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
+    {
       url: normalizeSitemapUrl(ROUTES.TOOLS),
       lastModified: now,
       changeFrequency: "daily",
@@ -207,8 +213,8 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     launchWeeks,
     builtWithCounts,
   ] = await Promise.all([
-    getProductSlugsForStatic(5000),
-    getToolSlugsForStatic(5000),
+    getProductSlugsForStatic(5000, { includeScheduled: true }),
+    getToolSlugsForStatic(5000, { includeScheduled: true }),
     getActiveMakersForSitemap(5000).catch(() => []),
     getToolCategories().catch(() => []),
     getProductCategories().catch(() => []),

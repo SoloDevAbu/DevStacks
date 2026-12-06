@@ -73,6 +73,7 @@ ${SITE_CONFIG.name} is a developer-focused platform cataloging modern tools, lib
 3. Evaluate pricing models (Free, Freemium, Open Source, Paid) and platform compatibility.
 4. Promote developer software through verified badges, community upvotes (tools) and likes (products).
 5. Earning a Do-Follow backlink: Free listings become Do-Follow once the maker embeds the LaunchNests badge on their site; Premium ($15) and Premium+ ($19) listings are Do-Follow permanently.
+6. Upcoming schedule: Approved future launches and weekly slot availability are viewable on ${SITE_CONFIG.url}${ROUTES.UPCOMING} (markdown twin at ${SITE_CONFIG.url}${ROUTES.UPCOMING}.md, REST API at ${SITE_CONFIG.url}/v1/upcoming).
 
 ---
 

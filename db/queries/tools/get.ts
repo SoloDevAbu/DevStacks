@@ -23,14 +23,20 @@ export const getToolBySlugOrName = async (slugOrName: string) => {
   return row ?? null
 }
 
-export const getToolIdBySlug = async (slug: string): Promise<string | null> => {
+export const getToolLaunchTargetBySlug = async (slug: string) => {
   const [tool] = await db
-    .select({ id: tools.id })
+    .select({
+      id: tools.id,
+      status: tools.status,
+      isDeleted: tools.isDeleted,
+      launchYear: tools.launchYear,
+      launchWeek: tools.launchWeek,
+    })
     .from(tools)
     .where(and(eq(tools.slug, slug), eq(tools.isDeleted, false)))
     .limit(1)
 
-  return tool?.id ?? null
+  return tool ?? null
 }
 
 export const getToolBySlug = async (slug: string) => {

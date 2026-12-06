@@ -35,12 +35,20 @@ export const filterToolsWithAlternatives = <T extends { slug: string }>(
 
 export const getProductStaticParams = () =>
   safely(async () =>
-    toSlugParams(await getProductSlugsForStatic(STATIC_PARAMS_LIMIT))
+    toSlugParams(
+      await getProductSlugsForStatic(STATIC_PARAMS_LIMIT, {
+        includeScheduled: true,
+      })
+    )
   )
 
 export const getToolStaticParams = () =>
   safely(async () =>
-    toSlugParams(await getToolSlugsForStatic(STATIC_PARAMS_LIMIT))
+    toSlugParams(
+      await getToolSlugsForStatic(STATIC_PARAMS_LIMIT, {
+        includeScheduled: true,
+      })
+    )
   )
 
 // tools.builds_count only ever increments, so it still counts rejected and unlaunched products.

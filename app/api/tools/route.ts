@@ -2,8 +2,10 @@ import { type NextRequest, NextResponse, after } from "next/server"
 import { auth } from "@/lib/auth"
 import { getTools } from "@/db/queries/tools/list"
 import { createTool } from "@/db/queries/tools/create"
+import type { NewTool } from "@/db/schema"
 import { submitToolSchema } from "@/lib/validation/tool"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
+import { revalidateUpcoming } from "@/lib/cache/revalidate"
 import { z } from "zod"
 
 const PRICING_OPTIONS = ["Free", "Freemium", "Paid", "Open Source"] as const
@@ -77,8 +79,10 @@ export const POST = async (req: NextRequest) => {
       ...data,
       submitterId: session.user.id,
       tags: data.tags ?? [],
-      platforms: (data.platforms ?? []) as any,
+      platforms: (data.platforms ?? []) as NewTool["platforms"],
     })
+
+    revalidateUpcoming()
 
     if (tool && !checkoutPending) {
       after(() =>

@@ -6,6 +6,7 @@ import {
   Users,
   BookOpen,
   LayoutGrid,
+  CalendarClock,
   type LucideIcon,
 } from "lucide-react"
 import { ROUTES } from "@/constants/routes"
@@ -48,6 +49,11 @@ export const SIDEBAR_NAV: NavSection[] = [
         icon: TrendingUp,
         href: ROUTES.TRENDING,
         badge: { text: "HOT", variant: "hot" },
+      },
+      {
+        name: "Upcoming",
+        icon: CalendarClock,
+        href: ROUTES.UPCOMING,
       },
       {
         name: "Launch Stories",
@@ -134,6 +140,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     heading: "Discover",
     links: [
       { label: "This Week's Launches", href: ROUTES.HOME },
+      { label: "Upcoming Launches", href: ROUTES.UPCOMING },
       { label: "Trending", href: ROUTES.TRENDING },
       { label: "Tools Directory", href: ROUTES.TOOLS },
       { label: "Tool Categories", href: ROUTES.TOOL_CATEGORIES },

@@ -15,9 +15,10 @@ import { getLiveBlogPathsForItems } from "@/db/queries/blogs"
 
 export const dynamic = "force-dynamic"
 
-const ROLLOVER_HUB_PATHS = [ROUTES.HOME]
+const ROLLOVER_HUB_PATHS = [ROUTES.HOME, ROUTES.UPCOMING]
 
 const ROLLOVER_MACHINE_PATHS = [
+  ROUTES.UPCOMING_MARKDOWN,
   ROUTES.LLMS_TXT,
   ROUTES.LLMS_FULL_TXT,
   ROUTES.AI_SNAPSHOT,
@@ -51,7 +52,10 @@ export const POST = async (req: NextRequest) => {
     advanceLaunchStatuses({ year, week }),
   ])
   const launchPaths = launches.map(getListingPath)
-  launchPaths.forEach((path) => revalidatePath(path))
+  launchPaths.forEach((path) => {
+    revalidatePath(path)
+    revalidatePath(`/api/md${path}`)
+  })
   const weekPath = ROUTES.LAUNCH_WEEK(year, week)
   const blogPaths = await getLiveBlogPathsForItems({
     toolIds: launches

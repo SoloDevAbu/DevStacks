@@ -24,6 +24,7 @@ interface ToolActionButtonsProps {
   appStoreUrl?: string | null
   playStoreUrl?: string | null
   chromeExtensionUrl?: string | null
+  isViewOnly?: boolean
 }
 
 export const ToolActionButtons = ({
@@ -33,6 +34,7 @@ export const ToolActionButtons = ({
   badgeVerified,
   initialUpvotes,
   websiteUrl,
+  isViewOnly = false,
 }: ToolActionButtonsProps) => {
   const { data: session } = useSession()
   const { requireAuth } = useAuthModal()
@@ -81,24 +83,26 @@ export const ToolActionButtons = ({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button
-        onClick={handleUpvote}
-        className={cn(
-          "gap-2 rounded-lg px-3 transition-colors",
-          isUpvoted
-            ? "bg-amber-600 text-white shadow-xs hover:bg-amber-700"
-            : "bg-slate-900 text-white hover:bg-slate-800"
-        )}
-      >
-        <ArrowBigUp
+      {!isViewOnly && (
+        <Button
+          onClick={handleUpvote}
           className={cn(
-            "size-4",
-            isUpvoted ? "fill-white text-white" : "text-slate-300"
+            "gap-2 rounded-lg px-3 transition-colors",
+            isUpvoted
+              ? "bg-amber-600 text-white shadow-xs hover:bg-amber-700"
+              : "bg-slate-900 text-white hover:bg-slate-800"
           )}
-          fill={isUpvoted ? "currentColor" : "none"}
-        />
-        {isUpvoted ? "Upvoted" : "Upvote"} ({upvotes.toLocaleString()})
-      </Button>
+        >
+          <ArrowBigUp
+            className={cn(
+              "size-4",
+              isUpvoted ? "fill-white text-white" : "text-slate-300"
+            )}
+            fill={isUpvoted ? "currentColor" : "none"}
+          />
+          {isUpvoted ? "Upvoted" : "Upvote"} ({upvotes.toLocaleString()})
+        </Button>
+      )}
 
       {websiteUrl && (
         <a
@@ -106,6 +110,7 @@ export const ToolActionButtons = ({
           target="_blank"
           rel={linkRel}
           onClick={() => {
+            if (isViewOnly) return
             trackOutboundClick({
               linkUrl: websiteUrl,
               itemId: toolId,
@@ -130,18 +135,20 @@ export const ToolActionButtons = ({
         </a>
       )}
 
-      <Button
-        variant="outline"
-        onClick={handleBookmark}
-        disabled={isBookmarking}
-        className={isBookmarked ? bookmarkButtonActive : bookmarkButtonInactive}
-      >
-        <Bookmark
-          className="size-4"
-          fill={isBookmarked ? "currentColor" : "none"}
-        />
-        {isBookmarked ? "Bookmarked" : "Bookmark"}
-      </Button>
+      {!isViewOnly && (
+        <Button
+          variant="outline"
+          onClick={handleBookmark}
+          disabled={isBookmarking}
+          className={isBookmarked ? bookmarkButtonActive : bookmarkButtonInactive}
+        >
+          <Bookmark
+            className="size-4"
+            fill={isBookmarked ? "currentColor" : "none"}
+          />
+          {isBookmarked ? "Bookmarked" : "Bookmark"}
+        </Button>
+      )}
     </div>
   )
 }

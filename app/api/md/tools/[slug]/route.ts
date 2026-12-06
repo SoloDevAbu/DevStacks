@@ -7,6 +7,8 @@ import {
   createMarkdownResponse,
 } from "@/lib/seo/markdown-twins"
 import { SITE_CONFIG } from "@/constants/site"
+import { AI_SURFACE_CACHE_CONTROL } from "@/constants/cache"
+import { hasLaunched } from "@/lib/catalog/visibility"
 
 export const revalidate = 86400
 
@@ -56,6 +58,7 @@ export const GET = async (
   )
   return createMarkdownResponse(
     markdown,
-    `${SITE_CONFIG.url}/tools/${tool.slug}`
+    `${SITE_CONFIG.url}/tools/${tool.slug}`,
+    hasLaunched(tool) ? undefined : AI_SURFACE_CACHE_CONTROL
   )
 }

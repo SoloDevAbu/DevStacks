@@ -20,6 +20,11 @@ export const MARKDOWN_TWIN_ROUTES: readonly MarkdownTwinRoute[] = [
     alias: () => ROUTES.HOME_MARKDOWN_ALIAS,
   },
   {
+    pattern: /^\/upcoming$/,
+    twin: () => ROUTES.UPCOMING_MARKDOWN,
+    alias: () => `${ROUTES.UPCOMING}.md`,
+  },
+  {
     pattern: /^\/(tools|products)\/category\/([^/]+)$/,
     twin: ([, section, slug]) => `/api/md/${section}/category/${slug}`,
   },
@@ -65,6 +70,10 @@ export const MARKDOWN_SUFFIX_ROUTES: readonly MarkdownTwinRoute[] = [
   {
     pattern: /^\/index\.md$/,
     twin: () => ROUTES.MARKDOWN_HOME,
+  },
+  {
+    pattern: /^\/upcoming\.md$/,
+    twin: () => ROUTES.UPCOMING_MARKDOWN,
   },
   {
     pattern: /^\/(tools|products|blog|makers|glossary)\/([^/]+)\.md$/,

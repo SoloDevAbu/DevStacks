@@ -16,7 +16,7 @@ import {
   ArrowRight,
   ExternalLink,
 } from "lucide-react"
-import { resolveTool, getProductsBuiltWithTool } from "@/lib/tools/resolve-tool"
+import { resolveLaunchedTool, getProductsBuiltWithTool } from "@/lib/tools/resolve-tool"
 import { getRelatedTools } from "@/db/queries/tools/get"
 import { ProductCard } from "@/components/shared/product-card"
 import { ProductLogo } from "@/components/shared/product-logo"
@@ -49,7 +49,7 @@ export const generateMetadata = async (
   props: BuiltWithPageProps
 ): Promise<Metadata> => {
   const { slug } = await props.params
-  const tool = await resolveTool(slug)
+  const tool = await resolveLaunchedTool(slug)
 
   if (!tool) {
     return {
@@ -115,7 +115,7 @@ export const generateMetadata = async (
 
 const BuiltWithPage = async (props: BuiltWithPageProps) => {
   const { slug } = await props.params
-  const tool = await resolveTool(slug)
+  const tool = await resolveLaunchedTool(slug)
 
   if (!tool) {
     notFound()

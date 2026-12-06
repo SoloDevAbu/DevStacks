@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse, after } from "next/server"
-import { getToolBySlug } from "@/db/queries/tools/get"
+import { resolveLaunchedTool } from "@/lib/tools/resolve-tool"
 import { db } from "@/db"
 import { tools } from "@/db/schema"
 import { auth } from "@/lib/auth"
@@ -16,7 +16,7 @@ export const GET = async (
 ) => {
   try {
     const { slug } = await params
-    const tool = await getToolBySlug(slug)
+    const tool = await resolveLaunchedTool(slug)
 
     if (!tool) {
       return NextResponse.json({ error: "Tool not found" }, { status: 404 })

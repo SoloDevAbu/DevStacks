@@ -13,6 +13,8 @@ export const DASHBOARD_LISTING_PARAMS = {
 
 export const ROUTES = {
   HOME: "/",
+  UPCOMING: "/upcoming",
+  UPCOMING_MARKDOWN: "/api/md/upcoming",
   DISCOVER_POPULAR_BUILDING_BLOCKS: "/discover/popular-building-blocks",
   LAUNCH_WEEK: (year: number, week: number) => `/launches/${year}/week-${week}`,
   LAUNCH_WEEK_MARKDOWN: (year: number, week: number) =>

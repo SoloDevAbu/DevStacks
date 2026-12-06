@@ -221,6 +221,8 @@ export const config = {
     "/admin/:path*",
     "/.well-known/mcp",
     "/index.md",
+    "/upcoming",
+    "/upcoming.md",
     "/launches/:path*",
     "/tools/:path*",
     "/products/:path*",

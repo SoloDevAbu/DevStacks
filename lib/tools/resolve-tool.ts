@@ -3,9 +3,14 @@ import { db } from "@/db"
 import { products, productTools, tools, categories } from "@/db/schema"
 import { and, countDistinct, eq, ilike, or, sql } from "drizzle-orm"
 import { getToolBySlug } from "@/db/queries/tools/get"
-import { isPubliclyVisible } from "@/lib/catalog/visibility"
+import {
+  hasLaunched,
+  isApprovedListing,
+  isPubliclyVisible,
+  launchedByNow,
+} from "@/lib/catalog/visibility"
+
 import type { DbTool, DbProduct } from "@/types/entities"
-import { launchedByNow } from "@/lib/catalog/visibility"
 
 export interface FullTool extends DbTool {
   description: string
@@ -34,25 +39,48 @@ export interface FullTool extends DbTool {
   updatedAt?: Date
 }
 
-export const resolveTool = cache(
-  async (slug: string): Promise<FullTool | null> => {
-    try {
-      const dbTool = await getToolBySlug(slug)
-      if (dbTool && isPubliclyVisible(dbTool)) {
-        return {
-          ...dbTool,
-          pricing: dbTool.pricing as FullTool["pricing"],
-          tier: dbTool.tier as FullTool["tier"],
-          platforms: dbTool.platforms ?? [],
-          tags: dbTool.tags ?? [],
-        } as FullTool
-      }
-    } catch {
-      return null
-    }
+const mapFullTool = (
+  dbTool: NonNullable<Awaited<ReturnType<typeof getToolBySlug>>>
+): FullTool =>
+  ({
+    ...dbTool,
+    pricing: dbTool.pricing as FullTool["pricing"],
+    tier: dbTool.tier as FullTool["tier"],
+    platforms: dbTool.platforms ?? [],
+    tags: dbTool.tags ?? [],
+  }) as FullTool
 
+const loadToolWithGuard = async (
+  slug: string,
+  allow: (tool: NonNullable<Awaited<ReturnType<typeof getToolBySlug>>>) => boolean
+): Promise<FullTool | null> => {
+  try {
+    const dbTool = await getToolBySlug(slug)
+    if (dbTool && allow(dbTool)) {
+      return mapFullTool(dbTool)
+    }
+  } catch {
     return null
   }
+  return null
+}
+
+export const resolveTool = cache(
+  async (slug: string): Promise<FullTool | null> =>
+    loadToolWithGuard(slug, isApprovedListing)
+)
+
+export const resolveLaunchedTool = cache(
+  async (slug: string): Promise<FullTool | null> =>
+    loadToolWithGuard(slug, isPubliclyVisible)
+)
+
+export const resolveUpcomingTool = cache(
+  async (slug: string): Promise<FullTool | null> =>
+    loadToolWithGuard(
+      slug,
+      (tool) => isApprovedListing(tool) && !hasLaunched(tool)
+    )
 )
 
 const builtWithProductConditions = () => [

@@ -4,7 +4,7 @@ import { updateSubmissionStatusAndTriggerBlog } from "@/db/queries/admin/submiss
 import { recordAdminAction } from "@/db/queries/admin/audit"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { revalidateCatalog } from "@/lib/cache/revalidate"
-import { isBlogLive, isPubliclyVisible } from "@/lib/catalog/visibility"
+import { hasLaunched, isApprovedListing, isBlogLive } from "@/lib/catalog/visibility"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
 import { sendModerationEmail } from "@/lib/email/moderation"
 import { listingItemTypeSchema, submissionReviewSchema } from "@/lib/validation/admin"
@@ -67,9 +67,10 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
     })
 
     after(async () => {
-      if (isPubliclyVisible(item)) {
+      if (isApprovedListing(item)) {
         const blog = result.blogResult?.blog
         await submitToIndexNow([
+          ...(hasLaunched(item) ? [] : [ROUTES.UPCOMING]),
           getListingPath({ itemKind: itemType.data, slug: item.slug }),
           ...(blog && isBlogLive(blog) ? [ROUTES.BLOG_POST(blog.slug)] : []),
         ])

@@ -1,13 +1,17 @@
 import { NextRequest, NextResponse } from "next/server"
 import { SITE_CONFIG } from "@/constants/site"
 import { getTools } from "@/db/queries/tools/list"
-import { resolveTool } from "@/lib/tools/resolve-tool"
+import { resolveLaunchedTool } from "@/lib/tools/resolve-tool"
 import { getProducts } from "@/db/queries/products/list"
-import { resolveProduct } from "@/lib/products/resolve-product"
+import { resolveLaunchedProduct } from "@/lib/products/resolve-product"
 import { getMakerProfile } from "@/db/queries/users/get-profile"
 import { getTrending } from "@/lib/rankings/trending"
 import { getTodaysLaunches } from "@/lib/launches/todays-launches"
 import { getWeeklyLaunches } from "@/lib/launches/weekly-launches"
+import {
+  getPublicUpcomingItemBySlug,
+  getPublicUpcomingSchedule,
+} from "@/lib/launches/upcoming-api"
 import { getCurrentWeek } from "@/utils/iso-weeks"
 
 export const revalidate = 0
@@ -102,6 +106,33 @@ const MCP_TOOLS = [
       properties: {
         limit: { type: "integer", default: 20, minimum: 1, maximum: 50 },
       },
+    },
+  },
+  {
+    name: "get_upcoming_launches",
+    description: `Fetch approved upcoming launches and weekly free-slot availability for future weeks on ${SITE_CONFIG.name} (view-only, strictly separated from launched items).`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        year: { type: "integer", description: "Optional ISO year filter" },
+        week: {
+          type: "integer",
+          minimum: 1,
+          maximum: 53,
+          description: "Optional ISO week filter",
+        },
+      },
+    },
+  },
+  {
+    name: "get_upcoming_item",
+    description: `Fetch view-only details for a single approved upcoming launch (product or tool) scheduled for a future week by slug.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        slug: { type: "string", description: "Upcoming product or tool slug" },
+      },
+      required: ["slug"],
     },
   },
 ]
@@ -244,7 +275,7 @@ export const POST = async (request: NextRequest) => {
 
       if (toolName === "get_tool") {
         const slug = String(toolArgs.slug ?? "")
-        const tool = await resolveTool(slug)
+        const tool = await resolveLaunchedTool(slug)
         return sendJsonRpc({
           jsonrpc: "2.0",
           id,
@@ -261,7 +292,7 @@ export const POST = async (request: NextRequest) => {
 
       if (toolName === "get_product") {
         const slug = String(toolArgs.slug ?? "")
-        const product = await resolveProduct(slug)
+        const product = await resolveLaunchedProduct(slug)
         return sendJsonRpc({
           jsonrpc: "2.0",
           id,
@@ -331,6 +362,49 @@ export const POST = async (request: NextRequest) => {
           id,
           result: {
             content: [{ type: "text", text: JSON.stringify(launches) }],
+          },
+        })
+      }
+
+      if (toolName === "get_upcoming_launches") {
+        const year =
+          toolArgs.year !== undefined ? Number(toolArgs.year) : undefined
+        const week =
+          toolArgs.week !== undefined ? Number(toolArgs.week) : undefined
+        const schedule = await getPublicUpcomingSchedule(
+          year !== undefined && week !== undefined ? { year, week } : {}
+        )
+        return sendJsonRpc({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  schedule ?? { error: "Requested week is not upcoming" }
+                ),
+              },
+            ],
+          },
+        })
+      }
+
+      if (toolName === "get_upcoming_item") {
+        const slug = String(toolArgs.slug ?? "")
+        const item = await getPublicUpcomingItemBySlug(slug)
+        return sendJsonRpc({
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [
+              {
+                type: "text",
+                text: JSON.stringify(
+                  item ?? { error: "Upcoming launch not found" }
+                ),
+              },
+            ],
           },
         })
       }

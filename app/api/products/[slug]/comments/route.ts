@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { getProductCommentsBySlug } from "@/db/queries/comments/list"
 import { createProductComment } from "@/db/queries/comments/create"
-import { getProductBySlug } from "@/db/queries/products/get"
+import { getProductLaunchTargetBySlug } from "@/db/queries/products/get"
+import { getViewOnlyGuardError } from "@/lib/catalog/launch-guard"
 import { createCommentSchema } from "@/lib/validation/comment"
 
 export const GET = async (
@@ -11,6 +12,10 @@ export const GET = async (
 ) => {
   try {
     const { slug } = await params
+    const product = await getProductLaunchTargetBySlug(slug)
+    const guardError = getViewOnlyGuardError(product, "Product")
+    if (guardError) return NextResponse.json({ data: [] }, { status: 200 })
+
     const commentList = await getProductCommentsBySlug(slug)
     return NextResponse.json({ data: commentList }, { status: 200 })
   } catch {
@@ -46,13 +51,12 @@ export const POST = async (
       )
     }
 
-    const product = await getProductBySlug(slug)
-    if (!product) {
-      return NextResponse.json({ error: "Product not found" }, { status: 404 })
-    }
+    const product = await getProductLaunchTargetBySlug(slug)
+    const guardError = getViewOnlyGuardError(product, "Product")
+    if (guardError) return guardError
 
     const comment = await createProductComment(
-      product.id,
+      product!.id,
       session.user.id,
       parsed.data.body
     )
