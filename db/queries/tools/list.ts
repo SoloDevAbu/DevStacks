@@ -137,8 +137,14 @@ export const getTools = async ({
   return rows as unknown as DbTool[]
 }
 
-export const getToolSlugsForStatic = async (limit: number = 1000) => {
+export const getToolSlugsForStatic = async (
+  limit: number = 1000,
+  { includeScheduled = false }: { includeScheduled?: boolean } = {}
+) => {
   const safeLimit = Math.min(5000, Math.max(1, limit))
+  const conditions = [eq(tools.status, "approved"), eq(tools.isDeleted, false)]
+  if (!includeScheduled) conditions.push(launchedByNow(tools)!)
+
   return db
     .select({
       slug: tools.slug,
@@ -147,13 +153,7 @@ export const getToolSlugsForStatic = async (limit: number = 1000) => {
       updatedAt: tools.updatedAt,
     })
     .from(tools)
-    .where(
-      and(
-        eq(tools.status, "approved"),
-        launchedByNow(tools),
-        eq(tools.isDeleted, false)
-      )
-    )
+    .where(and(...conditions))
     .orderBy(desc(tools.upvotesCount))
     .limit(safeLimit)
 }

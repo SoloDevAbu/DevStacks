@@ -70,6 +70,7 @@ ${formatPreviousWeeksSection(launchWeeks, launchWeek, AI_SURFACE_ARCHIVE_WEEKS)}
 ## Core pages
 
 - [Homepage](${SITE_CONFIG.url}/): Trending tools, fresh launches, and ecosystem highlights.
+- [Upcoming Launches](${SITE_CONFIG.url}${ROUTES.UPCOMING}): View-only schedule of approved future product and developer tool launches with weekly free-slot availability (markdown twin at ${ROUTES.UPCOMING}.md).
 - [Tools](${SITE_CONFIG.url}/tools): Complete developer tools and APIs directory, filterable by category and pricing model.
 - [Tool Categories Directory](${SITE_CONFIG.url}${ROUTES.TOOL_CATEGORIES}): Complete directory of developer tool categories, APIs, and infrastructure layers.
 - [Products](${SITE_CONFIG.url}/products): Live developer software directory with declared tech stacks.
@@ -144,6 +145,7 @@ ${GLOSSARY_TERMS.map(
 ## Markdown-addressable routes
 
 - [/](${SITE_CONFIG.url}/): Homepage — this week's launches ranked by community votes (markdown twin at /index.md)
+- [/upcoming](${SITE_CONFIG.url}${ROUTES.UPCOMING}): View-only upcoming launch queue and weekly slot availability (markdown twin at ${ROUTES.UPCOMING}.md)
 - [/blog](${SITE_CONFIG.url}/blog): Launch stories directory and editorial radar
 - [/blog/{slug}](${SITE_CONFIG.url}/blog/<param>): Detailed editorial launch story and architecture breakdown (markdown twin at /blog/{slug}.md)
 - [/tools](${SITE_CONFIG.url}/tools): Developer tools directory
@@ -206,7 +208,8 @@ ${productCats.map((c) => `- [${c.name}](${SITE_CONFIG.url}${ROUTES.PRODUCT_CATEG
 - [Public REST](${SITE_CONFIG.url}/v1): GET /v1 — unauthenticated JSON catalog API (tools, products, search, leaderboard).
 - [AI discovery snapshot](${SITE_CONFIG.url}/api/ai): GET /api/ai — cached, bounded snapshot (prefer this over scraping HTML).
 - [Search API](${SITE_CONFIG.url}/v1/search): GET /v1/search?q={query} — unified search across tools and products.
-- [MCP transport](${SITE_CONFIG.url}/api/mcp): POST JSON-RPC 2.0 — search_tools, search_products, get_tool, get_product, get_leaderboard.
+- [MCP transport](${SITE_CONFIG.url}/api/mcp): POST JSON-RPC 2.0 — search_tools, search_products, get_tool, get_product, get_leaderboard, get_upcoming_launches, get_upcoming_item.
+- [Upcoming API](${SITE_CONFIG.url}/v1/upcoming): GET /v1/upcoming — view-only approved upcoming launches and weekly slot availability.
 - [Tools API](${SITE_CONFIG.url}/v1/tools): GET /v1/tools — filterable live tools directory.
 - [Products API](${SITE_CONFIG.url}/v1/products): GET /v1/products — filterable developer products directory.
 

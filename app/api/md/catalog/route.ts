@@ -40,6 +40,7 @@ Every markdown twin returns:
 ## Core Routes
 
 - \`/\` — Homepage (trending and newly launched tools)
+- \`/upcoming\` — View-only upcoming launch schedule and weekly free-slot availability (twin at /upcoming.md)
 - \`/tools\` — Developer infrastructure tools directory
 - \`/tools/{slug}\` — Tool detail (about, verified builds, pricing, upvotes)
 - \`/products\` — Developer products & software directory

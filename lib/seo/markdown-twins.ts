@@ -9,7 +9,8 @@ import {
 import type { LaunchWeekSummary } from "@/lib/launches/launch-archive"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 import { toIsoDate } from "@/utils/date"
-import { formatWeekTitle } from "@/utils/iso-weeks"
+import { hasLaunched } from "@/lib/catalog/visibility"
+import { formatLaunchStart, formatWeekTitle, getISOWeekRange } from "@/utils/iso-weeks"
 import type { PlatformComparison } from "@/types/comparison"
 import {
   countryCodeToFlag,
@@ -39,6 +40,8 @@ interface ToolTwinInput {
   viewsCount?: number | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
+  launchYear?: number | null
+  launchWeek?: number | null
   faqs?: Array<{ question: string; answer: string }> | null
   builtWithProducts?: Array<{
     name: string
@@ -79,6 +82,8 @@ interface ProductTwinInput {
   viewsCount?: number | null
   createdAt?: Date | string | null
   updatedAt?: Date | string | null
+  launchYear?: number | null
+  launchWeek?: number | null
   faqs?: Array<{ question: string; answer: string }> | null
   submitter?: {
     name?: string | null
@@ -126,16 +131,29 @@ export const generateToolMarkdown = (
           .join("\n")}\n`
       : ""
 
+  const isScheduledFuture = !hasLaunched({
+    launchYear: tool.launchYear,
+    launchWeek: tool.launchWeek,
+  })
+  const releaseDate =
+    isScheduledFuture && tool.launchYear && tool.launchWeek
+      ? getISOWeekRange(tool.launchYear, tool.launchWeek).startDate.toISOString()
+      : undefined
+  const scheduleBanner =
+    isScheduledFuture && tool.launchYear && tool.launchWeek
+      ? `\n> **Scheduled Launch (View-Only)**: Launches in Week ${tool.launchWeek}, ${tool.launchYear} (${formatLaunchStart(tool.launchYear, tool.launchWeek)}). Voting and comments open on launch day.\n`
+      : ""
+
   return `# ${tool.name} — ${tool.tagline ?? "Developer Infrastructure & API"}
 
 > ${tool.tagline ?? tool.description ?? `Developer tool cataloged on ${SITE_CONFIG.name}`}
-
+${scheduleBanner}
 \`\`\`yaml
 url: "${canonical}"
 website: "${tool.websiteUrl ?? ""}"
 category: "${tool.category ?? "Developer Tools"}"
 pricing: "${tool.pricing ?? "Free / Paid"}"
-builds_count: ${tool.buildsCount ?? relatedBuildsCount}
+${isScheduledFuture ? `launch_status: "scheduled"\nlaunch_week: "${tool.launchYear}-W${String(tool.launchWeek).padStart(2, "0")}"\nrelease_date: "${releaseDate ?? ""}"\n` : ""}builds_count: ${tool.buildsCount ?? relatedBuildsCount}
 upvotes: ${tool.upvotesCount ?? 0}
 created: "${createdDate}"
 updated: "${updatedDate}"
@@ -194,15 +212,31 @@ export const generateProductMarkdown = (product: ProductTwinInput): string => {
           .join("\n")}\n`
       : ""
 
+  const isScheduledFuture = !hasLaunched({
+    launchYear: product.launchYear,
+    launchWeek: product.launchWeek,
+  })
+  const releaseDate =
+    isScheduledFuture && product.launchYear && product.launchWeek
+      ? getISOWeekRange(
+          product.launchYear,
+          product.launchWeek
+        ).startDate.toISOString()
+      : undefined
+  const scheduleBanner =
+    isScheduledFuture && product.launchYear && product.launchWeek
+      ? `\n> **Scheduled Launch (View-Only)**: Launches in Week ${product.launchWeek}, ${product.launchYear} (${formatLaunchStart(product.launchYear, product.launchWeek)}). Voting and comments open on launch day.\n`
+      : ""
+
   return `# ${product.name} — ${product.tagline ?? "Developer Product"}
 
 > ${product.tagline ?? product.description ?? `Developer product on ${SITE_CONFIG.name}`}
-
+${scheduleBanner}
 \`\`\`yaml
 url: "${canonical}"
 website: "${product.websiteUrl ?? ""}"
 tier: "${product.tier ?? "free"}"
-likes: ${product.likesCount ?? 0}
+${isScheduledFuture ? `launch_status: "scheduled"\nlaunch_week: "${product.launchYear}-W${String(product.launchWeek).padStart(2, "0")}"\nrelease_date: "${releaseDate ?? ""}"\n` : ""}likes: ${product.likesCount ?? 0}
 views: ${product.viewsCount ?? 0}
 category: "${product.category ?? "Developer Tools"}"
 tags: "${tagsList}"
@@ -595,7 +629,8 @@ ${formatLaunchWeekSection(snapshot, "Launches")}
 
 export const createMarkdownResponse = (
   content: string,
-  canonicalUrl: string
+  canonicalUrl: string,
+  cacheControl = "public, max-age=3600, s-maxage=86400"
 ): NextResponse => {
   const tokens = Math.ceil(content.length / 4)
 
@@ -608,7 +643,7 @@ export const createMarkdownResponse = (
       "X-AEO-Version": "1.0.0",
       "X-Robots-Tag": "noindex, follow",
       Vary: "Accept, Origin",
-      "Cache-Control": "public, max-age=3600, s-maxage=86400",
+      "Cache-Control": cacheControl,
     },
   })
 }

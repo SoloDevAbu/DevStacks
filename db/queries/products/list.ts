@@ -167,8 +167,14 @@ export const getProducts = async ({
   })) as unknown as DbProduct[]
 }
 
-export const getProductSlugsForStatic = async (limit: number = 1000) => {
+export const getProductSlugsForStatic = async (
+  limit: number = 1000,
+  { includeScheduled = false }: { includeScheduled?: boolean } = {}
+) => {
   const safeLimit = Math.min(5000, Math.max(1, limit))
+  const conditions = [eq(products.status, "approved"), eq(products.isDeleted, false)]
+  if (!includeScheduled) conditions.push(launchedByNow(products)!)
+
   return db
     .select({
       slug: products.slug,
@@ -177,13 +183,7 @@ export const getProductSlugsForStatic = async (limit: number = 1000) => {
       updatedAt: products.updatedAt,
     })
     .from(products)
-    .where(
-      and(
-        eq(products.status, "approved"),
-        launchedByNow(products),
-        eq(products.isDeleted, false)
-      )
-    )
+    .where(and(...conditions))
     .orderBy(desc(products.likesCount))
     .limit(safeLimit)
 }

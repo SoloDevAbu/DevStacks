@@ -1,5 +1,6 @@
 import { revalidatePath, revalidateTag } from "next/cache"
 import { CATALOG_CACHE_TAGS } from "@/constants/cache"
+import { CACHE_TAGS } from "@/constants/cache"
 import { ROUTES } from "@/constants/routes"
 
 interface CatalogChange {
@@ -12,6 +13,9 @@ interface CatalogChange {
 // Hub pages that read the database directly instead of through a tagged cache. They are few and
 // fixed, so a catalog change or the weekly rollover expires them by path.
 const HUB_PATHS = [
+  ROUTES.UPCOMING,
+  ROUTES.UPCOMING_MARKDOWN,
+  "/v1/upcoming",
   ROUTES.BLOG,
   ROUTES.MAKERS,
   ROUTES.TRENDING,
@@ -28,6 +32,13 @@ export const revalidateHubs = () =>
 // Only the listing caches, the hub pages and the changed entity's own pages are marked stale.
 // Expiring the whole route tree on every mutation would force a re-render (one database hit and
 // one R2 write) of every page on its next visit.
+export const revalidateUpcoming = () => {
+  revalidateTag(CACHE_TAGS.WEEKLY_LAUNCHES, "max")
+  revalidatePath(ROUTES.UPCOMING)
+  revalidatePath(ROUTES.UPCOMING_MARKDOWN)
+  revalidatePath("/v1/upcoming")
+}
+
 export const revalidateCatalog = ({
   productSlug,
   toolSlug,
