@@ -1208,3 +1208,42 @@ export const reviewNotePointList = "flex list-none flex-col gap-1 pl-0"
 
 export const reviewNotePointItem =
   "relative pl-4 leading-relaxed whitespace-pre-wrap before:absolute before:left-0 before:content-['—']"
+
+export const upcomingHeroSection =
+  "border-b border-dashed border-border bg-white px-6 py-6 md:px-8 md:py-8"
+
+export const upcomingHeroHeaderRow =
+  "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
+
+export const upcomingHeroTitle =
+  "mt-1.5 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl"
+
+export const upcomingHeroDescription =
+  "mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm"
+
+export const upcomingSlotHeadline =
+  "text-2xl font-black tracking-tight text-slate-900 sm:text-3xl"
+
+export const upcomingSlotRemainingText =
+  "font-mono text-xs font-bold tracking-wide text-slate-700"
+
+export const upcomingSlotRow =
+  "flex items-center justify-between gap-3 border-b border-dashed border-border py-2 last:border-b-0 last:pb-0 first:pt-0 text-xs"
+
+export const upcomingWeekNavStrip =
+  "flex flex-wrap items-center gap-2 border-b border-dashed border-border bg-slate-50/40 px-6 py-3 md:px-8"
+
+export const upcomingWeekAnchorChip =
+  "inline-flex items-center gap-1.5 border border-dashed border-border bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-950"
+
+export const upcomingWeekSectionHeader =
+  "scroll-mt-20 flex flex-col gap-1.5 border-b border-dashed border-border bg-slate-50/50 px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8"
+
+export const upcomingWeekSectionTitle =
+  "text-base font-bold tracking-tight text-slate-900"
+
+export const upcomingListingLink =
+  "font-semibold text-slate-900 transition-colors hover:text-indigo-600 hover:underline"
+
+export const upcomingScheduledBanner =
+  "border-b border-dashed border-amber-300 bg-amber-50/60 px-6 py-3 text-xs text-amber-950 md:px-8 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between"
