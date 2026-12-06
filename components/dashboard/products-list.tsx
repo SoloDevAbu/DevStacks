@@ -51,7 +51,7 @@ import {
 import { ListingStatusLine } from "@/components/dashboard/listing-status-line"
 import { ListingStatusFilter } from "@/components/dashboard/listing-status-filter"
 import { useListingDialogParams } from "@/hooks/dashboard/use-listing-dialog-params"
-import { TIER } from "@/constants/plans"
+import { TIER, type Pricing, type Tier } from "@/constants/plans"
 import {
   dashboardRow,
   dashboardFilterBar,
@@ -65,7 +65,6 @@ import {
 import { pricingBadgeColor, submissionStatusBadge } from "@/utils/styles"
 import { cn } from "@/lib/utils"
 import type { UserDashboardProduct } from "@/db/queries/users/get-user-products"
-import type { Pricing } from "@/constants/plans"
 
 interface ProductsListProps {
   products: UserDashboardProduct[]
@@ -205,13 +204,17 @@ export const ProductsList = ({ products }: ProductsListProps) => {
 
                     <div className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        {/* Clicking product opens live product */}
-                        {product.status === DASHBOARD_STATUS_FILTER.APPROVED && !product.goesLiveAt ? (
+                        {/* Clicking product opens live or scheduled view-only page */}
+                        {product.status === DASHBOARD_STATUS_FILTER.APPROVED ? (
                           <Link
                             href={ROUTES.PRODUCT(product.slug)}
                             target="_blank"
                             className="flex items-center gap-1.5 text-base font-bold text-slate-900 transition-colors hover:text-indigo-600"
-                            title="Open live product page"
+                            title={
+                              product.goesLiveAt
+                                ? "Open scheduled preview page"
+                                : "Open live product page"
+                            }
                           >
                             <span>{product.name}</span>
                             <ExternalLink className="size-3.5 text-slate-400" />
@@ -235,7 +238,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                         <Badge
                           variant="outline"
                           className={upgradeBadge(
-                            (product.tier as any) || TIER.FREE
+                            (product.tier as Tier) || TIER.FREE
                           )}
                         >
                           {product.tier || "free"}

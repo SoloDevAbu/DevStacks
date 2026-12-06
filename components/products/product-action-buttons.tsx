@@ -20,6 +20,7 @@ interface ProductActionButtonsProps {
   badgeVerified?: boolean
   initialLikes: number
   websiteUrl: string
+  isViewOnly?: boolean
 }
 
 export const ProductActionButtons = ({
@@ -29,6 +30,7 @@ export const ProductActionButtons = ({
   badgeVerified,
   initialLikes,
   websiteUrl,
+  isViewOnly = false,
 }: ProductActionButtonsProps) => {
   const { data: session } = useSession()
   const { requireAuth } = useAuthModal()
@@ -73,6 +75,7 @@ export const ProductActionButtons = ({
   }
 
   const handleVisit = () => {
+    if (isViewOnly) return
     trackOutboundClick({
       linkUrl: websiteUrl,
       itemId: productId,
@@ -93,24 +96,26 @@ export const ProductActionButtons = ({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button
-        onClick={handleLike}
-        className={cn(
-          "gap-2 rounded-lg px-3 transition-colors",
-          isLiked
-            ? "bg-pink-600 text-white shadow-xs hover:bg-pink-700"
-            : "bg-slate-900 text-white hover:bg-slate-800"
-        )}
-      >
-        <Heart
+      {!isViewOnly && (
+        <Button
+          onClick={handleLike}
           className={cn(
-            "size-4",
-            isLiked ? "fill-white text-white" : "text-slate-300"
+            "gap-2 rounded-lg px-3 transition-colors",
+            isLiked
+              ? "bg-pink-600 text-white shadow-xs hover:bg-pink-700"
+              : "bg-slate-900 text-white hover:bg-slate-800"
           )}
-          fill={isLiked ? "currentColor" : "none"}
-        />
-        {isLiked ? "Liked" : "Like"} ({likes.toLocaleString()})
-      </Button>
+        >
+          <Heart
+            className={cn(
+              "size-4",
+              isLiked ? "fill-white text-white" : "text-slate-300"
+            )}
+            fill={isLiked ? "currentColor" : "none"}
+          />
+          {isLiked ? "Liked" : "Like"} ({likes.toLocaleString()})
+        </Button>
+      )}
 
       {websiteUrl && (
         <a
@@ -128,18 +133,20 @@ export const ProductActionButtons = ({
         </a>
       )}
 
-      <Button
-        variant="outline"
-        onClick={handleBookmark}
-        disabled={isBookmarking}
-        className={isBookmarked ? bookmarkButtonActive : bookmarkButtonInactive}
-      >
-        <Bookmark
-          className="size-4"
-          fill={isBookmarked ? "currentColor" : "none"}
-        />
-        {isBookmarked ? "Bookmarked" : "Bookmark"}
-      </Button>
+      {!isViewOnly && (
+        <Button
+          variant="outline"
+          onClick={handleBookmark}
+          disabled={isBookmarking}
+          className={isBookmarked ? bookmarkButtonActive : bookmarkButtonInactive}
+        >
+          <Bookmark
+            className="size-4"
+            fill={isBookmarked ? "currentColor" : "none"}
+          />
+          {isBookmarked ? "Bookmarked" : "Bookmark"}
+        </Button>
+      )}
     </div>
   )
 }

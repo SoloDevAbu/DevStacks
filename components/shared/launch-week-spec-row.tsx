@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { CalendarDays } from "lucide-react"
 import { ROUTES } from "@/constants/routes"
+import { hasLaunched } from "@/lib/catalog/visibility"
 import { cn } from "@/lib/utils"
 import { formatWeekTitle, getListingLaunchWeek } from "@/utils/iso-weeks"
 import {
@@ -20,6 +21,13 @@ interface LaunchWeekSpecRowProps {
 export const LaunchWeekSpecRow = (props: LaunchWeekSpecRowProps) => {
   const launch = getListingLaunchWeek(props)
   if (!launch) return null
+  const isLive = hasLaunched({
+    launchYear: launch.year,
+    launchWeek: launch.week,
+  })
+  const href = isLive
+    ? ROUTES.LAUNCH_WEEK(launch.year, launch.week)
+    : `${ROUTES.UPCOMING}#week-${launch.year}-W${launch.week}`
 
   return (
     <div className={specRow}>
@@ -30,10 +38,11 @@ export const LaunchWeekSpecRow = (props: LaunchWeekSpecRowProps) => {
         <h3 className={specRowTitle}>Launch Week</h3>
       </div>
       <Link
-        href={ROUTES.LAUNCH_WEEK(launch.year, launch.week)}
+        href={href}
         className={cn(specRowValue, "hover:text-blue-600 hover:underline")}
       >
-        Launched in {formatWeekTitle(launch.year, launch.week)}
+        {isLive ? "Launched in" : "Scheduled for"}{" "}
+        {formatWeekTitle(launch.year, launch.week)}
       </Link>
     </div>
   )

@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { revalidateVote } from "@/lib/cache/revalidate"
 import { setProductLike } from "@/db/queries/products/set-like"
-import { getProductIdBySlug } from "@/db/queries/products/get"
+import { getProductLaunchTargetBySlug } from "@/db/queries/products/get"
+import { getViewOnlyGuardError } from "@/lib/catalog/launch-guard"
 
 export const POST = async (
   req: NextRequest,
@@ -26,12 +27,11 @@ export const POST = async (
     }
 
     const { slug } = await params
-    const productId = await getProductIdBySlug(slug)
-    if (!productId) {
-      return NextResponse.json({ error: "Product not found" }, { status: 404 })
-    }
+    const product = await getProductLaunchTargetBySlug(slug)
+    const guardError = getViewOnlyGuardError(product, "Product")
+    if (guardError) return guardError
 
-    const result = await setProductLike(productId, session.user.id, body.liked)
+    const result = await setProductLike(product!.id, session.user.id, body.liked)
     revalidateVote({ productSlug: slug })
     return NextResponse.json({ data: result }, { status: 200 })
   } catch {

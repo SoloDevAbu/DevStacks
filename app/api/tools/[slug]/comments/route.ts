@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { getToolCommentsBySlug } from "@/db/queries/comments/list"
 import { createToolComment } from "@/db/queries/comments/create"
-import { getToolBySlug } from "@/db/queries/tools/get"
+import { getToolLaunchTargetBySlug } from "@/db/queries/tools/get"
+import { getViewOnlyGuardError } from "@/lib/catalog/launch-guard"
 import { createCommentSchema } from "@/lib/validation/comment"
 
 export const GET = async (
@@ -11,6 +12,10 @@ export const GET = async (
 ) => {
   try {
     const { slug } = await params
+    const tool = await getToolLaunchTargetBySlug(slug)
+    const guardError = getViewOnlyGuardError(tool, "Tool")
+    if (guardError) return NextResponse.json({ data: [] }, { status: 200 })
+
     const commentList = await getToolCommentsBySlug(slug)
     return NextResponse.json({ data: commentList }, { status: 200 })
   } catch {
@@ -46,13 +51,12 @@ export const POST = async (
       )
     }
 
-    const tool = await getToolBySlug(slug)
-    if (!tool) {
-      return NextResponse.json({ error: "Tool not found" }, { status: 404 })
-    }
+    const tool = await getToolLaunchTargetBySlug(slug)
+    const guardError = getViewOnlyGuardError(tool, "Tool")
+    if (guardError) return guardError
 
     const comment = await createToolComment(
-      tool.id,
+      tool!.id,
       session.user.id,
       parsed.data.body
     )

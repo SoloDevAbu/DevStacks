@@ -20,6 +20,7 @@ export type ProductSchemaInput = {
   likesCount?: number
   createdAt?: Date | null
   updatedAt?: Date | null
+  releaseDate?: string | null
   targetAudience?: string | null
   problemStatement?: string | null
   solution?: string | null
@@ -262,6 +263,7 @@ export const productSchema = (product: ProductSchemaInput) => {
     dateModified: product.updatedAt
       ? new Date(product.updatedAt).toISOString()
       : undefined,
+    releaseDate: product.releaseDate || undefined,
     isPartOf: {
       "@type": "WebSite",
       "@id": `${SITE_CONFIG.url}/#website`,
@@ -537,6 +539,7 @@ export const toolSchema = (tool: ToolSchemaInput) => {
     dateModified: tool.updatedAt
       ? new Date(tool.updatedAt).toISOString()
       : undefined,
+    releaseDate: tool.releaseDate || undefined,
     isPartOf: {
       "@type": "WebSite",
       "@id": `${SITE_CONFIG.url}/#website`,

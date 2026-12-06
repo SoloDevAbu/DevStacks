@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { revalidateVote } from "@/lib/cache/revalidate"
 import { setToolUpvote } from "@/db/queries/tools/set-upvote"
-import { getToolIdBySlug } from "@/db/queries/tools/get"
+import { getToolLaunchTargetBySlug } from "@/db/queries/tools/get"
+import { getViewOnlyGuardError } from "@/lib/catalog/launch-guard"
 
 export const POST = async (
   req: NextRequest,
@@ -26,12 +27,11 @@ export const POST = async (
     }
 
     const { slug } = await params
-    const toolId = await getToolIdBySlug(slug)
-    if (!toolId) {
-      return NextResponse.json({ error: "Tool not found" }, { status: 404 })
-    }
+    const tool = await getToolLaunchTargetBySlug(slug)
+    const guardError = getViewOnlyGuardError(tool, "Tool")
+    if (guardError) return guardError
 
-    const result = await setToolUpvote(toolId, session.user.id, body.upvoted)
+    const result = await setToolUpvote(tool!.id, session.user.id, body.upvoted)
     revalidateVote({ toolSlug: slug })
     return NextResponse.json({ data: result }, { status: 200 })
   } catch {

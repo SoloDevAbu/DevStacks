@@ -2,8 +2,9 @@ import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { db } from "@/db"
 import { externalLinkVisits, products, tools } from "@/db/schema"
-import { eq, sql } from "drizzle-orm"
+import { eq } from "drizzle-orm"
 import { z } from "zod"
+import { hasLaunched, isApprovedListing } from "@/lib/catalog/visibility"
 
 const trackVisitSchema = z.object({
   itemType: z.enum(["product", "tool"]),
@@ -28,6 +29,30 @@ export const POST = async (req: NextRequest) => {
     }
 
     const { itemType, id, targetUrl } = parsed.data
+    const table = itemType === "product" ? products : tools
+    const [listing] = await db
+      .select({
+        id: table.id,
+        status: table.status,
+        isDeleted: table.isDeleted,
+        launchYear: table.launchYear,
+        launchWeek: table.launchWeek,
+      })
+      .from(table)
+      .where(eq(table.id, id))
+      .limit(1)
+
+    if (!listing || !isApprovedListing(listing)) {
+      return NextResponse.json({ error: "Listing not found" }, { status: 404 })
+    }
+
+    if (!hasLaunched(listing)) {
+      return NextResponse.json(
+        { error: "External visit tracking is disabled for upcoming launches." },
+        { status: 403 }
+      )
+    }
+
     const userId = session?.user?.id || null
     const userAgent = req.headers.get("user-agent") || undefined
 

@@ -23,6 +23,9 @@ import {
   Scale,
 } from "lucide-react"
 import { resolveTool, getProductsBuiltWithTool } from "@/lib/tools/resolve-tool"
+import { hasLaunched } from "@/lib/catalog/visibility"
+import { getISOWeekRange } from "@/utils/iso-weeks"
+import { ScheduledLaunchBanner } from "@/components/shared/scheduled-launch-banner"
 import { getRelatedTools } from "@/db/queries/tools/get"
 import { getToolFaqs } from "@/db/queries/faqs/get-faqs"
 import { MakerDetailSection } from "@/components/shared/maker-detail-section"
@@ -220,6 +223,14 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
   const hasBuiltWithPage = isBuiltWithIndexable(builtWithProducts.length)
   const categoryPath = getCategoryPath("tool", tool.categorySlug)
   const outboundRel = getLinkRel(tool.tier, tool.badgeVerified)
+  const isFutureLaunch = !hasLaunched({
+    launchYear: tool.launchYear,
+    launchWeek: tool.launchWeek,
+  })
+  const releaseDate =
+    isFutureLaunch && tool.launchYear && tool.launchWeek
+      ? getISOWeekRange(tool.launchYear, tool.launchWeek).startDate.toISOString()
+      : undefined
 
   const siteUrl = SITE_CONFIG.url
   const toolUrl = `${siteUrl}/tools/${tool.slug}`
@@ -239,6 +250,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
     upvotesCount: tool.upvotesCount,
     createdAt: tool.createdAt,
     updatedAt: tool.updatedAt,
+    releaseDate,
     targetAudience: tool.targetAudience,
     problemStatement: tool.problemStatement,
     solution: tool.solution,
@@ -351,14 +363,16 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedJsonLd) }}
       />
 
-      <GaItemViewTracker
-        itemId={tool.id}
-        itemName={tool.name}
-        itemCategory={tool.category}
-        itemType="tool"
-        slug={tool.slug}
-        tier={tool.tier}
-      />
+      {!isFutureLaunch && (
+        <GaItemViewTracker
+          itemId={tool.id}
+          itemName={tool.name}
+          itemCategory={tool.category}
+          itemType="tool"
+          slug={tool.slug}
+          tier={tool.tier}
+        />
+      )}
 
       <article className="relative flex min-h-full flex-col bg-white">
         {/* Top Breadcrumbs */}
@@ -412,6 +426,13 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
             </li>
           </ol>
         </nav>
+
+        {isFutureLaunch && tool.launchYear && tool.launchWeek && (
+          <ScheduledLaunchBanner
+            launchYear={tool.launchYear}
+            launchWeek={tool.launchWeek}
+          />
+        )}
 
         {/* Hero Header */}
         <header className="flex flex-col gap-6 border-b border-dashed border-border bg-white px-6 py-8 md:px-8">
@@ -525,6 +546,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
               badgeVerified={tool.badgeVerified}
               initialUpvotes={tool.upvotesCount}
               websiteUrl={tool.websiteUrl}
+              isViewOnly={isFutureLaunch}
             />
           </div>
 
@@ -920,11 +942,19 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
         />
 
         {/* Section: Comments & Community Discussion */}
-        <CommentsSection
-          entityType="tool"
-          slug={tool.slug}
-          entityName={tool.name}
-        />
+        {isFutureLaunch ? (
+          <section className="border-b border-dashed border-border bg-slate-50/40 px-6 py-6 text-xs text-slate-600 md:px-8">
+            Community upvoting, bookmarking, and comments open when{" "}
+            <span className="font-semibold text-slate-900">{tool.name}</span>{" "}
+            launches in Week {tool.launchWeek}, {tool.launchYear}.
+          </section>
+        ) : (
+          <CommentsSection
+            entityType="tool"
+            slug={tool.slug}
+            entityName={tool.name}
+          />
+        )}
 
         {/* Section 6: Products Built with this Tool */}
         <section className="border-b border-dashed border-border bg-white">

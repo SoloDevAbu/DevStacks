@@ -51,7 +51,7 @@ import {
 import { ListingStatusLine } from "@/components/dashboard/listing-status-line"
 import { ListingStatusFilter } from "@/components/dashboard/listing-status-filter"
 import { useListingDialogParams } from "@/hooks/dashboard/use-listing-dialog-params"
-import { TIER } from "@/constants/plans"
+import { TIER, type Pricing, type Tier } from "@/constants/plans"
 import {
   dashboardRow,
   dashboardFilterBar,
@@ -65,7 +65,6 @@ import {
 import { pricingBadgeColor, submissionStatusBadge } from "@/utils/styles"
 import { cn } from "@/lib/utils"
 import type { UserDashboardTool } from "@/db/queries/users/get-user-tools"
-import type { Pricing } from "@/constants/plans"
 
 interface ToolsListProps {
   tools: UserDashboardTool[]
@@ -205,13 +204,17 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
 
                     <div className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        {/* Clicking tool opens live tool */}
-                        {tool.status === DASHBOARD_STATUS_FILTER.APPROVED && !tool.goesLiveAt ? (
+                        {/* Clicking tool opens live or scheduled view-only page */}
+                        {tool.status === DASHBOARD_STATUS_FILTER.APPROVED ? (
                           <Link
                             href={ROUTES.TOOL(tool.slug)}
                             target="_blank"
                             className="flex items-center gap-1.5 text-base font-bold text-slate-900 transition-colors hover:text-indigo-600"
-                            title="Open live tool page"
+                            title={
+                              tool.goesLiveAt
+                                ? "Open scheduled preview page"
+                                : "Open live tool page"
+                            }
                           >
                             <span>{tool.name}</span>
                             <ExternalLink className="size-3.5 text-slate-400" />
@@ -235,7 +238,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                         <Badge
                           variant="outline"
                           className={upgradeBadge(
-                            (tool.tier as any) || TIER.FREE
+                            (tool.tier as Tier) || TIER.FREE
                           )}
                         >
                           {tool.tier || "free"}

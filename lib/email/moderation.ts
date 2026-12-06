@@ -29,15 +29,16 @@ interface ModerationEmail {
 const reviewNoteVariables = (reviewNote?: string | null) =>
   withHtmlVariant("REVIEW_NOTE", reviewNote?.trim() || EMAIL_FALLBACK.REVIEW_NOTE)
 
-// A listing booked into a future week is private until that week starts, so its public URL would
-// 404; those emails send the maker to the dashboard and show when the page opens instead.
+// Scheduled approved listings have a view-only public preview page, while live launches also
+// have voting enabled. Approval emails point scheduled makers to their dashboard to manage badges.
 const buildEmail = ({ kind, listing, reviewNote }: ModerationEmail): {
   template: EmailTemplate
   variables: TemplateVariables
 } => {
   const base = withHtmlVariant("LISTING_NAME", listing.name)
   const isLive = hasLaunched(listing)
-  const viewUrl = isLive ? getPublicListingUrl(listing) : getDashboardListingsUrl(listing)
+  const publicUrl = getPublicListingUrl(listing)
+  const viewUrl = isLive ? publicUrl : getDashboardListingsUrl(listing)
 
   switch (kind) {
     case MODERATION_EMAIL_KIND.SUBMISSION_APPROVED: {
@@ -69,7 +70,7 @@ const buildEmail = ({ kind, listing, reviewNote }: ModerationEmail): {
         variables: { ...base, ...reviewNoteVariables(reviewNote), ACTION_URL: getListingEditUrl(listing) },
       }
     case MODERATION_EMAIL_KIND.EDIT_APPROVED:
-      return { template: EMAIL_TEMPLATE.EDIT_APPROVED, variables: { ...base, ACTION_URL: viewUrl } }
+      return { template: EMAIL_TEMPLATE.EDIT_APPROVED, variables: { ...base, ACTION_URL: publicUrl } }
     case MODERATION_EMAIL_KIND.EDIT_REJECTED:
       return {
         template: EMAIL_TEMPLATE.EDIT_REJECTED,
