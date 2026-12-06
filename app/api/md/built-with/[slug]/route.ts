@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { resolveTool, getProductsBuiltWithTool } from "@/lib/tools/resolve-tool"
+import { resolveLaunchedTool, getProductsBuiltWithTool } from "@/lib/tools/resolve-tool"
 import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
 import { SITE_CONFIG } from "@/constants/site"
 
@@ -10,7 +10,7 @@ export const GET = async (
   props: { params: Promise<{ slug: string }> }
 ) => {
   const { slug } = await props.params
-  const tool = await resolveTool(slug)
+  const tool = await resolveLaunchedTool(slug)
 
   if (!tool) {
     return new NextResponse(

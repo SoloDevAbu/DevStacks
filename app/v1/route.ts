@@ -58,6 +58,17 @@ export const GET = () => {
         path: "/v1/leaderboard",
         summary: "Community rankings for tools and products",
       },
+      {
+        method: "GET",
+        path: "/v1/upcoming",
+        summary:
+          "View-only schedule of approved future launches and weekly slot availability",
+      },
+      {
+        method: "GET",
+        path: "/v1/upcoming/{slug}",
+        summary: "View-only details for an approved upcoming launch by slug",
+      },
     ],
   }
 

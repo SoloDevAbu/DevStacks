@@ -1,5 +1,5 @@
 import { type NextRequest, NextResponse, after } from "next/server"
-import { resolveProduct } from "@/lib/products/resolve-product"
+import { resolveLaunchedProduct } from "@/lib/products/resolve-product"
 import { auth } from "@/lib/auth"
 import { submitProductEdit } from "@/lib/listings/submit-edit"
 import { softDeleteProduct } from "@/db/queries/products/delete"
@@ -18,7 +18,7 @@ export const GET = async (
       return NextResponse.json({ error: "Invalid slug" }, { status: 400 })
     }
 
-    const product = await resolveProduct(slug)
+    const product = await resolveLaunchedProduct(slug)
 
     if (!product) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 })

@@ -128,6 +128,35 @@ paths:
           description: Maker profile and submitted tools and products
         '404':
           description: Maker not found
+  /v1/upcoming:
+    get:
+      summary: List approved upcoming launches and weekly slot availability
+      parameters:
+        - name: year
+          in: query
+          schema:
+            type: integer
+        - name: week
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Upcoming launch schedule and slot availability
+  /v1/upcoming/{slug}:
+    get:
+      summary: Get view-only upcoming launch by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Upcoming launch detail
+        '404':
+          description: Upcoming launch not found
 `
 
   return new NextResponse(yaml, {

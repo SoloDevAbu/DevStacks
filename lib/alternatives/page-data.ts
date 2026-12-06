@@ -1,5 +1,5 @@
 import { cache } from "react"
-import { getProductsBuiltWithTool, resolveTool } from "@/lib/tools/resolve-tool"
+import { getProductsBuiltWithTool, resolveLaunchedTool } from "@/lib/tools/resolve-tool"
 import { INDEX_THRESHOLDS } from "@/constants/indexing"
 import { isBuiltWithIndexable } from "@/utils/indexing"
 import { getRelatedTools } from "@/db/queries/tools/get"
@@ -13,7 +13,7 @@ import {
 
 // Metadata and the page both need this, so it is loaded once per request.
 export const getAlternativesPageData = cache(async (slug: string) => {
-  const tool = await resolveTool(slug)
+  const tool = await resolveLaunchedTool(slug)
   if (!tool) return null
 
   const curated = getCuratedAlternatives(tool.slug)

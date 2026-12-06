@@ -326,6 +326,62 @@ export const GET = () => {
           },
         },
       },
+      "/v1/upcoming": {
+        get: {
+          tags: ["Catalog"],
+          operationId: "getUpcomingLaunches",
+          summary: "List approved upcoming launches and weekly slot availability",
+          description:
+            "View-only schedule of approved products and developer tools queued for upcoming ISO launch weeks.",
+          parameters: [
+            {
+              name: "year",
+              in: "query",
+              schema: { type: "integer" },
+            },
+            {
+              name: "week",
+              in: "query",
+              schema: { type: "integer", minimum: 1, maximum: 53 },
+            },
+          ],
+          responses: {
+            "200": {
+              description: "Upcoming launch schedule and slot availability",
+            },
+          },
+        },
+      },
+      "/v1/upcoming/{slug}": {
+        get: {
+          tags: ["Catalog"],
+          operationId: "getUpcomingLaunchBySlug",
+          summary: "Get view-only upcoming launch details by slug",
+          description:
+            "Returns approved future-scheduled product or tool details (view-only, separated from launched items).",
+          parameters: [
+            {
+              name: "slug",
+              in: "path",
+              required: true,
+              schema: { type: "string" },
+            },
+          ],
+          responses: {
+            "200": {
+              description: "Upcoming launch detail",
+            },
+            "404": {
+              description: "Upcoming launch not found",
+              content: {
+                "application/problem+json": {
+                  schema: { $ref: "#/components/schemas/ProblemDetails" },
+                },
+              },
+            },
+          },
+        },
+      },
     },
     components: {
       schemas: {
