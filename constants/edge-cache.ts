@@ -6,7 +6,7 @@
 // low-traffic colo keeps answering from cache instead of running the full OpenNext path on the
 // Free plan's 10 ms CPU budget.
 export const EDGE_HTML_CACHE = {
-  FRESH_SECONDS: 600,
+  FRESH_SECONDS: 900,
   STALE_SECONDS: 7 * 24 * 60 * 60,
   STATUS_HEADER: "x-edge-cache",
   STORED_AT_HEADER: "x-edge-stored-at",
@@ -39,7 +39,7 @@ export const EDGE_HTML_CACHE_IGNORED_PARAM_PREFIXES = ["utm_", "mc_"] as const
 // (matching their own s-maxage) and served stale while it refreshes.
 export const EDGE_API_CACHE = {
   PATHS: ["/api/ads", "/api/launches/premium"],
-  FRESH_SECONDS: 60,
+  FRESH_SECONDS: 300,
 } as const
 
 // Pages that read cookies, sessions or request headers on the server, plus everything that is not
@@ -63,7 +63,8 @@ export const EDGE_HTML_CACHE_EXCLUDED_PREFIXES = [
   "/.well-known",
 ] as const
 
-// Client navigations, server actions and previews must reach Next.js.
+// Client navigations, server actions and authenticated requests must reach Next.js.
+// Internal ISR HEAD revalidations are checked separately (method + x-isr + x-prerender-revalidate).
 export const EDGE_HTML_CACHE_BYPASS_HEADERS = [
   "rsc",
   "next-router-prefetch",

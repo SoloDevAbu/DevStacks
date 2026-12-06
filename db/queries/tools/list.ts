@@ -4,7 +4,7 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm"
 import { unstable_cache } from "next/cache"
 import { CACHE_TAGS, CACHE_REVALIDATE_SECONDS } from "@/constants/cache"
 import type { DbTool } from "@/types/entities"
-import type { Pricing, Tier } from "@/constants/plans"
+import type { Tier } from "@/constants/plans"
 import { launchedByNow } from "@/lib/catalog/visibility"
 
 export type ToolListFilters = {
@@ -115,9 +115,6 @@ export const getTools = async ({
       tier: tools.tier,
       logoUrl: tools.logoUrl,
       websiteUrl: tools.websiteUrl,
-      images: tools.images,
-      demoVideoUrl: tools.demoVideoUrl,
-      useCases: tools.useCases,
       categoryId: tools.categoryId,
       category: categories.name,
       categorySlug: categories.slug,
@@ -138,6 +135,27 @@ export const getTools = async ({
     .offset(offset)
 
   return rows as unknown as DbTool[]
+}
+
+export const getToolSlugsForStatic = async (limit: number = 1000) => {
+  const safeLimit = Math.min(5000, Math.max(1, limit))
+  return db
+    .select({
+      slug: tools.slug,
+      name: tools.name,
+      logoUrl: tools.logoUrl,
+      updatedAt: tools.updatedAt,
+    })
+    .from(tools)
+    .where(
+      and(
+        eq(tools.status, "approved"),
+        launchedByNow(tools),
+        eq(tools.isDeleted, false)
+      )
+    )
+    .orderBy(desc(tools.upvotesCount))
+    .limit(safeLimit)
 }
 
 export const getToolsStats = async () => {

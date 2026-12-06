@@ -10,12 +10,17 @@ type Database = ReturnType<typeof createDb>
 // Supabase Connection Pooling requires prepare: false when using transaction pooler (port 6543)
 // and works seamlessly across both direct and pooled connections.
 // A short connect_timeout surfaces an unreachable database long before Next's 60s prerender limit.
-const createDb = (connectionString: string, max: number) =>
+const createDb = (
+  connectionString: string,
+  max: number,
+  isWorkers = false
+) =>
   drizzle({
     client: postgres(connectionString, {
       prepare: false,
       max,
       connect_timeout: 10,
+      ...(isWorkers ? { idle_timeout: 5, max_lifetime: 30 } : {}),
     }),
   })
 
@@ -34,7 +39,8 @@ const getWorkersDb = () => {
 
   const instance = createDb(
     env.HYPERDRIVE?.connectionString ?? process.env.DATABASE_URL!,
-    5
+    2,
+    true
   )
   requestDbs.set(ctx, instance)
   return instance

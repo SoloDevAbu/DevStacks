@@ -4,7 +4,7 @@ import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm"
 import { unstable_cache } from "next/cache"
 import { CACHE_TAGS, CACHE_REVALIDATE_SECONDS } from "@/constants/cache"
 import type { DbProduct, ProductBuiltWith } from "@/types/entities"
-import type { Pricing, Tier } from "@/constants/plans"
+import type { Tier } from "@/constants/plans"
 import { launchedByNow } from "@/lib/catalog/visibility"
 
 export type ProductListFilters = {
@@ -105,26 +105,8 @@ export const getProducts = async ({
       slug: products.slug,
       name: products.name,
       tagline: products.tagline,
-      description: products.description,
-      problemStatement: products.problemStatement,
-      solution: products.solution,
-      uniqueValue: products.uniqueValue,
       websiteUrl: products.websiteUrl,
       logoUrl: products.logoUrl,
-      githubUrl: products.githubUrl,
-      twitterUrl: products.twitterUrl,
-      linkedinUrl: products.linkedinUrl,
-      discordUrl: products.discordUrl,
-      appStoreUrl: products.appStoreUrl,
-      playStoreUrl: products.playStoreUrl,
-      chromeExtensionUrl: products.chromeExtensionUrl,
-      keywords: products.keywords,
-      targetAudience: products.targetAudience,
-      metaTitle: products.metaTitle,
-      metaDescription: products.metaDescription,
-      aiContext: products.aiContext,
-      geoTarget: products.geoTarget,
-      asoCategory: products.asoCategory,
       tags: products.tags,
       platforms: products.platforms,
       pricing: products.pricing,
@@ -134,9 +116,6 @@ export const getProducts = async ({
       likesCount: products.likesCount,
       commentsCount: products.commentsCount,
       viewsCount: products.viewsCount,
-      images: products.images,
-      demoVideoUrl: products.demoVideoUrl,
-      useCases: products.useCases,
       categoryId: products.categoryId,
       category: categories.name,
       categorySlug: categories.slug,
@@ -186,6 +165,27 @@ export const getProducts = async ({
     ...row,
     builtWithTools: toolsMap.get(row.id) ?? [],
   })) as unknown as DbProduct[]
+}
+
+export const getProductSlugsForStatic = async (limit: number = 1000) => {
+  const safeLimit = Math.min(5000, Math.max(1, limit))
+  return db
+    .select({
+      slug: products.slug,
+      name: products.name,
+      logoUrl: products.logoUrl,
+      updatedAt: products.updatedAt,
+    })
+    .from(products)
+    .where(
+      and(
+        eq(products.status, "approved"),
+        launchedByNow(products),
+        eq(products.isDeleted, false)
+      )
+    )
+    .orderBy(desc(products.likesCount))
+    .limit(safeLimit)
 }
 
 export const getProductsStats = async () => {
