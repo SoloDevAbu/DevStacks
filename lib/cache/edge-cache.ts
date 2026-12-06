@@ -45,6 +45,11 @@ const isIgnoredParam = (name: string) =>
 const hasBypassHeader = (request: Request) =>
   EDGE_HTML_CACHE_BYPASS_HEADERS.some((header) => request.headers.has(header))
 
+const isInternalIsrRevalidation = (request: Request) =>
+  request.method === "HEAD" &&
+  request.headers.has("x-isr") &&
+  request.headers.has("x-prerender-revalidate")
+
 const getApiPolicy = (url: URL): CachePolicy => {
   url.searchParams.sort()
   url.hash = ""
@@ -55,6 +60,25 @@ const getApiPolicy = (url: URL): CachePolicy => {
   }
 }
 
+const acceptsHtmlOrAny = (accept: string) => {
+  const lower = accept.toLowerCase().trim()
+  if (!lower) return true
+  if (lower.includes("markdown")) return false
+  if (lower.includes("text/html") || lower.includes("application/xhtml+xml")) {
+    return true
+  }
+  if (
+    lower.includes("application/json") ||
+    lower.includes("application/xml") ||
+    lower.includes("text/xml") ||
+    lower.includes("application/rss+xml") ||
+    lower.includes("text/plain")
+  ) {
+    return false
+  }
+  return lower.includes("*/*")
+}
+
 const getHtmlPolicy = (request: Request, url: URL): CachePolicy | null => {
   if (url.pathname.includes(".")) return null
   const isExcluded = EDGE_HTML_CACHE_EXCLUDED_PREFIXES.some(
@@ -63,7 +87,7 @@ const getHtmlPolicy = (request: Request, url: URL): CachePolicy | null => {
   if (isExcluded) return null
 
   const accept = request.headers.get("accept") ?? ""
-  if (!accept.includes("text/html") || accept.includes("markdown")) return null
+  if (!acceptsHtmlOrAny(accept)) return null
 
   const cookie = request.headers.get("cookie") ?? ""
   if (EDGE_HTML_CACHE_BYPASS_COOKIES.some((name) => cookie.includes(name))) return null
@@ -82,7 +106,13 @@ const getHtmlPolicy = (request: Request, url: URL): CachePolicy | null => {
 
 // Returns how the request is cached, or null when it must reach OpenNext.
 const getCachePolicy = (request: Request): CachePolicy | null => {
-  if (request.method !== "GET" || hasBypassHeader(request)) return null
+  if (
+    (request.method !== "GET" && request.method !== "HEAD") ||
+    hasBypassHeader(request) ||
+    isInternalIsrRevalidation(request)
+  ) {
+    return null
+  }
   const url = new URL(request.url)
   return API_PATHS.has(url.pathname) ? getApiPolicy(url) : getHtmlPolicy(request, url)
 }
@@ -153,8 +183,12 @@ const refresh = async <Env>(
     headers.delete("if-none-match")
     headers.delete("if-modified-since")
     const response = await handler(new Request(key.url, { method: "GET", headers }), env, ctx)
-    if (isCacheableResponse(response, policy)) await store(cache, key, response)
-    else await cache.delete(key)
+    if (isCacheableResponse(response, policy)) {
+      await store(cache, key, response)
+    } else {
+      ctx.waitUntil(response.body?.cancel().catch(() => undefined) ?? Promise.resolve())
+      await cache.delete(key)
+    }
   } catch (error) {
     console.error("[EdgeCache] refresh failed:", error)
   } finally {
@@ -172,10 +206,26 @@ export const withEdgeCache =
     const key = new Request(policy.url, { method: "GET" })
     const cached = await cache.match(key).catch(() => undefined)
     if (cached) {
-      if (isFresh(cached, policy)) return withStatus(cached, "HIT")
-      ctx.waitUntil(refresh(handler, request, env, ctx, cache, key, policy))
-      return withStatus(cached, "STALE")
+      const fresh = isFresh(cached, policy)
+      if (!fresh) {
+        ctx.waitUntil(refresh(handler, request, env, ctx, cache, key, policy))
+      }
+      const status: CacheStatus = fresh ? "HIT" : "STALE"
+      if (request.method === "HEAD") {
+        ctx.waitUntil(cached.body?.cancel().catch(() => undefined) ?? Promise.resolve())
+        return withStatus(
+          new Response(null, {
+            status: cached.status,
+            statusText: cached.statusText,
+            headers: cached.headers,
+          }),
+          status
+        )
+      }
+      return withStatus(cached, status)
     }
+
+    if (request.method === "HEAD") return handler(request, env, ctx)
 
     const response = await handler(request, env, ctx)
     if (!isCacheableResponse(response, policy)) return withStatus(response, "BYPASS")

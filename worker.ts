@@ -2,7 +2,7 @@
 // launch rollover, the badge re-check and the launch directory link check. `.open-next/worker.js` only exists after `opennextjs-cloudflare build`.
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
-import { default as openNextHandler } from "./.open-next/worker.js"
+import { default as openNextHandler, DOQueueHandler as BaseDOQueueHandler, DOShardedTagCache } from "./.open-next/worker.js"
 import { CRON, ROLLOVER_MARKER_PREFIX } from "./constants/cron"
 import { ROUTES } from "./constants/routes"
 import { SITE_CONFIG } from "./constants/site"
@@ -83,6 +83,64 @@ const worker = {
 
 export default worker
 
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-export { DOQueueHandler, DOShardedTagCache } from "./.open-next/worker.js"
+const MAX_ALARM_RETRIES_PER_RUN = 5
+
+interface FailedQueueEntry {
+  msg: { MessageDeduplicationId?: string }
+  retryCount: number
+  nextAlarmMs: number
+}
+
+// Cap retries per alarm invocation to stay well below Workers' 50-subrequest limit and delete
+// settled rows from SQLite `failed_state` so hibernated DOs never replay completed revalidations.
+export class DOQueueHandler extends BaseDOQueueHandler {
+  async executeRevalidation(msg: { MessageDeduplicationId?: string }) {
+    await super.executeRevalidation(msg)
+    const dedupId = msg?.MessageDeduplicationId
+    const state = this as unknown as {
+      disableSQLite: boolean
+      routeInFailedState: Map<string, FailedQueueEntry>
+      sql: { exec: (query: string, ...params: unknown[]) => void }
+    }
+    if (
+      dedupId &&
+      !state.disableSQLite &&
+      !state.routeInFailedState.has(dedupId)
+    ) {
+      try {
+        state.sql.exec("DELETE FROM failed_state WHERE id = ?", dedupId)
+      } catch {
+        // Ignore cleanup errors if SQLite is disabled or table not initialized yet.
+      }
+    }
+  }
+
+  async alarm() {
+    const state = this as unknown as {
+      routeInFailedState: Map<string, FailedQueueEntry>
+      addAlarm: () => Promise<void>
+    }
+    const entries = Array.from(state.routeInFailedState.values())
+    if (entries.length === 0) return
+
+    const now = Date.now()
+    const due = entries
+      .filter(({ nextAlarmMs }) => nextAlarmMs <= now)
+      .sort((a, b) => a.nextAlarmMs - b.nextAlarmMs)
+    const batch = (
+      due.length > 0
+        ? due
+        : entries.sort((a, b) => a.nextAlarmMs - b.nextAlarmMs).slice(0, 1)
+    ).slice(0, MAX_ALARM_RETRIES_PER_RUN)
+
+    for (const event of batch) {
+      await this.executeRevalidation(event.msg)
+    }
+
+    if (state.routeInFailedState.size > 0) {
+      await state.addAlarm()
+    }
+  }
+}
+
+export { DOShardedTagCache }

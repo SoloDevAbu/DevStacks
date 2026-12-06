@@ -9,6 +9,8 @@
   "preview_urls": true,
   "vars": {
     "NEXT_CACHE_DO_QUEUE_REVALIDATION_TIMEOUT_MS": "30000",
+    "NEXT_CACHE_DO_QUEUE_MAX_RETRIES": "2",
+    "NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION": "2",
     "ADMIN_EMAILS": "abubakkar2502@gmail.com",
     "DODO_PAYMENTS_ENVIRONMENT": "live_mode",
     "EMAIL_FROM": "LaunchNests <noreply@launchnests.com>",
@@ -26,20 +28,20 @@
   },
   "observability": {
     "enabled": true,
-    "head_sampling_rate": 1,
+    "head_sampling_rate": 0.25,
     "redact_query_string": false,
     "logs": {
       "enabled": true,
-      "head_sampling_rate": 1,
+      "head_sampling_rate": 0.25,
       "invocation_logs": true,
       "persist": true,
     },
-    // Logs stay at full sampling because scripts/seo/cf-report.ts counts requests from them; one
-    // trace in ten is enough to see where time goes without spending the Free plan's quota.
+    // Keep logs sampled at 25% and traces disabled to stay well under the Free plan's 500 MB/day
+    // observability ingestion cap while preserving error and status visibility for cf-report.ts.
     "traces": {
-      "enabled": true,
-      "head_sampling_rate": 0.1,
-      "persist": true,
+      "enabled": false,
+      "head_sampling_rate": 0.01,
+      "persist": false,
     },
   },
   "r2_buckets": [

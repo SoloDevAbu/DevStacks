@@ -111,6 +111,14 @@ export const MakersDirectory = async ({
       : []),
   ])
 
+  const visibleMakers = makers.filter((maker) =>
+    Boolean(
+      maker.username &&
+        maker.username !== "null" &&
+        maker.username !== "undefined"
+    )
+  )
+
   const collectionJsonLd = collectionPageSchema({
     name: "Developers & Makers Directory",
     description: `Developers, software engineers, and indie makers creating tools and products on ${SITE_CONFIG.name}.`,
@@ -118,7 +126,7 @@ export const MakersDirectory = async ({
       currentPage > 1
         ? `${SITE_CONFIG.url}/makers?page=${currentPage}`
         : `${SITE_CONFIG.url}/makers`,
-    items: makers.map((maker) => ({
+    items: visibleMakers.map((maker) => ({
       name: maker.name || `@${maker.username}`,
       url: `${SITE_CONFIG.url}/makers/${maker.username}`,
       description:
@@ -179,7 +187,7 @@ export const MakersDirectory = async ({
 
         {/* Full-Width Two-Column Dashed Makers Grid */}
         <div className="w-full flex-1">
-          {makers.length === 0 ? (
+          {visibleMakers.length === 0 ? (
             <div className="flex w-full items-center justify-center border-b border-dashed border-border bg-white px-6 py-16 text-center text-xs text-slate-500">
               No makers listed yet.
             </div>
@@ -188,9 +196,9 @@ export const MakersDirectory = async ({
               aria-label="Developers & Makers Directory"
               className="grid w-full grid-cols-1 bg-white md:grid-cols-2"
             >
-              {makers.map((maker, idx) => {
+              {visibleMakers.map((maker, idx) => {
                 const displayName = maker.name || `@${maker.username}`
-                const profileUrl = ROUTES.MAKER(maker.username || "")
+                const profileUrl = ROUTES.MAKER(maker.username!)
                 const avatarSrc = maker.avatarUrl || maker.image
                 const isOdd = idx % 2 === 1
                 const totalCreations = maker.toolsCount + maker.productsCount
@@ -241,7 +249,7 @@ export const MakersDirectory = async ({
                 )
               })}
 
-              {makers.length % 2 === 1 && (
+              {visibleMakers.length % 2 === 1 && (
                 <div className="hidden border-b border-dashed border-border md:block" />
               )}
             </nav>

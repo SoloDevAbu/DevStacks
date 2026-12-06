@@ -97,6 +97,37 @@ export const getBlogBySlug = cache(
   }
 )
 
+const blogListSelection = {
+  blog: {
+    id: blogs.id,
+    slug: blogs.slug,
+    title: blogs.title,
+    excerpt: blogs.excerpt,
+    metaDescription: blogs.metaDescription,
+    coverImageUrl: blogs.coverImageUrl,
+    readingTimeMinutes: blogs.readingTimeMinutes,
+    publishedAt: blogs.publishedAt,
+    createdAt: blogs.createdAt,
+    updatedAt: blogs.updatedAt,
+  },
+  tool: {
+    name: tools.name,
+    logoUrl: tools.logoUrl,
+    websiteUrl: tools.websiteUrl,
+  },
+  product: {
+    name: products.name,
+    logoUrl: products.logoUrl,
+    websiteUrl: products.websiteUrl,
+  },
+  submitter: {
+    name: users.name,
+    username: users.username,
+    avatarUrl: users.avatarUrl,
+    image: users.image,
+  },
+}
+
 export const listPublishedBlogs = async ({
   page = 1,
   limit = 20,
@@ -126,12 +157,7 @@ export const listPublishedBlogs = async ({
       .from(blogs)
       .where(liveCondition),
     db
-      .select({
-        blog: blogs,
-        tool: tools,
-        product: products,
-        submitter: users,
-      })
+      .select(blogListSelection)
       .from(blogs)
       .leftJoin(tools, eq(blogs.toolId, tools.id))
       .leftJoin(products, eq(blogs.productId, products.id))
@@ -253,12 +279,7 @@ export const getSimilarBlogs = async ({
   `
 
   const items = await db
-    .select({
-      blog: blogs,
-      tool: tools,
-      product: products,
-      submitter: users,
-    })
+    .select(blogListSelection)
     .from(blogs)
     .leftJoin(tools, eq(blogs.toolId, tools.id))
     .leftJoin(products, eq(blogs.productId, products.id))

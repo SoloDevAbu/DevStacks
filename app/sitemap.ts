@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
-import { getProducts } from "@/db/queries/products/list"
-import { getTools } from "@/db/queries/tools/list"
+import { getProductSlugsForStatic } from "@/db/queries/products/list"
+import { getToolSlugsForStatic } from "@/db/queries/tools/list"
 import {
   getToolCategories,
   getProductCategories,
@@ -207,8 +207,8 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     launchWeeks,
     builtWithCounts,
   ] = await Promise.all([
-    getProducts({ limit: 5000 }),
-    getTools({ limit: 5000 }),
+    getProductSlugsForStatic(5000),
+    getToolSlugsForStatic(5000),
     getActiveMakersForSitemap(5000).catch(() => []),
     getToolCategories().catch(() => []),
     getProductCategories().catch(() => []),
@@ -345,12 +345,14 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
 
   if (dbMakers && dbMakers.length > 0) {
     dynamicRoutes.push(
-      ...dbMakers.map((maker) => ({
-        url: normalizeSitemapUrl(`/makers/${maker.username}`),
-        lastModified: maker.updatedAt ?? maker.createdAt ?? now,
-        changeFrequency: "weekly" as const,
-        priority: 0.75,
-      }))
+      ...dbMakers
+        .filter((maker) => Boolean(maker.username && maker.username !== "null"))
+        .map((maker) => ({
+          url: normalizeSitemapUrl(`/makers/${maker.username}`),
+          lastModified: maker.updatedAt ?? maker.createdAt ?? now,
+          changeFrequency: "weekly" as const,
+          priority: 0.75,
+        }))
     )
   }
 

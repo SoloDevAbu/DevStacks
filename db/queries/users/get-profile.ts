@@ -45,7 +45,13 @@ export const getMakerProfile = cache(
       .trim()
       .toLowerCase()
 
-    if (!cleanUsername) return null
+    if (
+      !cleanUsername ||
+      cleanUsername === "null" ||
+      cleanUsername === "undefined"
+    ) {
+      return null
+    }
 
     const [user] = await db
       .select()

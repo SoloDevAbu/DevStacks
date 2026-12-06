@@ -1,5 +1,5 @@
-import { getProducts } from "@/db/queries/products/list"
-import { getTools } from "@/db/queries/tools/list"
+import { getProductSlugsForStatic } from "@/db/queries/products/list"
+import { getToolSlugsForStatic } from "@/db/queries/tools/list"
 import {
   getProductCategories,
   getToolCategories,
@@ -14,7 +14,6 @@ import {
   isCategoryIndexable,
 } from "@/utils/indexing"
 import { getBuiltWithCountsBySlug } from "@/lib/tools/resolve-tool"
-import type { DbTool } from "@/types/entities"
 
 // Pages listed here are rendered during the build and uploaded to the cache, so the Worker serves
 // them without rendering. A database that cannot be reached during the build yields no params, and
@@ -30,26 +29,26 @@ const safely = async <T>(load: () => Promise<T[]>): Promise<T[]> => {
 const toSlugParams = (items: ReadonlyArray<{ slug: string }>) =>
   items.map(({ slug }) => ({ slug }))
 
-export const filterToolsWithAlternatives = (
-  tools: readonly DbTool[]
-): DbTool[] => tools.filter(({ slug }) => isAlternativesIndexable(slug))
+export const filterToolsWithAlternatives = <T extends { slug: string }>(
+  tools: readonly T[]
+): T[] => tools.filter(({ slug }) => isAlternativesIndexable(slug))
 
 export const getProductStaticParams = () =>
   safely(async () =>
-    toSlugParams(await getProducts({ limit: STATIC_PARAMS_LIMIT }))
+    toSlugParams(await getProductSlugsForStatic(STATIC_PARAMS_LIMIT))
   )
 
 export const getToolStaticParams = () =>
   safely(async () =>
-    toSlugParams(await getTools({ limit: STATIC_PARAMS_LIMIT }))
+    toSlugParams(await getToolSlugsForStatic(STATIC_PARAMS_LIMIT))
   )
 
 // tools.builds_count only ever increments, so it still counts rejected and unlaunched products.
 // The live count is what the page itself uses to decide noindex.
-export const filterBuiltWithIndexable = (
-  tools: readonly DbTool[],
+export const filterBuiltWithIndexable = <T extends { slug: string }>(
+  tools: readonly T[],
   builtWithCounts: ReadonlyMap<string, number>
-): DbTool[] =>
+): T[] =>
   tools.filter(({ slug }) =>
     isBuiltWithIndexable(builtWithCounts.get(slug) ?? 0)
   )
@@ -57,7 +56,7 @@ export const filterBuiltWithIndexable = (
 export const getBuiltWithStaticParams = () =>
   safely(async () => {
     const [allTools, builtWithCounts] = await Promise.all([
-      getTools({ limit: STATIC_PARAMS_LIMIT }),
+      getToolSlugsForStatic(STATIC_PARAMS_LIMIT),
       getBuiltWithCountsBySlug(),
     ])
     return toSlugParams(filterBuiltWithIndexable(allTools, builtWithCounts))
@@ -67,7 +66,7 @@ export const getAlternativesStaticParams = () =>
   safely(async () =>
     toSlugParams(
       filterToolsWithAlternatives(
-        await getTools({ limit: STATIC_PARAMS_LIMIT })
+        await getToolSlugsForStatic(STATIC_PARAMS_LIMIT)
       )
     )
   )
@@ -90,6 +89,9 @@ export const getBlogStaticParams = () =>
 export const getMakerStaticParams = () =>
   safely(async () =>
     (await getActiveMakersForSitemap(STATIC_PARAMS_LIMIT)).flatMap(
-      ({ username }) => (username ? [{ username }] : [])
+      ({ username }) =>
+        username && username !== "null" && username !== "undefined"
+          ? [{ username }]
+          : []
     )
   )
