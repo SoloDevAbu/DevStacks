@@ -92,3 +92,57 @@ export const buildDirectoriesHubMarkdown = (
     `Link check report: ${toAbsoluteUrl(ROUTES.DIRECTORIES_LINK_CHECK_REPORT)}`,
     "",
   ].join("\n")
+
+export const buildFilteredDirectoriesMarkdown = ({
+  title,
+  description,
+  canonicalPath,
+  directories,
+  latestChecks,
+  includeStatedPolicy = false,
+}: {
+  title: string
+  description: string
+  canonicalPath: string
+  directories: readonly LaunchDirectory[]
+  latestChecks: Map<string, DirectoryCheck>
+  includeStatedPolicy?: boolean
+}) =>
+  [
+    `# ${title}`,
+    "",
+    `> ${description}`,
+    "",
+    `Canonical page: ${toAbsoluteUrl(canonicalPath)}`,
+    `Facts checked on ${formatFactsCheckedOn(DIRECTORY_FACTS_CHECKED_ON)}.`,
+    "",
+    ...(directories.length > 0
+      ? [
+          includeStatedPolicy
+            ? "| Directory | Type | Free option | Stated link policy | Latest link check |"
+            : "| Directory | Type | Free option | Paid options | Latest link check |",
+          "|---|---|---|---|---|",
+          ...directories.map((directory) => {
+            const check = latestChecks.get(directory.slug)
+            const cells = [
+              `[${directory.name}](${toAbsoluteUrl(ROUTES.DIRECTORY(directory.slug))})`,
+              DIRECTORY_KIND_LABELS[directory.kind],
+              directory.freeOption ?? "None",
+              includeStatedPolicy
+                ? (directory.statedLinkPolicy ?? "Not stated")
+                : (directory.paidOptions ?? "None"),
+              check
+                ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label
+                : "Not checked",
+            ]
+            return `| ${cells.map((cell) => cell.replace(/\|/g, "/")).join(" | ")} |`
+          }),
+        ]
+      : [
+          `No verified dofollow check snapshots are available yet. See ${toAbsoluteUrl(ROUTES.DIRECTORIES)} for all tracked directories.`,
+        ]),
+    "",
+    `Full directory database: ${toAbsoluteUrl(ROUTES.DIRECTORIES)}`,
+    `Link check report: ${toAbsoluteUrl(ROUTES.DIRECTORIES_LINK_CHECK_REPORT)}`,
+    "",
+  ].join("\n")

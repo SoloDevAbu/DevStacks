@@ -182,6 +182,18 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       priority: 0.85,
     },
     {
+      url: normalizeSitemapUrl(ROUTES.DIRECTORIES_DOFOLLOW),
+      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: normalizeSitemapUrl(ROUTES.DIRECTORIES_FREE_DOFOLLOW),
+      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
       url: normalizeSitemapUrl(ROUTES.DIRECTORIES_LINK_CHECK_REPORT),
       lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
       changeFrequency: "weekly",

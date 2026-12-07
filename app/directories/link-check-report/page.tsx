@@ -45,6 +45,7 @@ import {
   comparisonSectionTitle,
   comparisonTableCard,
   comparisonTrustBar,
+  inlineTextLink,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -173,8 +174,14 @@ const LinkCheckReportPage = async () => {
           <p className={comparisonLeadParagraph}>
             Directories describe their links in their own words. We check
             instead: every week our checker opens one real listing on each
-            directory and reads whether its link to the product is dofollow or
-            nofollow. These are the results of the latest run.
+            directory and reads whether its link to the product is{" "}
+            <Link
+              href={ROUTES.GLOSSARY_TERM("dofollow-link")}
+              className={inlineTextLink}
+            >
+              dofollow
+            </Link>{" "}
+            or nofollow. These are the results of the latest run.
           </p>
 
           <div className={comparisonTrustBar}>
@@ -196,6 +203,20 @@ const LinkCheckReportPage = async () => {
               className="hover:text-slate-900 hover:underline"
             >
               Full directory database
+            </Link>
+            <span>·</span>
+            <Link
+              href={ROUTES.DIRECTORIES_DOFOLLOW}
+              className={inlineTextLink}
+            >
+              Dofollow directories
+            </Link>
+            <span>·</span>
+            <Link
+              href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
+              className={inlineTextLink}
+            >
+              Free dofollow
             </Link>
           </div>
         </header>

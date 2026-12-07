@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { CheckMethodology } from "@/components/directories/check-methodology"
 import { DirectoryTable } from "@/components/directories/directory-table"
 import { DirectoryStatGrid } from "@/components/directories/stat-grid"
@@ -31,6 +32,7 @@ import {
   comparisonSectionSubtitle,
   comparisonSectionTitle,
   comparisonTrustBar,
+  inlineTextLink,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -160,6 +162,17 @@ const DirectoriesPage = async () => {
             )}
             <span>·</span>
             <span>Includes {SITE_CONFIG.name}, checked the same way</span>
+            <span>·</span>
+            <Link href={ROUTES.DIRECTORIES_DOFOLLOW} className={inlineTextLink}>
+              Dofollow list
+            </Link>
+            <span>·</span>
+            <Link
+              href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
+              className={inlineTextLink}
+            >
+              Free dofollow list
+            </Link>
           </div>
         </header>
 

@@ -52,12 +52,17 @@ Every markdown twin returns:
 - \`/terms\` — Terms of Service & platform governance (twin at /terms.md)
 - \`/privacy\` — Privacy Policy & developer data protection (twin at /privacy.md)
 - \`/refund\` — Refund & cancellation policy (twin at /refund.md)
+- \`/directories\` — Launch directory database with weekly link checks (twin at /directories.md)
+- \`/directories/dofollow\` — Verified dofollow launch directories (twin at /directories/dofollow.md)
+- \`/directories/free-dofollow\` — Free dofollow launch directories (twin at /directories/free-dofollow.md)
 - \`/producthunt-alternative\` — Product Hunt Alternative: LaunchNests vs Product Hunt
 - \`/uneed-alternative\` — Uneed Alternative: LaunchNests vs Uneed
 - \`/microlaunch-alternative\` — MicroLaunch Alternative: LaunchNests vs MicroLaunch
 - \`/betalist-alternative\` — BetaList Alternative: LaunchNests vs BetaList
 - \`/devhunt-alternative\` — DevHunt Alternative: LaunchNests vs DevHunt
 - \`/codehype-alternative\` — CodeHype Alternative: LaunchNests vs CodeHype
+- \`/scrolllaunch-alternative\` — ScrollLaunch Alternative: LaunchNests vs ScrollLaunch
+- \`/tinylaunch-alternative\` — TinyLaunch Alternative: LaunchNests vs TinyLaunch
 - \`/fazier-alternative\` — Fazier Alternative: LaunchNests vs Fazier
 - \`/mcp\` — MCP documentation for agents (JSON-RPC tools)
 - \`/cli\` — CLI and Public REST API documentation

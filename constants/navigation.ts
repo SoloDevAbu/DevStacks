@@ -177,6 +177,11 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       },
       { label: "Free SaaS Directories", href: ROUTES.GUIDE_SAAS_DIRECTORIES },
       { label: "Launch Directory Database", href: ROUTES.DIRECTORIES },
+      { label: "Dofollow Directories", href: ROUTES.DIRECTORIES_DOFOLLOW },
+      {
+        label: "Free Dofollow Directories",
+        href: ROUTES.DIRECTORIES_FREE_DOFOLLOW,
+      },
       { label: "Launch & SEO Glossary", href: ROUTES.GLOSSARY },
       { label: "Free SEO Tools", href: ROUTES.FREE_TOOLS },
       {
@@ -204,6 +209,11 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: "BetaList Alternative", href: ROUTES.BETALIST_ALTERNATIVE },
       { label: "DevHunt Alternative", href: ROUTES.DEVHUNT_ALTERNATIVE },
       { label: "CodeHype Alternative", href: ROUTES.CODEHYPE_ALTERNATIVE },
+      {
+        label: "ScrollLaunch Alternative",
+        href: ROUTES.SCROLLLAUNCH_ALTERNATIVE,
+      },
+      { label: "TinyLaunch Alternative", href: ROUTES.TINYLAUNCH_ALTERNATIVE },
       { label: "Fazier Alternative", href: ROUTES.FAZIER_ALTERNATIVE },
     ],
   },
