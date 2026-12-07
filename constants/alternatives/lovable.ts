@@ -1,4 +1,5 @@
 import { PRICING } from "@/constants/plans"
+import { ROUTES } from "@/constants/routes"
 import type { CuratedAlternatives } from "@/types/alternatives"
 
 export const LOVABLE_ALTERNATIVES: CuratedAlternatives = {
@@ -13,7 +14,106 @@ export const LOVABLE_ALTERNATIVES: CuratedAlternatives = {
     platforms: "Web",
   },
   intro:
-    "Lovable builds and hosts a working web app from a chat, priced by credits with a small daily allowance on the free plan. Alternatives differ in what they generate and where it runs: Bolt.new and Replit run a full dev environment in the browser, v0 focuses on Next.js UI for Vercel, Base44 hides the code behind a no-code builder, and Dyad runs locally with your own API keys.",
+    "Lovable builds and hosts a working web app from a chat, priced by credits with a small daily allowance on the free plan. Alternatives differ in what they generate and where it runs: Bolt.new and Replit run a full dev environment in the browser, v0 focuses on Next.js UI for Vercel, Base44 hides the code behind a no-code builder, Dyad runs locally with your own API keys, and Cursor (now Grok Build) gives you full codebase control.",
+  pricingTable: {
+    title: "Lovable Alternatives Pricing, Code Export & Hosting",
+    checkedLabel: "Checked Dec 7, 2026",
+    rows: [
+      {
+        name: "Lovable",
+        isCurrent: true,
+        freePlan: "Yes ($0, 5 daily build credits up to 30/mo + 20 Cloud credits/mo)",
+        pricingModel: "Credit-based (Pro & Business from 100 monthly credits)",
+        codeExport:
+          "Git sync (GitHub/GitLab/Bitbucket) on Free; code download on Pro+",
+        hosting: "Lovable Cloud (free hosting; custom domains on Pro+)",
+      },
+      {
+        name: "Bolt.new",
+        freePlan: "Yes ($0)",
+        pricingModel: "Token-based (Pro $25/mo for 10M tokens/mo)",
+        codeExport: "Code & GitHub export",
+        hosting: "Bolt hosting (custom domains on Pro+)",
+      },
+      {
+        name: "Replit",
+        freePlan: "Yes (Free Mode)",
+        pricingModel:
+          "Core $20/mo ($18/mo annual) with $20 model credits; Pro $100/mo ($90/mo annual)",
+        codeExport: "Workspace files / Git export",
+        hosting: "Replit Cloud",
+      },
+      {
+        name: "v0",
+        freePlan: "Yes ($0, 7 messages/day)",
+        pricingModel:
+          "Per-user credits (Plus $30/user/mo, Business $100/user/mo)",
+        codeExport: "GitHub sync (on Free)",
+        hosting: "Vercel (one-click deploy)",
+      },
+      {
+        name: "Base44",
+        freePlan: "Yes ($0, up to 5 apps)",
+        pricingModel:
+          "Message & integration credits (paid plans from $16/mo annual: Starter, Builder, Pro, Elite)",
+        codeExport:
+          "In-app code edits (Starter+); GitHub integration gated to Builder+",
+        hosting: "Base44 managed hosting (custom domains on Starter+)",
+      },
+      {
+        name: "Dyad",
+        freePlan:
+          "Yes (Free forever desktop app, BYO API key / local models)",
+        pricingModel: "Free BYOK + optional Dyad Pro from $20/mo",
+        codeExport: "Local codebase & Git repo",
+        hosting: "Self-hosted / deploy anywhere",
+      },
+      {
+        name: "Cursor (now Grok Build)",
+        freePlan: "Yes ($0/mo, limited Grok Build agent requests)",
+        pricingModel:
+          "Shared Grok plans across grok.com & cursor.build: Plus $8/mo (Grok Chat, Grok Build, Grok API & X Premium checkmark — no Grok Bot, cloud agents or Origin hosting); Premium $30/mo (4x usage, Grok Bot, cloud agents, Origin hosting & higher X boost); Super $100/mo; Ultra $200/mo (third-party models billed separately)",
+        codeExport: "Local files & Git",
+        hosting: "Deploy anywhere (Origin hosting on Premium+)",
+      },
+    ],
+  },
+  competitorVerdicts: {
+    heading: "Lovable competitors",
+    subtitle: "One-line verdict for each Lovable alternative.",
+    items: [
+      {
+        name: "Bolt.new",
+        verdict:
+          "Best if you want a full browser Node.js environment (WebContainers) with token-based Pro pricing at $25/mo and GitHub export.",
+      },
+      {
+        name: "Replit",
+        verdict:
+          "Best if you need multi-language backends, mobile apps, or full cloud hosting in one workspace starting at $20/mo ($18/mo annual).",
+      },
+      {
+        name: "v0",
+        verdict:
+          "Best if you build with Next.js and shadcn/ui and want GitHub sync on free with one-click Vercel deploys.",
+      },
+      {
+        name: "Base44",
+        verdict:
+          "Best if you want a managed no-code app builder from $16/mo annual, provided you do not need GitHub sync until the Builder tier.",
+      },
+      {
+        name: "Dyad",
+        verdict:
+          "Best affordable and open-source choice: free local desktop builder using your own API keys or local models, with optional Pro from $20/mo.",
+      },
+      {
+        name: "Cursor (now Grok Build)",
+        verdict:
+          "Best when you want full codebase control inside an AI code editor under shared Grok plans (Free $0, Plus $8/mo, Premium $30/mo with cloud agents and Origin hosting).",
+      },
+    ],
+  },
   stickWith: [
     "You want a polished React app with auth and a database from a few prompts, without touching a terminal.",
     "You like editing visually and syncing the code to GitHub when a developer takes over.",
@@ -24,7 +124,7 @@ export const LOVABLE_ALTERNATIVES: CuratedAlternatives = {
     "You want generated code that deploys straight to Vercel with Next.js (v0).",
     "You want to run the builder locally, use your own model keys or avoid credits (Dyad).",
   ],
-  factsCheckedOn: "2026-11-24",
+  factsCheckedOn: "2026-12-07",
   alternatives: [
     {
       name: "Bolt.new",
@@ -78,15 +178,22 @@ export const LOVABLE_ALTERNATIVES: CuratedAlternatives = {
       tags: ["Local-first", "Bring your own key"],
     },
     {
-      name: "Cursor",
+      name: "Cursor (now Grok Build)",
       websiteUrl: "https://cursor.com",
       toolSlug: "cursor",
       bestFor:
-        "An AI code editor for when you outgrow prompt-only builders and want full control of the codebase.",
+        "An AI code editor (transitioning to Grok Build on cursor.build & grok.com) for full codebase control.",
       license: "Commercial",
       pricing: PRICING.FREEMIUM,
       platforms: "macOS, Windows, Linux",
       tags: ["AI editor", "For developers"],
     },
   ],
+  closingCta: {
+    heading: "Shipped something with Lovable?",
+    description:
+      "Put your live app in front of indie makers and developers, link the tools in your stack, and get indexed in LaunchNests' weekly launches.",
+    buttonLabel: "Shipped something with Lovable? Launch it free on LaunchNests →",
+    href: ROUTES.SUBMIT,
+  },
 }

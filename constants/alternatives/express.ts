@@ -14,6 +14,13 @@ export const EXPRESS_ALTERNATIVES: CuratedAlternatives = {
   },
   intro:
     "Express is the most widely used Node.js framework: a thin routing and middleware layer that leaves structure up to you. Express 5 added async error handling, but typing, validation and performance tuning are still left to add-ons. Teams pick something else for built-in schema validation and speed (Fastify), an opinionated, modular architecture for large TypeScript codebases (NestJS), Web Standard APIs that run on edge runtimes and Bun (Hono, Elysia), or a full-stack framework with an ORM and auth included (AdonisJS).",
+  quickPick: {
+    label: "Quick pick",
+    lines: [
+      "Speed: Fastify (JSON schema validation and higher throughput). Structure & TypeScript: NestJS (modules & DI) or AdonisJS (ORM & auth included).",
+      "Edge & Bun: Hono (Cloudflare Workers, Deno, Bun, Node.js) or Elysia (Bun-first with end-to-end type safety).",
+    ],
+  },
   stickWith: [
     "You want the largest middleware ecosystem and the most tutorials and examples.",
     "Your service is small and a minimal framework keeps it simple.",

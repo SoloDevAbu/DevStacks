@@ -19,6 +19,39 @@ export interface CuratedAlternative extends ToolFacts {
   tags: string[]
 }
 
+export interface CuratedPricingRow {
+  name: string
+  freePlan: string
+  pricingModel: string
+  codeExport: string
+  hosting: string
+  isCurrent?: boolean
+}
+
+export interface CuratedPricingTable {
+  title: string
+  checkedLabel: string
+  rows: readonly CuratedPricingRow[]
+}
+
+export interface CuratedCompetitorVerdicts {
+  heading: string
+  subtitle?: string
+  items: readonly { name: string; verdict: string }[]
+}
+
+export interface CuratedQuickPick {
+  label: string
+  lines: readonly string[]
+}
+
+export interface CuratedClosingCta {
+  heading: string
+  description?: string
+  buttonLabel: string
+  href: string
+}
+
 export interface CuratedAlternatives {
   toolSlug: string
   toolName: string
@@ -26,6 +59,10 @@ export interface CuratedAlternatives {
   searchName?: string
   profile: ToolFacts
   intro: string
+  quickPick?: CuratedQuickPick
+  pricingTable?: CuratedPricingTable
+  competitorVerdicts?: CuratedCompetitorVerdicts
+  closingCta?: CuratedClosingCta
   stickWith: string[]
   switchWhen: string[]
   factsCheckedOn: string
