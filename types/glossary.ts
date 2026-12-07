@@ -13,6 +13,18 @@ export interface GlossaryLink {
   href: string
 }
 
+export interface GlossaryCodeBlock {
+  label?: string
+  code: string
+}
+
+export interface GlossarySection {
+  heading: string
+  paragraphs: readonly string[]
+  codeBlocks?: readonly GlossaryCodeBlock[]
+  links?: readonly GlossaryLink[]
+}
+
 export interface GlossaryTerm {
   slug: string
   term: string
@@ -22,10 +34,12 @@ export interface GlossaryTerm {
   // Overrides the generated "What is …? Definition" title, e.g. to name the tools the page compares.
   metaTitle?: string
   metaDescription?: string
+  openingHtmlSnippet?: string
   aliases: readonly string[]
   category: GlossaryCategoryId
   shortDefinition: string
   definition: readonly string[]
+  sections?: readonly GlossarySection[]
   whyItMatters: readonly string[]
   onLaunchNests: string
   relatedTerms: readonly string[]

@@ -75,6 +75,8 @@ export type PlanConfig = {
   dodoProductId?: string
 }
 
+export const PERMANENT_DOFOLLOW_FEATURE = "Permanent dofollow link"
+
 export const PLANS: Record<Tier, PlanConfig> = {
   [TIER.FREE]: {
     id: TIER.FREE,
@@ -115,7 +117,7 @@ export const PLANS: Record<Tier, PlanConfig> = {
       "Everything in Community",
       "Choose any upcoming launch week",
       "Verified Blue Check badge",
-      "Permanent Do-Follow SEO backlink",
+      PERMANENT_DOFOLLOW_FEATURE,
       "Priority placement across launch pages",
       "Dedicated AI-written launch profile",
       "Featured placement in the blog section",

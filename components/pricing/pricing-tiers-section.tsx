@@ -6,11 +6,17 @@ import { Check, Gift } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
-import { PLANS, TIER, type Tier } from "@/constants/plans"
+import {
+  PERMANENT_DOFOLLOW_FEATURE,
+  PLANS,
+  TIER,
+  type Tier,
+} from "@/constants/plans"
 import { AD_TIER_BONUS } from "@/constants/ads"
 import { ROUTES } from "@/constants/routes"
 import { SelectListingUpgradeModal } from "./select-listing-upgrade-modal"
 import {
+  inlineTextLink,
   pricingSection,
   pricingSectionHeader,
   pricingSectionTitle,
@@ -124,7 +130,16 @@ export const PricingTiersSection = () => {
               {PLANS[TIER.PREMIUM].features.map((feature, i) => (
                 <li key={i} className="flex items-start gap-1.5">
                   <Check className="mt-0.5 size-3 shrink-0 text-blue-600" />
-                  <span>{feature}</span>
+                  {feature === PERMANENT_DOFOLLOW_FEATURE ? (
+                    <Link
+                      href={ROUTES.GLOSSARY_TERM("dofollow-link")}
+                      className={inlineTextLink}
+                    >
+                      {feature}
+                    </Link>
+                  ) : (
+                    <span>{feature}</span>
+                  )}
                 </li>
               ))}
             </ul>
