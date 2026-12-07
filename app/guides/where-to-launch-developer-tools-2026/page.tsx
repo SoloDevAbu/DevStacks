@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, ChevronRight, ChevronRight as ArrowSub } from "lucide-react"
+import { ArrowLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { CategoryFaqSection } from "@/components/shared/category-faqs"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
 import { ReadyToShowcaseCta } from "@/components/shared/ready-to-showcase-cta"
 import { RelatedResources } from "@/components/shared/related-resources"
@@ -13,9 +14,11 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table"
+import type { FaqItem } from "@/constants/faqs"
 import {
   breadcrumbSchema,
   buildEntityGraph,
+  faqSchema,
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
@@ -35,7 +38,10 @@ import {
 export const revalidate = 86400
 
 export const metadata: Metadata = {
-  title: `Where to Launch Developer Tools (${new Date().getFullYear()} Guide)`,
+  title: {
+    absolute:
+      "Where to Launch Developer Tools in 2026: Top Platforms & Playbook",
+  },
   description:
     "The definitive 2026 playbook for launching developer tools, APIs, open-source libraries, and infrastructure. Covers DevHunt, LaunchNests, Show HN, GitHub Awesome lists, and AI coding agents.",
   keywords: [
@@ -54,7 +60,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`,
   },
   openGraph: {
-    title: `Where to Launch Developer Tools: Complete Distribution Guide (${new Date().getFullYear()}) | ${SITE_CONFIG.name}`,
+    title: `Where to Launch Developer Tools in 2026: Top Platforms & Playbook | ${SITE_CONFIG.name}`,
     description:
       "A comprehensive, developer-centric distribution guide for engineering founders and open source maintainers.",
     url: `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`,
@@ -71,7 +77,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `Where to Launch Developer Tools (${new Date().getFullYear()})`,
+    title: "Where to Launch Developer Tools in 2026: Top Platforms & Playbook",
     description:
       "The definitive playbook for launching dev tools, APIs, and open-source infrastructure.",
     images: [SITE_CONFIG.ogImageUrl],
@@ -215,29 +221,53 @@ const LAUNCH_CHECKLIST = [
   },
 ]
 
+const DEVTOOLS_LAUNCH_FAQS: FaqItem[] = [
+  {
+    question: "Where is the best place to launch a developer tool in 2026?",
+    answer:
+      "Combine a permanent developer directory like LaunchNests (for tech-stack linking, SEO, and /llms.txt + MCP indexing), a developer launch board like DevHunt for peer feedback, and a technical Show HN post on Hacker News for direct engineering traffic.",
+  },
+  {
+    question: "How is launching a developer tool different from launching consumer SaaS?",
+    answer:
+      "Developers reject marketing hype and gated demos. They expect a 3-line quickstart code sample above the fold, transparent self-serve pricing, a live sandbox or repo to inspect, and proof of production adoption.",
+  },
+  {
+    question: "Why do MCP servers and /llms.txt matter for developer tool launches?",
+    answer:
+      "Developers increasingly ask AI coding assistants like Cursor, Claude, and Copilot which library or API to use. Exposing structured documentation via /llms.txt and an MCP server makes it easier for coding agents to cite your tool accurately.",
+  },
+  {
+    question: "Do GitHub README badges pass SEO backlink equity?",
+    answer:
+      "GitHub adds rel=\"nofollow\" to links inside README files, so README badges drive referral clicks and social proof rather than direct link equity. Put directory badges on your own website if you are unlocking a badge-based dofollow link.",
+  },
+]
+
 const WhereToLaunchDevtoolsGuidePage = () => {
   const currentYear = new Date().getFullYear()
+  const pageUrl = `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`
 
   const breadcrumbs = breadcrumbSchema([
     { name: "Home", url: SITE_CONFIG.url },
     {
       name: "Guides",
-      url: `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`,
+      url: `${SITE_CONFIG.url}${ROUTES.GUIDES}`,
     },
     {
       name: "Where to Launch Developer Tools",
-      url: `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`,
+      url: pageUrl,
     },
   ])
 
   const articleLd = {
     "@type": "Article",
-    "@id": `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026#article`,
-    headline: `Where to Launch Developer Tools: Complete Distribution Guide (${currentYear})`,
+    "@id": `${pageUrl}#article`,
+    headline: "Where to Launch Developer Tools in 2026: Top Platforms & Playbook",
     description:
       "A comprehensive guide for developer tool creators, detailing channels, tactics, and tech-stack mapping to drive developer adoption.",
     datePublished: "2026-02-01T00:00:00Z",
-    dateModified: "2026-10-24T00:00:00Z",
+    dateModified: "2026-12-07T00:00:00Z",
     author: {
       "@type": "Organization",
       name: SITE_CONFIG.name,
@@ -250,7 +280,11 @@ const WhereToLaunchDevtoolsGuidePage = () => {
     },
   }
 
-  const unifiedLd = buildEntityGraph([breadcrumbs, articleLd])
+  const unifiedLd = buildEntityGraph([
+    breadcrumbs,
+    articleLd,
+    faqSchema(DEVTOOLS_LAUNCH_FAQS, `${pageUrl}#faq`),
+  ])
 
   return (
     <>
@@ -300,7 +334,7 @@ const WhereToLaunchDevtoolsGuidePage = () => {
             </div>
 
             <h1 className={comparisonH1}>
-              Where to Launch Developer Tools: The Complete 2026 Playbook
+              Where to Launch Developer Tools in 2026: Channels & Playbook
             </h1>
 
             <p className={comparisonLeadParagraph}>
@@ -512,6 +546,15 @@ const WhereToLaunchDevtoolsGuidePage = () => {
               ))}
             </div>
           </section>
+
+          {/* Frequently Asked Questions */}
+          <div className="border border-dashed border-border">
+            <CategoryFaqSection
+              title="Frequently Asked Questions"
+              description="Common questions on launching developer tools, APIs, and open-source libraries."
+              faqs={DEVTOOLS_LAUNCH_FAQS}
+            />
+          </div>
 
           {/* Closing Call to Action */}
           <RelatedResources currentPath={ROUTES.GUIDE_LAUNCH_DEVTOOLS} />
