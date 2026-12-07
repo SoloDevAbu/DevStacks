@@ -4,6 +4,7 @@ import { z } from "zod"
 import { randomUUID } from "crypto"
 import { STORAGE_CONFIG } from "@/constants/storage"
 import { createPresignedUploadUrl } from "@/lib/storage"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 
 const presignSchema = z.object({
   kind: z.enum(["logo", "screenshot"]),
@@ -29,6 +30,13 @@ const getExtension = (contentType: string) => {
 
 export const POST = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "upload-presign",
+      limit: 20,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const session = await auth.api.getSession({
       headers: req.headers,
     })

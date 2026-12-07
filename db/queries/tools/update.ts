@@ -1,10 +1,14 @@
 import { db } from "@/db"
-import { tools, toolFaqs, type Tool } from "@/db/schema"
+import { tools, toolFaqs, type NewTool, type Tool } from "@/db/schema"
 import { getOrCreateCategory } from "@/db/queries/categories/list"
-import { getFaviconUrl } from "@/utils/urls"
-import { eq, and } from "drizzle-orm"
+import { getFaviconUrl, normalizeCanonicalUrl } from "@/utils/urls"
+import { eq, and, sql } from "drizzle-orm"
 import { isPaidTier } from "@/constants/plans"
 import { applyFreeTierGuardrails } from "@/lib/listings/tier-guardrails"
+import {
+  DuplicateListingUrlError,
+  findActiveListingByUrl,
+} from "@/db/queries/listings/check-url"
 import type { SubmitToolInput } from "@/lib/validation/tool"
 
 export const findOwnedTool = async (slug: string, userId: string) => {
@@ -44,7 +48,7 @@ export const applyToolUpdate = async (
     logoUrl = getFaviconUrl(rest.websiteUrl)
   }
 
-  const updatedFields: Record<string, any> = {
+  const updatedFields: Partial<NewTool> = {
     updatedAt: new Date(),
   }
 
@@ -58,8 +62,11 @@ export const applyToolUpdate = async (
     updatedFields.solution = rest.solution?.trim() || null
   if (rest.uniqueValue !== undefined)
     updatedFields.uniqueValue = rest.uniqueValue?.trim() || null
-  if (rest.websiteUrl !== undefined)
-    updatedFields.websiteUrl = rest.websiteUrl.trim()
+  if (rest.websiteUrl !== undefined) {
+    const trimmedUrl = rest.websiteUrl.trim()
+    updatedFields.websiteUrl = trimmedUrl
+    updatedFields.normalizedWebsiteUrl = normalizeCanonicalUrl(trimmedUrl)
+  }
   if (logoUrl !== undefined) updatedFields.logoUrl = logoUrl
   if (rest.githubUrl !== undefined)
     updatedFields.githubUrl = rest.githubUrl?.trim() || null
@@ -105,14 +112,34 @@ export const applyToolUpdate = async (
             .filter(Boolean)
         : []
   }
-  if (platforms !== undefined) updatedFields.platforms = platforms
+  if (platforms !== undefined)
+    updatedFields.platforms = platforms as NewTool["platforms"]
   if (category !== undefined) updatedFields.categoryId = categoryId
 
-  const [updated] = await db
-    .update(tools)
-    .set(updatedFields)
-    .where(eq(tools.id, existing.id))
-    .returning()
+  const updated = await db.transaction(async (tx) => {
+    if (updatedFields.normalizedWebsiteUrl && updatedFields.websiteUrl) {
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(hashtext(${`listing_url:${updatedFields.normalizedWebsiteUrl}`}))`
+      )
+      const conflict = await findActiveListingByUrl(updatedFields.websiteUrl, {
+        currentUserId: existing.submitterId,
+        excludeId: existing.id,
+        excludeItemType: "tool",
+        client: tx,
+      })
+      if (conflict.exists && conflict.listing) {
+        throw new DuplicateListingUrlError(conflict.listing)
+      }
+    }
+
+    const [row] = await tx
+      .update(tools)
+      .set(updatedFields)
+      .where(eq(tools.id, existing.id))
+      .returning()
+
+    return row
+  })
 
   if (Array.isArray(faqs)) {
     await db.delete(toolFaqs).where(eq(toolFaqs.toolId, existing.id))

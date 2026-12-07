@@ -1,5 +1,6 @@
 import {
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -54,5 +55,15 @@ export const urlAiCache = pgTable(
     index("url_ai_cache_normalized_url_idx").on(table.normalizedUrl),
     index("url_ai_cache_created_at_idx").on(table.createdAt),
   ]
+)
+
+export const rateLimitBuckets = pgTable(
+  "rate_limit_buckets",
+  {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull().default(0),
+    resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [index("rate_limit_buckets_reset_at_idx").on(table.resetAt)]
 )
 

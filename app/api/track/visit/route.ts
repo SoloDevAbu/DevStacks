@@ -5,15 +5,30 @@ import { externalLinkVisits, products, tools } from "@/db/schema"
 import { eq } from "drizzle-orm"
 import { z } from "zod"
 import { hasLaunched, isApprovedListing } from "@/lib/catalog/visibility"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
+import { safeHttpHref } from "@/utils/urls"
 
 const trackVisitSchema = z.object({
   itemType: z.enum(["product", "tool"]),
   id: z.string().uuid(),
-  targetUrl: z.string().url(),
+  targetUrl: z
+    .string()
+    .trim()
+    .max(2048)
+    .refine((val) => safeHttpHref(val) !== null && /^https?:\/\//i.test(val), {
+      message: "Invalid HTTP/HTTPS target URL",
+    }),
 })
 
 export const POST = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "track-visit",
+      limit: 30,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const session = await auth.api.getSession({
       headers: req.headers,
     })

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import Image from "next/image"
 import { PageHeader } from "@/components/shared/page-header"
 import { AI_PROMPTS } from "@/lib/prompts"
@@ -35,20 +35,29 @@ import { LockedSectionBanner } from "./locked-section-banner"
 import { PLANS, PRICING, TIER, isPaidTier, type Tier } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { FREE_IMAGE_LIMIT, PREMIUM_IMAGE_LIMIT } from "@/constants/submit"
+import { LISTING_URL_CONFLICT_CODE } from "@/constants/claims"
 import { PLATFORMS } from "@/constants/platforms"
 import { OFFICIAL_CATEGORIES } from "@/constants/categories"
 import { useSubmitTool } from "@/hooks/tools/use-submit-tool"
 import { useSubmitProduct } from "@/hooks/products/use-submit-product"
 import { useAiAutofill } from "@/hooks/submit/use-ai-autofill"
+import { useCheckListingUrl } from "@/hooks/submit/use-check-listing-url"
+import { checkListingUrl } from "@/lib/api/listings"
+import { ApiError } from "@/lib/api/axios-instance"
+import { uploadFileToStorage } from "@/lib/api/upload"
+import type { ActiveListingMatch } from "@/db/queries/listings/check-url"
 import { submitToolSchema } from "@/lib/validation/tool"
 import { submitProductSchema } from "@/lib/validation/product"
 import { useSession } from "@/lib/auth/client"
+import { useAuthModal } from "@/hooks/auth/use-auth-modal"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   submitSectionHeaderRequired,
   submitSectionHeaderOptional,
   submitSectionHeaderDiscoverability,
   submitAiAutofillContainer,
+  submitAuthStatusBar,
+  submitUrlConflictBanner,
   primaryActionButton,
 } from "@/utils/styles"
 import { cn } from "@/lib/utils"
@@ -56,10 +65,7 @@ import {
   BuiltWithToolsInput,
   type BuiltWithToolItem,
 } from "@/components/shared/built-with-tools-input"
-import {
-  FaqBuilder,
-  type FaqBuilderItem,
-} from "@/components/shared/faq-builder"
+import { FaqBuilder } from "@/components/shared/faq-builder"
 import { toast } from "@/components/ui/toast"
 import { getFaviconUrl } from "@/utils/urls"
 import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
@@ -68,17 +74,32 @@ import {
   type LaunchChoice,
 } from "./schedule-launch-dialog"
 import { LaunchResultDialog } from "./launch-result-dialog"
+import { ListingClaimDialog } from "./listing-claim-dialog"
+import { TurnstileWidget } from "./turnstile-widget"
 import {
   savePendingLaunch,
   type PendingLaunch,
 } from "@/utils/submit/pending-launch"
+import {
+  clearSubmitDraft,
+  loadSubmitDraft,
+  saveSubmitDraft,
+  type SubmitFormDraftState,
+} from "@/utils/submit/draft"
+import {
+  clearAllPendingMedia,
+  getAllPendingMedia,
+  removePendingMediaFile,
+  savePendingMediaFile,
+  syncPendingScreenshotsToDb,
+} from "@/utils/submit/pending-media"
 import { EmbedBadgeDialog } from "@/components/shared/embed-badge-dialog"
 import { LogoUploader } from "@/components/shared/logo-uploader"
 import { ScreenshotsUploader } from "@/components/shared/screenshots-uploader"
 import type { DbProduct, DbTool } from "@/types/entities"
 import { trackLaunchFunnel, trackSubmitProduct } from "@/lib/analytics/events"
 
-const emptyForm = {
+const emptyForm: SubmitFormDraftState = {
   name: "",
   tagline: "",
   description: "",
@@ -94,11 +115,11 @@ const emptyForm = {
   appStoreUrl: "",
   playStoreUrl: "",
   chromeExtensionUrl: "",
-  images: [] as string[],
+  images: [],
   demoVideoUrl: "",
   useCases: "",
   tools: "",
-  builtWithTools: [] as BuiltWithToolItem[],
+  builtWithTools: [],
   keywords: "",
   targetAudience: "",
   metaTitle: "",
@@ -108,11 +129,11 @@ const emptyForm = {
   asoCategory: "",
   category: "",
   tags: "",
-  pricing: "Free" as const,
-  platforms: [] as string[],
-  faqs: [] as FaqBuilderItem[],
-  launchYear: undefined as number | undefined,
-  launchWeek: undefined as number | undefined,
+  pricing: "Free",
+  platforms: [],
+  faqs: [],
+  launchYear: undefined,
+  launchWeek: undefined,
 }
 
 const isValidHttpsUrl = (rawUrl: string): boolean => {
@@ -178,7 +199,7 @@ export const SubmitContent = ({
   initialUrl = "",
 }: SubmitContentProps) => {
   const [activeType, setActiveType] = useState<"product" | "tool">(initialType)
-  const [form, setForm] = useState(() => ({
+  const [form, setForm] = useState<SubmitFormDraftState>(() => ({
     ...emptyForm,
     websiteUrl: initialUrl || "",
     builtWithTools: initialTool ? [initialTool] : [],
@@ -193,13 +214,31 @@ export const SubmitContent = ({
     "name" | "slug" | "type" | "websiteUrl"
   > | null>(null)
   const [autofillUrl, setAutofillUrl] = useState(initialUrl || "")
-  const [undoSnapshot, setUndoSnapshot] = useState<typeof emptyForm | null>(
+  const [undoSnapshot, setUndoSnapshot] = useState<SubmitFormDraftState | null>(
     null
   )
+  const [pendingLogoFile, setPendingLogoFile] = useState<File | null>(null)
+  const [pendingScreenshotFiles, setPendingScreenshotFiles] = useState<File[]>([])
+  const [hasHydratedDraft, setHasHydratedDraft] = useState(false)
+  const [pendingScheduleResume, setPendingScheduleResume] = useState(false)
+  const [isUploadingStagedMedia, setIsUploadingStagedMedia] = useState(false)
+  const [isCheckingUrlOnSubmit, setIsCheckingUrlOnSubmit] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState("")
+  const [turnstileNonce, setTurnstileNonce] = useState(0)
+  const [debouncedWebsiteUrl, setDebouncedWebsiteUrl] = useState(initialUrl || "")
+  const [debouncedAutofillUrl, setDebouncedAutofillUrl] = useState(initialUrl || "")
+  const [claimDialogListing, setClaimDialogListing] =
+    useState<ActiveListingMatch | null>(null)
+  const [isClaimDialogOpen, setIsClaimDialogOpen] = useState(false)
+
+  const resumeHandledRef = useRef(false)
+  const autoFlushAttemptedRef = useRef(false)
 
   const searchParams = useSearchParams()
   const { data: session, isPending: isSessionPending } = useSession()
-  const currentUserId = session?.user?.id
+  const { openAuthModal } = useAuthModal()
+  const user = session?.user
+  const currentUserId = user?.id
 
   const router = useRouter()
   const { data: userCredit } = useUserListingCredit(Boolean(currentUserId))
@@ -234,19 +273,341 @@ export const SubmitContent = ({
   const isAutofillUrlValid = isValidHttpsUrl(currentAutofillCandidate)
 
   const isSubmitting =
-    isToolSubmitting || isProductSubmitting || pendingChoice !== null
+    isToolSubmitting ||
+    isProductSubmitting ||
+    pendingChoice !== null ||
+    isUploadingStagedMedia ||
+    isCheckingUrlOnSubmit
   const submissionError = activeType === "product" ? productError : toolError
 
-  if (isSessionPending || !session?.user) {
-    return (
-      <div className="relative flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-slate-50/50 p-12 text-center">
-        <Spinner className="size-8 text-slate-400" />
-        <p className="text-sm text-slate-500">Checking authentication...</p>
-      </div>
-    )
+  // Debounce URL inputs for live duplicate detection
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedWebsiteUrl(form.websiteUrl.trim())
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [form.websiteUrl])
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedAutofillUrl(autofillUrl.trim())
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [autofillUrl])
+
+  const sessionKey = currentUserId ?? "anon"
+  const { data: websiteUrlCheck } = useCheckListingUrl(
+    debouncedWebsiteUrl,
+    isValidHttpsUrl(debouncedWebsiteUrl),
+    sessionKey
+  )
+  const { data: autofillUrlCheck } = useCheckListingUrl(
+    debouncedAutofillUrl,
+    isValidHttpsUrl(debouncedAutofillUrl) &&
+      debouncedAutofillUrl !== debouncedWebsiteUrl,
+    sessionKey
+  )
+
+  const websiteUrlConflict = websiteUrlCheck?.exists
+    ? websiteUrlCheck.listing
+    : null
+  const autofillUrlConflict = autofillUrlCheck?.exists
+    ? autofillUrlCheck.listing
+    : websiteUrlConflict && autofillUrl.trim() === form.websiteUrl.trim()
+      ? websiteUrlConflict
+      : null
+
+  // Hydrate draft and IndexedDB media on mount
+  useEffect(() => {
+    let mounted = true
+    const hydrate = async () => {
+      const draft = loadSubmitDraft()
+      const resumeParam = searchParams.get("resume") === "schedule"
+      const hasExplicitNewUrl =
+        Boolean(initialUrl) &&
+        draft?.form.websiteUrl !== initialUrl &&
+        !draft?.pendingScheduleResume &&
+        !resumeParam
+
+      if (draft && !hasExplicitNewUrl) {
+        setActiveType(draft.activeType)
+        setForm({
+          ...emptyForm,
+          ...draft.form,
+          builtWithTools:
+            draft.form.builtWithTools?.length > 0
+              ? draft.form.builtWithTools
+              : initialTool && !draft.pendingScheduleResume && !resumeParam
+                ? [initialTool]
+                : [],
+        })
+        setPickedTier(draft.pickedTier)
+        setAutofillUrl(draft.autofillUrl)
+        if (draft.pendingScheduleResume || resumeParam) {
+          setPendingScheduleResume(true)
+        }
+      } else {
+        if (hasExplicitNewUrl) {
+          await clearAllPendingMedia()
+        }
+        if (resumeParam) {
+          setPendingScheduleResume(true)
+        }
+      }
+
+      if (!hasExplicitNewUrl) {
+        const media = await getAllPendingMedia()
+        if (!mounted) return
+        if (media.logo) setPendingLogoFile(media.logo)
+        if (media.screenshots.length > 0) {
+          setPendingScreenshotFiles(media.screenshots)
+        }
+      }
+      if (!mounted) return
+      setHasHydratedDraft(true)
+    }
+
+    hydrate()
+    return () => {
+      mounted = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Keep draft synced to localStorage after initial hydration
+  useEffect(() => {
+    if (!hasHydratedDraft) return
+    const timer = setTimeout(() => {
+      saveSubmitDraft({
+        activeType,
+        form,
+        pickedTier,
+        autofillUrl,
+        pendingScheduleResume,
+      })
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [
+    hasHydratedDraft,
+    activeType,
+    form,
+    pickedTier,
+    autofillUrl,
+    pendingScheduleResume,
+  ])
+
+  const openConflictDialog = useCallback((listing: ActiveListingMatch) => {
+    setClaimDialogListing(listing)
+    setIsClaimDialogOpen(true)
+  }, [])
+
+  const flushPendingMedia = useCallback(async (): Promise<{
+    logoUrl: string
+    images: string[]
+  }> => {
+    let nextLogoUrl = form.logoUrl
+    let nextImages = [...form.images]
+
+    if (!pendingLogoFile && pendingScreenshotFiles.length === 0) {
+      return { logoUrl: nextLogoUrl, images: nextImages }
+    }
+
+    setIsUploadingStagedMedia(true)
+    try {
+      if (pendingLogoFile) {
+        nextLogoUrl = await uploadFileToStorage("logo", pendingLogoFile)
+        setPendingLogoFile(null)
+        await removePendingMediaFile("logo")
+        setForm((prev) => ({
+          ...prev,
+          logoUrl: nextLogoUrl,
+        }))
+      }
+
+      if (pendingScreenshotFiles.length > 0) {
+        const results = await Promise.allSettled(
+          pendingScreenshotFiles.map((file) =>
+            uploadFileToStorage("screenshot", file)
+          )
+        )
+        const succeededUrls: string[] = []
+        const failedFiles: File[] = []
+
+        results.forEach((result, index) => {
+          if (result.status === "fulfilled") {
+            succeededUrls.push(result.value)
+          } else {
+            failedFiles.push(pendingScreenshotFiles[index])
+          }
+        })
+
+        if (succeededUrls.length > 0) {
+          nextImages = [...nextImages, ...succeededUrls].slice(
+            0,
+            PREMIUM_IMAGE_LIMIT
+          )
+          setForm((prev) => ({
+            ...prev,
+            images: nextImages,
+          }))
+        }
+
+        setPendingScreenshotFiles(failedFiles)
+        await syncPendingScreenshotsToDb(failedFiles)
+
+        if (failedFiles.length > 0) {
+          throw new Error(
+            `${failedFiles.length} staged screenshot(s) failed to upload. Please retry.`
+          )
+        }
+      }
+
+      return { logoUrl: nextLogoUrl, images: nextImages }
+    } finally {
+      setIsUploadingStagedMedia(false)
+    }
+  }, [form.logoUrl, form.images, pendingLogoFile, pendingScreenshotFiles])
+
+  // Auto-flush staged local media once authenticated even if user signed in via "Sign in" bar
+  useEffect(() => {
+    if (
+      !hasHydratedDraft ||
+      isSessionPending ||
+      !currentUserId ||
+      pendingScheduleResume ||
+      isUploadingStagedMedia ||
+      autoFlushAttemptedRef.current ||
+      (!pendingLogoFile && pendingScreenshotFiles.length === 0)
+    ) {
+      return
+    }
+    autoFlushAttemptedRef.current = true
+    const runAutoFlush = async () => {
+      await Promise.resolve()
+      try {
+        await flushPendingMedia()
+      } catch (err) {
+        toast.error(
+          "Media upload failed",
+          err instanceof Error
+            ? err.message
+            : "Could not upload staged images. Please retry."
+        )
+      }
+    }
+    void runAutoFlush()
+  }, [
+    hasHydratedDraft,
+    isSessionPending,
+    currentUserId,
+    pendingScheduleResume,
+    isUploadingStagedMedia,
+    pendingLogoFile,
+    pendingScreenshotFiles.length,
+    flushPendingMedia,
+  ])
+
+  // Auto-resume schedule flow after OAuth sign-in return
+  useEffect(() => {
+    if (
+      !hasHydratedDraft ||
+      isSessionPending ||
+      !currentUserId ||
+      !pendingScheduleResume ||
+      resumeHandledRef.current
+    ) {
+      return
+    }
+    resumeHandledRef.current = true
+
+    const resumeFlow = async () => {
+      try {
+        await flushPendingMedia()
+      } catch (err) {
+        setPendingScheduleResume(false)
+        toast.error(
+          "Media upload failed",
+          err instanceof Error
+            ? err.message
+            : "Could not upload staged images. Please retry."
+        )
+        return
+      }
+
+      setPendingScheduleResume(false)
+      if (typeof window !== "undefined") {
+        const url = new URL(window.location.href)
+        url.searchParams.delete("resume")
+        window.history.replaceState(null, "", url.toString())
+      }
+
+      if (isValidHttpsUrl(form.websiteUrl)) {
+        try {
+          const urlCheck = await checkListingUrl(form.websiteUrl.trim())
+          if (urlCheck.exists && urlCheck.listing) {
+            openConflictDialog(urlCheck.listing)
+            return
+          }
+        } catch {
+          // Proceed to dialog; server POST also enforces uniqueness
+        }
+      }
+
+      setIsScheduleDialogOpen(true)
+      trackLaunchFunnel("schedule_dialog_open", {
+        itemType: activeType,
+        tier: selectedTier,
+      })
+    }
+
+    resumeFlow()
+  }, [
+    hasHydratedDraft,
+    isSessionPending,
+    currentUserId,
+    pendingScheduleResume,
+    flushPendingMedia,
+    form.websiteUrl,
+    activeType,
+    selectedTier,
+    openConflictDialog,
+  ])
+
+  const handlePendingLogoChange = async (file: File | null) => {
+    setPendingLogoFile(file)
+    if (file) {
+      await savePendingMediaFile("logo", file)
+    } else {
+      await removePendingMediaFile("logo")
+    }
   }
 
-  const user = session.user
+  const handlePendingScreenshotsChange = async (files: File[]) => {
+    setPendingScreenshotFiles(files)
+    await syncPendingScreenshotsToDb(files)
+  }
+
+  const openSignInForSubmit = (resumeSchedule: boolean) => {
+    saveSubmitDraft({
+      activeType,
+      form,
+      pickedTier,
+      autofillUrl,
+      pendingScheduleResume: resumeSchedule,
+    })
+    const redirectTarget = resumeSchedule
+      ? `${ROUTES.SUBMIT}?type=${activeType}&resume=schedule`
+      : `${ROUTES.SUBMIT}?type=${activeType}`
+    openAuthModal({
+      redirectTo: redirectTarget,
+      title:
+        activeType === "product"
+          ? "Sign in with Google to schedule your product launch"
+          : "Sign in with Google to schedule your developer tool",
+      description:
+        "Your form progress and selected images are saved and will resume automatically after sign-in.",
+    })
+  }
 
   const handleTypeChange = (newType: "product" | "tool") => {
     if (newType === activeType) return
@@ -294,11 +655,35 @@ export const SubmitContent = ({
       return
     }
 
+    if (
+      autofillUrlConflict &&
+      (debouncedAutofillUrl === targetUrl ||
+        (!autofillUrl.trim() && debouncedWebsiteUrl === targetUrl))
+    ) {
+      openConflictDialog(autofillUrlConflict)
+      return
+    }
+
+    if (
+      !currentUserId &&
+      Boolean(process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim()) &&
+      !turnstileToken
+    ) {
+      toast.error(
+        "Verification pending",
+        "Please complete the human verification check below and try again."
+      )
+      return
+    }
+
     try {
-      setUndoSnapshot({ ...form })
-      const res = await runAiAutofill({ url: targetUrl })
+      const res = await runAiAutofill({
+        url: targetUrl,
+        turnstileToken: !currentUserId ? turnstileToken : undefined,
+      })
       const data = res.data
 
+      setUndoSnapshot({ ...form })
       setForm((prev) => ({
         ...prev,
         websiteUrl: prev.websiteUrl.trim() ? prev.websiteUrl : targetUrl,
@@ -341,12 +726,24 @@ export const SubmitContent = ({
         "Review the generated details before submitting."
       )
     } catch (err: unknown) {
+      if (
+        err instanceof ApiError &&
+        err.code === LISTING_URL_CONFLICT_CODE &&
+        err.data?.existingListing
+      ) {
+        openConflictDialog(err.data.existingListing as ActiveListingMatch)
+        return
+      }
       toast.error(
         "Autofill Failed",
         err instanceof Error
           ? err.message
           : "Unable to analyze the website URL."
       )
+    } finally {
+      if (!currentUserId) {
+        setTurnstileNonce((n) => n + 1)
+      }
     }
   }
 
@@ -481,7 +878,7 @@ export const SubmitContent = ({
 
   const hasPremiumOnlyFields = Boolean(
     form.faqs.some((faq) => faq.question.trim() || faq.answer.trim()) ||
-    form.images.length > FREE_IMAGE_LIMIT ||
+    form.images.length + pendingScreenshotFiles.length > FREE_IMAGE_LIMIT ||
     form.metaTitle ||
     form.metaDescription ||
     form.aiContext ||
@@ -490,9 +887,42 @@ export const SubmitContent = ({
     form.keywords
   )
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!user?.id || !validateForm(user.id, hasActiveAccess)) return
+    if (!validateForm(currentUserId ?? "pending-auth", hasActiveAccess)) return
+
+    if (isValidHttpsUrl(form.websiteUrl)) {
+      setIsCheckingUrlOnSubmit(true)
+      try {
+        const urlCheck = await checkListingUrl(form.websiteUrl.trim())
+        if (urlCheck.exists && urlCheck.listing) {
+          openConflictDialog(urlCheck.listing)
+          return
+        }
+      } catch {
+        // Proceed; server POST still enforces uniqueness
+      } finally {
+        setIsCheckingUrlOnSubmit(false)
+      }
+    }
+
+    if (!currentUserId) {
+      openSignInForSubmit(true)
+      return
+    }
+
+    try {
+      await flushPendingMedia()
+    } catch (err) {
+      toast.error(
+        "Media upload failed",
+        err instanceof Error
+          ? err.message
+          : "Failed to upload selected images. Please try again."
+      )
+      return
+    }
+
     setIsScheduleDialogOpen(true)
     trackLaunchFunnel("schedule_dialog_open", {
       itemType: activeType,
@@ -521,7 +951,13 @@ export const SubmitContent = ({
     setPendingChoice(null)
     setPickedTier(null)
     setForm(emptyForm)
+    setAutofillUrl("")
+    setPendingLogoFile(null)
+    setPendingScreenshotFiles([])
+    setPendingScheduleResume(false)
     setErrors({})
+    clearSubmitDraft()
+    clearAllPendingMedia().catch(() => {})
   }
 
   const handleLaunch = async (choice: LaunchChoice) => {
@@ -542,6 +978,15 @@ export const SubmitContent = ({
       )
     } catch (err: unknown) {
       setPendingChoice(null)
+      if (
+        err instanceof ApiError &&
+        err.code === LISTING_URL_CONFLICT_CODE &&
+        err.data?.existingListing
+      ) {
+        setIsScheduleDialogOpen(false)
+        openConflictDialog(err.data.existingListing as ActiveListingMatch)
+        return
+      }
       toast.error(
         "Scheduling Failed",
         err instanceof Error ? err.message : "Failed to schedule launch"
@@ -625,23 +1070,40 @@ export const SubmitContent = ({
       />
 
       {/* Auth Status Bar */}
-      <div className="border-b border-dashed border-border bg-white px-6 py-4 md:px-8">
-        <div className="flex items-center gap-3 text-xs text-slate-600">
-          <Avatar className="size-6 border border-border">
-            {user.image && (
-              <AvatarImage src={user.image} alt={user.name || "User"} />
-            )}
-            <AvatarFallback className="bg-slate-900 text-[10px] text-white">
-              {user.name?.slice(0, 2).toUpperCase() || "ME"}
-            </AvatarFallback>
-          </Avatar>
-          <span>
-            Submitting as{" "}
-            <span className="font-semibold text-slate-900">
-              {user.name || user.email}
+      <div className={submitAuthStatusBar}>
+        {user ? (
+          <div className="flex items-center gap-3 text-xs text-slate-600">
+            <Avatar className="size-6 border border-border">
+              {user.image && (
+                <AvatarImage src={user.image} alt={user.name || "User"} />
+              )}
+              <AvatarFallback className="bg-slate-900 text-[10px] text-white">
+                {user.name?.slice(0, 2).toUpperCase() || "ME"}
+              </AvatarFallback>
+            </Avatar>
+            <span>
+              Submitting as{" "}
+              <span className="font-semibold text-slate-900">
+                {user.name || user.email}
+              </span>
             </span>
-          </span>
-        </div>
+          </div>
+        ) : (
+          <>
+            <p className="text-xs text-slate-600">
+              Fill out your launch details below — you&apos;ll sign in with
+              Google when scheduling.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => openSignInForSubmit(false)}
+            >
+              Sign in
+            </Button>
+          </>
+        )}
       </div>
 
       {/* Top Type Selector Tabs - Compact, Full-Width with Corner Outline Style */}
@@ -817,6 +1279,34 @@ export const SubmitContent = ({
                     https://yourproduct.com)
                   </p>
                 ) : null}
+
+                {autofillUrlConflict && (
+                  <div className={submitUrlConflictBanner}>
+                    <span>
+                      {autofillUrlConflict.isOwner
+                        ? `You already submitted this URL as ${autofillUrlConflict.name}.`
+                        : `${autofillUrlConflict.makerName || "Another maker"} already submitted this URL as ${autofillUrlConflict.name}.`}
+                    </span>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      onClick={() => openConflictDialog(autofillUrlConflict)}
+                    >
+                      {autofillUrlConflict.isOwner
+                        ? "View listing →"
+                        : "Claim / Report issue →"}
+                    </Button>
+                  </div>
+                )}
+
+                {!currentUserId && (
+                  <TurnstileWidget
+                    action="ai_autofill"
+                    onToken={setTurnstileToken}
+                    resetNonce={turnstileNonce}
+                  />
+                )}
               </div>
             </div>
 
@@ -875,6 +1365,25 @@ export const SubmitContent = ({
                       {errors.websiteUrl[0]}
                     </p>
                   )}
+                  {websiteUrlConflict && (
+                    <div className={submitUrlConflictBanner}>
+                      <span>
+                        {websiteUrlConflict.isOwner
+                          ? `You have already submitted this URL as ${websiteUrlConflict.name}.`
+                          : `${websiteUrlConflict.makerName || "Another maker"} has already submitted this URL as ${websiteUrlConflict.name}.`}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={() => openConflictDialog(websiteUrlConflict)}
+                      >
+                        {websiteUrlConflict.isOwner
+                          ? "Manage listing →"
+                          : "Own this site? Claim / Ask admin →"}
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="grid gap-2">
@@ -885,6 +1394,9 @@ export const SubmitContent = ({
                     onChange={(url) =>
                       setForm((prev) => ({ ...prev, logoUrl: url }))
                     }
+                    deferUpload={!currentUserId}
+                    pendingFile={pendingLogoFile}
+                    onPendingFileChange={handlePendingLogoChange}
                   />
                   {errors.logoUrl && (
                     <p className="text-xs text-red-500">{errors.logoUrl[0]}</p>
@@ -1184,6 +1696,9 @@ export const SubmitContent = ({
                     onChange={(images) =>
                       setForm((prev) => ({ ...prev, images }))
                     }
+                    deferUpload={!currentUserId}
+                    pendingFiles={pendingScreenshotFiles}
+                    onPendingFilesChange={handlePendingScreenshotsChange}
                   />
                   {errors.images && (
                     <p className="text-xs text-red-500">{errors.images[0]}</p>
@@ -1666,7 +2181,13 @@ export const SubmitContent = ({
                 type="button"
                 onClick={() => {
                   setForm(emptyForm)
+                  setAutofillUrl("")
+                  setPendingLogoFile(null)
+                  setPendingScreenshotFiles([])
+                  setPendingScheduleResume(false)
                   setErrors({})
+                  clearSubmitDraft()
+                  clearAllPendingMedia().catch(() => {})
                 }}
               >
                 Reset
@@ -1722,6 +2243,15 @@ export const SubmitContent = ({
           }}
         />
       )}
+
+      <ListingClaimDialog
+        isOpen={isClaimDialogOpen}
+        onClose={() => setIsClaimDialogOpen(false)}
+        listing={claimDialogListing}
+        isAuthenticated={Boolean(currentUserId)}
+        userEmail={user?.email}
+        onRequestSignIn={() => openSignInForSubmit(false)}
+      />
     </div>
   )
 }

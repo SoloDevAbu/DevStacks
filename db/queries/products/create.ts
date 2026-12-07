@@ -3,13 +3,17 @@ import { db } from "@/db"
 import { products, productTools, tools, productFaqs, payments } from "@/db/schema"
 import type { NewProduct } from "@/db/schema"
 import { getOrCreateCategory } from "@/db/queries/categories/list"
-import { getFaviconUrl } from "@/utils/urls"
+import { getFaviconUrl, normalizeCanonicalUrl } from "@/utils/urls"
 import { slugify } from "@/utils/slug"
-import { and, eq, ilike, isNull, or, sql } from "drizzle-orm"
+import { and, eq, ilike, isNull, sql } from "drizzle-orm"
 import {
   resolveAndValidateLaunchSlot,
   recordLaunchEntry,
 } from "@/db/queries/launches/book"
+import {
+  DuplicateListingUrlError,
+  findActiveListingByUrl,
+} from "@/db/queries/listings/check-url"
 import type { Tier } from "@/constants/plans"
 import { randomBytes } from "crypto"
 
@@ -31,6 +35,7 @@ export type CreateProductInput = Omit<
 > & {
   category?: string
   paymentId?: string
+  submitterEmail?: string | null
   builtWithTools?: Array<
     | string
     | {
@@ -43,7 +48,14 @@ export type CreateProductInput = Omit<
 }
 
 export const createProduct = async (data: CreateProductInput) => {
-  const { category, builtWithTools: toolsToLink, faqs, paymentId, ...input } = data
+  const {
+    category,
+    builtWithTools: toolsToLink,
+    faqs,
+    paymentId,
+    submitterEmail,
+    ...input
+  } = data
 
   let resolvedTier = input.tier
   let validPaymentId: string | null = null
@@ -90,40 +102,60 @@ export const createProduct = async (data: CreateProductInput) => {
   const slug = `${baseSlug}-${nanoid()}`
 
   const logoUrl = rest.logoUrl?.trim() || getFaviconUrl(rest.websiteUrl)
+  const normalizedWebsiteUrl = normalizeCanonicalUrl(rest.websiteUrl)
 
-  const [product] = await db
-    .insert(products)
-    .values({
-      ...rest,
-      tier: slot.tier,
-      launchYear: slot.launchYear,
-      launchWeek: slot.launchWeek,
-      launchDate: slot.startDate,
-      logoUrl,
-      categoryId,
-      slug,
-      status: "pending",
+  const product = await db.transaction(async (tx) => {
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${`listing_url:${normalizedWebsiteUrl}`}))`
+    )
+
+    const existing = await findActiveListingByUrl(rest.websiteUrl, {
+      currentUserId: rest.submitterId,
+      currentUserEmail: submitterEmail,
+      client: tx,
     })
-    .returning()
-
-  if (product) {
-    await recordLaunchEntry({
-      productId: product.id,
-      submitterId: rest.submitterId,
-      itemType: "product",
-      slot,
-    })
-
-    if (validPaymentId) {
-      await db
-        .update(payments)
-        .set({
-          productId: product.id,
-          updatedAt: new Date(),
-        })
-        .where(eq(payments.id, validPaymentId))
+    if (existing.exists && existing.listing) {
+      throw new DuplicateListingUrlError(existing.listing)
     }
-  }
+
+    const [created] = await tx
+      .insert(products)
+      .values({
+        ...rest,
+        normalizedWebsiteUrl,
+        tier: slot.tier,
+        launchYear: slot.launchYear,
+        launchWeek: slot.launchWeek,
+        launchDate: slot.startDate,
+        logoUrl,
+        categoryId,
+        slug,
+        status: "pending",
+      })
+      .returning()
+
+    if (created) {
+      await recordLaunchEntry({
+        productId: created.id,
+        submitterId: rest.submitterId,
+        itemType: "product",
+        slot,
+        client: tx,
+      })
+
+      if (validPaymentId) {
+        await tx
+          .update(payments)
+          .set({
+            productId: created.id,
+            updatedAt: new Date(),
+          })
+          .where(eq(payments.id, validPaymentId))
+      }
+    }
+
+    return created
+  })
 
   if (toolsToLink && toolsToLink.length > 0) {
     for (const item of toolsToLink) {

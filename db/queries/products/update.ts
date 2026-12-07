@@ -1,10 +1,21 @@
 import { db } from "@/db"
-import { products, productFaqs, productTools, tools, type Product } from "@/db/schema"
+import {
+  products,
+  productFaqs,
+  productTools,
+  tools,
+  type NewProduct,
+  type Product,
+} from "@/db/schema"
 import { getOrCreateCategory } from "@/db/queries/categories/list"
-import { getFaviconUrl } from "@/utils/urls"
+import { getFaviconUrl, normalizeCanonicalUrl } from "@/utils/urls"
 import { eq, and, sql } from "drizzle-orm"
 import { isPaidTier } from "@/constants/plans"
 import { applyFreeTierGuardrails } from "@/lib/listings/tier-guardrails"
+import {
+  DuplicateListingUrlError,
+  findActiveListingByUrl,
+} from "@/db/queries/listings/check-url"
 import type { SubmitProductInput } from "@/lib/validation/product"
 
 export const findOwnedProduct = async (slug: string, userId: string) => {
@@ -51,7 +62,7 @@ export const applyProductUpdate = async (
     logoUrl = getFaviconUrl(rest.websiteUrl)
   }
 
-  const updatedFields: Record<string, any> = {
+  const updatedFields: Partial<NewProduct> = {
     updatedAt: new Date(),
   }
 
@@ -65,8 +76,11 @@ export const applyProductUpdate = async (
     updatedFields.solution = rest.solution?.trim() || null
   if (rest.uniqueValue !== undefined)
     updatedFields.uniqueValue = rest.uniqueValue?.trim() || null
-  if (rest.websiteUrl !== undefined)
-    updatedFields.websiteUrl = rest.websiteUrl.trim()
+  if (rest.websiteUrl !== undefined) {
+    const trimmedUrl = rest.websiteUrl.trim()
+    updatedFields.websiteUrl = trimmedUrl
+    updatedFields.normalizedWebsiteUrl = normalizeCanonicalUrl(trimmedUrl)
+  }
   if (logoUrl !== undefined) updatedFields.logoUrl = logoUrl
   if (rest.githubUrl !== undefined)
     updatedFields.githubUrl = rest.githubUrl?.trim() || null
@@ -112,14 +126,34 @@ export const applyProductUpdate = async (
             .filter(Boolean)
         : []
   }
-  if (platforms !== undefined) updatedFields.platforms = platforms
+  if (platforms !== undefined)
+    updatedFields.platforms = platforms as NewProduct["platforms"]
   if (category !== undefined) updatedFields.categoryId = categoryId
 
-  const [updated] = await db
-    .update(products)
-    .set(updatedFields)
-    .where(eq(products.id, existing.id))
-    .returning()
+  const updated = await db.transaction(async (tx) => {
+    if (updatedFields.normalizedWebsiteUrl && updatedFields.websiteUrl) {
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(hashtext(${`listing_url:${updatedFields.normalizedWebsiteUrl}`}))`
+      )
+      const conflict = await findActiveListingByUrl(updatedFields.websiteUrl, {
+        currentUserId: existing.submitterId,
+        excludeId: existing.id,
+        excludeItemType: "product",
+        client: tx,
+      })
+      if (conflict.exists && conflict.listing) {
+        throw new DuplicateListingUrlError(conflict.listing)
+      }
+    }
+
+    const [row] = await tx
+      .update(products)
+      .set(updatedFields)
+      .where(eq(products.id, existing.id))
+      .returning()
+
+    return row
+  })
 
   if (Array.isArray(faqs)) {
     await db.delete(productFaqs).where(eq(productFaqs.productId, existing.id))

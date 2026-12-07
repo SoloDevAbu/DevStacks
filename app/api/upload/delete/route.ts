@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { z } from "zod"
 import { deleteStorageObject, getStorageKeyFromUrl } from "@/lib/storage"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 
 const deleteSchema = z
   .object({
@@ -14,6 +15,13 @@ const deleteSchema = z
 
 export const POST = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "upload-delete",
+      limit: 20,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const session = await auth.api.getSession({
       headers: req.headers,
     })

@@ -3,6 +3,7 @@ import { z } from "zod"
 import { auth } from "@/lib/auth"
 import { createFeedback } from "@/db/queries/feedback/create"
 import { FEEDBACK_LIMITS } from "@/constants/feedback"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 
 const feedbackSchema = z.object({
   type: z
@@ -39,6 +40,13 @@ const feedbackSchema = z.object({
 
 export const POST = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "feedback",
+      limit: 5,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const session = await auth.api.getSession({ headers: req.headers })
     const body = await req.json()
 

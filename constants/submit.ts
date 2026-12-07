@@ -167,7 +167,7 @@ export const SUBMISSION_STEPS: SubmissionStep[] = [
 export const SUBMISSION_FAQS: SubmissionFaq[] = [
   {
     question: `How do I list my product or developer tool on ${SITE_CONFIG.name}?`,
-    answer: `Sign in with your Google account, navigate to ${ROUTES.SUBMIT}, enter your website URL to instantly autofill details with AI (or input manually), select your launch track (Product or Developer Tool), review your architecture and media, choose an upcoming launch week, and submit for editorial verification.`,
+    answer: `Navigate to ${ROUTES.SUBMIT}, enter your website URL to instantly autofill details with AI (or input manually), select your launch track (Product or Developer Tool), review your architecture and media, choose an upcoming launch week, and sign in with your Google account when scheduling your launch for editorial verification.`,
   },
   {
     question: `How does the AI Autofill feature work during submission?`,
@@ -200,6 +200,10 @@ export const SUBMISSION_FAQS: SubmissionFaq[] = [
 ]
 
 export const PENDING_PREMIUM_STORAGE_PREFIX = "launchnests_pending_premium_v1:"
+export const SUBMIT_DRAFT_STORAGE_KEY = "launchnests_submit_draft_v1"
+export const SUBMIT_DRAFT_TTL_MS = 24 * 60 * 60 * 1000
+export const SUBMIT_MEDIA_DB_NAME = "launchnests_submit_media_v1"
+export const SUBMIT_MEDIA_STORE_NAME = "files"
 
 export const FREE_IMAGE_LIMIT = 1
 export const PREMIUM_IMAGE_LIMIT = 3

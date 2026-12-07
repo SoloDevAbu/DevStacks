@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server"
 import { withAdmin } from "@/lib/auth/with-admin"
 import { updateSubmissionStatusAndTriggerBlog } from "@/db/queries/admin/submissions"
+import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { recordAdminAction } from "@/db/queries/admin/audit"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { revalidateCatalog } from "@/lib/cache/revalidate"
@@ -11,6 +12,7 @@ import { listingItemTypeSchema, submissionReviewSchema } from "@/lib/validation/
 import { getListingPath } from "@/utils/urls"
 import { ROUTES } from "@/constants/routes"
 import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
+import { LISTING_URL_CONFLICT_CODE } from "@/constants/claims"
 import { MODERATION_EMAIL_KIND } from "@/constants/email"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 
@@ -42,13 +44,28 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
     }
     const { status, reviewNote } = parsed.data
 
-    const result = await updateSubmissionStatusAndTriggerBlog({
-      itemType: itemType.data,
-      id,
-      status,
-      reviewNote,
-      reviewerId: admin.id,
-    })
+    let result
+    try {
+      result = await updateSubmissionStatusAndTriggerBlog({
+        itemType: itemType.data,
+        id,
+        status,
+        reviewNote,
+        reviewerId: admin.id,
+      })
+    } catch (err) {
+      if (err instanceof DuplicateListingUrlError) {
+        return NextResponse.json(
+          {
+            error: err.message,
+            code: LISTING_URL_CONFLICT_CODE,
+            existingListing: err.existingListing,
+          },
+          { status: 409 }
+        )
+      }
+      throw err
+    }
     const { item } = result
 
     await recordAdminAction({

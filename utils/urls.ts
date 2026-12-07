@@ -11,20 +11,87 @@ export const getListingPath = (item: {
 }): string =>
   item.itemKind === "tool" ? ROUTES.TOOL(item.slug) : ROUTES.PRODUCT(item.slug)
 
+const HTTP_SCHEME_RE = /^https?:\/\//i
+
+export const safeHttpHref = (rawUrl?: string | null): string | null => {
+  if (!rawUrl) return null
+  const trimmed = rawUrl.trim()
+  if (!trimmed) return null
+  try {
+    const candidate = HTTP_SCHEME_RE.test(trimmed)
+      ? trimmed
+      : trimmed.includes(":")
+        ? trimmed
+        : `https://${trimmed}`
+    const parsed = new URL(candidate)
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null
+    }
+    return parsed.toString()
+  } catch {
+    return null
+  }
+}
+
+export const getDemoVideoEmbed = (
+  rawUrl?: string | null
+): { kind: "iframe" | "video"; src: string } | null => {
+  const safe = safeHttpHref(rawUrl)
+  if (!safe) return null
+
+  try {
+    const parsed = new URL(safe)
+    const host = parsed.hostname.toLowerCase()
+
+    if (
+      host === "youtube.com" ||
+      host === "www.youtube.com" ||
+      host === "m.youtube.com" ||
+      host === "youtu.be"
+    ) {
+      let videoId = ""
+      if (host === "youtu.be") {
+        videoId = parsed.pathname.replace(/^\/+/, "").split("/")[0] ?? ""
+      } else if (parsed.pathname.startsWith("/embed/")) {
+        videoId = parsed.pathname.slice("/embed/".length).split("/")[0] ?? ""
+      } else {
+        videoId = parsed.searchParams.get("v") ?? ""
+      }
+      if (!/^[A-Za-z0-9_-]{6,32}$/.test(videoId)) return null
+      return {
+        kind: "iframe",
+        src: `https://www.youtube.com/embed/${encodeURIComponent(videoId)}`,
+      }
+    }
+
+    if (host === "loom.com" || host === "www.loom.com") {
+      const match = parsed.pathname.match(/^\/(?:share|embed)\/([A-Za-z0-9]+)$/)
+      if (!match?.[1]) return null
+      return {
+        kind: "iframe",
+        src: `https://www.loom.com/embed/${encodeURIComponent(match[1])}`,
+      }
+    }
+
+    return { kind: "video", src: safe }
+  } catch {
+    return null
+  }
+}
+
 export const getOutboundUrl = (
   rawUrl?: string | null,
   source = "launchnests"
 ): string => {
-  if (!rawUrl) return "#"
+  const safe = safeHttpHref(rawUrl)
+  if (!safe) return "#"
   try {
-    const url = new URL(
-      rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`
-    )
+    const url = new URL(safe)
     url.searchParams.set("ref", source)
     url.searchParams.set("utm_source", source)
     return url.toString()
   } catch {
-    return rawUrl
+    return "#"
   }
 }
 
@@ -50,12 +117,17 @@ export const getCleanDomain = (websiteUrl?: string | null): string | null => {
   try {
     const trimmed = websiteUrl.trim()
     if (!trimmed) return null
-    const raw =
-      trimmed.startsWith("http://") || trimmed.startsWith("https://")
-        ? trimmed
-        : `https://${trimmed}`
+    const raw = HTTP_SCHEME_RE.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`
     const parsed = new URL(raw)
-    const hostname = parsed.hostname.replace(/^www\./, "").toLowerCase()
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null
+    }
+    const hostname = parsed.hostname
+      .replace(/^www\./i, "")
+      .replace(/\.+$/, "")
+      .toLowerCase()
     if (!hostname || !hostname.includes(".")) return null
     return hostname
   } catch {
@@ -127,3 +199,58 @@ export const getCategoryPath = (
 // User-submitted profile links and third-party assistant links pass no ranking signal.
 export const UGC_LINK_REL = "noopener noreferrer nofollow ugc"
 export const NOFOLLOW_LINK_REL = "noopener noreferrer nofollow"
+
+const TRACKING_QUERY_PARAMS = new Set([
+  "ref",
+  "source",
+  "fbclid",
+  "gclid",
+  "_ga",
+  "_gl",
+])
+
+export const normalizeCanonicalUrl = (rawUrl: string): string => {
+  const trimmed = rawUrl.trim()
+  if (!trimmed) return ""
+
+  try {
+    const withScheme = HTTP_SCHEME_RE.test(trimmed)
+      ? trimmed
+      : trimmed.includes("://") || /^[a-z][a-z0-9+.-]*:/i.test(trimmed)
+        ? trimmed
+        : `https://${trimmed}`
+    const parsed = new URL(withScheme)
+
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return trimmed
+    }
+
+    const hostname = parsed.hostname
+      .toLowerCase()
+      .replace(/\.+$/, "")
+      .replace(/^www\./, "")
+    if (!hostname) return trimmed
+
+    const port =
+      parsed.port === "443" || parsed.port === "80" ? "" : parsed.port
+    const host = port ? `${hostname}:${port}` : hostname
+
+    const collapsedPath = parsed.pathname.replace(/\/+/g, "/")
+    const rawPath = collapsedPath.replace(/\/+$/, "")
+    const pathname = rawPath === "" ? "" : rawPath
+
+    const keptParams = new URLSearchParams()
+    parsed.searchParams.forEach((val, key) => {
+      const lower = key.toLowerCase()
+      if (!lower.startsWith("utm_") && !TRACKING_QUERY_PARAMS.has(lower)) {
+        keptParams.append(key, val)
+      }
+    })
+    keptParams.sort()
+    const queryString = keptParams.toString()
+
+    return `https://${host}${pathname}${queryString ? `?${queryString}` : ""}`
+  } catch {
+    return trimmed
+  }
+}

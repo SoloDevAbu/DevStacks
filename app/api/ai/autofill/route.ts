@@ -1,36 +1,53 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
+import { isAdminUser } from "@/lib/auth/admin"
 import { normalizeUrl, isSafeUrl, fetchHtmlSafely } from "@/lib/ai/url-security"
 import { parseHtmlContent } from "@/lib/ai/html-parser"
 import { extractProductDetailsWithGemini } from "@/lib/ai/gemini-extractor"
 import { matchDetectedTechToTools } from "@/lib/ai/tool-matcher"
 import { getCachedUrlAiData, upsertUrlAiCache } from "@/db/queries/ai/url-cache"
-import { rateLimit } from "@/lib/rate-limit"
+import {
+  findActiveListingByUrl,
+  toPublicListingConflict,
+} from "@/db/queries/listings/check-url"
+import { getClientIp } from "@/lib/rate-limit"
+import {
+  consumeDbRateLimit,
+  hasDbCacheFlag,
+  setDbCacheFlag,
+} from "@/lib/rate-limit-db"
+import { verifyTurnstileToken } from "@/lib/security/turnstile"
+import { LISTING_URL_CONFLICT_CODE } from "@/constants/claims"
 import type { ExtractedAiData } from "@/db/schema"
 import { z } from "zod"
 
 const autofillRequestSchema = z.object({
-  url: z.string().min(1, "URL is required"),
+  url: z.string().trim().min(1, "URL is required").max(2048, "URL is too long"),
   forceRefresh: z.boolean().optional().default(false),
+  turnstileToken: z.string().optional(),
 })
+
+const parsePositiveIntEnv = (value: string | undefined, fallback: number) => {
+  const parsed = Number.parseInt(value ?? "", 10)
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
+}
+
+const NEGATIVE_CACHE_TTL_MS = 15 * 60 * 1000
 
 export const POST = async (req: NextRequest) => {
   try {
+    // 1. Optional session resolution (anonymous visitors are allowed with Turnstile + caps)
     const session = await auth.api.getSession({
       headers: req.headers,
     })
+    const userId = session?.user?.id ?? null
+    const userEmail = session?.user?.email ?? null
+    const isAdmin = isAdminUser(session?.user)
+    const clientIp = getClientIp(req)
 
-    if (!session || !session.user) {
-      return NextResponse.json(
-        { error: "Authentication required to use AI autofill." },
-        { status: 401 }
-      )
-    }
-
-    const userId = session.user.id
-    const body = await req.json()
+    // 2. Validate request & lock forceRefresh for non-admins
+    const body = await req.json().catch(() => null)
     const parsed = autofillRequestSchema.safeParse(body)
-
     if (!parsed.success) {
       return NextResponse.json(
         { error: "Invalid request payload", details: parsed.error.flatten() },
@@ -38,8 +55,50 @@ export const POST = async (req: NextRequest) => {
       )
     }
 
-    const { url, forceRefresh } = parsed.data
+    const url = parsed.data.url
+    const forceRefresh = isAdmin ? parsed.data.forceRefresh : false
+    const turnstileToken = parsed.data.turnstileToken
 
+    // 3. Turnstile verification (required for unauthenticated calls; also verified if supplied)
+    if (!userId || turnstileToken) {
+      const turnstile = await verifyTurnstileToken({
+        token: turnstileToken,
+        action: "ai_autofill",
+        clientIp,
+      })
+      if (!turnstile.ok) {
+        return NextResponse.json(
+          { error: turnstile.error || "Verification failed." },
+          { status: 403 }
+        )
+      }
+    }
+
+    // 4. DB-backed burst limit before network/DB catalog lookups
+    const burstResult = await consumeDbRateLimit(
+      userId
+        ? {
+            key: `ai-autofill:burst:user:${userId}`,
+            limit: 15,
+            windowMs: 5 * 60 * 1000,
+          }
+        : {
+            key: `ai-autofill:burst:ip:${clientIp}`,
+            limit: 8,
+            windowMs: 5 * 60 * 1000,
+          }
+    )
+    if (!burstResult.success) {
+      return NextResponse.json(
+        {
+          error:
+            "Too many autofill requests. Please wait a few minutes and try again.",
+        },
+        { status: 429 }
+      )
+    }
+
+    // 5. URL safety & canonicalization
     const safety = isSafeUrl(url)
     if (!safety.safe) {
       return NextResponse.json(
@@ -50,7 +109,23 @@ export const POST = async (req: NextRequest) => {
 
     const normalizedUrl = normalizeUrl(url)
 
-    // 1. Check Cache First (Zero token cost, does not consume rate limits)
+    // 6. Existing launch uniqueness check (before AI cache or Gemini)
+    const existing = await findActiveListingByUrl(normalizedUrl, {
+      currentUserId: userId,
+      currentUserEmail: userEmail,
+    })
+    if (existing.exists && existing.listing) {
+      return NextResponse.json(
+        {
+          error: `This website URL has already been submitted as ${existing.listing.name}.`,
+          code: LISTING_URL_CONFLICT_CODE,
+          existingListing: toPublicListingConflict(existing.listing),
+        },
+        { status: 409 }
+      )
+    }
+
+    // 7. Permanent AI cache check + negative cache check
     if (!forceRefresh) {
       const cachedData = await getCachedUrlAiData(normalizedUrl)
       if (cachedData) {
@@ -63,14 +138,31 @@ export const POST = async (req: NextRequest) => {
           { status: 200 }
         )
       }
+
+      const recentlyFailed = await hasDbCacheFlag(
+        `ai-autofill:fail:${normalizedUrl}`
+      )
+      if (recentlyFailed) {
+        return NextResponse.json(
+          {
+            error:
+              "This website could not be reached recently. Please verify it is online or fill in the details manually.",
+          },
+          { status: 422 }
+        )
+      }
     }
 
-    // 2. Fetch HTML safely FIRST to verify accessibility before touching LLM or quota
+    // 8. SSRF-safe fetch & HTML parse (fetch the validated input URL so www.-only hosts succeed)
     let html: string
     try {
-      const res = await fetchHtmlSafely(normalizedUrl)
+      const res = await fetchHtmlSafely(url.trim())
       html = res.html
     } catch (fetchErr: unknown) {
+      await setDbCacheFlag(
+        `ai-autofill:fail:${normalizedUrl}`,
+        NEGATIVE_CACHE_TTL_MS
+      ).catch(() => {})
       const errorMsg =
         fetchErr instanceof Error
           ? fetchErr.message
@@ -78,9 +170,12 @@ export const POST = async (req: NextRequest) => {
       return NextResponse.json({ error: errorMsg }, { status: 422 })
     }
 
-    // 3. Deterministic HTML parsing & check for readable content
-    const parsedHtml = parseHtmlContent(html, normalizedUrl)
+    const parsedHtml = parseHtmlContent(html, url.trim())
     if (!parsedHtml.cleanedText || parsedHtml.cleanedText.length < 30) {
+      await setDbCacheFlag(
+        `ai-autofill:fail:${normalizedUrl}`,
+        NEGATIVE_CACHE_TTL_MS
+      ).catch(() => {})
       return NextResponse.json(
         {
           error:
@@ -90,47 +185,99 @@ export const POST = async (req: NextRequest) => {
       )
     }
 
-    // 4. Rate Limiting (Only applied when we are actually calling the LLM)
-    const cooldownResult = rateLimit(`ai-autofill:cooldown:${userId}`, 1, 5_000)
-    if (!cooldownResult.success) {
-      return NextResponse.json(
-        {
-          error: "Please wait 5 seconds before triggering another AI request.",
-        },
-        { status: 429 }
+    // 9. Strict fresh-LLM DB-backed quotas & global daily cap (only when calling Gemini)
+    if (userId) {
+      const cooldown = await consumeDbRateLimit({
+        key: `ai-autofill:cooldown:user:${userId}`,
+        limit: 1,
+        windowMs: 5_000,
+      })
+      if (!cooldown.success) {
+        return NextResponse.json(
+          { error: "Please wait 5 seconds before triggering another AI request." },
+          { status: 429 }
+        )
+      }
+
+      const daily = await consumeDbRateLimit({
+        key: `ai-autofill:daily:user:${userId}`,
+        limit: 5,
+        windowMs: 24 * 60 * 60 * 1000,
+      })
+      if (!daily.success) {
+        return NextResponse.json(
+          {
+            error:
+              "Daily AI autofill limit reached (5 fresh URLs per day). Try again tomorrow.",
+          },
+          { status: 429 }
+        )
+      }
+
+      const monthly = await consumeDbRateLimit({
+        key: `ai-autofill:monthly:user:${userId}`,
+        limit: 30,
+        windowMs: 30 * 24 * 60 * 60 * 1000,
+      })
+      if (!monthly.success) {
+        return NextResponse.json(
+          { error: "Monthly AI autofill limit reached (30 URLs per month)." },
+          { status: 429 }
+        )
+      }
+    } else {
+      const anonCooldown = await consumeDbRateLimit({
+        key: `ai-autofill:cooldown:ip:${clientIp}`,
+        limit: 1,
+        windowMs: 15_000,
+      })
+      if (!anonCooldown.success) {
+        return NextResponse.json(
+          { error: "Please wait 15 seconds before trying another AI autofill." },
+          { status: 429 }
+        )
+      }
+
+      const anonDailyLimit = parsePositiveIntEnv(
+        process.env.AI_AUTOFILL_ANON_DAILY_LIMIT,
+        3
       )
+      const anonDaily = await consumeDbRateLimit({
+        key: `ai-autofill:daily:ip:${clientIp}`,
+        limit: anonDailyLimit,
+        windowMs: 24 * 60 * 60 * 1000,
+      })
+      if (!anonDaily.success) {
+        return NextResponse.json(
+          {
+            error: `Daily anonymous AI autofill limit reached (${anonDailyLimit} fresh URLs per day). Sign in with Google or fill in details manually.`,
+          },
+          { status: 429 }
+        )
+      }
+
+      const globalDailyLimit = parsePositiveIntEnv(
+        process.env.AI_AUTOFILL_ANON_GLOBAL_DAILY_LIMIT,
+        250
+      )
+      const todayKey = new Date().toISOString().slice(0, 10)
+      const globalCap = await consumeDbRateLimit({
+        key: `ai-autofill:global:anon:${todayKey}`,
+        limit: globalDailyLimit,
+        windowMs: 24 * 60 * 60 * 1000,
+      })
+      if (!globalCap.success) {
+        return NextResponse.json(
+          {
+            error:
+              "Anonymous AI autofill capacity is temporarily full. Sign in with Google to continue or fill in details manually.",
+          },
+          { status: 429 }
+        )
+      }
     }
 
-    const dailyResult = rateLimit(
-      `ai-autofill:daily:${userId}`,
-      5,
-      24 * 60 * 60 * 1000
-    )
-    if (!dailyResult.success) {
-      return NextResponse.json(
-        {
-          error:
-            "Daily AI autofill limit reached (5 fresh URLs per day). Try again tomorrow.",
-        },
-        { status: 429 }
-      )
-    }
-
-    const monthlyResult = rateLimit(
-      `ai-autofill:monthly:${userId}`,
-      30,
-      30 * 24 * 60 * 60 * 1000
-    )
-    if (!monthlyResult.success) {
-      return NextResponse.json(
-        {
-          error: "Monthly AI autofill limit reached (30 URLs per month).",
-        },
-        { status: 429 }
-      )
-    }
-
-    // 5. Gemini structured extraction with server-side logging and user-safe error
+    // 10. Gemini structured extraction & permanent cache upsert
     let geminiData
     try {
       geminiData = await extractProductDetailsWithGemini({
@@ -150,10 +297,8 @@ export const POST = async (req: NextRequest) => {
       )
     }
 
-    // 6. Match tech stack to directory tools
     const builtWithTools = await matchDetectedTechToTools(geminiData.techStack)
 
-    // 7. Assemble payload
     const assembledData: ExtractedAiData = {
       name: geminiData.name,
       tagline: geminiData.tagline,
@@ -175,11 +320,10 @@ export const POST = async (req: NextRequest) => {
       chromeExtensionUrl: parsedHtml.socialLinks.chromeExtensionUrl,
     }
 
-    // 8. Cache in Postgres
     await upsertUrlAiCache({
       normalizedUrl,
       extractedData: assembledData,
-      userId,
+      userId: userId ?? undefined,
     })
 
     return NextResponse.json(
@@ -198,4 +342,3 @@ export const POST = async (req: NextRequest) => {
     )
   }
 }
-

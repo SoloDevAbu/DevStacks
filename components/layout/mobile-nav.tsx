@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useState, useSyncExternalStore } from "react"
+import Link from "next/link"
 import { Menu, PlusCircle, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
@@ -15,7 +15,6 @@ import {
 import { HeaderLogo } from "@/components/layout/header-logo"
 import { LeftSidebar } from "@/components/layout/left-sidebar"
 import { useSearchCommand } from "@/hooks/shared/use-search-command"
-import { useAuthModal } from "@/hooks/auth/use-auth-modal"
 import { ROUTES } from "@/constants/routes"
 import type { QuickStack } from "@/constants/navigation"
 
@@ -23,35 +22,24 @@ interface MobileNavProps {
   quickStacks: QuickStack[]
 }
 
+const emptySubscribe = () => () => {}
+
+const getIsMacSnapshot = () =>
+  navigator.platform?.toUpperCase().includes("MAC") ||
+  navigator.userAgent?.toUpperCase().includes("MAC")
+
 export const MobileNav = ({ quickStacks }: MobileNavProps) => {
   const [open, setOpen] = useState(false)
-  const [isMac, setIsMac] = useState(false)
-  const router = useRouter()
+  const isMac = useSyncExternalStore(
+    emptySubscribe,
+    getIsMacSnapshot,
+    () => false
+  )
   const { openSearch } = useSearchCommand()
-  const { requireAuth } = useAuthModal()
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const isPlatformMac =
-        navigator.platform?.toUpperCase().indexOf("MAC") >= 0 ||
-        navigator.userAgent?.toUpperCase().indexOf("MAC") >= 0
-      setIsMac(isPlatformMac)
-    }
-  }, [])
 
   const handleSearchClick = () => {
     setOpen(false)
     openSearch()
-  }
-
-  const handleLaunchClick = () => {
-    setOpen(false)
-    requireAuth(() => router.push(ROUTES.SUBMIT), {
-      redirectTo: ROUTES.SUBMIT,
-      title: "Sign in with Google to launch",
-      description:
-        "Sign in with your Google account to list your developer tool, product, or API.",
-    })
   }
 
   return (
@@ -97,7 +85,9 @@ export const MobileNav = ({ quickStacks }: MobileNavProps) => {
 
           <Button
             className="h-9 w-full justify-center rounded-lg px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98]"
-            onClick={handleLaunchClick}
+            nativeButton={false}
+            render={<Link href={ROUTES.SUBMIT} />}
+            onClick={() => setOpen(false)}
           >
             <PlusCircle className="mr-1.5 size-3.5" />
             New Launch

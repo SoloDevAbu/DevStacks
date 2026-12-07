@@ -1,24 +1,33 @@
 import { db } from "@/db"
 import { urlAiCache, type ExtractedAiData } from "@/db/schema"
-import { and, eq, gte, sql } from "drizzle-orm"
+import { inArray, sql } from "drizzle-orm"
+
+export const buildUrlCacheCandidates = (normalizedUrl: string): string[] => {
+  const baseVariants = normalizedUrl.endsWith("/")
+    ? [normalizedUrl, normalizedUrl.slice(0, -1)]
+    : [normalizedUrl, `${normalizedUrl}/`]
+
+  const candidates = new Set<string>(baseVariants)
+  for (const variant of baseVariants) {
+    if (variant.startsWith("https://") && !variant.startsWith("https://www.")) {
+      candidates.add(`https://www.${variant.slice("https://".length)}`)
+    }
+  }
+
+  return Array.from(candidates)
+}
 
 export const getCachedUrlAiData = async (
-  normalizedUrl: string,
-  maxAgeDays = 7
+  normalizedUrl: string
 ): Promise<ExtractedAiData | null> => {
-  const cutoff = new Date(Date.now() - maxAgeDays * 24 * 60 * 60 * 1000)
+  const candidates = buildUrlCacheCandidates(normalizedUrl)
 
   const rows = await db
     .select({
       extractedData: urlAiCache.extractedData,
     })
     .from(urlAiCache)
-    .where(
-      and(
-        eq(urlAiCache.normalizedUrl, normalizedUrl),
-        gte(urlAiCache.updatedAt, cutoff)
-      )
-    )
+    .where(inArray(urlAiCache.normalizedUrl, candidates))
     .limit(1)
 
   if (rows.length === 0) return null
@@ -51,4 +60,3 @@ export const upsertUrlAiCache = async ({
       },
     })
 }
-

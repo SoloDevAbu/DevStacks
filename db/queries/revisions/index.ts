@@ -2,6 +2,11 @@ import { db } from "@/db"
 import { launches, listingRevisions, products, tools } from "@/db/schema"
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
+import {
+  DuplicateListingUrlError,
+  findActiveListingByUrl,
+} from "@/db/queries/listings/check-url"
+import { normalizeCanonicalUrl } from "@/utils/urls"
 import type { LaunchItemType } from "@/constants/launches"
 
 interface ListingRef {
@@ -82,27 +87,61 @@ export const getPendingRevisionItemIds = async (itemIds: string[]) => {
 }
 
 // A maker editing a rejected listing is resubmitting it, so it goes back into the queue.
-export const resubmitRejectedListing = async ({ itemType, itemId }: ListingRef) => {
+export const resubmitRejectedListing = async ({
+  itemType,
+  itemId,
+  userId,
+}: ListingRef & { userId?: string }) => {
   const table = itemType === "tool" ? tools : products
   const now = new Date()
-  await db
-    .update(table)
-    .set({
-      status: SUBMISSION_STATUS.PENDING,
-      reviewNote: null,
-      reviewedBy: null,
-      reviewedAt: null,
-      updatedAt: now,
-    })
-    .where(eq(table.id, itemId))
-  await db
-    .update(launches)
-    .set({ status: SUBMISSION_STATUS.PENDING, updatedAt: now })
-    .where(
-      itemType === "tool"
-        ? eq(launches.toolId, itemId)
-        : eq(launches.productId, itemId)
+
+  await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({ id: table.id, websiteUrl: table.websiteUrl })
+      .from(table)
+      .where(eq(table.id, itemId))
+      .limit(1)
+
+    if (!current) {
+      throw new Error("Listing not found.")
+    }
+
+    const normalizedWebsiteUrl = normalizeCanonicalUrl(current.websiteUrl)
+    await tx.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${`listing_url:${normalizedWebsiteUrl}`}))`
     )
+
+    const conflict = await findActiveListingByUrl(current.websiteUrl, {
+      currentUserId: userId,
+      excludeId: itemId,
+      excludeItemType: itemType,
+      client: tx,
+    })
+    if (conflict.exists && conflict.listing) {
+      throw new DuplicateListingUrlError(conflict.listing)
+    }
+
+    await tx
+      .update(table)
+      .set({
+        normalizedWebsiteUrl,
+        status: SUBMISSION_STATUS.PENDING,
+        reviewNote: null,
+        reviewedBy: null,
+        reviewedAt: null,
+        updatedAt: now,
+      })
+      .where(eq(table.id, itemId))
+
+    await tx
+      .update(launches)
+      .set({ status: SUBMISSION_STATUS.PENDING, updatedAt: now })
+      .where(
+        itemType === "tool"
+          ? eq(launches.toolId, itemId)
+          : eq(launches.productId, itemId)
+      )
+  })
 }
 
 // What the maker's edit page needs to explain where the listing stands in review.

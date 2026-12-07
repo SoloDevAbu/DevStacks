@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import {
   regenerateAdminBlog,
+  resolveAdminClaimApi,
   reviewAdminRevision,
   reviewAdminSubmission,
   updateAdminAdStatus,
@@ -22,3 +23,5 @@ export const useReviewRevision = () => useAdminMutation(reviewAdminRevision)
 export const useUpdateAdStatus = () => useAdminMutation(updateAdminAdStatus)
 
 export const useRegenerateBlog = () => useAdminMutation(regenerateAdminBlog)
+
+export const useResolveClaim = () => useAdminMutation(resolveAdminClaimApi)

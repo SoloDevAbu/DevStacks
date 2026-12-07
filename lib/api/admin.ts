@@ -6,6 +6,7 @@ import type {
   RevisionReviewInput,
   SubmissionReviewInput,
 } from "@/lib/validation/admin"
+import type { ResolveListingClaimInput } from "@/lib/validation/claim"
 
 export const reviewAdminSubmission = async ({
   type,
@@ -52,4 +53,15 @@ export const regenerateAdminBlog = async ({
     { itemType, itemId }
   )
   return data.blog
+}
+
+export const resolveAdminClaimApi = async ({
+  id,
+  ...payload
+}: ResolveListingClaimInput & { id: string }) => {
+  const { data } = await apiClient.patch<{ success: boolean }>(
+    `/admin/claims/${id}`,
+    payload
+  )
+  return data
 }

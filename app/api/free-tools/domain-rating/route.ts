@@ -5,9 +5,17 @@ import {
   lookupDomainRatings,
   normalizeDomain,
 } from "@/lib/free-tools/domain-rating"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 import type { DomainRatingResponse } from "@/types/free-tools"
 
 export const POST = async (req: NextRequest) => {
+  const limited = await enforceIpRateLimit(req, {
+    scope: "free-tools:domain-rating",
+    limit: 10,
+    windowMs: 60_000,
+  })
+  if (limited) return limited
+
   const body = (await req.json().catch(() => null)) as {
     domains?: unknown
   } | null

@@ -1,14 +1,20 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
-import { headers } from "next/headers"
-import { auth } from "@/lib/auth"
 import { SubmitContent } from "@/components/submit/submit-content"
-import { SubmitCrawlerView } from "@/components/submit/submit-crawler-view"
 import { SITE_CONFIG } from "@/constants/site"
-import { breadcrumbSchema, faqSchema, safeJsonLd } from "@/lib/seo/schema"
+import {
+  breadcrumbSchema,
+  faqSchema,
+  howToSchema,
+  safeJsonLd,
+} from "@/lib/seo/schema"
 import { getToolBySlugOrName } from "@/db/queries/tools/get"
 import type { BuiltWithToolItem } from "@/components/shared/built-with-tools-input"
-import { SUBMISSION_FAQS } from "@/constants/submit"
+import {
+  LAUNCH_TRACKS,
+  SUBMISSION_FAQS,
+  SUBMISSION_STEPS,
+} from "@/constants/submit"
 import { Spinner } from "@/components/ui/spinner"
 
 export const metadata: Metadata = {
@@ -75,16 +81,6 @@ const SubmitPage = async (props: SubmitPageProps) => {
   const toolSlugOrName = searchParams?.tool ?? searchParams?.toolSlug
   const initialUrl = searchParams?.url?.trim() || ""
 
-  let session = null
-  try {
-    const headerList = await headers()
-    session = await auth.api.getSession({
-      headers: headerList,
-    })
-  } catch {
-    session = null
-  }
-
   let initialTool: BuiltWithToolItem | null = null
   if (toolSlugOrName) {
     const foundTool = await getToolBySlugOrName(toolSlugOrName)
@@ -101,12 +97,45 @@ const SubmitPage = async (props: SubmitPageProps) => {
     }
   }
 
+  const submitUrl = `${SITE_CONFIG.url}/submit`
+
   const breadcrumbs = breadcrumbSchema([
     { name: "Home", url: SITE_CONFIG.url },
-    { name: "New Launch", url: `${SITE_CONFIG.url}/submit` },
+    { name: "New Launch", url: submitUrl },
   ])
 
   const faqs = faqSchema(SUBMISSION_FAQS)
+
+  const howTo = howToSchema({
+    name: `How to launch a product or developer tool on ${SITE_CONFIG.name}`,
+    url: submitUrl,
+    steps: SUBMISSION_STEPS.map((step) => ({
+      name: step.title,
+      text: step.description,
+    })),
+  })
+
+  const webPage = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${submitUrl}#webpage`,
+    name: `Submit a Product or Developer Tool | ${SITE_CONFIG.name}`,
+    description: `Launch your product, SaaS, developer tool, or API on ${SITE_CONFIG.name} with AI Autofill.`,
+    url: submitUrl,
+    isPartOf: { "@id": `${SITE_CONFIG.url}/#website` },
+    about: [
+      {
+        "@type": "Thing",
+        name: LAUNCH_TRACKS.product.title,
+        description: LAUNCH_TRACKS.product.description,
+      },
+      {
+        "@type": "Thing",
+        name: LAUNCH_TRACKS.tool.title,
+        description: LAUNCH_TRACKS.tool.description,
+      },
+    ],
+  }
 
   return (
     <>
@@ -118,26 +147,30 @@ const SubmitPage = async (props: SubmitPageProps) => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(faqs) }}
       />
-      {session?.user ? (
-        <Suspense
-          fallback={
-            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-slate-50/50 p-12 text-center">
-              <Spinner className="size-8 text-slate-400" />
-              <p className="text-sm text-slate-500">
-                Loading submission studio...
-              </p>
-            </div>
-          }
-        >
-          <SubmitContent
-            initialType={initialType}
-            initialTool={initialTool}
-            initialUrl={initialUrl}
-          />
-        </Suspense>
-      ) : (
-        <SubmitCrawlerView initialUrl={initialUrl} />
-      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(howTo) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(webPage) }}
+      />
+      <Suspense
+        fallback={
+          <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-slate-50/50 p-12 text-center">
+            <Spinner className="size-8 text-slate-400" />
+            <p className="text-sm text-slate-500">
+              Loading submission studio...
+            </p>
+          </div>
+        }
+      >
+        <SubmitContent
+          initialType={initialType}
+          initialTool={initialTool}
+          initialUrl={initialUrl}
+        />
+      </Suspense>
     </>
   )
 }

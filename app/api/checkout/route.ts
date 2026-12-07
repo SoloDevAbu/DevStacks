@@ -35,7 +35,8 @@ import { getISOWeekRange } from "@/utils/iso-weeks"
 import { db } from "@/db"
 import { tools, products, adWeeks } from "@/db/schema"
 import { eq, and, sql } from "drizzle-orm"
-import { getClientIp, isRateLimited } from "@/lib/rate-limit"
+import { getClientIp } from "@/lib/rate-limit"
+import { isRateLimitedDb } from "@/lib/rate-limit-db"
 
 export const POST = async (req: NextRequest) => {
   try {
@@ -52,7 +53,7 @@ export const POST = async (req: NextRequest) => {
     const ip = getClientIp(req)
 
     if (
-      isRateLimited(
+      await isRateLimitedDb(
         `checkout:${user.id}:${ip}`,
         AD_TRACKING_RATE_LIMIT.CHECKOUT_WINDOW_MS,
         AD_TRACKING_RATE_LIMIT.CHECKOUT_MAX_ATTEMPTS

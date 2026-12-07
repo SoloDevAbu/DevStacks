@@ -2,8 +2,6 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { useSession } from "@/lib/auth/client"
-import { useAuthModal } from "@/components/auth/auth-modal-provider"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Globe } from "lucide-react"
@@ -29,8 +27,6 @@ const isValidHttpsUrl = (rawUrl: string): boolean => {
 export const HomeLaunchSection = () => {
   const [url, setUrl] = useState("")
   const router = useRouter()
-  const { data: session } = useSession()
-  const { openAuthModal } = useAuthModal()
 
   const trimmedUrl = url.trim()
   const isUrlValid = isValidHttpsUrl(trimmedUrl)
@@ -38,17 +34,6 @@ export const HomeLaunchSection = () => {
   const handleLaunch = () => {
     if (!isUrlValid) return
     const target = `/submit?type=product&url=${encodeURIComponent(trimmedUrl)}`
-
-    if (!session?.user) {
-      openAuthModal({
-        redirectTo: target,
-        title: "Sign in with Google to launch for free",
-        description:
-          "Sign in to launch your product and autofill its details with AI.",
-      })
-      return
-    }
-
     router.push(target)
   }
 

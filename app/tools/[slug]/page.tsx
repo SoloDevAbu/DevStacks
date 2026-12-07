@@ -67,10 +67,12 @@ import { IS_FREE_TITLE_TOOL_SLUGS } from "@/constants/seo"
 import { ProductLogo } from "@/components/shared/product-logo"
 import {
   getCategoryPath,
+  getDemoVideoEmbed,
   getFaviconUrl,
   getLinkRel,
   getOutboundUrl,
   NOFOLLOW_LINK_REL,
+  safeHttpHref,
   toAbsoluteUrl,
 } from "@/utils/urls"
 import { LaunchWeekSpecRow } from "@/components/shared/launch-week-spec-row"
@@ -640,44 +642,38 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
         )}
 
         {/* Demo Video (if present) */}
-        {tool.demoVideoUrl && (
-          <section className="border-b border-dashed border-border bg-white">
-            <DetailSectionHeader
-              title="Product Demo Video"
-              icon={Video}
-              theme="violet"
-            />
-            <div className="p-6 md:p-8">
-              <div className="aspect-video max-w-3xl overflow-hidden rounded-xl border border-dashed border-border bg-black shadow-xs">
-                {tool.demoVideoUrl.includes("youtube.com") ||
-                tool.demoVideoUrl.includes("youtu.be") ? (
-                  <iframe
-                    src={tool.demoVideoUrl
-                      .replace("watch?v=", "embed/")
-                      .replace("youtu.be/", "youtube.com/embed/")}
-                    title={`${tool.name} demo video`}
-                    className="size-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : tool.demoVideoUrl.includes("loom.com") ? (
-                  <iframe
-                    src={tool.demoVideoUrl.replace("share/", "embed/")}
-                    title={`${tool.name} loom demo`}
-                    className="size-full border-0"
-                    allowFullScreen
-                  />
-                ) : (
-                  <video
-                    src={tool.demoVideoUrl}
-                    controls
-                    className="size-full"
-                  />
-                )}
+        {(() => {
+          const demoEmbed = getDemoVideoEmbed(tool.demoVideoUrl)
+          if (!demoEmbed) return null
+          return (
+            <section className="border-b border-dashed border-border bg-white">
+              <DetailSectionHeader
+                title="Product Demo Video"
+                icon={Video}
+                theme="violet"
+              />
+              <div className="p-6 md:p-8">
+                <div className="aspect-video max-w-3xl overflow-hidden rounded-xl border border-dashed border-border bg-black shadow-xs">
+                  {demoEmbed.kind === "iframe" ? (
+                    <iframe
+                      src={demoEmbed.src}
+                      title={`${tool.name} demo video`}
+                      className="size-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <video
+                      src={demoEmbed.src}
+                      controls
+                      className="size-full"
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          )
+        })()}
 
         {/* Use Cases (if present) */}
         {tool.useCases && (
@@ -917,9 +913,9 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
                       Official Website ↗
                     </a>
                   )}
-                  {tool.githubUrl && (
+                  {safeHttpHref(tool.githubUrl) && (
                     <a
-                      href={tool.githubUrl}
+                      href={safeHttpHref(tool.githubUrl)!}
                       target="_blank"
                       rel={NOFOLLOW_LINK_REL}
                       className="font-medium text-slate-700 hover:text-slate-900 hover:underline"
