@@ -22,6 +22,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
       "Fast-track $14.99, Skip the line $39.99, Pro $99/year or $149 lifetime",
     statedLinkPolicy:
       "Free: dofollow at an upvote score of 20+, nofollow at 10-19, removed below 10. Skip the line and Pro: dofollow for life.",
+    freeDofollowPolicy: "top-rank",
+    freeDofollowNote: "Free listing earns dofollow at 20+ upvotes",
     reviewTime: "Free submissions are moderated and can be declined",
     sources: [
       { label: "Uneed: Pricing", url: "https://www.uneed.best/pricing" },
@@ -46,6 +48,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Paid launch $49; super boosts $99-$199",
     statedLinkPolicy:
       "Free listings are nofollow. Paid launches get a permanent dofollow link.",
+    freeDofollowPolicy: "none",
+    freeDofollowNote: "Free listings are nofollow; paid launches ($49+) get dofollow",
     reviewTime: null,
     sources: [{ label: "DevHunt: FAQ", url: "https://devhunt.org/faq" }],
     sample: {
@@ -66,6 +70,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
       "Plan prices shown at the end of the submission form; boosts from $99/week",
     statedLinkPolicy:
       "Featured startups get a dofollow link through a BetaList redirect.",
+    freeDofollowPolicy: "none",
     reviewTime: "Depends on the plan paid for",
     sources: [
       { label: "BetaList: Help", url: "https://betalist.com/help" },
@@ -87,6 +92,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeOption: null,
     paidOptions: "Launch Pro $39, Launch Plus $79, Launch Everywhere $149",
     statedLinkPolicy: "Launch Pro lists dofollow backlinks.",
+    freeDofollowPolicy: "none",
     reviewTime: null,
     sources: [
       { label: "MicroLaunch: Submit", url: "https://microlaunch.net/submit" },
@@ -108,6 +114,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Plus $15, Pro $25 (one-time)",
     statedLinkPolicy:
       "Free: dofollow while the badge stays verified (re-checked every 3 days). Plus and Pro: permanent dofollow.",
+    freeDofollowPolicy: "badge",
+    freeDofollowNote: "Free dofollow requires verified badge (sample on paid Plus plan)",
     reviewTime: "Every launch, paid or free, is reviewed by a person",
     sources: [
       { label: "CodeHype: Pricing", url: "https://www.codehype.ai/pricing" },
@@ -129,6 +137,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Lite $29, Premium $49, Super $99 (one-time)",
     statedLinkPolicy:
       "Lite: backlink for top 3 daily products. Premium: dofollow link forever.",
+    freeDofollowPolicy: "none",
+    freeDofollowNote: "Free requires a backlink; stated dofollow starts on Lite/Premium",
     reviewTime: "Free: within 30 days",
     sources: [
       { label: "Fazier: Submit", url: "https://fazier.com/submit" },
@@ -151,6 +161,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Premium launch $39; featured spot $30/week",
     statedLinkPolicy:
       "Dofollow when you embed the TinyLaunch badge with a dofollow link; Premium gets a guaranteed backlink.",
+    freeDofollowPolicy: "badge",
+    freeDofollowNote: "Free dofollow requires embedding TinyLaunch badge (sample finished 3rd)",
     reviewTime: null,
     sources: [
       { label: "TinyLaunch: Home", url: "https://www.tinylaunch.com" },
@@ -176,6 +188,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Standard launch $45; with promotion $99 or $229",
     statedLinkPolicy:
       "Paid launches get a permanent listing link; dofollow not stated.",
+    freeDofollowPolicy: "none",
     reviewTime: "Paid: live in 60 seconds",
     sources: [
       { label: "PeerPush: Pricing", url: "https://peerpush.com/pricing" },
@@ -195,6 +208,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Premium $11, Spotlight $49 (one-time)",
     statedLinkPolicy:
       "Free: nofollow, dofollow for good if it finishes top 3 of its week. Premium and Spotlight: dofollow.",
+    freeDofollowPolicy: "top-rank",
+    freeDofollowNote: "Free listing is nofollow unless finishing top 3 of its week",
     reviewTime: null,
     sources: [
       { label: "Noonlaunch: Pricing", url: "https://noonlaunch.com/pricing" },
@@ -213,6 +228,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeOption: "Free; queue around 60 weeks, or add their badge to skip",
     paidOptions: "Premium launch $9.90; highlight $20/week",
     statedLinkPolicy: "Free: dofollow if top 3. Premium: guaranteed dofollow.",
+    freeDofollowPolicy: "top-rank",
+    freeDofollowNote: "Free listing earns dofollow if top 3 (sample was top-2 winner)",
     reviewTime: null,
     sources: [
       { label: "OpenHunts: Pricing", url: "https://openhunts.com/pricing" },
@@ -235,6 +252,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Directory submission service from $99",
     statedLinkPolicy:
       "Every approved product links to your site; the free verified tier's backlink lasts while the badge stays verified.",
+    freeDofollowPolicy: "badge",
+    freeDofollowNote: "Free verified tier keeps backlink while badge stays verified",
     reviewTime: "Reviewed before its launch week starts",
     sources: [
       { label: "Smol Launch: Home", url: "https://smollaunch.com" },
@@ -257,6 +276,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeOption: "Free",
     paidOptions: "$99 upgrade for review within one business day",
     statedLinkPolicy: null,
+    freeDofollowPolicy: "always",
+    freeDofollowNote: "Free submission with no badge requirement stated",
     reviewTime: "Reviewed every day; paid within 1 business day",
     sources: [
       {
@@ -300,6 +321,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeOption: LAUNCHNESTS_FACTS.freeQueue,
     paidOptions: LAUNCHNESTS_FACTS.cost,
     statedLinkPolicy: LAUNCHNESTS_FACTS.linkPolicy,
+    freeDofollowPolicy: "badge",
+    freeDofollowNote: "Free listing is dofollow while LaunchNests badge is on your site",
     reviewTime: "Every submission is reviewed",
     sources: [
       {
@@ -323,6 +346,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions:
       "Featured and promotion options (prices not on the pages we read)",
     statedLinkPolicy: null,
+    freeDofollowPolicy: "always",
+    freeDofollowNote: "Free submission with no badge requirement stated",
     reviewTime: "All submissions go through approval",
     sources: [
       {
@@ -387,6 +412,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Premium $29; directory submission packs $59-$139",
     statedLinkPolicy:
       "Free: 1 dofollow link with the badge. Premium: 4 permanent dofollow links.",
+    freeDofollowPolicy: "badge",
+    freeDofollowNote: "Free gives 1 dofollow link while Findly.tools badge stays live",
     reviewTime: "Premium: instant approval",
     sources: [
       { label: "Findly.tools: Pricing", url: "https://findly.tools/pricing" },
@@ -406,6 +433,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     paidOptions: "Pro $36 one-time",
     statedLinkPolicy:
       "Free: 1 dofollow link. Pro: 3 permanent dofollow links, no backlink needed.",
+    freeDofollowPolicy: "badge",
+    freeDofollowNote: "Free gives 1 dofollow link with a required backlink to Twelve Tools",
     reviewTime: "Free within 72 hours; Pro within 24 hours",
     sources: [
       { label: "Twelve Tools: Submit", url: "https://twelve.tools/submit" },
@@ -425,6 +454,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeOption: "Free; crawlable backlink to Dang.ai required",
     paidOptions: "Basic $49; Pro $30 setup + $19/month",
     statedLinkPolicy: null,
+    freeDofollowPolicy: "badge",
+    freeDofollowNote: "Free listing requires a crawlable backlink to Dang.ai",
     reviewTime: "Free up to 4 weeks; Basic about 4 days",
     sources: [{ label: "Dang.ai: Pricing", url: "https://dang.ai/pricing" }],
     sample: {

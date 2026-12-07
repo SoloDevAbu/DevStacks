@@ -1,5 +1,9 @@
 import { DIRECTORY_CHECK_OUTCOME } from "@/constants/directories"
-import type { DirectoryCheck, LaunchDirectory } from "@/types/directory"
+import type {
+  DirectoryCheck,
+  FreeDofollowPolicy,
+  LaunchDirectory,
+} from "@/types/directory"
 
 export interface DirectoryCheckSummary {
   total: number
@@ -9,6 +13,31 @@ export interface DirectoryCheckSummary {
   withFreeOption: number
   lastCheckedAt: Date | null
 }
+
+export const FREE_DOFOLLOW_POLICY_LABELS: Record<
+  Exclude<FreeDofollowPolicy, "none">,
+  string
+> = {
+  always: "Free (no badge stated)",
+  badge: "Free with badge / backlink",
+  "top-rank": "Free if top-ranked",
+}
+
+export const isDofollowDirectory = (
+  directory: LaunchDirectory,
+  checks: ReadonlyMap<string, DirectoryCheck>
+): boolean => checks.get(directory.slug)?.outcome === DIRECTORY_CHECK_OUTCOME.DOFOLLOW
+
+export const isFreeDofollowDirectory = (
+  directory: LaunchDirectory,
+  checks: ReadonlyMap<string, DirectoryCheck>
+): boolean =>
+  isDofollowDirectory(directory, checks) &&
+  Boolean(
+    directory.freeOption &&
+      directory.freeDofollowPolicy &&
+      directory.freeDofollowPolicy !== "none"
+  )
 
 export const summarizeDirectoryChecks = (
   directories: readonly LaunchDirectory[],

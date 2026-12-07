@@ -92,3 +92,66 @@ export const buildDirectoriesHubMarkdown = (
     `Link check report: ${toAbsoluteUrl(ROUTES.DIRECTORIES_LINK_CHECK_REPORT)}`,
     "",
   ].join("\n")
+
+export const buildFilteredDirectoriesMarkdown = ({
+  title,
+  description,
+  path,
+  directories,
+  latestChecks,
+  includeFreeCondition = false,
+}: {
+  title: string
+  description: string
+  path: string
+  directories: readonly LaunchDirectory[]
+  latestChecks: ReadonlyMap<string, DirectoryCheck>
+  includeFreeCondition?: boolean
+}) => {
+  const latestDate = directories.reduce<Date | null>((latest, { slug }) => {
+    const checkedAt = latestChecks.get(slug)?.checkedAt
+    return checkedAt && (!latest || checkedAt > latest) ? checkedAt : latest
+  }, null)
+
+  const header = includeFreeCondition
+    ? "| Directory | Type | Free condition | Free option | Paid options | Measured link |"
+    : "| Directory | Type | Free option | Paid options | Measured link |"
+  const divider = includeFreeCondition
+    ? "|---|---|---|---|---|---|"
+    : "|---|---|---|---|---|"
+
+  const rows = directories.map((directory) => {
+    const check = latestChecks.get(directory.slug)
+    const cells = [
+      `[${directory.name}](${toAbsoluteUrl(ROUTES.DIRECTORY(directory.slug))})`,
+      DIRECTORY_KIND_LABELS[directory.kind],
+      ...(includeFreeCondition
+        ? [directory.freeDofollowNote ?? directory.statedLinkPolicy ?? "Free"]
+        : []),
+      directory.freeOption ?? "None",
+      directory.paidOptions ?? "None",
+      check ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label : "Not checked",
+    ]
+    return `| ${cells.map((cell) => cell.replace(/\|/g, "/")).join(" | ")} |`
+  })
+
+  return [
+    `# ${title}`,
+    "",
+    `> ${description}`,
+    "",
+    `Canonical page: ${toAbsoluteUrl(path)}`,
+    `Prices checked: ${formatFactsCheckedOn(DIRECTORY_FACTS_CHECKED_ON)}`,
+    ...(latestDate
+      ? [`Links machine-checked: ${latestDate.toISOString().slice(0, 10)}`]
+      : []),
+    "",
+    header,
+    divider,
+    ...rows,
+    "",
+    `Full link check report: ${toAbsoluteUrl(ROUTES.DIRECTORIES_LINK_CHECK_REPORT)}`,
+    `Full directory database: ${toAbsoluteUrl(ROUTES.DIRECTORIES)}`,
+    "",
+  ].join("\n")
+}

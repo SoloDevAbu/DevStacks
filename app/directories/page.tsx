@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { CheckMethodology } from "@/components/directories/check-methodology"
 import { DirectoryTable } from "@/components/directories/directory-table"
 import { DirectoryStatGrid } from "@/components/directories/stat-grid"
@@ -23,6 +24,8 @@ import { formatLongDate } from "@/utils/date"
 import { canonicalWithMarkdown } from "@/utils/seo"
 import { summarizeDirectoryChecks } from "@/utils/directories/summary"
 import {
+  compareLinkList,
+  compareLinkPill,
   comparisonCategoryPill,
   comparisonH1,
   comparisonHeroWrapper,
@@ -161,6 +164,27 @@ const DirectoriesPage = async () => {
             <span>·</span>
             <span>Includes {SITE_CONFIG.name}, checked the same way</span>
           </div>
+
+          <nav aria-label="Directory filters" className={compareLinkList}>
+            <Link
+              href={ROUTES.DIRECTORIES_DOFOLLOW}
+              className={compareLinkPill}
+            >
+              Dofollow only ({summary.dofollow})
+            </Link>
+            <Link
+              href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
+              className={compareLinkPill}
+            >
+              Free dofollow directories
+            </Link>
+            <Link
+              href={ROUTES.DIRECTORIES_LINK_CHECK_REPORT}
+              className={compareLinkPill}
+            >
+              Weekly link check report
+            </Link>
+          </nav>
         </header>
 
         <DirectoryStatGrid stats={stats} />
