@@ -164,6 +164,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
       targetUrl: "https://monytra.com",
       note: "The sample listing finished 3rd in its launch.",
     },
+    comparisonPath: ROUTES.TINYLAUNCH_ALTERNATIVE,
   },
   {
     slug: "peerpush",
