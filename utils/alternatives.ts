@@ -37,12 +37,17 @@ const COMMERCIAL_LABEL = "Commercial"
 const DEFAULT_PLATFORMS = "Web / Cloud"
 
 export const isToolOpenSource = (tool: {
-  githubUrl?: string | null
+  pricing?: string | null
   tags?: string[]
 }): boolean =>
+  tool.pricing === PRICING.OPEN_SOURCE ||
   Boolean(
-    tool.githubUrl ||
-    tool.tags?.some((tag) => tag.toLowerCase().includes("open source"))
+    tool.tags?.some((tag) => {
+      const normalized = tag.toLowerCase()
+      return (
+        normalized.includes("open source") || normalized.includes("open-source")
+      )
+    })
   )
 
 const fromCurated = (curated: CuratedAlternative) => ({
@@ -198,7 +203,7 @@ export const getRelatedAlternatives = (
     ...CURATED_ALTERNATIVES_SLUGS.slice(0, start),
   ]
   const ordered = new Set([
-    ...siblingSlugs.filter((slug) => slug in CURATED_ALTERNATIVES),
+    ...siblingSlugs.filter((slug) => Object.hasOwn(CURATED_ALTERNATIVES, slug)),
     ...rotated,
   ])
   ordered.delete(toolSlug)

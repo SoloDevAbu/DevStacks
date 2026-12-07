@@ -6,12 +6,12 @@ const YEAR = 2026
 
 export const LAUNCH_DATA_GUIDE: Guide = {
   slug: GUIDE_SLUGS.LAUNCH_DATA,
-  title: "Startup Launch Data: What 87 Launches Tell Us (Fall 2026)",
-  metaTitle: "Startup Launch Data 2026: What 87 Launches Tell Us",
+  title: "Startup Launch Data: What 112 Launches Tell Us (Fall 2026)",
+  metaTitle: "Startup Launch Data 2026: What 112 Launches Tell Us",
   description:
-    "87 startup launches from September to November 2026: 40% were AI products, 46% freemium, and developer tools faced the least competition.",
+    "112 startup launches, Sep 28 – Dec 13, 2026: 36% were AI products, 46% freemium, and developer tools faced the least competition.",
   publishedOn: "2026-11-30",
-  updatedOn: "2026-11-30",
+  updatedOn: "2026-12-07",
   keywords: [
     "startup launch statistics",
     "product launch data",
@@ -21,17 +21,17 @@ export const LAUNCH_DATA_GUIDE: Guide = {
     "launch platform data",
   ],
   keyTakeaways: [
-    "Makers launched 87 products on LaunchNests between September 28 and November 30, 2026, with weekly volume rising from 1 to 19.",
-    "40% of launches were AI products, and AI video was the largest single niche with 13 launches.",
-    "Freemium was the most common pricing model at 46%, followed by paid at 29% and free at 25%.",
-    "Only 13 of the 87 launches were developer tools, so a developer tool launch competed with far fewer products in its category.",
+    "Makers launched 112 products on LaunchNests between September 28 and December 13, 2026 (112 launches, Sep 28 – Dec 13, 2026), with weekly volume rising from 1 to 25.",
+    "36% of launches were AI products (40 of 112), and AI video was the largest single AI niche with 14 launches.",
+    "Freemium was the most common pricing model at 46% (51), followed by free at 29% (32) and paid at 26% (29); 74% were free to try.",
+    "Only 16 of the 112 launches (14%) were developer tools, so a developer tool launch competed with far fewer products in its category.",
   ],
   sections: [
     {
       heading: "What this data covers",
-      body: `Every product a maker submitted and launched on LaunchNests in ISO weeks 40 to 49 of ${YEAR} (September 28 to November 30). The catalog of established tools we added ourselves, such as Docker, Stripe and Supabase, is left out, so these are only real launches by makers.
+      body: `Every product a maker submitted and launched on LaunchNests in ISO weeks 40 to 50 of ${YEAR} (Sep 28 – Dec 13, 2026). The catalog of established tools we added ourselves, such as Docker, Stripe and Supabase, is left out, so these are only real launches by makers.
 
-Each launch is tagged with a type (product or developer tool), a category and a pricing model when it is submitted. All numbers come from the public [weekly launch pages](${ROUTES.LAUNCH_WEEK(YEAR, 48)}), so you can check them yourself. Week 49 is counted as of November 30, the day its cohort went live.`,
+Each launch is tagged with a type (product or developer tool), a category and a pricing model when it is submitted. All numbers come from the public [weekly launch pages](${ROUTES.LAUNCH_WEEK(YEAR, 50)}), so you can check them yourself. Week 50 is counted as of December 7, the day its cohort went live.`,
     },
     {
       heading: "Launches per week",
@@ -47,50 +47,52 @@ Each launch is tagged with a type (product or developer tool), a category and a 
 | [47](${ROUTES.LAUNCH_WEEK(YEAR, 47)}) | Nov 16 – 22 | 3 |
 | [48](${ROUTES.LAUNCH_WEEK(YEAR, 48)}) | Nov 23 – 29 | 12 |
 | [49](${ROUTES.LAUNCH_WEEK(YEAR, 49)}) | Nov 30 – Dec 6 | 19 |
+| [50](${ROUTES.LAUNCH_WEEK(YEAR, 50)}) | Dec 7 – 13 | 25 |
 
-Weeks 40 to 43 averaged about 3 launches a week; weeks 44 to 49 averaged about 12. Volume is uneven week to week (17 in week 45, 3 in week 47), so the size of the field you launch into depends heavily on the week you pick. Every cohort goes live together at the Monday 00:00 UTC rollover, which is why all 87 launches are dated on a Monday.`,
+Weeks 40 to 43 averaged about 3 launches a week; weeks 44 to 50 averaged ~14/week. Volume is uneven week to week (17 in week 45, 3 in week 47, 25 in week 50), so the size of the field you launch into depends heavily on the week you pick. Every cohort goes live together at the Monday 00:00 UTC rollover, which is why all 112 launches are dated on a Monday.`,
     },
     {
-      heading: "40% of launches were AI products",
+      heading: "36% of launches were AI products",
       body: `| Category | Launches | Share |
 | --- | --- | --- |
-| AI (general) | 15 | 17% |
-| AI Video | 13 | 15% |
-| Developer Tools | 10 | 11% |
-| Productivity | 7 | 8% |
-| SEO | 6 | 7% |
-| AI Image | 6 | 7% |
-| Directory | 5 | 6% |
-| SaaS | 4 | 5% |
-| Other (17 categories) | 21 | 24% |
+| AI (general) | 19 | 17% |
+| AI Video | 14 | 13% |
+| Developer Tools | 13 | 12% |
+| Productivity | 9 | 8% |
+| SEO | 7 | 6% |
+| AI Image | 6 | 5% |
+| SaaS | 5 | 4% |
+| Education | 5 | 4% |
+| Directory | 5 | 4% |
+| Other | 29 | 26% |
 
-Counting every AI category (general, video, image and agents), 35 of 87 launches were AI products. AI video alone, mostly generators and face or avatar tools, had more launches than any non-AI category.
+Counting every AI category (general, video, image and agents), 40 of 112 launches (36%) were AI products. AI video alone, mostly generators and face or avatar tools, had more launches than any non-AI category.
 
-For a maker, that means "AI" no longer sets a launch apart. In a week where a third of the field is AI, the tagline has to say what the product does and for whom.`,
+For a maker, that means "AI" no longer sets a launch apart. In a week where over a third of the field is AI, the tagline has to say what the product does and for whom.`,
     },
     {
       heading: "Freemium is the default pricing model",
-      body: `| Pricing | All launches | Products | Developer tools |
-| --- | --- | --- | --- |
-| Freemium | 40 (46%) | 36 | 4 |
-| Paid | 25 (29%) | 18 | 7 |
-| Free | 22 (25%) | 20 | 2 |
+      body: `| Pricing | Launches | Share |
+| --- | --- | --- |
+| Freemium | 51 | 46% |
+| Free | 32 | 29% |
+| Paid | 29 | 26% |
 
-Nearly half of all launches offered a free tier with paid upgrades, and 71% could be tried without paying. Developer tools were the exception: 7 of 13 launched as paid only, more than half.
+Nearly half of all launches offered a free tier with paid upgrades, and 74% (83 of 112) could be tried without paying. Developer tools were the exception: 9 of 16 (56%) launched as paid only, more than half.
 
 No maker launch in this period was listed as open source. The open-source tools in our catalog are all established projects we added ourselves, which suggests open-source makers announce on GitHub, Hacker News and Reddit first rather than on launch platforms.`,
     },
     {
       heading: "Developer tools faced the least competition",
-      body: `85% of launches were end-user products; 15% (13 launches) were developer tools such as APIs, SDKs, CLIs and infrastructure. Spread over ten weeks, that is fewer than two developer tool launches a week.
+      body: `86% of launches (96 products) were end-user products; 14% (16 developer tools) were developer tools such as APIs, SDKs, CLIs and infrastructure. Spread over eleven weeks, that is fewer than two developer tool launches a week.
 
 A developer tool launch therefore shared its category with one or two others, while an AI video product shared its week with several direct competitors. If you build for developers, a general launch platform is a less crowded place than its overall volume suggests. Pair it with the developer-focused channels in [where to launch developer tools](${ROUTES.GUIDE_LAUNCH_DEVTOOLS}) and a [Show HN post](${ROUTES.GUIDE(GUIDE_SLUGS.SHOW_HN)}).`,
     },
     {
       heading: "What to do with this",
-      body: `- **Check the week before you pick a date.** Open the [current week](${ROUTES.LAUNCH_WEEK(YEAR, 49)}) and recent ones to see how many launches, and how many in your category, you would be up against.
-- **Lead with the job, not the technology.** With 40% of launches tagged AI, say what the product does in the first five words.
-- **Offer a free way in.** 71% of launches could be tried for free; a paid-only launch should say clearly why it is worth paying for on day one.
+      body: `- **Check the week before you pick a date.** Open the [current week](${ROUTES.LAUNCH_WEEK(YEAR, 50)}) and recent ones to see how many launches, and how many in your category, you would be up against.
+- **Lead with the job, not the technology.** With 36% of launches tagged AI, say what the product does in the first five words.
+- **Offer a free way in.** 74% of launches could be tried for free; a paid-only launch should say clearly why it is worth paying for on day one.
 - **Developer tools: launch in more than one place.** The audience is smaller on general platforms, but so is the competition.
 
 We will update this page as more weeks close. To be counted in the next update, [launch on LaunchNests](${ROUTES.SUBMIT}).`,
@@ -100,17 +102,17 @@ We will update this page as more weeks close. To be counted in the next update, 
     {
       question: "How many startups launch on LaunchNests each week?",
       answer:
-        "Between September 28 and November 30, 2026, weekly launches ranged from 1 to 19. The six weeks from late October averaged about 12 a week, up from about 3 a week in the four weeks before.",
+        "Between September 28 and December 13, 2026 (112 launches total), weekly launches ranged from 1 to 25. Weeks 44 to 50 averaged about 14 a week, up from about 3 a week in the four weeks before.",
     },
     {
       question: "What share of new startup launches are AI products?",
       answer:
-        "40% of the 87 launches in fall 2026 were in an AI category, with AI video the largest single niche at 13 launches.",
+        "36% of the 112 launches (40 of 112) in fall 2026 were in an AI category, with AI video the largest single AI niche at 14 launches.",
     },
     {
       question: "What pricing model do most new launches use?",
       answer:
-        "Freemium, at 46% of launches. 29% were paid only and 25% were free. Developer tools leaned paid: 7 of 13 launched without a free tier.",
+        "Freemium, at 46% (51 of 112 launches). 29% (32) were free and 26% (29) were paid only; 74% could be tried for free. Developer tools leaned paid: 9 of 16 (56%) launched without a free tier.",
     },
     {
       question: "Is this data available to check?",
@@ -119,7 +121,7 @@ We will update this page as more weeks close. To be counted in the next update, 
     },
   ],
   relatedLinks: [
-    { label: "This week's launches", href: ROUTES.LAUNCH_WEEK(YEAR, 49) },
+    { label: "This week's launches", href: ROUTES.LAUNCH_WEEK(YEAR, 50) },
     {
       label: "Where to launch developer tools",
       href: ROUTES.GUIDE_LAUNCH_DEVTOOLS,

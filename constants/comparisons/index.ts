@@ -6,6 +6,8 @@ import { BETALIST_COMPARISON } from "@/constants/comparisons/betalist"
 import { DEVHUNT_COMPARISON } from "@/constants/comparisons/devhunt"
 import { CODEHYPE_COMPARISON } from "@/constants/comparisons/codehype"
 import { FAZIER_COMPARISON } from "@/constants/comparisons/fazier"
+import { SCROLLLAUNCH_COMPARISON } from "@/constants/comparisons/scrolllaunch"
+import { TINYLAUNCH_COMPARISON } from "@/constants/comparisons/tinylaunch"
 
 export const COMPARISON_AUTHOR_LABEL = "Written by the LaunchNests team"
 export const COMPARISON_BIAS_NOTE =
@@ -29,6 +31,12 @@ export const COMPARISONS_REGISTRY: Record<string, PlatformComparison> = {
   codehype: CODEHYPE_COMPARISON,
   "code-hype": CODEHYPE_COMPARISON,
   "codehype-alternative": CODEHYPE_COMPARISON,
+  scrolllaunch: SCROLLLAUNCH_COMPARISON,
+  "scroll-launch": SCROLLLAUNCH_COMPARISON,
+  "scrolllaunch-alternative": SCROLLLAUNCH_COMPARISON,
+  tinylaunch: TINYLAUNCH_COMPARISON,
+  "tiny-launch": TINYLAUNCH_COMPARISON,
+  "tinylaunch-alternative": TINYLAUNCH_COMPARISON,
   fazier: FAZIER_COMPARISON,
   "fazier-alternative": FAZIER_COMPARISON,
 }
@@ -37,6 +45,8 @@ export const getAllComparisons = (): PlatformComparison[] => [
   PRODUCT_HUNT_COMPARISON,
   DEVHUNT_COMPARISON,
   CODEHYPE_COMPARISON,
+  SCROLLLAUNCH_COMPARISON,
+  TINYLAUNCH_COMPARISON,
   FAZIER_COMPARISON,
   UNEED_COMPARISON,
   MICROLAUNCH_COMPARISON,
@@ -47,7 +57,9 @@ export const getComparisonBySlug = (
   slug: string
 ): PlatformComparison | undefined => {
   const normalized = slug.toLowerCase().trim()
-  return COMPARISONS_REGISTRY[normalized]
+  return Object.hasOwn(COMPARISONS_REGISTRY, normalized)
+    ? COMPARISONS_REGISTRY[normalized]
+    : undefined
 }
 
 export * from "@/constants/comparisons/product-hunt"
@@ -56,4 +68,6 @@ export * from "@/constants/comparisons/microlaunch"
 export * from "@/constants/comparisons/betalist"
 export * from "@/constants/comparisons/devhunt"
 export * from "@/constants/comparisons/codehype"
+export * from "@/constants/comparisons/scrolllaunch"
+export * from "@/constants/comparisons/tinylaunch"
 export * from "@/constants/comparisons/fazier"

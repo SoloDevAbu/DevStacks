@@ -54,14 +54,44 @@ export const SEO_TERMS: readonly GlossaryTerm[] = [
   {
     slug: "dofollow-link",
     term: "Dofollow Link",
+    metaTitle: "Dofollow Link: Meaning, HTML Code Examples & How to Check",
+    metaDescription:
+      'A dofollow link is a normal <a href> with no rel="nofollow", "ugc" or "sponsored". See the HTML code, how to check any link in seconds, and which launch sites give one.',
+    openingHtmlSnippet: '<a href="https://example.com">Example</a>',
     article: "a",
     aliases: ["followed link", "do-follow"],
     category: "seo",
     shortDefinition:
-      "A dofollow link is an ordinary link without a nofollow, ugc or sponsored attribute, so search engines may follow it and count it as an endorsement.",
+      'A dofollow link is a normal <a href> link with no rel="nofollow", "ugc", or "sponsored" attribute, so search engines can follow it and count it as an endorsement.',
     definition: [
       '"Dofollow" is not an HTML attribute. It is the informal name for a link that has no rel value telling search engines not to follow or credit it.',
       "Followed links can pass link equity to the page they point to, which is why makers look for directories and sites that give dofollow links.",
+    ],
+    sections: [
+      {
+        heading: "Dofollow link HTML code",
+        paragraphs: [
+          'A dofollow link uses a plain <a href> tag without rel="nofollow", rel="ugc", or rel="sponsored". Adding rel="noopener" or rel="noreferrer" for target="_blank" does not stop search engines from following the link.',
+          'Note that rel="dofollow" is not a real HTML attribute value. Search engines follow links by default unless restricted, so writing rel="dofollow" has no effect.',
+        ],
+        codeBlocks: [
+          {
+            label: "Dofollow (followed by default)",
+            code: '<a href="https://example.com">Example</a>',
+          },
+          {
+            label: "Restricted rel values (not dofollow)",
+            code: '<a href="https://example.com" rel="nofollow">Nofollow link</a>\n<a href="https://example.com" rel="ugc">User-generated link</a>\n<a href="https://example.com" rel="sponsored">Paid or sponsored link</a>',
+          },
+        ],
+      },
+      {
+        heading: "How to check if a link is dofollow",
+        paragraphs: [
+          "1. Right-click the link on the page and select Inspect to view the <a> tag in browser developer tools. Check its rel attribute: if nofollow, ugc, and sponsored are absent, the link is dofollow.",
+          "2. To verify the link before client-side scripts run, open View Page Source (Ctrl+U or Cmd+Option+U) and search for rel= or the destination URL.",
+        ],
+      },
     ],
     whyItMatters: [
       "Followed links from trusted pages are one of the strongest ranking signals for a new domain.",
@@ -79,9 +109,19 @@ export const SEO_TERMS: readonly GlossaryTerm[] = [
     ],
     faqs: [
       {
+        question: "Is rel=dofollow valid HTML?",
+        answer:
+          'No. rel="dofollow" is not a standard HTML rel value. Links are followed by default whenever rel="nofollow", rel="ugc", and rel="sponsored" are absent, so search engines ignore rel="dofollow".',
+      },
+      {
+        question: "Do nofollow links help SEO?",
+        answer:
+          'Google has treated rel="nofollow" as a hint since 2020 (following its September 2019 update), so Google may still use nofollow links for crawling and discovery. They carry less direct ranking weight than dofollow links, though they still send referral traffic.',
+      },
+      {
         question: "How do I check if a link is dofollow?",
         answer:
-          "Inspect the link in your browser's developer tools. If its rel attribute contains nofollow, ugc or sponsored, it is not dofollow; otherwise it is.",
+          "Right-click the link, click Inspect, and look at its rel attribute, or search View Page Source for rel=. If it contains nofollow, ugc, or sponsored, it is not dofollow; otherwise it is.",
       },
       {
         question: "Is a dofollow link always better than nofollow?",

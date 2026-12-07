@@ -254,6 +254,23 @@ const DEV_TOOL_LAUNCH_FAQS = [
     answer:
       "Not directly through link juice—Hacker News applies rel=\"nofollow\" to external links. Show HN helps SEO indirectly when a front-page post drives 10,000+ developer visits, prompts engineers to write blog posts, add your project to GitHub Awesome lists, and search for your tool by name.",
   },
+  {
+    question:
+      "How is launching a developer tool different from launching consumer SaaS?",
+    answer:
+      "Developers reject marketing hype and gated demos. They expect a 3-line quickstart code sample above the fold, transparent self-serve pricing, a live sandbox or repo to inspect, and proof of production adoption.",
+  },
+  {
+    question:
+      "Why do MCP servers and /llms.txt matter for developer tool launches?",
+    answer:
+      "Developers increasingly ask AI coding assistants like Cursor, Claude, and Copilot which library or API to use. Exposing structured documentation via /llms.txt and an MCP server makes it easier for coding agents to cite your tool accurately.",
+  },
+  {
+    question: "Do GitHub README badges pass SEO backlink equity?",
+    answer:
+      "GitHub adds rel=\"nofollow\" to links inside README files, so README badges drive referral clicks and social proof rather than direct link equity. Put directory badges on your own website if you are unlocking a badge-based dofollow link.",
+  },
 ] as const
 
 const WhereToLaunchDevtoolsGuidePage = async () => {

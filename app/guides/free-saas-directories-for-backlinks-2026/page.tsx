@@ -30,6 +30,7 @@ import {
   comparisonSectionTitle,
   comparisonSectionSubtitle,
   comparisonTableCard,
+  inlineTextLink,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -437,8 +438,14 @@ const SaasDirectoriesGuidePage = () => {
               is distribution. For early-stage SaaS founders, submitting to
               high-quality software directories remains one of the most
               cost-effective ways to acquire initial root domain authority,
-              indexable Do-Follow backlinks, and early qualified customer
-              signups.
+              indexable{" "}
+              <Link
+                href={ROUTES.GLOSSARY_TERM("dofollow-link")}
+                className={inlineTextLink}
+              >
+                Do-Follow backlinks
+              </Link>
+              , and early qualified customer signups.
             </p>
 
             <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-3">

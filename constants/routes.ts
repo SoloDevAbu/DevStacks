@@ -56,6 +56,8 @@ export const ROUTES = {
   PRODUCTHUNT_ALTERNATIVES: "/producthunt-alternatives",
   DEVHUNT_ALTERNATIVE: "/devhunt-alternative",
   CODEHYPE_ALTERNATIVE: "/codehype-alternative",
+  SCROLLLAUNCH_ALTERNATIVE: "/scrolllaunch-alternative",
+  TINYLAUNCH_ALTERNATIVE: "/tinylaunch-alternative",
   FAZIER_ALTERNATIVE: "/fazier-alternative",
   UNEED_ALTERNATIVE: "/uneed-alternative",
   MICROLAUNCH_ALTERNATIVE: "/microlaunch-alternative",

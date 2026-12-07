@@ -30,6 +30,15 @@ import {
 } from "@/utils/alternatives"
 import { buildSocialMetadata, formatMetaDescription } from "@/utils/seo"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { GaAlternativeViewTracker } from "@/components/shared/ga-alternative-view-tracker"
 import {
   breadcrumbSchema,
@@ -47,16 +56,23 @@ import {
 import { getAlternativesStaticParams } from "@/lib/catalog/static-params"
 import { ROUTES } from "@/constants/routes"
 import {
+  aboutSectionBlock,
+  aboutSectionTitle,
   bulletDot,
   bulletItem,
   bulletList,
+  comparisonTableCard,
   dashedCellTitle,
+  dashedFrame,
+  dashedFrameRow,
   dashedGrid2,
   dashedGrid3,
   dashedGridCell,
   inlineTextLink,
   monoLabel,
+  proseParagraph,
   quickAnswerBlock,
+  quickAnswerText,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -295,27 +311,38 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
               )}
             </p>
 
-            {curated && (
+            {curated?.quickPick ? (
               <div className={quickAnswerBlock}>
-                <span className={monoLabel}>
-                  Best {subject} alternatives at a glance
-                </span>
-                <ul className={bulletList}>
-                  {curated.alternatives
-                    .slice(0, QUICK_ANSWER_PICKS)
-                    .map(({ name, bestFor }) => (
-                      <li key={name} className={bulletItem}>
-                        <span className={bulletDot} aria-hidden="true" />
-                        <span>
-                          <strong className="font-semibold text-slate-900">
-                            {shortAlternativeName(name)}
-                          </strong>
-                          : {bestFor}
-                        </span>
-                      </li>
-                    ))}
-                </ul>
+                <span className={monoLabel}>{curated.quickPick.label}</span>
+                {curated.quickPick.lines.map((line) => (
+                  <p key={line} className={quickAnswerText}>
+                    {line}
+                  </p>
+                ))}
               </div>
+            ) : (
+              curated && (
+                <div className={quickAnswerBlock}>
+                  <span className={monoLabel}>
+                    Best {subject} alternatives at a glance
+                  </span>
+                  <ul className={bulletList}>
+                    {curated.alternatives
+                      .slice(0, QUICK_ANSWER_PICKS)
+                      .map(({ name, bestFor }) => (
+                        <li key={name} className={bulletItem}>
+                          <span className={bulletDot} aria-hidden="true" />
+                          <span>
+                            <strong className="font-semibold text-slate-900">
+                              {shortAlternativeName(name)}
+                            </strong>
+                            : {bestFor}
+                          </span>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              )
             )}
 
             {/* Target Tool Anchor Card */}
@@ -413,6 +440,57 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
             </div>
           </div>
         </header>
+
+        {/* Pricing, Export & Hosting Comparison Table (when curated) */}
+        {curated?.pricingTable && (
+          <section className={aboutSectionBlock}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+                {curated.pricingTable.title}
+              </h2>
+              <span className={monoLabel}>
+                {curated.pricingTable.checkedLabel}
+              </span>
+            </div>
+            <div className={comparisonTableCard}>
+              <Table containerClassName="overflow-x-auto" className="text-xs">
+                <TableHeader className="bg-slate-50">
+                  <TableRow>
+                    <TableHead>Tool</TableHead>
+                    <TableHead>Free plan</TableHead>
+                    <TableHead>Pricing model</TableHead>
+                    <TableHead>Code export</TableHead>
+                    <TableHead>Where it hosts</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {curated.pricingTable.rows.map((row) => (
+                    <TableRow
+                      key={row.name}
+                      className={row.isCurrent ? "bg-blue-50/30" : undefined}
+                    >
+                      <TableCell className="min-w-36 align-top font-semibold whitespace-normal text-slate-900">
+                        {row.name}
+                      </TableCell>
+                      <TableCell className="min-w-44 align-top whitespace-normal text-slate-700">
+                        {row.freePlan}
+                      </TableCell>
+                      <TableCell className="min-w-56 align-top whitespace-normal text-slate-700">
+                        {row.pricingModel}
+                      </TableCell>
+                      <TableCell className="min-w-44 align-top whitespace-normal text-slate-700">
+                        {row.codeExport}
+                      </TableCell>
+                      <TableCell className="min-w-44 align-top whitespace-normal text-slate-700">
+                        {row.hosting}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </section>
+        )}
 
         {/* Comparative Overview Table */}
         {rows.length > 0 && (
@@ -545,6 +623,33 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </section>
+        )}
+
+        {curated?.competitorVerdicts && (
+          <section className={aboutSectionBlock}>
+            <div>
+              <h2 className={aboutSectionTitle}>
+                {curated.competitorVerdicts.heading}
+              </h2>
+              {curated.competitorVerdicts.subtitle && (
+                <p className={proseParagraph}>
+                  {curated.competitorVerdicts.subtitle}
+                </p>
+              )}
+            </div>
+            <div className={dashedFrame}>
+              {curated.competitorVerdicts.items.map(({ name, verdict }) => (
+                <div key={name} className={dashedFrameRow}>
+                  <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
+                    <strong className="font-semibold text-slate-900">
+                      {name}:
+                    </strong>{" "}
+                    {verdict}
+                  </p>
+                </div>
+              ))}
             </div>
           </section>
         )}
@@ -709,6 +814,23 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
               faqs={faqs}
             />
           </div>
+        )}
+
+        {curated?.closingCta && (
+          <section className={aboutSectionBlock}>
+            <h2 className={aboutSectionTitle}>{curated.closingCta.heading}</h2>
+            {curated.closingCta.description && (
+              <p className={proseParagraph}>{curated.closingCta.description}</p>
+            )}
+            <div className="pt-1">
+              <Button
+                nativeButton={false}
+                render={<Link href={curated.closingCta.href} />}
+              >
+                {curated.closingCta.buttonLabel}
+              </Button>
+            </div>
+          </section>
         )}
       </div>
     </>

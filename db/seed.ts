@@ -439,7 +439,7 @@ export const seedToolsData: SeedToolDefinition[] = [
     metaTitle:
       "PostgreSQL - Advanced Open Source Relational Database | LaunchNests",
     metaDescription:
-      "PostgreSQL is the gold standard open-source relational database, offering ACID compliance, JSONB, and rich extensibility.",
+      "Yes. PostgreSQL is free and open source under the PostgreSQL License, including for commercial use. You only pay if you choose managed hosting. Alternatives inside.",
     aiContext:
       "PostgreSQL is a free and open-source relational database management system emphasizing extensibility and SQL compliance. Widely used for web applications, analytics, and AI vector stores via pgvector.",
     categoryName: "Databases",
@@ -449,6 +449,11 @@ export const seedToolsData: SeedToolDefinition[] = [
     pricing: "Open Source",
     tier: "premium",
     faqs: [
+      {
+        question: "Is PostgreSQL open source?",
+        answer:
+          "Yes, under the PostgreSQL License (an MIT/BSD-style license).",
+      },
       {
         question: "Can PostgreSQL store JSON documents efficiently?",
         answer:

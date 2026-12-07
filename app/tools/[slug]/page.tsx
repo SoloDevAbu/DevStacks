@@ -63,7 +63,10 @@ import {
   formatToolTitle,
   formatMetaDescription,
 } from "@/utils/seo"
-import { IS_FREE_TITLE_TOOL_SLUGS, TOOL_METADATA_OVERRIDES } from "@/constants/seo"
+import {
+  IS_FREE_TITLE_TOOL_SLUGS,
+  getToolMetadataOverride,
+} from "@/constants/seo"
 import { ProductLogo } from "@/components/shared/product-logo"
 import {
   getCategoryPath,
@@ -145,17 +148,17 @@ export const generateMetadata = async ({
     }
   }
 
-  const metadataOverride = TOOL_METADATA_OVERRIDES[tool.slug]
+  const metadataOverride = getToolMetadataOverride(tool.slug)
   const usesIsFreeTitle = IS_FREE_TITLE_TOOL_SLUGS.has(tool.slug)
-  const usesAbsoluteTitle = Boolean(metadataOverride) || usesIsFreeTitle
-  const title = metadataOverride
+  const usesAbsoluteTitle = Boolean(metadataOverride?.title) || usesIsFreeTitle
+  const title = metadataOverride?.title
     ? metadataOverride.title
     : usesIsFreeTitle
       ? formatIsFreeToolTitle(tool.name)
       : tool.metaTitle
         ? formatTitle(tool.metaTitle)
         : formatToolTitle(tool.name, tool.tagline)
-  const description = metadataOverride
+  const description = metadataOverride?.description
     ? formatMetaDescription(metadataOverride.description, 155)
     : formatMetaDescription(
         firstText(

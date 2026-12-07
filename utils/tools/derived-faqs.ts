@@ -113,6 +113,13 @@ const TOOL_QUICK_ANSWER_OVERRIDES: Readonly<Record<string, string>> = {
 }
 
 const TOOL_VERIFIED_FAQS_OVERRIDES: Readonly<Record<string, readonly Faq[]>> = {
+  postgresql: [
+    {
+      question: "Is PostgreSQL open source?",
+      answer:
+        "Yes, under the PostgreSQL License (an MIT/BSD-style license).",
+    },
+  ],
   firebase: [
     {
       question: "Is Firebase free?",
@@ -145,7 +152,12 @@ export const mergeToolFaqs = ({
   makerFaqs: readonly Faq[]
   derivedInput: Omit<DerivedFaqInput, "existingQuestions">
 }): Faq[] => {
-  const curatedOverrides = TOOL_VERIFIED_FAQS_OVERRIDES[derivedInput.slug] ?? []
+  const curatedOverrides = Object.hasOwn(
+    TOOL_VERIFIED_FAQS_OVERRIDES,
+    derivedInput.slug
+  )
+    ? TOOL_VERIFIED_FAQS_OVERRIDES[derivedInput.slug]
+    : []
   const overrideQuestionKeys = new Set(
     curatedOverrides.map(({ question }) => normalizeQuestion(question))
   )
@@ -170,7 +182,7 @@ export const buildToolQuickAnswer = ({
 }: Pick<DerivedFaqInput, "name" | "pricing" | "alternativeNames"> & {
   slug?: string
 }) => {
-  if (slug && TOOL_QUICK_ANSWER_OVERRIDES[slug]) {
+  if (slug && Object.hasOwn(TOOL_QUICK_ANSWER_OVERRIDES, slug)) {
     return TOOL_QUICK_ANSWER_OVERRIDES[slug]
   }
   return [

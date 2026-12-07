@@ -100,7 +100,9 @@ export const CURATED_ALTERNATIVES: Readonly<
 )
 
 export const getCuratedAlternatives = (toolSlug: string) =>
-  CURATED_ALTERNATIVES[toolSlug] ?? null
+  Object.hasOwn(CURATED_ALTERNATIVES, toolSlug)
+    ? CURATED_ALTERNATIVES[toolSlug]
+    : null
 
 export const CURATED_ALTERNATIVES_SLUGS = Object.keys(CURATED_ALTERNATIVES)
 

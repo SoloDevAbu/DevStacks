@@ -61,6 +61,52 @@ ${rows
     )
     .join("\n\n")
 
+  const quickPickSection = curated?.quickPick
+    ? `## ${curated.quickPick.label}
+${curated.quickPick.lines.join("\n")}
+
+---
+
+`
+    : ""
+
+  const pricingTableSection = curated?.pricingTable
+    ? `## ${curated.pricingTable.title} (${curated.pricingTable.checkedLabel})
+
+| Tool | Free plan | Pricing model | Code export | Where it hosts |
+|---|---|---|---|---|
+${curated.pricingTable.rows
+  .map(
+    (row) =>
+      `| ${row.name} | ${row.freePlan} | ${row.pricingModel} | ${row.codeExport} | ${row.hosting} |`
+  )
+  .join("\n")}
+
+---
+
+`
+    : ""
+
+  const competitorVerdictsSection = curated?.competitorVerdicts
+    ? `## ${curated.competitorVerdicts.heading}
+${curated.competitorVerdicts.items
+  .map(({ name, verdict }) => `- **${name}**: ${verdict}`)
+  .join("\n")}
+
+---
+
+`
+    : ""
+
+  const closingCtaSection = curated?.closingCta
+    ? `## ${curated.closingCta.heading}
+${curated.closingCta.description ? `${curated.closingCta.description}\n\n` : ""}- [${curated.closingCta.buttonLabel}](${SITE_CONFIG.url}${curated.closingCta.href})
+
+---
+
+`
+    : ""
+
   const decisionGuide = curated
     ? `## When to Stick with ${tool.name}
 ${curated.stickWith.map((reason) => `- ${reason}`).join("\n")}
@@ -105,19 +151,19 @@ ${tool.description ?? `${tool.name} is a developer tool and API listed on ${SITE
 
 ---
 
-## Comparative Matrix: ${tool.name} vs Competitors
+${quickPickSection}${pricingTableSection}## Comparative Matrix: ${tool.name} vs Competitors
 
 ${comparisonTable}
 
 ---
 
-${decisionGuide}## Detailed Alternative Profiles
+${competitorVerdictsSection}${decisionGuide}## Detailed Alternative Profiles
 
 ${alternativeDetails}
 
 ---
 
-## Machine & AI Discovery
+${closingCtaSection}## Machine & AI Discovery
 - **Canonical HTML URL**: ${canonicalUrl}
 - **Tool Machine Twin**: ${SITE_CONFIG.url}/api/md/tools/${tool.slug}
 - **Full LLM Corpus**: ${SITE_CONFIG.url}/llms-full.txt
