@@ -32,7 +32,6 @@ import {
   comparisonH1,
   comparisonHeroWrapper,
   comparisonInlineLink,
-  comparisonLeadParagraph,
   comparisonPageContainer,
   comparisonSectionSubtitle,
   comparisonSectionTitle,
@@ -151,9 +150,18 @@ export const ToolComparisonView = ({
   faqs,
   year,
 }: ToolComparisonViewProps) => {
-  const { a, b, verdict, chooseA, chooseB, factsCheckedOn } = comparison
+  const { a, b, verdict, chooseA, chooseB, extraRows, factsCheckedOn } =
+    comparison
   const title = getComparisonTitle(comparison)
   const alternativesSides = [a, b].filter((side) => side.alternativesSlug)
+  const tableRows = [
+    ...FACT_ROWS.map((row) => ({
+      label: row.label,
+      aValue: row.value(a),
+      bValue: row.value(b),
+    })),
+    ...extraRows,
+  ]
 
   return (
     <div className="flex w-full flex-col overflow-x-clip bg-white">
@@ -173,7 +181,59 @@ export const ToolComparisonView = ({
           <h1 className={comparisonH1}>
             {title} ({year})
           </h1>
-          <p className={comparisonLeadParagraph}>{verdict}</p>
+
+          <div className="mt-1 flex max-w-2xl flex-col gap-1 border-l-2 border-dashed border-slate-300 pl-3 text-left">
+            <span className="font-mono text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+              Verdict in one line
+            </span>
+            <p className="text-sm leading-relaxed text-slate-700 sm:text-base">
+              {verdict}
+            </p>
+          </div>
+        </header>
+
+        <section id="at-a-glance" className="flex flex-col gap-4">
+          <SectionHeading
+            title={`${title}: at a glance`}
+            subtitle="License, pricing, and platform facts, checked against each project's own site and docs."
+          />
+          <div className={comparisonTableCard}>
+            <Table aria-label={`${title} comparison table`}>
+              <TableHeader>
+                <TableRow className="border-b border-dashed border-border bg-slate-50/80">
+                  <TableHead className="w-1/4 px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-500 uppercase">
+                    Fact
+                  </TableHead>
+                  {[a, b].map((side) => (
+                    <TableHead
+                      key={side.slug}
+                      className="w-3/8 px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-900 uppercase"
+                    >
+                      {side.name}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {tableRows.map((row) => (
+                  <TableRow
+                    key={row.label}
+                    className="border-b border-dashed border-border last:border-b-0"
+                  >
+                    <TableCell className="px-4 py-4 align-top text-xs font-semibold whitespace-normal text-slate-900">
+                      {row.label}
+                    </TableCell>
+                    <TableCell className="px-4 py-4 align-top text-xs leading-relaxed whitespace-normal text-slate-700 sm:text-sm">
+                      {row.aValue}
+                    </TableCell>
+                    <TableCell className="px-4 py-4 align-top text-xs leading-relaxed whitespace-normal text-slate-700 sm:text-sm">
+                      {row.bValue}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
 
           <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-3">
             {alternativesSides.map((side, index) => (
@@ -199,64 +259,18 @@ export const ToolComparisonView = ({
             </Button>
           </div>
 
-          <div className={comparisonTrustBar}>
+          <div className={`${comparisonTrustBar} mx-auto justify-center`}>
             <span>{COMPARISON_AUTHOR_LABEL}</span>
             <span aria-hidden="true">·</span>
             <span>Facts checked {formatFactsCheckedOn(factsCheckedOn)}</span>
           </div>
 
-          <div className="mt-3 w-full max-w-xl">
+          <div className="mx-auto mt-1 w-full max-w-xl">
             <AskAiBar
               prompt={`Compare ${a.name} and ${b.name} in ${year}. What are the key differences and which should I choose?`}
               label="ASK AI ABOUT THIS COMPARISON"
               align="center"
             />
-          </div>
-        </header>
-
-        <section id="at-a-glance" className="flex flex-col gap-4">
-          <SectionHeading
-            title={`${title}: at a glance`}
-            subtitle="License, pricing and platform facts, checked against each project's own site and docs."
-          />
-          <div className={comparisonTableCard}>
-            <Table aria-label={`${title} comparison table`}>
-              <TableHeader>
-                <TableRow className="border-b border-dashed border-border bg-slate-50/80">
-                  <TableHead className="w-1/4 px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-500 uppercase">
-                    Fact
-                  </TableHead>
-                  {[a, b].map((side) => (
-                    <TableHead
-                      key={side.slug}
-                      className="w-3/8 px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-900 uppercase"
-                    >
-                      {side.name}
-                    </TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {FACT_ROWS.map((row) => (
-                  <TableRow
-                    key={row.label}
-                    className="border-b border-dashed border-border last:border-b-0"
-                  >
-                    <TableCell className="px-4 py-4 align-top text-xs font-semibold whitespace-normal text-slate-900">
-                      {row.label}
-                    </TableCell>
-                    {[a, b].map((side) => (
-                      <TableCell
-                        key={side.slug}
-                        className="px-4 py-4 align-top text-xs leading-relaxed whitespace-normal text-slate-700 sm:text-sm"
-                      >
-                        {row.value(side)}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
           </div>
         </section>
 

@@ -1,3 +1,4 @@
+import Link from "next/link"
 import type { Metadata } from "next"
 import { buildSocialMetadata, formatLaunchWeekTitle } from "@/utils/seo"
 import { notFound } from "next/navigation"
@@ -7,8 +8,10 @@ import { LaunchWeekList } from "@/components/shared/launch-week-list"
 import { LaunchWeekNav } from "@/components/launches/launch-week-nav"
 import type { FeedItem } from "@/components/shared/feed-card"
 import { SITE_CONFIG } from "@/constants/site"
+import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { LAUNCH_WEEKS_PRERENDERED } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
+import { inlineTextLink } from "@/utils/styles"
 import { getLaunchWeekSnapshot } from "@/lib/launches/launch-week"
 import { getCachedLaunchWeekSummaries } from "@/lib/launches/launch-archive"
 import { parseLaunchWeekParams } from "@/lib/launches/launch-week-params"
@@ -136,6 +139,17 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
           earliestYear={earliest.year}
           earliestWeek={earliest.week}
         />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-border bg-white px-6 py-2.5 text-xs text-slate-600 md:px-8">
+          <span>
+            Comparing launch weeks, categories, and pricing across Fall 2026?
+          </span>
+          <Link
+            href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
+            className={inlineTextLink}
+          >
+            See what 87 launches tell us →
+          </Link>
+        </div>
         <LaunchWeekList items={items} />
       </div>
     </>

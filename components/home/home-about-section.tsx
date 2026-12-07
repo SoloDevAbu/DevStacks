@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { HOME_ABOUT } from "@/constants/about"
+import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { ROUTES } from "@/constants/routes"
 import { SectionHeader } from "@/components/shared/section-header"
 import { homeAboutSection, proseParagraph, smallTextLink } from "@/utils/styles"
@@ -13,9 +14,17 @@ export const HomeAboutSection = () => (
           {paragraph}
         </p>
       ))}
-      <Link href={ROUTES.ABOUT} className={smallTextLink}>
-        {HOME_ABOUT.linkLabel} →
-      </Link>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Link href={ROUTES.ABOUT} className={smallTextLink}>
+          {HOME_ABOUT.linkLabel} →
+        </Link>
+        <Link
+          href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
+          className={smallTextLink}
+        >
+          Startup launch data (87 launches) →
+        </Link>
+      </div>
     </div>
   </section>
 )

@@ -10,6 +10,7 @@ import { CYPRESS_ALTERNATIVES } from "@/constants/alternatives/cypress"
 import { DATADOG_ALTERNATIVES } from "@/constants/alternatives/datadog"
 import { DOCKER_ALTERNATIVES } from "@/constants/alternatives/docker"
 import { EXPRESS_ALTERNATIVES } from "@/constants/alternatives/express"
+import { FASTIFY_ALTERNATIVES } from "@/constants/alternatives/fastify"
 import { FIREBASE_ALTERNATIVES } from "@/constants/alternatives/firebase"
 import { GITHUB_ALTERNATIVES } from "@/constants/alternatives/github"
 import { GITHUB_COPILOT_ALTERNATIVES } from "@/constants/alternatives/github-copilot"
@@ -91,6 +92,7 @@ export const CURATED_ALTERNATIVES: Readonly<
     JEST_ALTERNATIVES,
     WEBPACK_ALTERNATIVES,
     EXPRESS_ALTERNATIVES,
+    FASTIFY_ALTERNATIVES,
     NGINX_ALTERNATIVES,
     KUBERNETES_ALTERNATIVES,
     MYSQL_ALTERNATIVES,

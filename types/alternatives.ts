@@ -19,6 +19,12 @@ export interface CuratedAlternative extends ToolFacts {
   tags: string[]
 }
 
+export interface AlternativeRelatedNote {
+  heading: string
+  body: string
+  links: ReadonlyArray<{ label: string; href: string }>
+}
+
 export interface CuratedAlternatives {
   toolSlug: string
   toolName: string
@@ -30,6 +36,13 @@ export interface CuratedAlternatives {
   switchWhen: string[]
   factsCheckedOn: string
   alternatives: CuratedAlternative[]
+  relatedNote?: AlternativeRelatedNote
+}
+
+export interface ToolComparisonExtraRow {
+  label: string
+  toolValue: string
+  alternativeValue: string
 }
 
 // A hand-written head-to-head between a curated tool and one of its alternatives.
@@ -37,6 +50,7 @@ export interface ToolPairNote {
   verdict: string
   chooseTool: string[]
   chooseAlternative: string[]
+  extraRows?: readonly ToolComparisonExtraRow[]
 }
 
 // Keyed by the alternative's comparison slug (see `getAlternativeSlug`).

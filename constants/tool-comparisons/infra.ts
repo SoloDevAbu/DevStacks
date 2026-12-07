@@ -240,6 +240,28 @@ export const GITHUB_PAIRS: ToolPairNotes = {
       "You must self-host code on your own hardware with minimal resources.",
       "You want an MIT-licensed forge you control fully.",
     ],
+    extraRows: [
+      {
+        label: "Hosting model",
+        toolValue: "Managed cloud (github.com) or Enterprise Server",
+        alternativeValue: "Self-hosted (single Go binary / Docker) or Gitea Cloud",
+      },
+      {
+        label: "Resource footprint",
+        toolValue: "Managed SaaS (Enterprise Server requires dedicated VMs)",
+        alternativeValue: "Runs on small VPS or Raspberry Pi (~100–200 MB RAM)",
+      },
+      {
+        label: "CI/CD runner",
+        toolValue: "GitHub Actions (2,000 free mins/mo on private repos)",
+        alternativeValue: "Gitea Actions (GitHub Actions-compatible YAML)",
+      },
+      {
+        label: "Open-source license",
+        toolValue: "Proprietary",
+        alternativeValue: "MIT License",
+      },
+    ],
   },
   "azure-devops": {
     verdict:
