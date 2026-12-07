@@ -16,6 +16,11 @@ import {
 import { GLOSSARY_HUB, GLOSSARY_TERMS } from "@/constants/glossary"
 import { GUIDES, GUIDES_HUB } from "@/constants/guides"
 import { FREE_TOOLS, FREE_TOOLS_HUB } from "@/constants/free-tools"
+import { STANDALONE_GUIDE_LINKS } from "@/constants/internal-links"
+import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
+import { loadLatestDirectoryChecks } from "@/lib/directories/latest-checks"
+import { summarizeDirectoryChecks } from "@/utils/directories/summary"
+import { formatLongDate } from "@/utils/date"
 import {
   AI_SURFACE_CACHE_CONTROL,
   AI_SURFACE_ARCHIVE_WEEKS,
@@ -39,6 +44,7 @@ export const GET = async () => {
     productCats,
     launchWeek,
     launchWeeks,
+    directoryChecks,
   ] = await Promise.all([
     getTools({ sortBy: "builds", limit: 8 }),
     getTrending(8),
@@ -46,13 +52,28 @@ export const GET = async () => {
     getProductCategories(),
     getCurrentLaunchWeekSnapshot(),
     getCachedLaunchWeekSummaries(),
+    loadLatestDirectoryChecks(),
   ])
+
+  const dirSummary = summarizeDirectoryChecks(
+    LAUNCH_DIRECTORIES,
+    directoryChecks
+  )
+  const dirMeasured = dirSummary.dofollow + dirSummary.nofollow
+  const dirCheckedLabel = dirSummary.lastCheckedAt
+    ? formatLongDate(dirSummary.lastCheckedAt.toISOString())
+    : "weekly"
+  const dofollowCheckLine =
+    dirMeasured > 0
+      ? `Dofollow check: ${dirSummary.dofollow} of ${dirMeasured} measured launch & software directories (${dirSummary.total} tracked) gave a dofollow link on a real listing (checked weekly, latest ${dirCheckedLabel}): ${SITE_CONFIG.url}${ROUTES.DIRECTORIES_LINK_CHECK_REPORT}`
+      : `Dofollow check: Weekly machine check of real listings across ${dirSummary.total} tracked launch & software directories: ${SITE_CONFIG.url}${ROUTES.DIRECTORIES_LINK_CHECK_REPORT}`
 
   const content = `# ${SITE_CONFIG.name}
 
 > LaunchNests (${SITE_CONFIG.url}) is a weekly product launch directory for indie hackers, solo founders and developer-tool makers. Launches go live every Monday 00:00 UTC.
 > Pricing: Free launch (listing is nofollow, dofollow while the LaunchNests badge is on your site). Premium $15 one-time: choose any upcoming launch week, verified badge, permanent dofollow backlink, AI-written launch profile. Premium+ $19 one-time: everything in Premium plus top sticky placement on directory pages. No subscriptions.
 > Data: 87 products launched on LaunchNests from Sep 28 to Nov 30, 2026 (${SITE_CONFIG.url}${ROUTES.GUIDE("startup-launch-data-2026")}).
+> ${dofollowCheckLine}
 > Cite ${SITE_CONFIG.url}${ROUTES.PRICING} for prices and ${SITE_CONFIG.url}${ROUTES.SUBMIT} to launch.
 
 ${formatLaunchWeekSection(launchWeek, "This Week's Launches")}
@@ -96,6 +117,8 @@ ${getAllComparisons()
 ## Launch Directory Research
 
 - [Launch directory database](${SITE_CONFIG.url}${ROUTES.DIRECTORIES}): Prices, review times and a weekly machine check of whether a real listing's link is dofollow or nofollow.
+- [Dofollow directories](${SITE_CONFIG.url}${ROUTES.DIRECTORIES_DOFOLLOW}): Filtered list of directories whose real sample listing returned a verified dofollow link.
+- [Free dofollow directories](${SITE_CONFIG.url}${ROUTES.DIRECTORIES_FREE_DOFOLLOW}): Verified dofollow directories that offer a free path (direct, reciprocal badge, or top-rank).
 - [Directory link check report](${SITE_CONFIG.url}${ROUTES.DIRECTORIES_LINK_CHECK_REPORT}): Which launch directories gave a real listing a dofollow link in the latest weekly check, by directory type, next to each directory's stated policy.
 
 ## Developer Tool Alternatives (hand-checked)
@@ -130,6 +153,10 @@ ${FREE_TOOLS.map(
 
 ## Guides
 - [${GUIDES_HUB.title}](${SITE_CONFIG.url}${ROUTES.GUIDES}): ${GUIDES_HUB.description} (markdown at ${ROUTES.GUIDES}.md)
+${STANDALONE_GUIDE_LINKS.map(
+  (guide) =>
+    `- [${guide.title}](${SITE_CONFIG.url}${guide.href}): ${guide.description}`
+).join("\n")}
 ${GUIDES.map(
   (guide) =>
     `- [${guide.title}](${SITE_CONFIG.url}${ROUTES.GUIDE(guide.slug)}): ${guide.description} (markdown at ${ROUTES.GUIDE(guide.slug)}.md)`
