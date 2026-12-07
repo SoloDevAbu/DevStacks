@@ -85,10 +85,10 @@ export const generateLaunchBlog = async (
   // If minimal or missing scraped text, fetch and parse HTML safely
   if (isMinimal || !scrapedDescription) {
     try {
-      const safety = isSafeUrl(normalizedUrl)
+      const safety = isSafeUrl(item.websiteUrl)
       if (safety.safe) {
-        const { html } = await fetchHtmlSafely(normalizedUrl)
-        const parsed = parseHtmlContent(html, normalizedUrl)
+        const { html } = await fetchHtmlSafely(item.websiteUrl)
+        const parsed = parseHtmlContent(html, item.websiteUrl)
         scrapedTitle = parsed.title
         scrapedDescription = parsed.metaDescription
         scrapedContent = parsed.cleanedText.slice(0, 4000) // Keep context concise and high-signal

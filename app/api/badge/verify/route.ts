@@ -11,6 +11,7 @@ import { checkBadgeLink } from "@/lib/badges/check-link"
 import { revalidateBadgeListing } from "@/lib/badges/recheck-badges"
 import { getWeeklyPlacement } from "@/lib/badges/weekly-placement"
 import { getListingPath } from "@/utils/urls"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 
 const isListingKind = (value: unknown): value is ListingKind =>
   value === "tool" || value === "product"
@@ -66,6 +67,13 @@ export const GET = async (req: NextRequest) => {
 
 export const POST = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "badge-verify",
+      limit: 10,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const body = await req.json().catch(() => ({}))
     const { listing, error } = await findOwnedListing(req, body.slug, body.type)
     if (!listing) return error

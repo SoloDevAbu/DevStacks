@@ -60,14 +60,16 @@ export const recordLaunchEntry = async ({
   submitterId,
   itemType,
   slot,
+  client = db,
 }: {
   toolId?: string
   productId?: string
   submitterId: string
   itemType: "tool" | "product"
   slot: LaunchSlotResolution
+  client?: Pick<typeof db, "insert">
 }) => {
-  const [entry] = await db
+  const [entry] = await client
     .insert(launches)
     .values({
       toolId: toolId ?? null,

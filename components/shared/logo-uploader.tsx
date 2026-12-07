@@ -1,9 +1,8 @@
 "use client"
 
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect } from "react"
 import {
   Upload,
-  X,
   Check,
   Loader2,
   Sparkles,
@@ -24,6 +23,9 @@ interface LogoUploaderProps {
   value?: string
   fallbackFaviconUrl?: string | null
   onChange: (url: string) => void
+  deferUpload?: boolean
+  pendingFile?: File | null
+  onPendingFileChange?: (file: File | null) => void
   disabled?: boolean
   className?: string
 }
@@ -32,17 +34,43 @@ export const LogoUploader = ({
   value,
   fallbackFaviconUrl,
   onChange,
+  deferUpload = false,
+  pendingFile = null,
+  onPendingFileChange,
   disabled = false,
   className,
 }: LogoUploaderProps) => {
   const [isDragging, setIsDragging] = useState(false)
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false)
+  const [previewState, setPreviewState] = useState<{
+    file: File
+    url: string
+  } | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { uploadImage, isPending: isUploading, progress } = useUploadImage()
   const { deleteImage } = useDeleteImage()
 
-  const currentDisplayUrl = value?.trim() || fallbackFaviconUrl || ""
-  const isCustomUploaded = Boolean(value?.trim())
+  useEffect(() => {
+    if (!pendingFile) return
+    let cancelled = false
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (!cancelled && typeof reader.result === "string") {
+        setPreviewState({ file: pendingFile, url: reader.result })
+      }
+    }
+    reader.readAsDataURL(pendingFile)
+    return () => {
+      cancelled = true
+    }
+  }, [pendingFile])
+
+  const pendingPreviewUrl =
+    pendingFile && previewState?.file === pendingFile ? previewState.url : ""
+
+  const isStagedLocal = Boolean(pendingFile && pendingPreviewUrl)
+  const currentDisplayUrl =
+    pendingPreviewUrl || value?.trim() || fallbackFaviconUrl || ""
+  const isCustomUploaded = Boolean(value?.trim()) || isStagedLocal
 
   const handleFileProcess = async (file: File) => {
     if (disabled || isUploading) return
@@ -73,11 +101,24 @@ export const LogoUploader = ({
       return
     }
 
+    if (deferUpload && onPendingFileChange) {
+      onPendingFileChange(file)
+      if (value?.trim()) {
+        onChange("")
+      }
+      toast.success(
+        "Logo Ready",
+        "Preview saved locally. It will upload automatically when you sign in."
+      )
+      return
+    }
+
     try {
       const publicUrl = await uploadImage({
         kind: "logo",
         file,
       })
+      onPendingFileChange?.(null)
       onChange(publicUrl)
       toast.success(
         "Logo Uploaded",
@@ -123,6 +164,7 @@ export const LogoUploader = ({
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation()
     const previousUrl = value?.trim()
+    onPendingFileChange?.(null)
     onChange("")
     toast.info(
       "Custom Logo Cleared",
@@ -148,7 +190,6 @@ export const LogoUploader = ({
         disabled={disabled || isUploading}
       />
 
-      {/* Unified Single Uploader Card */}
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -160,17 +201,12 @@ export const LogoUploader = ({
           (disabled || isUploading) && "opacity-80"
         )}
       >
-        {/* 1:1 Square Preview Slot (Clickable to view bigger) */}
         <div
-          onClick={() => {
-            if (currentDisplayUrl && !isUploading) setIsPreviewOpen(true)
-          }}
           className={cn(
             "group/preview relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 p-1 transition-all sm:size-22",
             currentDisplayUrl &&
-              "cursor-pointer hover:border-slate-400 hover:shadow-xs"
+              "hover:border-slate-400 hover:shadow-xs"
           )}
-          title={currentDisplayUrl ? "Click to view larger" : undefined}
         >
           {currentDisplayUrl ? (
             <div className="relative flex size-full items-center justify-center overflow-hidden rounded-lg bg-white">
@@ -180,9 +216,7 @@ export const LogoUploader = ({
                 alt="Product logo"
                 className="size-full object-contain p-1.5 transition-transform duration-200 group-hover/preview:scale-105"
               />
-
-              {/* Hover overlay for zoom */}
-              <div className="absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors group-hover/preview:bg-slate-900/30">
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-slate-900/0 transition-colors group-hover/preview:bg-slate-900/15">
                 <Maximize2 className="size-4 text-white opacity-0 drop-shadow transition-opacity group-hover/preview:opacity-100" />
               </div>
             </div>
@@ -195,7 +229,6 @@ export const LogoUploader = ({
             </div>
           )}
 
-          {/* Upload Progress */}
           {isUploading && (
             <div className="backdrop-blur-2xs absolute inset-0 flex flex-col items-center justify-center gap-1 bg-white/95">
               <Loader2 className="size-5 animate-spin text-slate-900" />
@@ -206,10 +239,16 @@ export const LogoUploader = ({
           )}
         </div>
 
-        {/* Info & Unified Actions */}
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            {isCustomUploaded ? (
+            {isStagedLocal ? (
+              <Badge
+                variant="outline"
+                className="gap-1 border-indigo-300 bg-indigo-50 text-[10px] font-semibold text-indigo-800"
+              >
+                <span>Uploads on sign-in</span>
+              </Badge>
+            ) : value?.trim() ? (
               <Badge
                 variant="outline"
                 className="gap-1 border-emerald-300 bg-emerald-50 text-[10px] font-semibold text-emerald-800"

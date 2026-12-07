@@ -2,8 +2,25 @@ import { z } from "zod"
 import { platformEnumSchema } from "@/lib/validation/product"
 import { canonicalCategorySchema } from "@/lib/validation/category"
 import { STORAGE_CONFIG } from "@/constants/storage"
+import { safeHttpHref } from "@/utils/urls"
 
-const urlSchema = z.string().url("Must be a valid URL").or(z.literal(""))
+const httpUrlRequired = (message: string) =>
+  z
+    .string()
+    .trim()
+    .max(2048, "URL is too long")
+    .refine((val) => safeHttpHref(val) !== null && /^https?:\/\//i.test(val), {
+      message,
+    })
+
+const urlSchema = z
+  .string()
+  .trim()
+  .max(2048, "URL is too long")
+  .refine((val) => safeHttpHref(val) !== null && /^https?:\/\//i.test(val), {
+    message: "Must be a valid HTTP/HTTPS URL",
+  })
+  .or(z.literal(""))
 
 export const submitToolSchema = z.object({
   paymentId: z.string().uuid().optional(),
@@ -15,7 +32,7 @@ export const submitToolSchema = z.object({
   problemStatement: z.string().max(1000).optional().or(z.literal("")),
   solution: z.string().max(1000).optional().or(z.literal("")),
   uniqueValue: z.string().max(1000).optional().or(z.literal("")),
-  websiteUrl: z.string().url("Website URL must be a valid URL"),
+  websiteUrl: httpUrlRequired("Website URL must be a valid HTTP/HTTPS URL"),
   logoUrl: urlSchema.optional(),
   githubUrl: urlSchema.optional(),
   twitterUrl: urlSchema.optional(),
@@ -38,7 +55,7 @@ export const submitToolSchema = z.object({
   platforms: z.array(platformEnumSchema).default([]),
   pricing: z.enum(["Free", "Freemium", "Paid", "Open Source"]).default("Free"),
   images: z
-    .array(z.string().url("Must be a valid URL"))
+    .array(httpUrlRequired("Must be a valid HTTP/HTTPS URL"))
     .max(
       STORAGE_CONFIG.SCREENSHOTS.MAX_COUNT,
       `Maximum ${STORAGE_CONFIG.SCREENSHOTS.MAX_COUNT} screenshots allowed`

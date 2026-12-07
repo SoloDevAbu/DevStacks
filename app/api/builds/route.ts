@@ -1,10 +1,21 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
+import type { NewProduct } from "@/db/schema"
 import { createProduct } from "@/db/queries/products/create"
+import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { submitBuildSchema } from "@/lib/validation/build"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
+import { LISTING_URL_CONFLICT_CODE } from "@/constants/claims"
 
 export const POST = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "builds-create",
+      limit: 10,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const session = await auth.api.getSession({
       headers: req.headers,
     })
@@ -45,13 +56,24 @@ export const POST = async (req: NextRequest) => {
     const product = await createProduct({
       ...rest,
       submitterId: session.user.id,
+      submitterEmail: session.user.email,
       tags: Array.isArray(tags) ? tags : [],
-      platforms: (rest.platforms ?? []) as any,
+      platforms: (rest.platforms ?? []) as NewProduct["platforms"],
       builtWithTools: toolList.length > 0 ? toolList : undefined,
     })
 
     return NextResponse.json({ data: product }, { status: 201 })
   } catch (err: unknown) {
+    if (err instanceof DuplicateListingUrlError) {
+      return NextResponse.json(
+        {
+          error: err.message,
+          code: LISTING_URL_CONFLICT_CODE,
+          existingListing: err.existingListing,
+        },
+        { status: 409 }
+      )
+    }
     console.error("Failed to create build error:", err)
     const message = err instanceof Error ? err.message : "Unknown error"
     if (message.includes("unique")) {

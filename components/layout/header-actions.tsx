@@ -17,12 +17,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useHasMounted } from "@/hooks/shared/use-has-mounted"
+import { clearSubmitDraft } from "@/utils/submit/draft"
+import { clearAllPendingMedia } from "@/utils/submit/pending-media"
 import {
   LayoutDashboard,
   LogOut,
   PlusCircle,
   Settings,
-  Sparkles,
   User as UserIcon,
 } from "lucide-react"
 
@@ -30,19 +31,12 @@ export const HeaderActions = () => {
   const { data: session, isPending: isSessionPending } = useSession()
   const hasMounted = useHasMounted()
   const isPending = !hasMounted || isSessionPending
-  const { openAuthModal, requireAuth } = useAuthModal()
+  const { openAuthModal } = useAuthModal()
   const router = useRouter()
 
-  const handleLaunchClick = () => {
-    requireAuth(() => router.push(ROUTES.SUBMIT), {
-      redirectTo: ROUTES.SUBMIT,
-      title: "Sign in with Google to launch",
-      description:
-        "Sign in with your Google account to list your developer tool, product, or API.",
-    })
-  }
-
   const handleSignOut = async () => {
+    clearSubmitDraft()
+    void clearAllPendingMedia().catch(() => {})
     await signOut()
     router.refresh()
   }
@@ -176,7 +170,8 @@ export const HeaderActions = () => {
     <div className="flex items-center gap-2.5">
       <Button
         className="hidden rounded-lg px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98] md:inline-flex"
-        onClick={handleLaunchClick}
+        nativeButton={false}
+        render={<Link href={ROUTES.SUBMIT} />}
       >
         <PlusCircle className="mr-1.5 size-3.5" />
         New Launch

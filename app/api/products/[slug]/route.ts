@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth"
 import { submitProductEdit } from "@/lib/listings/submit-edit"
 import { softDeleteProduct } from "@/db/queries/products/delete"
 import { updateProductSchema } from "@/lib/validation/product"
+import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { revalidateCatalog } from "@/lib/cache/revalidate"
 import { pingListingChange } from "@/lib/seo/listing-indexnow"
 
@@ -77,6 +78,16 @@ export const PATCH = async (
     after(() => pingListingChange("product", result.item))
     return NextResponse.json({ data: result.item }, { status: 200 })
   } catch (err: unknown) {
+    if (err instanceof DuplicateListingUrlError) {
+      return NextResponse.json(
+        {
+          error: err.message,
+          code: err.code,
+          existingListing: err.existingListing,
+        },
+        { status: 409 }
+      )
+    }
     const message =
       err instanceof Error ? err.message : "Failed to update product"
     return NextResponse.json({ error: message }, { status: 500 })

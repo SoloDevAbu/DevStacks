@@ -79,6 +79,10 @@ export const getBlogBySlug = cache(
 
     const { blog, tool, product, submitter } = result
 
+    if (tool?.isDeleted || product?.isDeleted) {
+      return null
+    }
+
     if (isBlogLive(blog, now)) {
       return { blog, tool, product, submitter }
     }

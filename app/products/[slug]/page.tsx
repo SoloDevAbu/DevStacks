@@ -47,10 +47,12 @@ import { formatTitle, firstText, formatMetaDescription } from "@/utils/seo"
 import { ProductLogo } from "@/components/shared/product-logo"
 import {
   getCategoryPath,
+  getDemoVideoEmbed,
   getFaviconUrl,
   getLinkRel,
   getOutboundUrl,
   NOFOLLOW_LINK_REL,
+  safeHttpHref,
   toAbsoluteUrl,
 } from "@/utils/urls"
 import { LaunchWeekSpecRow } from "@/components/shared/launch-week-spec-row"
@@ -579,44 +581,38 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
         )}
 
         {/* Demo Video (if present) */}
-        {product.demoVideoUrl && (
-          <section className="border-b border-dashed border-border bg-white">
-            <DetailSectionHeader
-              title="Product Demo Video"
-              icon={Video}
-              theme="violet"
-            />
-            <div className="p-6 md:p-8">
-              <div className="aspect-video max-w-3xl overflow-hidden rounded-xl border border-dashed border-border bg-black shadow-xs">
-                {product.demoVideoUrl.includes("youtube.com") ||
-                product.demoVideoUrl.includes("youtu.be") ? (
-                  <iframe
-                    src={product.demoVideoUrl
-                      .replace("watch?v=", "embed/")
-                      .replace("youtu.be/", "youtube.com/embed/")}
-                    title={`${product.name} demo video`}
-                    className="size-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : product.demoVideoUrl.includes("loom.com") ? (
-                  <iframe
-                    src={product.demoVideoUrl.replace("share/", "embed/")}
-                    title={`${product.name} loom demo`}
-                    className="size-full border-0"
-                    allowFullScreen
-                  />
-                ) : (
-                  <video
-                    src={product.demoVideoUrl}
-                    controls
-                    className="size-full"
-                  />
-                )}
+        {(() => {
+          const demoEmbed = getDemoVideoEmbed(product.demoVideoUrl)
+          if (!demoEmbed) return null
+          return (
+            <section className="border-b border-dashed border-border bg-white">
+              <DetailSectionHeader
+                title="Product Demo Video"
+                icon={Video}
+                theme="violet"
+              />
+              <div className="p-6 md:p-8">
+                <div className="aspect-video max-w-3xl overflow-hidden rounded-xl border border-dashed border-border bg-black shadow-xs">
+                  {demoEmbed.kind === "iframe" ? (
+                    <iframe
+                      src={demoEmbed.src}
+                      title={`${product.name} demo video`}
+                      className="size-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <video
+                      src={demoEmbed.src}
+                      controls
+                      className="size-full"
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          )
+        })()}
 
         {/* Use Cases (if present) */}
         {product.useCases && (
@@ -877,9 +873,9 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
                       Official Website ↗
                     </a>
                   )}
-                  {product.githubUrl && (
+                  {safeHttpHref(product.githubUrl) && (
                     <a
-                      href={product.githubUrl}
+                      href={safeHttpHref(product.githubUrl)!}
                       target="_blank"
                       rel={NOFOLLOW_LINK_REL}
                       className="font-medium text-slate-700 hover:text-slate-900 hover:underline"

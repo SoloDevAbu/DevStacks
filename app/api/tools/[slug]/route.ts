@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth"
 import { submitToolEdit } from "@/lib/listings/submit-edit"
 import { softDeleteTool } from "@/db/queries/tools/delete"
 import { updateToolSchema } from "@/lib/validation/tool"
+import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { eq, sql } from "drizzle-orm"
 import { revalidateCatalog } from "@/lib/cache/revalidate"
 import { pingListingChange } from "@/lib/seo/listing-indexnow"
@@ -75,6 +76,16 @@ export const PATCH = async (
     after(() => pingListingChange("tool", result.item))
     return NextResponse.json({ data: result.item }, { status: 200 })
   } catch (err: unknown) {
+    if (err instanceof DuplicateListingUrlError) {
+      return NextResponse.json(
+        {
+          error: err.message,
+          code: err.code,
+          existingListing: err.existingListing,
+        },
+        { status: 409 }
+      )
+    }
     const message = err instanceof Error ? err.message : "Failed to update tool"
     return NextResponse.json({ error: message }, { status: 500 })
   }

@@ -4,7 +4,9 @@ import { getTools } from "@/db/queries/tools/list"
 import { createTool } from "@/db/queries/tools/create"
 import type { NewTool } from "@/db/schema"
 import { submitToolSchema } from "@/lib/validation/tool"
+import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 import { revalidateUpcoming } from "@/lib/cache/revalidate"
 import { z } from "zod"
 
@@ -55,6 +57,13 @@ export const GET = async (req: NextRequest) => {
 
 export const POST = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "tools-create",
+      limit: 10,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const session = await auth.api.getSession({ headers: req.headers })
 
     if (!session?.user) {
@@ -78,6 +87,7 @@ export const POST = async (req: NextRequest) => {
     const tool = await createTool({
       ...data,
       submitterId: session.user.id,
+      submitterEmail: session.user.email,
       tags: data.tags ?? [],
       platforms: (data.platforms ?? []) as NewTool["platforms"],
     })
@@ -95,6 +105,16 @@ export const POST = async (req: NextRequest) => {
 
     return NextResponse.json({ data: tool }, { status: 201 })
   } catch (err: unknown) {
+    if (err instanceof DuplicateListingUrlError) {
+      return NextResponse.json(
+        {
+          error: err.message,
+          code: err.code,
+          existingListing: err.existingListing,
+        },
+        { status: 409 }
+      )
+    }
     console.error("Failed to create tool error:", err)
     const message = err instanceof Error ? err.message : "Unknown error"
     if (message.includes("unique")) {

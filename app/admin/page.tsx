@@ -29,6 +29,7 @@ export default async function AdminOverviewPage() {
       href: ROUTES.ADMIN_SUBMISSIONS,
     },
     { label: "Pending edits", value: overview.pending.edits, href: ROUTES.ADMIN_EDITS },
+    { label: "Pending claims", value: overview.pending.claims, href: ROUTES.ADMIN_CLAIMS },
     {
       label: `Free slots · W${overview.week.isoWeek}`,
       value: `${overview.week.freeSlotsUsed}/${overview.week.freeSlotsTotal}`,

@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { SOCIAL_LINK_CONFIGS } from "@/constants/socials"
-import { getOutboundUrl, getLinkRel } from "@/utils/urls"
+import { getOutboundUrl, getLinkRel, safeHttpHref } from "@/utils/urls"
 import { socialIconButton, socialIconImage } from "@/utils/styles"
 import { cn } from "@/lib/utils"
 
@@ -55,7 +55,10 @@ export const EntitySocialLinks = ({
       {activeLinks.map((config) => {
         const rawUrl = urlMap[config.key]!.trim()
         const isWebsite = config.key === "websiteUrl"
-        const href = isWebsite ? getOutboundUrl(rawUrl, "launchnests") : rawUrl
+        const href = isWebsite
+          ? getOutboundUrl(rawUrl, "launchnests")
+          : safeHttpHref(rawUrl)
+        if (!href || href === "#") return null
         const rel = isWebsite
           ? getLinkRel(tier, badgeVerified)
           : "noopener noreferrer nofollow"
