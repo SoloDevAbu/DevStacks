@@ -203,7 +203,7 @@ export const getRelatedAlternatives = (
     ...CURATED_ALTERNATIVES_SLUGS.slice(0, start),
   ]
   const ordered = new Set([
-    ...siblingSlugs.filter((slug) => slug in CURATED_ALTERNATIVES),
+    ...siblingSlugs.filter((slug) => Object.hasOwn(CURATED_ALTERNATIVES, slug)),
     ...rotated,
   ])
   ordered.delete(toolSlug)

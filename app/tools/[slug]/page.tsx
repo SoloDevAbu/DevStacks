@@ -66,8 +66,8 @@ import {
 } from "@/utils/seo"
 import {
   IS_FREE_TITLE_TOOL_SLUGS,
-  TOOL_FAQ_OVERRIDES,
-  TOOL_META_OVERRIDES,
+  getToolFaqOverrides,
+  getToolMetaOverride,
 } from "@/constants/seo"
 import { ProductLogo } from "@/components/shared/product-logo"
 import {
@@ -153,7 +153,7 @@ export const generateMetadata = async ({
     : tool.metaTitle
       ? formatTitle(tool.metaTitle)
       : formatToolTitle(tool.name, tool.tagline)
-  const overrideMeta = TOOL_META_OVERRIDES[tool.slug]?.metaDescription
+  const overrideMeta = getToolMetaOverride(tool.slug)?.metaDescription
   const description =
     overrideMeta ??
     formatMetaDescription(
@@ -305,7 +305,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
     alternativeNames,
   })
 
-  const overrideFaqs = TOOL_FAQ_OVERRIDES[tool.slug] ?? []
+  const overrideFaqs = getToolFaqOverrides(tool.slug)
   const seenFaqQuestions = new Set(
     customFaqs.map((f) => f.question.trim().toLowerCase())
   )

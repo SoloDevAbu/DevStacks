@@ -57,7 +57,9 @@ export const getComparisonBySlug = (
   slug: string
 ): PlatformComparison | undefined => {
   const normalized = slug.toLowerCase().trim()
-  return COMPARISONS_REGISTRY[normalized]
+  return Object.hasOwn(COMPARISONS_REGISTRY, normalized)
+    ? COMPARISONS_REGISTRY[normalized]
+    : undefined
 }
 
 export * from "@/constants/comparisons/product-hunt"

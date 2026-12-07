@@ -40,3 +40,11 @@ export const TOOL_FAQ_OVERRIDES: Readonly<
     },
   ],
 }
+
+export const getToolMetaOverride = (slug: string) =>
+  Object.hasOwn(TOOL_META_OVERRIDES, slug)
+    ? TOOL_META_OVERRIDES[slug]
+    : undefined
+
+export const getToolFaqOverrides = (slug: string) =>
+  Object.hasOwn(TOOL_FAQ_OVERRIDES, slug) ? TOOL_FAQ_OVERRIDES[slug] : []
