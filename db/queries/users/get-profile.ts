@@ -223,6 +223,12 @@ export const getCurrentUserProfile = async (userId: string) => {
 // Select-list subqueries render bare column names, so the outer users.id must be qualified by hand.
 const outerUserId = sql`${users}.${sql.identifier(users.id.name)}`
 
+// A maker with nothing live yet would point to an empty, noindex profile.
+const hasLiveListing = or(
+  sql`EXISTS (SELECT 1 FROM ${tools} WHERE ${tools.submitterId} = ${users.id} AND ${tools.status} = 'approved' AND ${tools.isDeleted} = false AND ${launchedByNow(tools)})`,
+  sql`EXISTS (SELECT 1 FROM ${products} WHERE ${products.submitterId} = ${users.id} AND ${products.status} = 'approved' AND ${products.isDeleted} = false AND ${launchedByNow(products)})`
+)
+
 export const getActiveMakersForSitemap = async (limit = 5000) => {
   const rows = await db
     .select({
@@ -238,7 +244,7 @@ export const getActiveMakersForSitemap = async (limit = 5000) => {
       )::int`,
     })
     .from(users)
-    .where(isNotNull(users.username))
+    .where(and(isNotNull(users.username), hasLiveListing))
     .limit(limit)
 
   return rows.filter(isMakerIndexable)
@@ -264,13 +270,6 @@ export interface MakerDirectoryItem {
   toolsCount: number
   productsCount: number
 }
-
-// The makers directory lists only people with at least one live launch: a maker with nothing
-// live yet would be a card leading to an empty, noindex profile.
-const hasLiveListing = or(
-  sql`EXISTS (SELECT 1 FROM ${tools} WHERE ${tools.submitterId} = ${users.id} AND ${tools.status} = 'approved' AND ${tools.isDeleted} = false AND ${launchedByNow(tools)})`,
-  sql`EXISTS (SELECT 1 FROM ${products} WHERE ${products.submitterId} = ${users.id} AND ${products.status} = 'approved' AND ${products.isDeleted} = false AND ${launchedByNow(products)})`
-)
 
 export const getMakersCount = async (): Promise<number> => {
   try {

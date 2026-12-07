@@ -126,12 +126,18 @@ export const MakersDirectory = async ({
       currentPage > 1
         ? `${SITE_CONFIG.url}/makers?page=${currentPage}`
         : `${SITE_CONFIG.url}/makers`,
-    items: visibleMakers.map((maker) => ({
-      name: maker.name || `@${maker.username}`,
-      url: `${SITE_CONFIG.url}/makers/${maker.username}`,
-      description:
-        maker.bio || maker.description || `Maker on ${SITE_CONFIG.name}`,
-    })),
+    items: visibleMakers.map((maker) => {
+      const name = maker.name || `@${maker.username}`
+      const counts = `${maker.toolsCount} ${maker.toolsCount === 1 ? "tool" : "tools"} and ${maker.productsCount} ${maker.productsCount === 1 ? "product" : "products"}`
+      return {
+        name,
+        url: `${SITE_CONFIG.url}/makers/${maker.username}`,
+        description:
+          maker.bio ||
+          maker.description ||
+          `${name} (@${maker.username}) — launched ${counts} on ${SITE_CONFIG.name}`,
+      }
+    }),
   })
 
   const unifiedJsonLd = buildEntityGraph([breadcrumbs, collectionJsonLd])
