@@ -30,6 +30,12 @@ export const STANDALONE_GUIDE_LINKS: readonly ResourceLink[] = [
     description:
       "Directories you can submit to for free, and the link each one gives.",
   },
+  {
+    href: ROUTES.GUIDE_AI_DIRECTORIES,
+    title: "AI tool directories for backlinks in 2026",
+    description:
+      "Established AI tool directories checked directly from their official pricing and listing pages.",
+  },
 ]
 
 // The editorial pages that answer "where should I launch?". Each one links to the others, so a
@@ -44,6 +50,18 @@ export const LAUNCH_RESOURCE_LINKS: readonly ResourceLink[] = [
     title: "Launch directory database",
     description:
       "Prices, review times and a weekly machine check of each directory's link.",
+  },
+  {
+    href: ROUTES.DIRECTORIES_DOFOLLOW,
+    title: "Dofollow launch directories",
+    description:
+      "Only the launch platforms and directories that gave a verified dofollow link.",
+  },
+  {
+    href: ROUTES.DIRECTORIES_FREE_DOFOLLOW,
+    title: "Free dofollow directories",
+    description:
+      "Verified dofollow directories with a free submission path (direct, badge, or top-rank).",
   },
   {
     href: ROUTES.DIRECTORIES_LINK_CHECK_REPORT,

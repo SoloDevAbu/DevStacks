@@ -53,6 +53,7 @@ export type PersonSchemaInput = {
   description?: string | null
   country?: string | null
   sameAs?: string[]
+  knowsAbout?: readonly string[]
 }
 
 export const websiteSchema = () => ({
@@ -347,21 +348,29 @@ export const personSchema = (person: PersonSchemaInput) => ({
       }
     : undefined,
   sameAs: person.sameAs && person.sameAs.length > 0 ? person.sameAs : undefined,
+  knowsAbout:
+    person.knowsAbout && person.knowsAbout.length > 0
+      ? [...person.knowsAbout]
+      : undefined,
 })
 
 export const profilePageSchema = ({
   name,
   url,
   person,
+  dateCreated,
 }: {
   name: string
   url: string
   person: PersonSchemaInput
+  dateCreated?: Date | string | null
 }) => ({
   "@context": "https://schema.org",
   "@type": "ProfilePage",
   name,
   url,
+  mainEntityOfPage: url,
+  dateCreated: dateCreated ? new Date(dateCreated).toISOString() : undefined,
   mainEntity: personSchema(person),
 })
 

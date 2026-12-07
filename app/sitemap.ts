@@ -170,6 +170,12 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       priority: 0.85,
     },
     {
+      url: normalizeSitemapUrl(ROUTES.GUIDE_AI_DIRECTORIES),
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: normalizeSitemapUrl(ROUTES.GUIDE_LAUNCH_DEVTOOLS),
       lastModified: now,
       changeFrequency: "weekly",
@@ -177,6 +183,18 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     },
     {
       url: normalizeSitemapUrl(ROUTES.DIRECTORIES),
+      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: normalizeSitemapUrl(ROUTES.DIRECTORIES_DOFOLLOW),
+      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: normalizeSitemapUrl(ROUTES.DIRECTORIES_FREE_DOFOLLOW),
       lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
       changeFrequency: "weekly",
       priority: 0.85,
@@ -403,6 +421,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       ROUTES.SAAS_DIRECTORY,
       ROUTES.PRODUCT_LAUNCH_PLATFORM,
       ROUTES.GUIDE_SAAS_DIRECTORIES,
+      ROUTES.GUIDE_AI_DIRECTORIES,
       ROUTES.GUIDE_LAUNCH_DEVTOOLS,
     ].map(normalizeSitemapUrl)
   )

@@ -9,6 +9,10 @@ import {
 import { SITE_CONFIG } from "@/constants/site"
 import { AI_SURFACE_CACHE_CONTROL } from "@/constants/cache"
 import { hasLaunched } from "@/lib/catalog/visibility"
+import { getCuratedAlternatives } from "@/constants/alternatives"
+import { isAlternativesIndexable, isBuiltWithIndexable } from "@/utils/indexing"
+import { isToolOpenSource } from "@/utils/alternatives"
+import { buildToolQuickAnswer, mergeToolFaqs } from "@/utils/tools/derived-faqs"
 
 export const revalidate = 86400
 
@@ -38,10 +42,39 @@ export const GET = async (
     getRelatedTools(tool.categoryId, tool.id, 4),
   ])
 
+  const alternativeNames = (
+    getCuratedAlternatives(tool.slug)?.alternatives ?? relatedTools
+  ).map(({ name }) => name)
+  const quickAnswer = buildToolQuickAnswer({
+    slug: tool.slug,
+    name: tool.name,
+    pricing: tool.pricing,
+    alternativeNames,
+  })
+  const faqs = mergeToolFaqs({
+    makerFaqs: customFaqs.map((f) => ({
+      id: f.id,
+      question: f.question,
+      answer: f.answer,
+    })),
+    derivedInput: {
+      name: tool.name,
+      pricing: tool.pricing,
+      isOpenSource: isToolOpenSource(tool),
+      githubUrl: tool.githubUrl,
+      slug: tool.slug,
+      alternativeNames,
+      hasAlternativesPage: isAlternativesIndexable(tool.slug),
+      builtWithNames: builtWithProducts.map(({ name }) => name),
+      hasBuiltWithPage: isBuiltWithIndexable(builtWithProducts.length),
+    },
+  })
+
   const markdown = generateToolMarkdown(
     {
       ...tool,
-      faqs: customFaqs.length > 0 ? customFaqs : null,
+      quickAnswer,
+      faqs: faqs.length > 0 ? faqs : null,
       builtWithProducts: builtWithProducts.map((p) => ({
         name: p.name,
         slug: p.slug,

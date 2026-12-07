@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, ChevronRight, ChevronRight as ArrowSub } from "lucide-react"
+import { ArrowLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { CornerBrackets } from "@/components/shared/corner-brackets"
+import { CheckOutcomeBadge } from "@/components/directories/check-outcome-badge"
+import { FramedGrid } from "@/components/shared/framed-grid"
 import { ReadyToShowcaseCta } from "@/components/shared/ready-to-showcase-cta"
 import { RelatedResources } from "@/components/shared/related-resources"
 import {
@@ -14,12 +15,24 @@ import {
   TableCell,
 } from "@/components/ui/table"
 import {
+  DIRECTORY_COPY,
+  DIRECTORY_FACTS_CHECKED_ON,
+} from "@/constants/directories"
+import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
+import { loadLatestDirectoryChecks } from "@/lib/directories/latest-checks"
+import {
   breadcrumbSchema,
   buildEntityGraph,
+  faqSchema,
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { formatLongDate } from "@/utils/date"
+import {
+  summarizeDirectoryChecks,
+  toPercent,
+} from "@/utils/directories/summary"
 import {
   comparisonPageContainer,
   comparisonHeroWrapper,
@@ -30,16 +43,28 @@ import {
   comparisonSectionTitle,
   comparisonSectionSubtitle,
   comparisonTableCard,
+  dashedFrame,
+  dashedFrameRow,
+  dashedGrid2,
+  dashedGridCell,
+  inlineTextLink,
 } from "@/utils/styles"
 
 export const revalidate = 86400
 
+const PAGE_PATH = ROUTES.GUIDE_LAUNCH_DEVTOOLS
+const PAGE_URL = `${SITE_CONFIG.url}${PAGE_PATH}`
+const PAGE_TITLE =
+  "How to Launch a Developer Tool in 2026: Where to Post (Checked)"
+const PAGE_DESCRIPTION =
+  "Where to launch a dev tool in 2026: launch platforms with prices, free queues and link type checked on real listings, plus Show HN and GitHub lists."
+
 export const metadata: Metadata = {
-  title: `Where to Launch Developer Tools (${new Date().getFullYear()} Guide)`,
-  description:
-    "The definitive 2026 playbook for launching developer tools, APIs, open-source libraries, and infrastructure. Covers DevHunt, LaunchNests, Show HN, GitHub Awesome lists, and AI coding agents.",
+  title: { absolute: PAGE_TITLE },
+  description: PAGE_DESCRIPTION,
   keywords: [
     "where to launch developer tools",
+    "developer tool launch",
     "launching dev tools",
     "dev tool marketing",
     "developer product distribution",
@@ -47,17 +72,16 @@ export const metadata: Metadata = {
     "developer tools directory",
     "show hn launch guide",
     "dev tool launch strategy 2026",
-    "github readme badge traffic",
+    "dofollow launch platforms",
     ...SITE_CONFIG.keywords,
   ],
   alternates: {
-    canonical: `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`,
+    canonical: PAGE_URL,
   },
   openGraph: {
-    title: `Where to Launch Developer Tools: Complete Distribution Guide (${new Date().getFullYear()}) | ${SITE_CONFIG.name}`,
-    description:
-      "A comprehensive, developer-centric distribution guide for engineering founders and open source maintainers.",
-    url: `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`,
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
     type: "article",
     siteName: SITE_CONFIG.name,
     images: [
@@ -65,15 +89,14 @@ export const metadata: Metadata = {
         url: SITE_CONFIG.ogImageUrl,
         width: 1200,
         height: 630,
-        alt: `Where to Launch Developer Tools | ${SITE_CONFIG.name}`,
+        alt: PAGE_TITLE,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `Where to Launch Developer Tools (${new Date().getFullYear()})`,
-    description:
-      "The definitive playbook for launching dev tools, APIs, and open-source infrastructure.",
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
     images: [SITE_CONFIG.ogImageUrl],
   },
   robots: {
@@ -155,7 +178,7 @@ const LAUNCH_PILLARS = [
     subtitle: "Permanent Indexing",
     title: "LaunchNests 'Built With' Graph",
     description:
-      "Engineers evaluate tooling based on real-world proof. Listing your dev tool on LaunchNests links your profile directly to software products using your SDK. You gain permanent Do-Follow backlinks and indexable presence across static category hubs.",
+      "Engineers evaluate tooling based on real-world proof. Listing your dev tool on LaunchNests links your profile directly to software products using your SDK. Free listings earn a dofollow backlink while the LaunchNests badge is on your site; Premium ($15) and Premium+ ($19) listings carry a permanent dofollow backlink.",
     actionLabel: "Submit a Devtool to LaunchNests →",
     actionHref: ROUTES.SUBMIT_TOOL,
   },
@@ -215,29 +238,53 @@ const LAUNCH_CHECKLIST = [
   },
 ]
 
-const WhereToLaunchDevtoolsGuidePage = () => {
+const DEV_TOOL_LAUNCH_FAQS = [
+  {
+    question: "Where should I launch a developer tool?",
+    answer:
+      "Combine three channels in the same launch window: (1) a permanent developer catalog and launch platform such as LaunchNests (free in the next open week or $15 to pick your week with a permanent dofollow link) and DevHunt ($0 free listing or $49 paid launch), (2) a technical Show HN post on Hacker News with a GitHub repo or live demo and zero marketing fluff, and (3) relevant GitHub Awesome lists plus an /llms.txt file so AI coding assistants can cite your docs.",
+  },
+  {
+    question: "Is DevHunt free?",
+    answer:
+      "Yes, DevHunt offers a free listing with a permanent page, though free listings carry a nofollow outbound link. Paid launches cost $49 for a permanent dofollow link, with optional super boosts priced at $99–$199 according to DevHunt's FAQ.",
+  },
+  {
+    question: "Does Show HN help SEO?",
+    answer:
+      "Not directly through link juice—Hacker News applies rel=\"nofollow\" to external links. Show HN helps SEO indirectly when a front-page post drives 10,000+ developer visits, prompts engineers to write blog posts, add your project to GitHub Awesome lists, and search for your tool by name.",
+  },
+] as const
+
+const WhereToLaunchDevtoolsGuidePage = async () => {
   const currentYear = new Date().getFullYear()
+  const checks = await loadLatestDirectoryChecks()
+  const summary = summarizeDirectoryChecks(LAUNCH_DIRECTORIES, checks)
+  const measured = summary.dofollow + summary.nofollow
+  const dofollowShare = toPercent(summary.dofollow, measured)
+  const checkedDateLabel = summary.lastCheckedAt
+    ? formatLongDate(summary.lastCheckedAt.toISOString())
+    : formatLongDate(DIRECTORY_FACTS_CHECKED_ON)
 
   const breadcrumbs = breadcrumbSchema([
     { name: "Home", url: SITE_CONFIG.url },
     {
       name: "Guides",
-      url: `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`,
+      url: `${SITE_CONFIG.url}${ROUTES.GUIDES}`,
     },
     {
       name: "Where to Launch Developer Tools",
-      url: `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026`,
+      url: PAGE_URL,
     },
   ])
 
   const articleLd = {
     "@type": "Article",
-    "@id": `${SITE_CONFIG.url}/guides/where-to-launch-developer-tools-2026#article`,
-    headline: `Where to Launch Developer Tools: Complete Distribution Guide (${currentYear})`,
-    description:
-      "A comprehensive guide for developer tool creators, detailing channels, tactics, and tech-stack mapping to drive developer adoption.",
+    "@id": `${PAGE_URL}#article`,
+    headline: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
     datePublished: "2026-02-01T00:00:00Z",
-    dateModified: "2026-10-24T00:00:00Z",
+    dateModified: "2026-12-07T00:00:00Z",
     author: {
       "@type": "Organization",
       name: SITE_CONFIG.name,
@@ -250,7 +297,9 @@ const WhereToLaunchDevtoolsGuidePage = () => {
     },
   }
 
-  const unifiedLd = buildEntityGraph([breadcrumbs, articleLd])
+  const faqLd = faqSchema(DEV_TOOL_LAUNCH_FAQS, `${PAGE_URL}#faq`)
+
+  const unifiedLd = buildEntityGraph([breadcrumbs, articleLd, faqLd])
 
   return (
     <>
@@ -277,7 +326,12 @@ const WhereToLaunchDevtoolsGuidePage = () => {
               className="size-3 shrink-0 text-slate-400"
               aria-hidden="true"
             />
-            <span className="text-slate-500">Guides</span>
+            <Link
+              href={ROUTES.GUIDES}
+              className="transition-colors hover:text-slate-900"
+            >
+              Guides
+            </Link>
             <ChevronRight
               className="size-3 shrink-0 text-slate-400"
               aria-hidden="true"
@@ -300,7 +354,7 @@ const WhereToLaunchDevtoolsGuidePage = () => {
             </div>
 
             <h1 className={comparisonH1}>
-              Where to Launch Developer Tools: The Complete 2026 Playbook
+              How to Launch a Developer Tool in 2026: Where to Post
             </h1>
 
             <p className={comparisonLeadParagraph}>
@@ -334,7 +388,7 @@ const WhereToLaunchDevtoolsGuidePage = () => {
             <div className={comparisonTrustBar}>
               <span>14 min read</span>
               <span>·</span>
-              <span>Engineering-First Strategy</span>
+              <span>Link data checked {checkedDateLabel}</span>
               <span>·</span>
               <span>Updated for {currentYear} Workflows</span>
             </div>
@@ -420,6 +474,104 @@ const WhereToLaunchDevtoolsGuidePage = () => {
             </div>
           </section>
 
+          {/* Which platforms give a dofollow link */}
+          <section id="dofollow-platforms" className="flex flex-col gap-4">
+            <div>
+              <h2 className={comparisonSectionTitle}>
+                Which Platforms Give a Dofollow Link (Checked {checkedDateLabel})
+              </h2>
+              <p className={comparisonSectionSubtitle}>
+                {measured > 0
+                  ? `${summary.dofollow} of ${measured} measured launch platforms and directories (${summary.total} tracked, ${dofollowShare}%) gave a real listing a dofollow link in our latest weekly check.`
+                  : `Weekly check of ${summary.total} launch platforms and directories.`}{" "}
+                Compare with the{" "}
+                <Link
+                  href={ROUTES.DIRECTORIES_LINK_CHECK_REPORT}
+                  className={inlineTextLink}
+                >
+                  full link check report →
+                </Link>
+                ,{" "}
+                <Link
+                  href={ROUTES.DIRECTORIES_DOFOLLOW}
+                  className={inlineTextLink}
+                >
+                  all dofollow directories
+                </Link>
+                , or{" "}
+                <Link
+                  href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
+                  className={inlineTextLink}
+                >
+                  free dofollow options
+                </Link>
+                .
+              </p>
+            </div>
+
+            <div className={comparisonTableCard}>
+              <Table
+                containerClassName="overflow-x-auto"
+                className="w-full text-left text-xs"
+              >
+                <TableHeader className="border-b border-dashed border-border bg-slate-50/80">
+                  <TableRow className="border-b border-dashed border-border">
+                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
+                      Platform
+                    </TableHead>
+                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
+                      Free Option
+                    </TableHead>
+                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
+                      Paid Option
+                    </TableHead>
+                    <TableHead className="px-4 py-3.5 text-right font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
+                      Measured Link
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody className="divide-y divide-dashed divide-border text-slate-600">
+                  {LAUNCH_DIRECTORIES.map((dir) => (
+                    <TableRow
+                      key={dir.slug}
+                      className={
+                        dir.isOwnSite
+                          ? "border-b border-dashed border-border bg-indigo-50/20 font-medium"
+                          : "border-b border-dashed border-border hover:bg-slate-50/50"
+                      }
+                    >
+                      <TableCell className="min-w-36 px-4 py-3.5 align-top font-semibold text-slate-900">
+                        <Link
+                          href={ROUTES.DIRECTORY(dir.slug)}
+                          className="hover:text-indigo-600 hover:underline"
+                        >
+                          {dir.name}
+                        </Link>
+                      </TableCell>
+                      <TableCell className="min-w-48 px-4 py-3.5 align-top whitespace-normal text-xs text-slate-600">
+                        {dir.freeOption ?? DIRECTORY_COPY.NOT_STATED}
+                      </TableCell>
+                      <TableCell className="min-w-48 px-4 py-3.5 align-top whitespace-normal text-xs text-slate-600">
+                        {dir.paidOptions ?? DIRECTORY_COPY.NOT_STATED}
+                      </TableCell>
+                      <TableCell className="px-4 py-3.5 text-right align-top">
+                        <div className="flex justify-end">
+                          {dir.sample ? (
+                            <CheckOutcomeBadge check={checks.get(dir.slug)} />
+                          ) : (
+                            <span className="text-slate-500">
+                              {DIRECTORY_COPY.NOT_MEASURED}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </section>
+
           {/* 4 Pillars of a High-Impact Launch */}
           <section id="launch-pillars" className="flex flex-col gap-4">
             <div>
@@ -433,17 +585,14 @@ const WhereToLaunchDevtoolsGuidePage = () => {
               </p>
             </div>
 
-            <div className="relative grid grid-cols-1 divide-y divide-dashed divide-border border border-dashed border-border bg-white md:grid-cols-2 md:divide-y-0 rounded-xl overflow-hidden">
+            <FramedGrid className={dashedGrid2}>
               {LAUNCH_PILLARS.map((pillar, idx) => (
                 <div
                   key={pillar.pillarNumber}
-                  className={`group relative flex flex-col justify-between p-6 transition-colors hover:bg-slate-50/30 md:p-8 ${
-                    idx % 2 === 0
-                      ? "md:border-r md:border-dashed md:border-border"
-                      : ""
-                  } ${idx < 2 ? "md:border-b md:border-dashed md:border-border" : ""}`}
+                  className={`${dashedGridCell} justify-between ${
+                    idx < 2 ? "md:border-b md:border-dashed md:border-border" : ""
+                  }`}
                 >
-                  <CornerBrackets />
                   <div>
                     <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
                       <span className="font-mono text-xs font-bold tracking-wider text-indigo-600 uppercase">
@@ -474,7 +623,7 @@ const WhereToLaunchDevtoolsGuidePage = () => {
                   )}
                 </div>
               ))}
-            </div>
+            </FramedGrid>
           </section>
 
           {/* Execution Checklist */}
@@ -489,13 +638,12 @@ const WhereToLaunchDevtoolsGuidePage = () => {
               </p>
             </div>
 
-            <div className="relative flex flex-col divide-y divide-dashed divide-border border border-dashed border-border bg-white rounded-xl overflow-hidden">
+            <div className={dashedFrame}>
               {LAUNCH_CHECKLIST.map((item) => (
                 <div
                   key={item.step}
-                  className="group relative flex flex-col gap-2 p-5 transition-colors hover:bg-slate-50/20 sm:p-6"
+                  className={`${dashedFrameRow} transition-colors hover:bg-slate-50/20`}
                 >
-                  <CornerBrackets />
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-indigo-600 uppercase">
                       Check {item.step}
@@ -513,12 +661,38 @@ const WhereToLaunchDevtoolsGuidePage = () => {
             </div>
           </section>
 
+          {/* Frequently Asked Questions */}
+          <section id="faqs" className="flex flex-col gap-4">
+            <div>
+              <h2 className={comparisonSectionTitle}>
+                Frequently Asked Questions
+              </h2>
+              <p className={comparisonSectionSubtitle}>
+                Direct answers on choosing launch platforms, DevHunt pricing, and
+                how Show HN impacts search visibility.
+              </p>
+            </div>
+
+            <div className={dashedFrame}>
+              {DEV_TOOL_LAUNCH_FAQS.map((faq) => (
+                <div key={faq.question} className={dashedFrameRow}>
+                  <h3 className="text-sm font-bold text-slate-900 sm:text-base">
+                    {faq.question}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* Closing Call to Action */}
-          <RelatedResources currentPath={ROUTES.GUIDE_LAUNCH_DEVTOOLS} />
+          <RelatedResources currentPath={PAGE_PATH} />
 
           <ReadyToShowcaseCta
             title={`Ready to Launch Your Developer Tool on ${SITE_CONFIG.name}?`}
-            description="Get indexed across our permanent category hubs, connect to verified production builds, and secure permanent Do-Follow SEO backlinks."
+            description="Get indexed across our permanent category hubs, connect to verified production builds, and earn a dofollow link with the LaunchNests badge or a $15 one-time Premium launch."
             primaryActionLabel="Submit Your Developer Tool"
             primaryActionHref={ROUTES.SUBMIT_TOOL}
             secondaryActionLabel="Explore Developer Tools"

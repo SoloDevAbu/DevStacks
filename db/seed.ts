@@ -1947,9 +1947,9 @@ export const seedToolsData: SeedToolDefinition[] = [
       "firebase, firestore, google, backend as a service, mobile backend, auth, realtime database",
     targetAudience:
       "Mobile developers, web developers and startups building on Google Cloud.",
-    metaTitle: "Firebase - Google's App Development Platform | LaunchNests",
+    metaTitle: "Is Firebase Free? Spark Plan Limits, Blaze Pricing (2026)",
     metaDescription:
-      "Firebase gives web and mobile apps Firestore, auth, hosting, functions and messaging from Google.",
+      "Yes. Firebase's Spark plan is free with usage limits; Blaze is pay-as-you-go. What's free, when you start paying, and free alternatives.",
     aiContext:
       "Firebase is a commercial backend platform from Google with a no-cost Spark plan and the pay-as-you-go Blaze plan.",
     categoryName: "Databases",
@@ -1962,7 +1962,17 @@ export const seedToolsData: SeedToolDefinition[] = [
       {
         question: "Is Firebase free?",
         answer:
-          "The Spark plan is free with daily quotas. The Blaze plan is pay-as-you-go and keeps the same no-cost quotas.",
+          "Yes. Firebase's Spark plan is free with no credit card required and includes fixed quotas: Cloud Firestore (1 GiB storage, 10 GiB/month egress, 50,000 reads, 20,000 writes, and 20,000 deletes per day), Firebase Authentication (50,000 MAUs for Email/Password, Social, and Anonymous sign-in; 50 MAUs for SAML/OIDC), and Firebase Hosting (10 GB storage, 360 MB/day data transfer). The pay-as-you-go Blaze plan keeps those same no-cost quotas and only bills when you exceed them or use Blaze-only services like Cloud Functions (2M free invocations/month), Phone SMS Auth, or Firebase App Hosting.",
+      },
+      {
+        question: "¿Firebase es gratis?",
+        answer:
+          "Sí. El plan Spark de Firebase es gratis y no requiere tarjeta de crédito, con límites fijos como 1 GiB de almacenamiento en Cloud Firestore, 50.000 lecturas y 20.000 escrituras/eliminaciones al día, 50.000 usuarios activos al mes en Firebase Authentication y 10 GB en Firebase Hosting. El plan Blaze es de pago por uso, conserva esas mismas cuotas gratuitas y solo cobra si las superas o si usas funciones que requieren facturación, como Cloud Functions, autenticación por SMS o Firebase App Hosting.",
+      },
+      {
+        question: "Is Firebase App Hosting free?",
+        answer:
+          "Firebase App Hosting requires the pay-as-you-go Blaze plan (a Google Cloud Billing account is required), but includes a monthly no-cost quota: 10 GiB/month of uncached outgoing bandwidth (then $0.20/GiB uncached or $0.15/GiB cached) and 5 GB of storage (then $0.10/GB). Underlying Google Cloud services used by App Hosting—Cloud Run, Cloud Build, Artifact Registry, Cloud Logging, and Cloud Secret Manager—also include their own free tiers and bill at standard GCP rates once exceeded.",
       },
       {
         question: "Is Firestore SQL or NoSQL?",
@@ -2464,6 +2474,55 @@ export const seedToolsData: SeedToolDefinition[] = [
         question: "Is Express good for TypeScript?",
         answer:
           "It works with TypeScript through community type definitions, though frameworks such as NestJS, Fastify and Hono have typing built in.",
+      },
+    ],
+  },
+  {
+    name: "Fastify",
+    slug: "fastify",
+    tagline: "Fast and Low Overhead Web Framework for Node.js",
+    description:
+      "Fastify is an open-source Node.js web framework focused on low overhead, JSON schema validation and serialization, TypeScript support and an encapsulated plugin architecture.",
+    problemStatement:
+      "Minimal Node.js frameworks leave request validation, fast JSON serialization and plugin encapsulation to ad-hoc middleware.",
+    solution:
+      "A schema-driven Node.js framework that compiles JSON schemas for validation and serialization and isolates routes via encapsulated plugins.",
+    uniqueValue:
+      "High request throughput with built-in schema validation, Pino logging and first-class TypeScript support under an MIT license.",
+    websiteUrl: "https://fastify.dev",
+    githubUrl: "https://github.com/fastify/fastify",
+    useCases:
+      "High-throughput REST APIs, microservices, BFF services and TypeScript Node.js backends.",
+    keywords:
+      "fastify, node.js framework, fastify vs express, json schema validation, rest api, backend",
+    targetAudience:
+      "Node.js and TypeScript backend developers building high-throughput APIs.",
+    metaTitle: "Fastify - Fast Node.js Web Framework | LaunchNests",
+    metaDescription:
+      "Fastify is a fast, low-overhead Node.js web framework with JSON schema validation, serialization and an encapsulated plugin ecosystem.",
+    aiContext:
+      "Fastify is an MIT-licensed OpenJS Foundation Node.js web framework known for schema-based validation, fast JSON serialization and plugin encapsulation.",
+    categoryName: "Frameworks",
+    categorySlug: "frameworks",
+    tags: ["nodejs", "framework", "api", "schema-validation", "backend"],
+    platforms: ["CLI", "Linux", "macOS", "Windows"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is Fastify free?",
+        answer:
+          "Yes. Fastify is open source under the MIT license and free to use and self-host.",
+      },
+      {
+        question: "How does Fastify compare to Express?",
+        answer:
+          "Fastify includes JSON schema validation, schema-compiled serialization, Pino logging and encapsulated plugins out of the box, whereas Express relies on external middleware.",
+      },
+      {
+        question: "Does Fastify support TypeScript?",
+        answer:
+          "Yes. Fastify ships built-in TypeScript type definitions and supports type providers for TypeBox, Zod and JSON Schema.",
       },
     ],
   },
