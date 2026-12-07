@@ -37,12 +37,17 @@ const COMMERCIAL_LABEL = "Commercial"
 const DEFAULT_PLATFORMS = "Web / Cloud"
 
 export const isToolOpenSource = (tool: {
-  githubUrl?: string | null
+  pricing?: string | null
   tags?: string[]
 }): boolean =>
+  tool.pricing === PRICING.OPEN_SOURCE ||
   Boolean(
-    tool.githubUrl ||
-    tool.tags?.some((tag) => tag.toLowerCase().includes("open source"))
+    tool.tags?.some((tag) => {
+      const normalized = tag.toLowerCase()
+      return (
+        normalized.includes("open source") || normalized.includes("open-source")
+      )
+    })
   )
 
 const fromCurated = (curated: CuratedAlternative) => ({

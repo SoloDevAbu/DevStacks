@@ -8,6 +8,7 @@ import {
 } from "@/lib/seo/markdown-twins"
 import { SITE_CONFIG } from "@/constants/site"
 import { AI_SURFACE_CACHE_CONTROL } from "@/constants/cache"
+import { TOOL_FAQ_OVERRIDES } from "@/constants/seo"
 import { hasLaunched } from "@/lib/catalog/visibility"
 
 export const revalidate = 86400
@@ -38,10 +39,21 @@ export const GET = async (
     getRelatedTools(tool.categoryId, tool.id, 4),
   ])
 
+  const overrideFaqs = TOOL_FAQ_OVERRIDES[tool.slug] ?? []
+  const seenQuestions = new Set(
+    customFaqs.map((f) => f.question.trim().toLowerCase())
+  )
+  const mergedFaqs = [
+    ...customFaqs,
+    ...overrideFaqs.filter(
+      (f) => !seenQuestions.has(f.question.trim().toLowerCase())
+    ),
+  ]
+
   const markdown = generateToolMarkdown(
     {
       ...tool,
-      faqs: customFaqs.length > 0 ? customFaqs : null,
+      faqs: mergedFaqs.length > 0 ? mergedFaqs : null,
       builtWithProducts: builtWithProducts.map((p) => ({
         name: p.name,
         slug: p.slug,

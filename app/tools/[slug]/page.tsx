@@ -37,6 +37,7 @@ import { isToolOpenSource } from "@/utils/alternatives"
 import {
   buildDerivedToolFaqs,
   buildToolQuickAnswer,
+  type Faq,
 } from "@/utils/tools/derived-faqs"
 import { getCuratedAlternatives } from "@/constants/alternatives"
 import { ToolComparisonLinks } from "@/components/shared/tool-comparison-links"
@@ -63,7 +64,11 @@ import {
   formatToolTitle,
   formatMetaDescription,
 } from "@/utils/seo"
-import { IS_FREE_TITLE_TOOL_SLUGS } from "@/constants/seo"
+import {
+  IS_FREE_TITLE_TOOL_SLUGS,
+  TOOL_FAQ_OVERRIDES,
+  TOOL_META_OVERRIDES,
+} from "@/constants/seo"
 import { ProductLogo } from "@/components/shared/product-logo"
 import {
   getCategoryPath,
@@ -148,15 +153,18 @@ export const generateMetadata = async ({
     : tool.metaTitle
       ? formatTitle(tool.metaTitle)
       : formatToolTitle(tool.name, tool.tagline)
-  const description = formatMetaDescription(
-    firstText(
-      tool.metaDescription,
-      tool.description,
-      tool.tagline,
-      `Explore ${tool.name} on ${SITE_CONFIG.name}. Verified developer tool listing with features, pricing, and developer builds.`
-    ),
-    155
-  )
+  const overrideMeta = TOOL_META_OVERRIDES[tool.slug]?.metaDescription
+  const description =
+    overrideMeta ??
+    formatMetaDescription(
+      firstText(
+        tool.metaDescription,
+        tool.description,
+        tool.tagline,
+        `Explore ${tool.name} on ${SITE_CONFIG.name}. Verified developer tool listing with features, pricing, and developer builds.`
+      ),
+      155
+    )
   const canonicalUrl = `${SITE_CONFIG.url}/tools/${tool.slug}`
   const keywords = tool.keywords
     ? tool.keywords.split(",").map((k) => k.trim())
@@ -297,11 +305,20 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
     alternativeNames,
   })
 
-  const makerFaqs = customFaqs.map((f) => ({
-    id: f.id,
-    question: f.question,
-    answer: f.answer,
-  }))
+  const overrideFaqs = TOOL_FAQ_OVERRIDES[tool.slug] ?? []
+  const seenFaqQuestions = new Set(
+    customFaqs.map((f) => f.question.trim().toLowerCase())
+  )
+  const makerFaqs: Faq[] = [
+    ...customFaqs.map((f) => ({
+      id: f.id,
+      question: f.question,
+      answer: f.answer,
+    })),
+    ...overrideFaqs.filter(
+      (f) => !seenFaqQuestions.has(f.question.trim().toLowerCase())
+    ),
+  ]
   const toolFaqs = [
     ...makerFaqs,
     ...buildDerivedToolFaqs({

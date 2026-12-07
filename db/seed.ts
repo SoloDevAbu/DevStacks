@@ -439,7 +439,7 @@ export const seedToolsData: SeedToolDefinition[] = [
     metaTitle:
       "PostgreSQL - Advanced Open Source Relational Database | LaunchNests",
     metaDescription:
-      "PostgreSQL is the gold standard open-source relational database, offering ACID compliance, JSONB, and rich extensibility.",
+      "Yes. PostgreSQL is free and open source under the PostgreSQL License, including for commercial use. You only pay if you choose managed hosting. Alternatives inside.",
     aiContext:
       "PostgreSQL is a free and open-source relational database management system emphasizing extensibility and SQL compliance. Widely used for web applications, analytics, and AI vector stores via pgvector.",
     categoryName: "Databases",
@@ -449,6 +449,11 @@ export const seedToolsData: SeedToolDefinition[] = [
     pricing: "Open Source",
     tier: "premium",
     faqs: [
+      {
+        question: "Is PostgreSQL open source?",
+        answer:
+          "Yes, under the PostgreSQL License (an MIT/BSD-style license).",
+      },
       {
         question: "Can PostgreSQL store JSON documents efficiently?",
         answer:
@@ -1949,7 +1954,7 @@ export const seedToolsData: SeedToolDefinition[] = [
       "Mobile developers, web developers and startups building on Google Cloud.",
     metaTitle: "Firebase - Google's App Development Platform | LaunchNests",
     metaDescription:
-      "Firebase gives web and mobile apps Firestore, auth, hosting, functions and messaging from Google.",
+      "Yes. Firebase is free to start on its Spark plan with daily quotas, and its pay-as-you-go Blaze plan keeps the same no-cost tier before usage charges apply.",
     aiContext:
       "Firebase is a commercial backend platform from Google with a no-cost Spark plan and the pay-as-you-go Blaze plan.",
     categoryName: "Databases",
