@@ -119,12 +119,14 @@ export const buildSocialMetadata = ({
   title,
   description,
   url,
+  absoluteTitle = false,
 }: {
   title: string
   description: string
   url: string
+  absoluteTitle?: boolean
 }): Pick<Metadata, "openGraph" | "twitter"> => {
-  const fullTitle = `${title} | ${SITE_CONFIG.name}`
+  const fullTitle = absoluteTitle ? title : `${title} | ${SITE_CONFIG.name}`
   return {
     openGraph: {
       title: fullTitle,
