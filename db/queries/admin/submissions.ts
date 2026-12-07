@@ -1,8 +1,13 @@
 import { isPaidTier } from "@/constants/plans"
 import { db } from "@/db"
 import { tools, products, users, launches, blogs, payments } from "@/db/schema"
-import { eq, or, ilike, and, desc, count, type SQL } from "drizzle-orm"
+import { eq, or, ilike, and, desc, count, sql, type SQL } from "drizzle-orm"
 import { generateAndSaveLaunchBlog } from "@/lib/ai/launch-blog-service"
+import {
+  DuplicateListingUrlError,
+  findActiveListingByUrl,
+} from "@/db/queries/listings/check-url"
+import { normalizeCanonicalUrl } from "@/utils/urls"
 import {
   ADMIN_FILTER_ANY,
   ADMIN_PAGE_SIZE,
@@ -188,30 +193,73 @@ export const updateSubmissionStatusAndTriggerBlog = async ({
   const now = new Date()
   const isReset = status === SUBMISSION_STATUS.PENDING
 
-  const [updated] = await db
-    .update(table)
-    .set({
-      status,
-      reviewNote: status === SUBMISSION_STATUS.REJECTED ? (reviewNote ?? null) : null,
-      reviewedBy: isReset ? null : reviewerId,
-      reviewedAt: isReset ? null : now,
-      updatedAt: now,
-    })
-    .where(and(eq(table.id, id), eq(table.isDeleted, false)))
-    .returning()
+  const updated = await db.transaction(async (tx) => {
+    const [current] = await tx
+      .select({
+        id: table.id,
+        status: table.status,
+        websiteUrl: table.websiteUrl,
+        submitterId: table.submitterId,
+      })
+      .from(table)
+      .where(and(eq(table.id, id), eq(table.isDeleted, false)))
+      .limit(1)
 
-  if (!updated) {
-    throw new Error(`${itemType} with id "${id}" not found.`)
-  }
+    if (!current) {
+      throw new Error(`${itemType} with id "${id}" not found.`)
+    }
 
-  await db
-    .update(launches)
-    .set({ status, updatedAt: now })
-    .where(itemType === "tool" ? eq(launches.toolId, id) : eq(launches.productId, id))
+    const normalizedWebsiteUrl = normalizeCanonicalUrl(current.websiteUrl)
+    if (status !== SUBMISSION_STATUS.REJECTED) {
+      await tx.execute(
+        sql`SELECT pg_advisory_xact_lock(hashtext(${`listing_url:${normalizedWebsiteUrl}`}))`
+      )
+      const conflict = await findActiveListingByUrl(current.websiteUrl, {
+        currentUserId: current.submitterId,
+        excludeId: id,
+        excludeItemType: itemType,
+        client: tx,
+      })
+      if (conflict.exists && conflict.listing) {
+        throw new DuplicateListingUrlError(conflict.listing)
+      }
+    }
+
+    const [row] = await tx
+      .update(table)
+      .set({
+        normalizedWebsiteUrl,
+        status,
+        reviewNote:
+          status === SUBMISSION_STATUS.REJECTED ? (reviewNote ?? null) : null,
+        reviewedBy: isReset ? null : reviewerId,
+        reviewedAt: isReset ? null : now,
+        updatedAt: now,
+      })
+      .where(and(eq(table.id, id), eq(table.isDeleted, false)))
+      .returning()
+
+    if (!row) {
+      throw new Error(`${itemType} with id "${id}" not found.`)
+    }
+
+    await tx
+      .update(launches)
+      .set({ status, updatedAt: now })
+      .where(
+        itemType === "tool" ? eq(launches.toolId, id) : eq(launches.productId, id)
+      )
+
+    return row
+  })
 
   const blogResult =
     status === SUBMISSION_STATUS.APPROVED && isPaidTier(updated.tier)
-      ? await generateAndSaveLaunchBlog({ itemType, itemId: id, forceRegenerate: false })
+      ? await generateAndSaveLaunchBlog({
+          itemType,
+          itemId: id,
+          forceRegenerate: false,
+        })
       : null
 
   return { item: updated, blogResult }

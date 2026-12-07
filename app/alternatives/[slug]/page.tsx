@@ -68,6 +68,7 @@ import {
   dashedGrid2,
   dashedGrid3,
   dashedGridCell,
+  inlineTextLink,
   monoLabel,
   proseParagraph,
   quickAnswerBlock,
@@ -654,6 +655,29 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
         )}
 
         <ToolComparisonLinks toolSlug={tool.slug} toolName={tool.name} />
+        {curated?.relatedNote && (
+          <section className="border-b border-dashed border-border bg-white px-6 py-6 md:px-8">
+            <div className="flex max-w-3xl flex-col gap-2">
+              <h2 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+                {curated.relatedNote.heading}
+              </h2>
+              <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                {curated.relatedNote.body}
+              </p>
+              <div className="mt-1 flex flex-wrap gap-x-5 gap-y-1.5 text-xs">
+                {curated.relatedNote.links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={inlineTextLink}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
         <RelatedAlternativesLinks links={relatedAlternatives} />
 
         {/* Evaluation & Decision Framework */}

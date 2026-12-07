@@ -24,6 +24,8 @@ import { formatLongDate } from "@/utils/date"
 import { canonicalWithMarkdown } from "@/utils/seo"
 import { summarizeDirectoryChecks } from "@/utils/directories/summary"
 import {
+  compareLinkList,
+  compareLinkPill,
   comparisonCategoryPill,
   comparisonH1,
   comparisonHeroWrapper,
@@ -32,7 +34,6 @@ import {
   comparisonSectionSubtitle,
   comparisonSectionTitle,
   comparisonTrustBar,
-  inlineTextLink,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -162,18 +163,28 @@ const DirectoriesPage = async () => {
             )}
             <span>·</span>
             <span>Includes {SITE_CONFIG.name}, checked the same way</span>
-            <span>·</span>
-            <Link href={ROUTES.DIRECTORIES_DOFOLLOW} className={inlineTextLink}>
-              Dofollow list
+          </div>
+
+          <nav aria-label="Directory filters" className={compareLinkList}>
+            <Link
+              href={ROUTES.DIRECTORIES_DOFOLLOW}
+              className={compareLinkPill}
+            >
+              Dofollow only ({summary.dofollow})
             </Link>
-            <span>·</span>
             <Link
               href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
-              className={inlineTextLink}
+              className={compareLinkPill}
             >
-              Free dofollow list
+              Free dofollow directories
             </Link>
-          </div>
+            <Link
+              href={ROUTES.DIRECTORIES_LINK_CHECK_REPORT}
+              className={compareLinkPill}
+            >
+              Weekly link check report
+            </Link>
+          </nav>
         </header>
 
         <DirectoryStatGrid stats={stats} />

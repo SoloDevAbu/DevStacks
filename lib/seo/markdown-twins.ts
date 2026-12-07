@@ -9,6 +9,12 @@ import {
 import type { LaunchWeekSummary } from "@/lib/launches/launch-archive"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 import { toIsoDate } from "@/utils/date"
+import { GUIDE_SLUGS } from "@/constants/guides/slugs"
+import { formatWeeklyLaunchesSnapshotSentence } from "@/utils/launches/snapshot"
+import {
+  buildMakerSummary,
+  collectMakerTopics,
+} from "@/utils/makers/profile-seo"
 import { hasLaunched } from "@/lib/catalog/visibility"
 import { formatLaunchStart, formatWeekTitle, getISOWeekRange } from "@/utils/iso-weeks"
 import type { PlatformComparison } from "@/types/comparison"
@@ -35,6 +41,7 @@ interface ToolTwinInput {
   chromeExtensionUrl?: string | null
   category?: string | null
   pricing?: string | null
+  quickAnswer?: string | null
   buildsCount?: number | null
   upvotesCount?: number | null
   viewsCount?: number | null
@@ -119,7 +126,7 @@ export const generateToolMarkdown = (
               `- [${p.name}](${SITE_CONFIG.url}/products/${p.slug}) — ${p.tagline ?? "Developer product"}`
           )
           .join("\n")
-      : `- No verified products built with ${tool.name} cataloged yet. Submit your product stack on ${SITE_CONFIG.name}.`
+      : `- 0 products built with ${tool.name} yet. Built on ${tool.name}? [List it on ${SITE_CONFIG.name}](${SITE_CONFIG.url}${ROUTES.SHOWCASE_TOOL(tool.slug)}) and it shows up here.`
 
   const relatedToolsSection =
     tool.relatedTools && tool.relatedTools.length > 0
@@ -162,7 +169,9 @@ logo: "${tool.logoUrl ?? ""}"
 
 ## About ${tool.name}
 
-${tool.description ?? `${tool.name} is a developer tool and software building block cataloged on ${SITE_CONFIG.name}.`}
+${tool.description ?? `${tool.name} is a developer tool and software building block cataloged on ${SITE_CONFIG.name}.`}${
+    tool.quickAnswer ? `\n\n### Is ${tool.name} free?\n${tool.quickAnswer}` : ""
+  }
 ${
   hasOverviewBlocks
     ? `\n## Key Features & Value Proposition\n\n### Problem Solved\n${tool.problemStatement ?? "Simplifies developer infrastructure and accelerates build cycles."}\n\n### Solution\n${tool.solution ?? `${tool.name} provides modern APIs and developer tooling.`}\n\n### Unique Advantage\n${tool.uniqueValue ?? `${tool.name} offers fast setup, reliability, and active community adoption.`}\n`
@@ -294,43 +303,46 @@ ${
 
 export const generateMakerMarkdown = (maker: MakerProfile): string => {
   const canonical = `${SITE_CONFIG.url}/makers/${maker.username}`
+  const displayName = maker.name || `@${maker.username}`
+  const summary = buildMakerSummary(maker, displayName)
+  const topics = collectMakerTopics(maker)
   const createdDate = maker.createdAt
     ? new Date(maker.createdAt).toISOString().split("T")[0]
     : "2026-01-01"
   const flag = countryCodeToFlag(maker.country)
   const locationStr = formatLocation(maker.country, maker.state)
 
-  const productsList =
+  const productsSection =
     maker.products && maker.products.length > 0
-      ? maker.products
+      ? `\n## Products by ${displayName}\n${maker.products
           .map(
             (p) =>
               `- [${p.name}](${SITE_CONFIG.url}/products/${p.slug}) — ${p.tagline}`
           )
-          .join("\n")
-      : "- No products listed yet."
+          .join("\n")}\n`
+      : ""
 
-  const toolsList =
+  const toolsSection =
     maker.tools && maker.tools.length > 0
-      ? maker.tools
+      ? `\n## Developer Tools & Infrastructure by ${displayName}\n${maker.tools
           .map(
             (t) =>
               `- [${t.name}](${SITE_CONFIG.url}/tools/${t.slug}) — ${t.tagline}`
           )
-          .join("\n")
-      : "- No developer tools cataloged yet."
+          .join("\n")}\n`
+      : ""
 
-  const faqsList =
+  const faqsSection =
     maker.faqs && maker.faqs.length > 0
-      ? maker.faqs.map((f) => `### ${f.question}\n\n${f.answer}`).join("\n\n")
-      : "No FAQs added yet."
+      ? `\n## Frequently Asked Questions\n${maker.faqs.map((f) => `### ${f.question}\n\n${f.answer}`).join("\n\n")}\n`
+      : ""
 
-  return `# ${maker.name} (@${maker.username}) ${flag}
+  return `# ${displayName} (@${maker.username}) ${flag}
 
-> ${maker.bio ?? maker.description ?? `Software creator and developer on ${SITE_CONFIG.name}`}
+> ${summary}
 
 \`\`\`yaml
-name: "${maker.name}"
+name: "${displayName}"
 username: "${maker.username}"
 location: "${locationStr}"
 country: "${maker.country ?? ""}"
@@ -341,22 +353,14 @@ github: "${maker.githubUrl ?? ""}"
 linkedin: "${maker.linkedinUrl ?? ""}"
 products_count: ${maker.productsCount}
 tools_count: ${maker.toolsCount}
+topics: ${JSON.stringify(topics)}
 joined: "${createdDate}"
 url: "${canonical}"
 \`\`\`
 
 ## About
-${maker.description ?? maker.bio ?? `${maker.name} is an active maker and developer in the ${SITE_CONFIG.name} ecosystem.`}
-
-## Products by ${maker.name}
-${productsList}
-
-## Developer Tools & Infrastructure by ${maker.name}
-${toolsList}
-
-## Frequently Asked Questions
-${faqsList}
-
+${maker.description ?? summary}
+${productsSection}${toolsSection}${faqsSection}
 ## Machine & Canonical Links
 - **Maker Profile**: ${canonical}
 - **Machine Twin**: ${SITE_CONFIG.url}/api/md/makers/${maker.username}
@@ -576,7 +580,7 @@ export const formatLaunchWeekSection = (
   title: string
 ): string => `## ${title} — ${formatLaunchWeekHeading(snapshot)}
 
-${snapshot.items.length} products and developer tools launched on ${SITE_CONFIG.name} in ${snapshot.weekLabel} of ${snapshot.year}, ranked by community votes. Last updated: ${snapshot.lastUpdated.toISOString()}.
+${formatWeeklyLaunchesSnapshotSentence({ year: snapshot.year, week: snapshot.week, items: snapshot.items })} Last updated: ${snapshot.lastUpdated.toISOString()}.
 
 ${formatLaunchWeekList(snapshot)}`
 
@@ -609,6 +613,7 @@ ${formatLaunchWeekSection(snapshot, "This Week's Launches")}
 ## Explore
 
 - [Trending](${toAbsoluteUrl(ROUTES.TRENDING)}): Community-ranked trending tools and products.
+- [2026 Startup Launch Data](${toAbsoluteUrl(ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA))}): What 87 launches tell us about maker stacks, pricing, and voting.
 - [Developer tools](${toAbsoluteUrl(ROUTES.TOOLS)}) and [products](${toAbsoluteUrl(ROUTES.PRODUCTS)}) directories.
 - [Launch your product](${toAbsoluteUrl(ROUTES.SUBMIT)}): Free launch with AI autofill.
 - [llms.txt](${toAbsoluteUrl(ROUTES.LLMS_TXT)}) and the [markdown catalog](${toAbsoluteUrl(ROUTES.MARKDOWN_CATALOG)}) for agents.

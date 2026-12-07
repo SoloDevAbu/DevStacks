@@ -34,6 +34,7 @@ const NEW_CATALOG_TOOL_SLUGS = [
   "jest",
   "webpack",
   "express",
+  "fastify",
   "nginx",
   "kubernetes",
   "mysql",
@@ -45,6 +46,20 @@ const CATALOG_LAUNCH_YEAR = 2026
 const CATALOG_LAUNCH_WEEK = 39
 
 const isApply = process.argv.includes("--apply")
+
+const parseSlugFilter = (argv: readonly string[]): string[] | null => {
+  const slugs: string[] = []
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg.startsWith("--slug=")) {
+      slugs.push(...arg.slice("--slug=".length).split(",").map((s) => s.trim()).filter(Boolean))
+    } else if (arg === "--slug" && argv[i + 1]) {
+      slugs.push(...argv[i + 1].split(",").map((s) => s.trim()).filter(Boolean))
+      i++
+    }
+  }
+  return slugs.length > 0 ? [...new Set(slugs)] : null
+}
 
 const maskUrl = (raw: string) => {
   try {
@@ -63,7 +78,19 @@ const fail = (message: string): never => {
 const main = async () => {
   const databaseUrl = process.env.DATABASE_URL ?? fail("DATABASE_URL is not set.")
 
-  const definitions = NEW_CATALOG_TOOL_SLUGS.map(
+  const requestedSlugs = parseSlugFilter(process.argv.slice(2))
+  const allowedSlugSet = new Set<string>(NEW_CATALOG_TOOL_SLUGS)
+  if (requestedSlugs) {
+    const unknown = requestedSlugs.filter((slug) => !allowedSlugSet.has(slug))
+    if (unknown.length > 0) {
+      fail(
+        `Unknown --slug value(s): ${unknown.join(", ")}. Allowed: ${NEW_CATALOG_TOOL_SLUGS.join(", ")}`
+      )
+    }
+  }
+  const targetSlugs = requestedSlugs ?? [...NEW_CATALOG_TOOL_SLUGS]
+
+  const definitions = targetSlugs.map(
     (slug) =>
       seedToolsData.find((item) => item.slug === slug) ??
       fail(`No seed definition for "${slug}" in db/seed.ts.`)
@@ -96,7 +123,7 @@ const main = async () => {
         await db
           .select({ slug: tools.slug })
           .from(tools)
-          .where(inArray(tools.slug, [...NEW_CATALOG_TOOL_SLUGS]))
+          .where(inArray(tools.slug, targetSlugs))
       ).map(({ slug }) => slug)
     )
 

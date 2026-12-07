@@ -2,7 +2,8 @@ import { type NextRequest, NextResponse } from "next/server"
 import { after } from "next/server"
 import { getAdWithTargetUrl, incrementAdClick } from "@/db/queries/ads"
 import { SITE_CONFIG } from "@/constants/site"
-import { getClientIp, isDeduplicated } from "@/lib/rate-limit"
+import { getClientIp } from "@/lib/rate-limit"
+import { isDeduplicatedDb } from "@/lib/rate-limit-db"
 import { AD_TRACKING_RATE_LIMIT } from "@/constants/ads"
 
 export const GET = async (
@@ -18,7 +19,7 @@ export const GET = async (
     }
 
     const ip = getClientIp(req)
-    const isDuplicate = isDeduplicated(
+    const isDuplicate = await isDeduplicatedDb(
       `ad-click:${id}:${ip}`,
       AD_TRACKING_RATE_LIMIT.CLICK_WINDOW_MS
     )

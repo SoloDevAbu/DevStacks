@@ -44,7 +44,14 @@ export const parseHtmlContent = (
 
     let absoluteHref = rawHref
     try {
-      absoluteHref = new URL(rawHref, baseUrl).toString()
+      const parsedHref = new URL(rawHref, baseUrl)
+      if (
+        parsedHref.protocol !== "https:" &&
+        parsedHref.protocol !== "http:"
+      ) {
+        return
+      }
+      absoluteHref = parsedHref.toString()
     } catch {
       return
     }

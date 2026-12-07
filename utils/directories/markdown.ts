@@ -96,53 +96,62 @@ export const buildDirectoriesHubMarkdown = (
 export const buildFilteredDirectoriesMarkdown = ({
   title,
   description,
-  canonicalPath,
+  path,
   directories,
   latestChecks,
-  includeStatedPolicy = false,
+  includeFreeCondition = false,
 }: {
   title: string
   description: string
-  canonicalPath: string
+  path: string
   directories: readonly LaunchDirectory[]
-  latestChecks: Map<string, DirectoryCheck>
-  includeStatedPolicy?: boolean
-}) =>
-  [
+  latestChecks: ReadonlyMap<string, DirectoryCheck>
+  includeFreeCondition?: boolean
+}) => {
+  const latestDate = directories.reduce<Date | null>((latest, { slug }) => {
+    const checkedAt = latestChecks.get(slug)?.checkedAt
+    return checkedAt && (!latest || checkedAt > latest) ? checkedAt : latest
+  }, null)
+
+  const header = includeFreeCondition
+    ? "| Directory | Type | Free condition | Free option | Paid options | Measured link |"
+    : "| Directory | Type | Free option | Paid options | Measured link |"
+  const divider = includeFreeCondition
+    ? "|---|---|---|---|---|---|"
+    : "|---|---|---|---|---|"
+
+  const rows = directories.map((directory) => {
+    const check = latestChecks.get(directory.slug)
+    const cells = [
+      `[${directory.name}](${toAbsoluteUrl(ROUTES.DIRECTORY(directory.slug))})`,
+      DIRECTORY_KIND_LABELS[directory.kind],
+      ...(includeFreeCondition
+        ? [directory.freeDofollowNote ?? directory.statedLinkPolicy ?? "Free"]
+        : []),
+      directory.freeOption ?? "None",
+      directory.paidOptions ?? "None",
+      check ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label : "Not checked",
+    ]
+    return `| ${cells.map((cell) => cell.replace(/\|/g, "/")).join(" | ")} |`
+  })
+
+  return [
     `# ${title}`,
     "",
     `> ${description}`,
     "",
-    `Canonical page: ${toAbsoluteUrl(canonicalPath)}`,
-    `Facts checked on ${formatFactsCheckedOn(DIRECTORY_FACTS_CHECKED_ON)}.`,
+    `Canonical page: ${toAbsoluteUrl(path)}`,
+    `Prices checked: ${formatFactsCheckedOn(DIRECTORY_FACTS_CHECKED_ON)}`,
+    ...(latestDate
+      ? [`Links machine-checked: ${latestDate.toISOString().slice(0, 10)}`]
+      : []),
     "",
-    ...(directories.length > 0
-      ? [
-          includeStatedPolicy
-            ? "| Directory | Type | Free option | Stated link policy | Latest link check |"
-            : "| Directory | Type | Free option | Paid options | Latest link check |",
-          "|---|---|---|---|---|",
-          ...directories.map((directory) => {
-            const check = latestChecks.get(directory.slug)
-            const cells = [
-              `[${directory.name}](${toAbsoluteUrl(ROUTES.DIRECTORY(directory.slug))})`,
-              DIRECTORY_KIND_LABELS[directory.kind],
-              directory.freeOption ?? "None",
-              includeStatedPolicy
-                ? (directory.statedLinkPolicy ?? "Not stated")
-                : (directory.paidOptions ?? "None"),
-              check
-                ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label
-                : "Not checked",
-            ]
-            return `| ${cells.map((cell) => cell.replace(/\|/g, "/")).join(" | ")} |`
-          }),
-        ]
-      : [
-          `No verified dofollow check snapshots are available yet. See ${toAbsoluteUrl(ROUTES.DIRECTORIES)} for all tracked directories.`,
-        ]),
+    header,
+    divider,
+    ...rows,
     "",
+    `Full link check report: ${toAbsoluteUrl(ROUTES.DIRECTORIES_LINK_CHECK_REPORT)}`,
     `Full directory database: ${toAbsoluteUrl(ROUTES.DIRECTORIES)}`,
-    `Link check report: ${toAbsoluteUrl(ROUTES.DIRECTORIES_LINK_CHECK_REPORT)}`,
     "",
   ].join("\n")
+}

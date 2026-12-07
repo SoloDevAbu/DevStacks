@@ -36,6 +36,8 @@ import {
 } from "@/utils/directories/summary"
 import { buildSocialMetadata } from "@/utils/seo"
 import {
+  compareLinkList,
+  compareLinkPill,
   comparisonCategoryPill,
   comparisonH1,
   comparisonHeroWrapper,
@@ -204,21 +206,22 @@ const LinkCheckReportPage = async () => {
             >
               Full directory database
             </Link>
-            <span>·</span>
+          </div>
+
+          <nav aria-label="Directory filters" className={compareLinkList}>
             <Link
               href={ROUTES.DIRECTORIES_DOFOLLOW}
-              className={inlineTextLink}
+              className={compareLinkPill}
             >
-              Dofollow directories
+              Dofollow directories ({summary.dofollow})
             </Link>
-            <span>·</span>
             <Link
               href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
-              className={inlineTextLink}
+              className={compareLinkPill}
             >
-              Free dofollow
+              Free dofollow directories
             </Link>
-          </div>
+          </nav>
         </header>
 
         <DirectoryStatGrid stats={stats} />

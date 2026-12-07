@@ -3,11 +3,19 @@ import { auth } from "@/lib/auth"
 import { db } from "@/db"
 import { users } from "@/db/schema"
 import { eq, sql, and, ne } from "drizzle-orm"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 
 const USERNAME_REGEX = /^[a-z0-9_-]{2,30}$/i
 
 export const GET = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "check-username",
+      limit: 30,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const rawUsername = req.nextUrl.searchParams.get("username")
     if (!rawUsername) {
       return NextResponse.json(

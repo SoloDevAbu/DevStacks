@@ -25,7 +25,16 @@ import {
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
-import { formatMakerTitle, formatMetaDescription } from "@/utils/seo"
+import {
+  canonicalWithMarkdown,
+  formatMakerTitle,
+  formatMetaDescription,
+} from "@/utils/seo"
+import {
+  buildMakerSummary,
+  collectMakerTopics,
+} from "@/utils/makers/profile-seo"
+import { compareLinkPill, compareLinkList } from "@/utils/styles"
 
 export const revalidate = 604800
 
@@ -60,9 +69,7 @@ export const generateMetadata = async ({
   const baseTitle = formatMakerTitle(displayName)
   const title = baseTitle
   const description = formatMetaDescription(
-    maker.bio ||
-      maker.description ||
-      `Explore developer tools and applications built by ${displayName} on ${SITE_CONFIG.name}.`
+    buildMakerSummary(maker, displayName)
   )
 
   const profileUrl = `${SITE_CONFIG.url}/makers/${maker.username}`
@@ -78,10 +85,9 @@ export const generateMetadata = async ({
       "indie maker",
       "developer profile",
       "tech stack",
+      ...collectMakerTopics(maker, 4),
     ],
-    alternates: {
-      canonical: profileUrl,
-    },
+    alternates: canonicalWithMarkdown(profileUrl),
     robots: indexingRobots(isSubstantive),
     other: Object.keys(geoTags).length > 0 ? geoTags : undefined,
     openGraph: {
@@ -130,10 +136,13 @@ export default async function MakerPage({ params }: MakerPageProps) {
     year: "numeric",
   }).format(new Date(maker.createdAt))
 
+  const makerSummary = buildMakerSummary(maker, displayName)
+  const makerTopics = collectMakerTopics(maker)
+
   const aiPrompt = AI_PROMPTS.maker(
     displayName,
     maker.username,
-    maker.bio || maker.description,
+    makerSummary,
     profileUrl,
     `${profileUrl}.md`
   )
@@ -147,14 +156,16 @@ export default async function MakerPage({ params }: MakerPageProps) {
   const profileJsonLd = profilePageSchema({
     name: `${displayName}'s Developer Profile`,
     url: profileUrl,
+    dateCreated: maker.createdAt,
     person: {
       name: displayName,
       username: maker.username,
       url: profileUrl,
       image: maker.avatarUrl,
-      description: maker.bio || maker.description,
+      description: makerSummary,
       country: maker.country,
       sameAs: socials,
+      knowsAbout: makerTopics,
     },
   })
 
@@ -418,14 +429,23 @@ export default async function MakerPage({ params }: MakerPageProps) {
         </div>
 
         {/* Detailed Description / About */}
-        {maker.description && (
+        {(maker.description || makerTopics.length > 0 || maker.tools.length > 0 || maker.products.length > 0) && (
           <section className="border-b border-dashed border-border px-6 py-8 md:px-8">
             <h2 className="font-mono text-xs font-bold tracking-wider text-slate-400 uppercase">
               About the Maker
             </h2>
             <p className="mt-3 max-w-4xl text-sm leading-relaxed whitespace-pre-wrap text-slate-700">
-              {maker.description}
+              {maker.description || makerSummary}
             </p>
+            {makerTopics.length > 0 && (
+              <div className={`${compareLinkList} mt-4`}>
+                {makerTopics.map((topic) => (
+                  <span key={topic} className={compareLinkPill}>
+                    {topic}
+                  </span>
+                ))}
+              </div>
+            )}
           </section>
         )}
 
@@ -466,74 +486,78 @@ export default async function MakerPage({ params }: MakerPageProps) {
         )}
 
         {/* Submitted Tools Section */}
-        <section className="border-b border-dashed border-border px-6 py-8 md:px-8">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Wrench className="size-4 text-indigo-600" />
-                <h2 className="text-base font-bold text-slate-900">
-                  Submitted Developer Tools
-                </h2>
-                <Badge variant="secondary" className="text-[11px]">
-                  {maker.toolsCount}
-                </Badge>
+        {(maker.tools.length > 0 || maker.products.length === 0) && (
+          <section className="border-b border-dashed border-border px-6 py-8 md:px-8">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Wrench className="size-4 text-indigo-600" />
+                  <h2 className="text-base font-bold text-slate-900">
+                    Submitted Developer Tools
+                  </h2>
+                  <Badge variant="secondary" className="text-[11px]">
+                    {maker.toolsCount}
+                  </Badge>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Infrastructure, libraries, and dev tools listed by{" "}
+                  {displayName}.
+                </p>
               </div>
-              <p className="text-xs text-slate-500">
-                Infrastructure, libraries, and dev tools listed by {displayName}
-                .
-              </p>
             </div>
-          </div>
 
-          {maker.tools.length > 0 ? (
-            <div className="flex flex-col divide-y border border-dashed border-border bg-white">
-              {maker.tools.map((tool) => (
-                <ToolCard key={tool.id} tool={tool} />
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/40 py-10 text-center">
-              <p className="text-xs text-slate-500">
-                No developer tools submitted yet.
-              </p>
-            </div>
-          )}
-        </section>
+            {maker.tools.length > 0 ? (
+              <div className="flex flex-col divide-y border border-dashed border-border bg-white">
+                {maker.tools.map((tool) => (
+                  <ToolCard key={tool.id} tool={tool} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center border border-dashed border-slate-200 bg-slate-50/40 py-10 text-center">
+                <p className="text-xs text-slate-500">
+                  No developer tools submitted yet.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
 
         {/* Submitted Products Section */}
-        <section className="px-6 py-8 md:px-8 md:py-10">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Package className="size-4 text-indigo-600" />
-                <h2 className="text-base font-bold text-slate-900">
-                  Built Products & Projects
-                </h2>
-                <Badge variant="secondary" className="text-[11px]">
-                  {maker.productsCount}
-                </Badge>
+        {(maker.products.length > 0 || maker.tools.length === 0) && (
+          <section className="px-6 py-8 md:px-8 md:py-10">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Package className="size-4 text-indigo-600" />
+                  <h2 className="text-base font-bold text-slate-900">
+                    Built Products & Projects
+                  </h2>
+                  <Badge variant="secondary" className="text-[11px]">
+                    {maker.productsCount}
+                  </Badge>
+                </div>
+                <p className="text-xs text-slate-500">
+                  Live web applications, software, and platforms created by{" "}
+                  {displayName}.
+                </p>
               </div>
-              <p className="text-xs text-slate-500">
-                Live web applications, software, and platforms created by{" "}
-                {displayName}.
-              </p>
             </div>
-          </div>
 
-          {maker.products.length > 0 ? (
-            <div className="flex flex-col divide-y border border-dashed border-border bg-white">
-              {maker.products.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/40 py-10 text-center">
-              <p className="text-xs text-slate-500">
-                No products submitted yet.
-              </p>
-            </div>
-          )}
-        </section>
+            {maker.products.length > 0 ? (
+              <div className="flex flex-col divide-y border border-dashed border-border bg-white">
+                {maker.products.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center border border-dashed border-slate-200 bg-slate-50/40 py-10 text-center">
+                <p className="text-xs text-slate-500">
+                  No products submitted yet.
+                </p>
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </>
   )

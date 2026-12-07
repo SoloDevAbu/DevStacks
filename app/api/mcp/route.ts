@@ -13,6 +13,7 @@ import {
   getPublicUpcomingSchedule,
 } from "@/lib/launches/upcoming-api"
 import { getCurrentWeek } from "@/utils/iso-weeks"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 
 export const revalidate = 0
 
@@ -194,6 +195,13 @@ interface JsonRpcRequest {
 }
 
 export const POST = async (request: NextRequest) => {
+  const limited = await enforceIpRateLimit(request, {
+    scope: "mcp",
+    limit: 60,
+    windowMs: 60_000,
+  })
+  if (limited) return limited
+
   let body: JsonRpcRequest
   try {
     body = await request.json()

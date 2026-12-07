@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useRef } from "react"
-import { Upload, Trash2, Loader2, ImagePlus, Maximize2 } from "lucide-react"
+import { useState, useRef, useEffect } from "react"
+import { Trash2, Loader2, ImagePlus, Maximize2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { toast } from "@/components/ui/toast"
 import { useUploadImage } from "@/hooks/storage/use-upload-image"
@@ -14,6 +14,9 @@ import { cn } from "@/lib/utils"
 interface ScreenshotsUploaderProps {
   value: string[]
   onChange: (urls: string[]) => void
+  deferUpload?: boolean
+  pendingFiles?: File[]
+  onPendingFilesChange?: (files: File[]) => void
   disabled?: boolean
   className?: string
   maxCount?: number
@@ -22,6 +25,9 @@ interface ScreenshotsUploaderProps {
 export const ScreenshotsUploader = ({
   value = [],
   onChange,
+  deferUpload = false,
+  pendingFiles = [],
+  onPendingFilesChange,
   disabled = false,
   className,
   maxCount = STORAGE_CONFIG.SCREENSHOTS.MAX_COUNT,
@@ -33,12 +39,45 @@ export const ScreenshotsUploader = ({
   const [uploadingSlotIndex, setUploadingSlotIndex] = useState<number | null>(
     null
   )
+  const [previewMap, setPreviewMap] = useState<Map<File, string>>(
+    () => new Map()
+  )
   const targetSlotRef = useRef<number>(0)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const { uploadImage, isPending: isUploading, progress } = useUploadImage()
   const { deleteImage } = useDeleteImage()
 
-  const isFull = value.length >= maxCount
+  useEffect(() => {
+    if (pendingFiles.length === 0) return
+    let cancelled = false
+    pendingFiles.forEach((file) => {
+      if (previewMap.has(file)) return
+      const reader = new FileReader()
+      reader.onload = () => {
+        if (!cancelled && typeof reader.result === "string") {
+          const url = reader.result
+          setPreviewMap((prev) => {
+            if (prev.get(file) === url) return prev
+            const next = new Map(prev)
+            next.set(file, url)
+            return next
+          })
+        }
+      }
+      reader.readAsDataURL(file)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [pendingFiles, previewMap])
+
+  const pendingPreviewUrls = pendingFiles.map(
+    (file) => previewMap.get(file) ?? ""
+  )
+
+  const combinedUrls = [...value, ...pendingPreviewUrls]
+  const totalCount = value.length + pendingFiles.length
+  const isFull = totalCount >= maxCount
 
   const handleFileProcess = async (file: File, targetSlot: number) => {
     if (disabled || isUploading) return
@@ -61,6 +100,28 @@ export const ScreenshotsUploader = ({
       return
     }
 
+    if (deferUpload && onPendingFilesChange) {
+      if (targetSlot < value.length) {
+        const nextUploaded = value.filter((_, i) => i !== targetSlot)
+        onChange(nextUploaded)
+        onPendingFilesChange([...pendingFiles, file].slice(0, maxCount))
+      } else {
+        const pendingIdx = targetSlot - value.length
+        const nextPending = [...pendingFiles]
+        if (pendingIdx < nextPending.length) {
+          nextPending[pendingIdx] = file
+        } else {
+          nextPending.push(file)
+        }
+        onPendingFilesChange(nextPending.slice(0, Math.max(0, maxCount - value.length)))
+      }
+      toast.success(
+        "Screenshot Ready",
+        "Preview saved locally. It will upload automatically when you sign in."
+      )
+      return
+    }
+
     try {
       setUploadingSlotIndex(targetSlot)
       const publicUrl = await uploadImage({
@@ -68,7 +129,6 @@ export const ScreenshotsUploader = ({
         file,
       })
 
-      // Replace target slot if replacing an existing one, or append if targetSlot >= value.length
       const updated = [...value]
       if (targetSlot < updated.length) {
         updated[targetSlot] = publicUrl
@@ -132,19 +192,33 @@ export const ScreenshotsUploader = ({
   const handleRemove = (e: React.MouseEvent, indexToRemove: number) => {
     e.stopPropagation()
     if (disabled || isUploading) return
-    const removedUrl = value[indexToRemove]
-    const updated = value.filter((_, i) => i !== indexToRemove)
-    onChange(updated)
-    toast.info(
-      "Screenshot Removed",
-      `Now ${updated.length} of ${maxCount} uploaded.`
-    )
-    if (
-      removedUrl &&
-      (removedUrl.includes(`/${STORAGE_CONFIG.BUCKET_NAME}/`) ||
-        removedUrl.includes("/screenshots/"))
-    ) {
-      deleteImage(removedUrl).catch(() => {})
+
+    if (indexToRemove < value.length) {
+      const removedUrl = value[indexToRemove]
+      const updated = value.filter((_, i) => i !== indexToRemove)
+      onChange(updated)
+      toast.info(
+        "Screenshot Removed",
+        `Now ${updated.length + pendingFiles.length} of ${maxCount} selected.`
+      )
+      if (
+        removedUrl &&
+        (removedUrl.includes(`/${STORAGE_CONFIG.BUCKET_NAME}/`) ||
+          removedUrl.includes("/screenshots/"))
+      ) {
+        deleteImage(removedUrl).catch(() => {})
+      }
+      return
+    }
+
+    if (onPendingFilesChange) {
+      const pendingIdx = indexToRemove - value.length
+      const nextPending = pendingFiles.filter((_, i) => i !== pendingIdx)
+      onPendingFilesChange(nextPending)
+      toast.info(
+        "Screenshot Removed",
+        `Now ${value.length + nextPending.length} of ${maxCount} selected.`
+      )
     }
   }
 
@@ -168,7 +242,7 @@ export const ScreenshotsUploader = ({
               isFull && "bg-slate-900 text-white"
             )}
           >
-            {value.length} / {maxCount} Screenshots
+            {totalCount} / {maxCount} Screenshots
           </Badge>
           <span className="text-xs text-slate-500">
             Showcase your app interface, dashboards, and workflows.
@@ -180,14 +254,13 @@ export const ScreenshotsUploader = ({
         </span>
       </div>
 
-      {/* Grid of 3 fixed slots */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
         {Array.from({ length: maxCount }).map((_, slotIdx) => {
-          const screenshotUrl = value[slotIdx]
+          const isStaged = slotIdx >= value.length && slotIdx < totalCount
+          const screenshotUrl = combinedUrls[slotIdx]
           const isSlotUploading = isUploading && uploadingSlotIndex === slotIdx
           const isSlotDraggedOver = draggedOverSlot === slotIdx
 
-          // CASE 1: Uploading slot
           if (isSlotUploading) {
             return (
               <div
@@ -205,7 +278,6 @@ export const ScreenshotsUploader = ({
             )
           }
 
-          // CASE 2: Uploaded screenshot present
           if (screenshotUrl) {
             return (
               <div
@@ -227,17 +299,23 @@ export const ScreenshotsUploader = ({
                   className="size-full object-contain p-0.5 transition-transform duration-300 sm:group-hover/thumb:scale-102"
                 />
 
-                {/* Badge Number */}
-                <div className="absolute top-2 left-2 z-10">
+                <div className="absolute top-2 left-2 z-10 flex items-center gap-1">
                   <Badge
                     variant="secondary"
                     className="backdrop-blur-2xs bg-slate-900/80 font-mono text-[10px] font-semibold text-white shadow-2xs"
                   >
                     #{slotIdx + 1}
                   </Badge>
+                  {isStaged && (
+                    <Badge
+                      variant="outline"
+                      className="border-indigo-300 bg-indigo-50/95 text-[10px] font-semibold text-indigo-800"
+                    >
+                      Uploads on sign-in
+                    </Badge>
+                  )}
                 </div>
 
-                {/* Hover overlay with zoom icon (Desktop/Tablet only) */}
                 <div className="absolute inset-0 hidden items-center justify-center bg-slate-950/0 transition-colors group-hover/thumb:bg-slate-950/40 sm:flex">
                   <div className="backdrop-blur-2xs flex items-center gap-1.5 rounded-full bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover/thumb:opacity-100">
                     <Maximize2 className="size-3" />
@@ -245,7 +323,6 @@ export const ScreenshotsUploader = ({
                   </div>
                 </div>
 
-                {/* Remove button */}
                 {!disabled && !isUploading && (
                   <button
                     type="button"
@@ -260,7 +337,6 @@ export const ScreenshotsUploader = ({
             )
           }
 
-          // CASE 3: Empty slot placeholder
           return (
             <div
               key={`slot-${slotIdx}-empty`}
@@ -301,12 +377,11 @@ export const ScreenshotsUploader = ({
         })}
       </div>
 
-      {/* Lightbox Dialog to view active screenshot full size */}
       <ImagePreviewDialog
         isOpen={activePreviewIndex !== null}
         onClose={() => setActivePreviewIndex(null)}
         imageUrl={
-          activePreviewIndex !== null ? value[activePreviewIndex] : null
+          activePreviewIndex !== null ? combinedUrls[activePreviewIndex] : null
         }
         title={`Screenshot #${(activePreviewIndex ?? 0) + 1} Preview`}
         aspectRatio="video"

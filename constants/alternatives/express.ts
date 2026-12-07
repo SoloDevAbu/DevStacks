@@ -1,4 +1,5 @@
 import { PRICING } from "@/constants/plans"
+import { ROUTES } from "@/constants/routes"
 import type { CuratedAlternatives } from "@/types/alternatives"
 
 export const EXPRESS_ALTERNATIVES: CuratedAlternatives = {
@@ -35,6 +36,7 @@ export const EXPRESS_ALTERNATIVES: CuratedAlternatives = {
   alternatives: [
     {
       name: "Fastify",
+      toolSlug: "fastify",
       websiteUrl: "https://fastify.dev",
       bestFor:
         "A fast Node.js framework with JSON schema validation, serialization and a plugin system.",
@@ -94,4 +96,18 @@ export const EXPRESS_ALTERNATIVES: CuratedAlternatives = {
       tags: ["Bun", "Type safety"],
     },
   ],
+  relatedNote: {
+    heading: "Fastify alternatives",
+    body: "Looking specifically for alternatives to Fastify? While Fastify pairs high Node.js throughput with built-in JSON schema validation, teams often compare it against Express for middleware compatibility, Hono for Web Standards on edge runtimes, NestJS for modular TypeScript architecture, or Elysia on Bun.",
+    links: [
+      {
+        label: "See all Fastify alternatives →",
+        href: ROUTES.ALTERNATIVES("fastify"),
+      },
+      {
+        label: "Compare Express vs Fastify →",
+        href: ROUTES.COMPARE("express-vs-fastify"),
+      },
+    ],
+  },
 }

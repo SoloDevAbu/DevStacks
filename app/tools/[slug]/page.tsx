@@ -35,9 +35,8 @@ import { ROUTES } from "@/constants/routes"
 import { isAlternativesIndexable, isBuiltWithIndexable } from "@/utils/indexing"
 import { isToolOpenSource } from "@/utils/alternatives"
 import {
-  buildDerivedToolFaqs,
   buildToolQuickAnswer,
-  type Faq,
+  mergeToolFaqs,
 } from "@/utils/tools/derived-faqs"
 import { getCuratedAlternatives } from "@/constants/alternatives"
 import { ToolComparisonLinks } from "@/components/shared/tool-comparison-links"
@@ -66,16 +65,17 @@ import {
 } from "@/utils/seo"
 import {
   IS_FREE_TITLE_TOOL_SLUGS,
-  getToolFaqOverrides,
-  getToolMetaOverride,
+  getToolMetadataOverride,
 } from "@/constants/seo"
 import { ProductLogo } from "@/components/shared/product-logo"
 import {
   getCategoryPath,
+  getDemoVideoEmbed,
   getFaviconUrl,
   getLinkRel,
   getOutboundUrl,
   NOFOLLOW_LINK_REL,
+  safeHttpHref,
   toAbsoluteUrl,
 } from "@/utils/urls"
 import { LaunchWeekSpecRow } from "@/components/shared/launch-week-spec-row"
@@ -118,6 +118,7 @@ import {
   monoLabel,
   quickAnswerBlock,
   quickAnswerText,
+  inlineTextLink,
   smallTextLink,
 } from "@/utils/styles"
 import type { Tier, Pricing } from "@/constants/plans"
@@ -147,24 +148,27 @@ export const generateMetadata = async ({
     }
   }
 
+  const metadataOverride = getToolMetadataOverride(tool.slug)
   const usesIsFreeTitle = IS_FREE_TITLE_TOOL_SLUGS.has(tool.slug)
-  const title = usesIsFreeTitle
-    ? formatIsFreeToolTitle(tool.name)
-    : tool.metaTitle
-      ? formatTitle(tool.metaTitle)
-      : formatToolTitle(tool.name, tool.tagline)
-  const overrideMeta = getToolMetaOverride(tool.slug)?.metaDescription
-  const description =
-    overrideMeta ??
-    formatMetaDescription(
-      firstText(
-        tool.metaDescription,
-        tool.description,
-        tool.tagline,
-        `Explore ${tool.name} on ${SITE_CONFIG.name}. Verified developer tool listing with features, pricing, and developer builds.`
-      ),
-      155
-    )
+  const usesAbsoluteTitle = Boolean(metadataOverride?.title) || usesIsFreeTitle
+  const title = metadataOverride?.title
+    ? metadataOverride.title
+    : usesIsFreeTitle
+      ? formatIsFreeToolTitle(tool.name)
+      : tool.metaTitle
+        ? formatTitle(tool.metaTitle)
+        : formatToolTitle(tool.name, tool.tagline)
+  const description = metadataOverride?.description
+    ? formatMetaDescription(metadataOverride.description, 155)
+    : formatMetaDescription(
+        firstText(
+          tool.metaDescription,
+          tool.description,
+          tool.tagline,
+          `Explore ${tool.name} on ${SITE_CONFIG.name}. Verified developer tool listing with features, pricing, and developer builds.`
+        ),
+        155
+      )
   const canonicalUrl = `${SITE_CONFIG.url}/tools/${tool.slug}`
   const keywords = tool.keywords
     ? tool.keywords.split(",").map((k) => k.trim())
@@ -180,15 +184,16 @@ export const generateMetadata = async ({
 
   const socialImage = getSocialCardImage(tool.logoUrl, tool.images)
   const geoTags = formatGeoMetaTags(tool.submitterCountry, tool.submitterState)
+  const socialTitle = usesAbsoluteTitle ? title : `${title} | ${SITE_CONFIG.name}`
 
   return {
-    title: usesIsFreeTitle ? { absolute: title } : title,
+    title: usesAbsoluteTitle ? { absolute: title } : title,
     description,
     keywords,
     alternates: canonicalWithMarkdown(canonicalUrl),
     ...(Object.keys(geoTags).length > 0 ? { other: geoTags } : {}),
     openGraph: {
-      title: `${title} | ${SITE_CONFIG.name}`,
+      title: socialTitle,
       description,
       url: canonicalUrl,
       siteName: SITE_CONFIG.name,
@@ -204,7 +209,7 @@ export const generateMetadata = async ({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | ${SITE_CONFIG.name}`,
+      title: socialTitle,
       description,
       images: [socialImage],
     },
@@ -300,28 +305,20 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
     getCuratedAlternatives(tool.slug)?.alternatives ?? relatedTools
   ).map(({ name }) => name)
   const quickAnswer = buildToolQuickAnswer({
+    slug: tool.slug,
     name: tool.name,
     pricing: tool.pricing,
     alternativeNames,
   })
 
-  const overrideFaqs = getToolFaqOverrides(tool.slug)
-  const seenFaqQuestions = new Set(
-    customFaqs.map((f) => f.question.trim().toLowerCase())
-  )
-  const makerFaqs: Faq[] = [
-    ...customFaqs.map((f) => ({
-      id: f.id,
-      question: f.question,
-      answer: f.answer,
-    })),
-    ...overrideFaqs.filter(
-      (f) => !seenFaqQuestions.has(f.question.trim().toLowerCase())
-    ),
-  ]
-  const toolFaqs = [
-    ...makerFaqs,
-    ...buildDerivedToolFaqs({
+  const makerFaqs = customFaqs.map((f) => ({
+    id: f.id,
+    question: f.question,
+    answer: f.answer,
+  }))
+  const toolFaqs = mergeToolFaqs({
+    makerFaqs,
+    derivedInput: {
       name: tool.name,
       pricing: tool.pricing,
       isOpenSource: isToolOpenSource(tool),
@@ -331,9 +328,8 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
       hasAlternativesPage,
       builtWithNames: builtWithProducts.map(({ name }) => name),
       hasBuiltWithPage,
-      existingQuestions: makerFaqs.map(({ question }) => question),
-    }),
-  ]
+    },
+  })
 
   const aiPrompt = AI_PROMPTS.tool(
     tool.name,
@@ -657,44 +653,38 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
         )}
 
         {/* Demo Video (if present) */}
-        {tool.demoVideoUrl && (
-          <section className="border-b border-dashed border-border bg-white">
-            <DetailSectionHeader
-              title="Product Demo Video"
-              icon={Video}
-              theme="violet"
-            />
-            <div className="p-6 md:p-8">
-              <div className="aspect-video max-w-3xl overflow-hidden rounded-xl border border-dashed border-border bg-black shadow-xs">
-                {tool.demoVideoUrl.includes("youtube.com") ||
-                tool.demoVideoUrl.includes("youtu.be") ? (
-                  <iframe
-                    src={tool.demoVideoUrl
-                      .replace("watch?v=", "embed/")
-                      .replace("youtu.be/", "youtube.com/embed/")}
-                    title={`${tool.name} demo video`}
-                    className="size-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                ) : tool.demoVideoUrl.includes("loom.com") ? (
-                  <iframe
-                    src={tool.demoVideoUrl.replace("share/", "embed/")}
-                    title={`${tool.name} loom demo`}
-                    className="size-full border-0"
-                    allowFullScreen
-                  />
-                ) : (
-                  <video
-                    src={tool.demoVideoUrl}
-                    controls
-                    className="size-full"
-                  />
-                )}
+        {(() => {
+          const demoEmbed = getDemoVideoEmbed(tool.demoVideoUrl)
+          if (!demoEmbed) return null
+          return (
+            <section className="border-b border-dashed border-border bg-white">
+              <DetailSectionHeader
+                title="Product Demo Video"
+                icon={Video}
+                theme="violet"
+              />
+              <div className="p-6 md:p-8">
+                <div className="aspect-video max-w-3xl overflow-hidden rounded-xl border border-dashed border-border bg-black shadow-xs">
+                  {demoEmbed.kind === "iframe" ? (
+                    <iframe
+                      src={demoEmbed.src}
+                      title={`${tool.name} demo video`}
+                      className="size-full border-0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <video
+                      src={demoEmbed.src}
+                      controls
+                      className="size-full"
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-          </section>
-        )}
+            </section>
+          )
+        })()}
 
         {/* Use Cases (if present) */}
         {tool.useCases && (
@@ -934,9 +924,9 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
                       Official Website ↗
                     </a>
                   )}
-                  {tool.githubUrl && (
+                  {safeHttpHref(tool.githubUrl) && (
                     <a
-                      href={tool.githubUrl}
+                      href={safeHttpHref(tool.githubUrl)!}
                       target="_blank"
                       rel={NOFOLLOW_LINK_REL}
                       className="font-medium text-slate-700 hover:text-slate-900 hover:underline"
@@ -1019,20 +1009,27 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
             <div className="flex flex-col items-center justify-center bg-slate-50/40 px-6 py-12 text-center md:px-8">
               <Package className="mb-2 size-8 text-slate-400" />
               <h3 className="text-sm font-semibold text-slate-800">
-                No products submitted yet
+                0 products built with {tool.name}
               </h3>
               <p className="mt-1 max-w-sm text-xs text-slate-500">
-                Are you building with {tool.name}? Be the first to showcase your
-                project to the community!
+                Built on {tool.name}?{" "}
+                <Link
+                  href={ROUTES.SHOWCASE_TOOL(tool.slug)}
+                  className={inlineTextLink}
+                >
+                  List it
+                </Link>{" "}
+                and it shows up here.
               </p>
               <div className="mt-3">
                 <Button
                   size="sm"
+                  nativeButton={false}
                   render={<Link href={ROUTES.SHOWCASE_TOOL(tool.slug)} />}
                   className="rounded-none text-xs"
                 >
                   <PlusCircle className="mr-1.5 size-3.5" />
-                  Add Your Project
+                  List Your Project
                 </Button>
               </div>
             </div>
@@ -1072,10 +1069,20 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
                 Showcase your project on {SITE_CONFIG.name} and get discovered
                 by developers searching for tools in this stack.
               </p>
+              <p className="text-xs text-slate-500">
+                Launching your own dev tool?{" "}
+                <Link
+                  href={ROUTES.GUIDE_LAUNCH_DEVTOOLS}
+                  className={inlineTextLink}
+                >
+                  Where to launch developer tools →
+                </Link>
+              </p>
             </div>
             <Button
               variant="default"
               size="sm"
+              nativeButton={false}
               className="self-start rounded-none bg-slate-900 text-white hover:bg-slate-800 md:self-auto"
               render={<Link href={ROUTES.SHOWCASE_TOOL(tool.slug)} />}
             >

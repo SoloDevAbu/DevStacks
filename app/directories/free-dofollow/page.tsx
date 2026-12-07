@@ -1,121 +1,64 @@
 import type { Metadata } from "next"
-import { FilteredDirectoryPage } from "@/components/directories/filtered-directory-page"
-import { DIRECTORY_FACTS_CHECKED_ON } from "@/constants/directories"
+import { FilteredDirectoriesPage } from "@/components/directories/filtered-directories-page"
+import { DIRECTORY_COPY } from "@/constants/directories"
 import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import { loadLatestDirectoryChecks } from "@/lib/directories/latest-checks"
+import { formatLongDate } from "@/utils/date"
 import {
-  breadcrumbSchema,
-  buildEntityGraph,
-  collectionPageSchema,
-  safeJsonLd,
-} from "@/lib/seo/schema"
-import {
-  filterDofollowDirectories,
-  filterFreeDofollowDirectories,
-} from "@/utils/directories/filters"
-import { summarizeDirectoryChecks } from "@/utils/directories/summary"
+  isFreeDofollowDirectory,
+  summarizeDirectoryChecks,
+} from "@/utils/directories/summary"
 import { buildSocialMetadata, canonicalWithMarkdown } from "@/utils/seo"
 
-export const revalidate = 3600
+export const revalidate = 86400
 
 const PAGE_PATH = ROUTES.DIRECTORIES_FREE_DOFOLLOW
 const PAGE_URL = `${SITE_CONFIG.url}${PAGE_PATH}`
-const PAGE_TITLE = "Free Dofollow Launch Directories"
-const SEARCH_TITLE = `Free Dofollow Startup & SaaS Directories (${new Date().getFullYear()})`
-const PAGE_DESCRIPTION =
-  "Launch platforms and software directories that offer a free submission option and checked as dofollow on a real listing, shown with badge and free-vs-paid link policies."
 
-export const metadata: Metadata = {
-  title: SEARCH_TITLE,
-  description: PAGE_DESCRIPTION,
-  keywords: [
-    "free dofollow directories",
-    "free dofollow backlinks",
-    "free SaaS directories dofollow",
-    "free startup directories with dofollow",
-    "badge dofollow directories",
-  ],
-  alternates: canonicalWithMarkdown(PAGE_URL),
-  ...buildSocialMetadata({
-    title: SEARCH_TITLE,
-    description: PAGE_DESCRIPTION,
-    url: PAGE_URL,
-  }),
-}
-
-const FreeDofollowDirectoriesPage = async () => {
+export const generateMetadata = async (): Promise<Metadata> => {
   const checks = await loadLatestDirectoryChecks()
-  const freeDofollowDirectories = filterFreeDofollowDirectories(
-    LAUNCH_DIRECTORIES,
-    checks
-  )
-  const totalDofollow = filterDofollowDirectories(
-    LAUNCH_DIRECTORIES,
-    checks
-  ).length
   const summary = summarizeDirectoryChecks(LAUNCH_DIRECTORIES, checks)
+  const freeDofollowCount = LAUNCH_DIRECTORIES.filter((directory) =>
+    isFreeDofollowDirectory(directory, checks)
+  ).length
+  const checkedLabel = summary.lastCheckedAt
+    ? formatLongDate(summary.lastCheckedAt.toISOString())
+    : DIRECTORY_COPY.NOT_CHECKED
 
-  const stats = [
-    { label: "Free + dofollow sample", value: freeDofollowDirectories.length },
-    { label: "All dofollow samples", value: totalDofollow },
-    { label: "Offer free listing", value: summary.withFreeOption },
-    { label: "Directories tracked", value: summary.total },
-  ]
+  const title = `Free Dofollow Launch Directories (${new Date().getFullYear()} Verified)`
+  const description = `${freeDofollowCount} launch and AI directories with a verified free path to a dofollow link (badge, upvote threshold, or free queue), machine-checked ${checkedLabel}.`
 
-  const unifiedLd = buildEntityGraph([
-    breadcrumbSchema([
-      { name: "Home", url: SITE_CONFIG.url },
-      {
-        name: "Launch Directories",
-        url: `${SITE_CONFIG.url}${ROUTES.DIRECTORIES}`,
-      },
-      { name: "Free Dofollow Directories", url: PAGE_URL },
-    ]),
-    collectionPageSchema({
-      name: PAGE_TITLE,
-      description: PAGE_DESCRIPTION,
+  return {
+    title,
+    description,
+    keywords: [
+      "free dofollow directories",
+      "free dofollow launch platforms",
+      "free backlinks for startups 2026",
+      "free dofollow saas directories",
+    ],
+    alternates: canonicalWithMarkdown(PAGE_URL),
+    ...buildSocialMetadata({
+      title,
+      description,
       url: PAGE_URL,
-      dateModified:
-        summary.lastCheckedAt ?? new Date(DIRECTORY_FACTS_CHECKED_ON),
-      items: freeDofollowDirectories.map((directory) => ({
-        name: directory.name,
-        url: `${SITE_CONFIG.url}${ROUTES.DIRECTORY(directory.slug)}`,
-        description: directory.statedLinkPolicy ?? directory.summary,
-      })),
     }),
-  ])
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedLd) }}
-      />
-      <FilteredDirectoryPage
-        pillLabel="Free dofollow directories"
-        breadcrumbLabel="Free Dofollow"
-        title={PAGE_TITLE}
-        description={PAGE_DESCRIPTION}
-        pagePath={PAGE_PATH}
-        directories={freeDofollowDirectories}
-        checks={checks}
-        lastCheckedAt={summary.lastCheckedAt}
-        stats={stats}
-        sectionTitle="Directories with a free option & dofollow check"
-        sectionSubtitle="Some directories require a live badge on your site for a free dofollow link, or reserve dofollow for paid plans and top winners. Check the stated policy below."
-        showStatedPolicies
-        siblingLinks={[
-          { label: "All dofollow", href: ROUTES.DIRECTORIES_DOFOLLOW },
-          {
-            label: "Link check report",
-            href: ROUTES.DIRECTORIES_LINK_CHECK_REPORT,
-          },
-        ]}
-      />
-    </>
-  )
+  }
 }
+
+const FreeDofollowDirectoriesPage = () => (
+  <FilteredDirectoriesPage
+    path={PAGE_PATH}
+    breadcrumbLabel="Free Dofollow Directories"
+    categoryPill="Free dofollow directories"
+    title="Free Dofollow Launch Directories (Verified)"
+    description="Directories from our weekly link-check database that both returned a verified dofollow link on a real listing and document a free path to earn one—whether unconditionally, with a reciprocal badge, or by placing in the top ranks."
+    filter={isFreeDofollowDirectory}
+    showFreeConditions
+    excludedPaidNote="Directories whose free tier is explicitly nofollow (such as DevHunt) or paid-only (such as BetaList and MicroLaunch) are excluded here."
+  />
+)
 
 export default FreeDofollowDirectoriesPage

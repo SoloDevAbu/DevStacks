@@ -113,7 +113,13 @@ ${curated.stickWith.map((reason) => `- ${reason}`).join("\n")}
 
 ## When to Switch
 ${curated.switchWhen.map((reason) => `- ${reason}`).join("\n")}
-
+${
+  curated.relatedNote
+    ? `\n## ${curated.relatedNote.heading}\n${curated.relatedNote.body}\n${curated.relatedNote.links
+        .map((link) => `- [${link.label}](${SITE_CONFIG.url}${link.href})`)
+        .join("\n")}\n`
+    : ""
+}
 ---
 
 `

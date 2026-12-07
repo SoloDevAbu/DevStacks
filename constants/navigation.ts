@@ -7,8 +7,10 @@ import {
   BookOpen,
   LayoutGrid,
   CalendarClock,
+  BarChart3,
   type LucideIcon,
 } from "lucide-react"
+import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { ROUTES } from "@/constants/routes"
 
 export type NavItemBadge = {
@@ -60,6 +62,11 @@ export const SIDEBAR_NAV: NavSection[] = [
         icon: BookOpen,
         href: ROUTES.BLOG,
         badge: { text: "NEW", variant: "new" },
+      },
+      {
+        name: "2026 Launch Data",
+        icon: BarChart3,
+        href: ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA),
       },
     ],
   },
@@ -176,6 +183,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
         href: ROUTES.GUIDE_LAUNCH_DEVTOOLS,
       },
       { label: "Free SaaS Directories", href: ROUTES.GUIDE_SAAS_DIRECTORIES },
+      { label: "AI Tool Directories", href: ROUTES.GUIDE_AI_DIRECTORIES },
       { label: "Launch Directory Database", href: ROUTES.DIRECTORIES },
       { label: "Dofollow Directories", href: ROUTES.DIRECTORIES_DOFOLLOW },
       {

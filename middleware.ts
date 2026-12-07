@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 import { getSessionCookie } from "better-auth/cookies"
-import { rateLimit } from "@/lib/rate-limit"
 import { isAdminRoute } from "@/utils/admin/routes"
 import {
   MARKDOWN_MEDIA_TYPES,
@@ -16,11 +15,6 @@ import {
 } from "@/constants/list-pages"
 
 const NOT_FOUND_PATH = "/_not-found"
-
-const getClientIp = (request: NextRequest) =>
-  request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-  request.headers.get("x-real-ip") ||
-  "127.0.0.1"
 
 const getComparisonSlugFromPath = (path: string): string | null => {
   if (
@@ -75,23 +69,6 @@ const getListBrowsePath = (request: NextRequest): string | null => {
   if (!CACHED_LIST_PATHS.includes(pathname)) return null
   const hasListQuery = LIST_QUERY_KEYS.some((key) => searchParams.has(key))
   return hasListQuery ? `${LIST_BROWSE_PREFIX}${pathname}${search}` : null
-}
-
-const getRateLimit = (method: string, pathname: string) => {
-  const isCatalogEndpoint =
-    pathname === "/api/tools" || pathname === "/api/products"
-  // Free tools fan out to third-party sites and APIs on every call, so they get the tightest budget.
-  if (pathname.startsWith("/api/free-tools/")) return 10
-  if (pathname.startsWith("/api/admin/") && method !== "GET") return 20
-  if (method === "POST") return isCatalogEndpoint ? 10 : 30
-  if (
-    isCatalogEndpoint ||
-    pathname === "/api/categories" ||
-    pathname === "/api/trending"
-  ) {
-    return 60
-  }
-  return 120
 }
 
 export const middleware = (request: NextRequest) => {
@@ -151,37 +128,8 @@ export const middleware = (request: NextRequest) => {
     return rewriteWithHeaders(NOT_FOUND_PATH)
   }
 
-  if (pathname.startsWith("/api/") && !pathname.startsWith("/api/auth/")) {
-    const method = request.method.toUpperCase()
-    const rateCheck = rateLimit(
-      `${getClientIp(request)}:${method}:${pathname}`,
-      getRateLimit(method, pathname),
-      60_000
-    )
-
-    if (!rateCheck.success) {
-      return new NextResponse(
-        JSON.stringify({
-          error: "Too many requests. Please try again later.",
-        }),
-        {
-          status: 429,
-          headers: {
-            "Content-Type": "application/json",
-            "Retry-After": String(rateCheck.resetSeconds),
-            "X-RateLimit-Limit": String(rateCheck.limit),
-            "X-RateLimit-Remaining": "0",
-            "X-RateLimit-Reset": String(rateCheck.reset),
-          },
-        }
-      )
-    }
-
-    const response = nextWithHeaders()
-    response.headers.set("X-RateLimit-Limit", String(rateCheck.limit))
-    response.headers.set("X-RateLimit-Remaining", String(rateCheck.remaining))
-    response.headers.set("X-RateLimit-Reset", String(rateCheck.reset))
-    return response
+  if (pathname.startsWith("/api/")) {
+    return nextWithHeaders()
   }
 
   // The browse routes only exist as rewrite targets, so a direct request gets the 404 page.

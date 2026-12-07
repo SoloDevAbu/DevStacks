@@ -14,37 +14,23 @@ export const IS_FREE_TITLE_TOOL_SLUGS: ReadonlySet<string> = new Set([
   "firebase",
 ])
 
-// Code-level metadata and FAQ overrides so production serves exact answer-first snippets
+// Code-level metadata overrides so production serves exact answer-first snippets
 // without waiting for a database re-seed.
-export const TOOL_META_OVERRIDES: Readonly<
-  Record<string, { metaDescription?: string }>
+export const TOOL_METADATA_OVERRIDES: Readonly<
+  Record<string, { title?: string; description?: string }>
 > = {
   postgresql: {
-    metaDescription:
+    description:
       "Yes. PostgreSQL is free and open source under the PostgreSQL License, including for commercial use. You only pay if you choose managed hosting. Alternatives inside.",
   },
   firebase: {
-    metaDescription:
-      "Yes. Firebase is free to start on its Spark plan with daily quotas, and its pay-as-you-go Blaze plan keeps the same no-cost tier before usage charges apply.",
+    title: "Is Firebase Free? Spark Plan Limits, Blaze Pricing (2026)",
+    description:
+      "Yes. Firebase's Spark plan is free with usage limits; Blaze is pay-as-you-go. What's free, when you start paying, and free alternatives.",
   },
 }
 
-export const TOOL_FAQ_OVERRIDES: Readonly<
-  Record<string, ReadonlyArray<{ question: string; answer: string }>>
-> = {
-  postgresql: [
-    {
-      question: "Is PostgreSQL open source?",
-      answer:
-        "Yes, under the PostgreSQL License (an MIT/BSD-style license).",
-    },
-  ],
-}
-
-export const getToolMetaOverride = (slug: string) =>
-  Object.hasOwn(TOOL_META_OVERRIDES, slug)
-    ? TOOL_META_OVERRIDES[slug]
+export const getToolMetadataOverride = (slug: string) =>
+  Object.hasOwn(TOOL_METADATA_OVERRIDES, slug)
+    ? TOOL_METADATA_OVERRIDES[slug]
     : undefined
-
-export const getToolFaqOverrides = (slug: string) =>
-  Object.hasOwn(TOOL_FAQ_OVERRIDES, slug) ? TOOL_FAQ_OVERRIDES[slug] : []

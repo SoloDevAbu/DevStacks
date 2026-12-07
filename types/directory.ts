@@ -5,6 +5,8 @@ import type {
   LinkPath,
 } from "@/constants/directories"
 
+export type FreeDofollowPolicy = "always" | "badge" | "top-rank" | "none"
+
 export interface DirectorySample {
   listingUrl: string
   targetUrl: string
@@ -20,6 +22,8 @@ export interface LaunchDirectory {
   freeOption: string | null
   paidOptions: string | null
   statedLinkPolicy: string | null
+  freeDofollowPolicy?: FreeDofollowPolicy
+  freeDofollowNote?: string
   reviewTime: string | null
   sources: readonly ComparisonSource[]
   sample: DirectorySample | null

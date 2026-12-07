@@ -4,7 +4,9 @@ import { getProducts } from "@/db/queries/products/list"
 import { createProduct } from "@/db/queries/products/create"
 import type { NewProduct } from "@/db/schema"
 import { submitProductSchema } from "@/lib/validation/product"
+import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
+import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 import { revalidateUpcoming } from "@/lib/cache/revalidate"
 import { z } from "zod"
 
@@ -58,6 +60,13 @@ export const GET = async (req: NextRequest) => {
 
 export const POST = async (req: NextRequest) => {
   try {
+    const limited = await enforceIpRateLimit(req, {
+      scope: "products-create",
+      limit: 10,
+      windowMs: 60_000,
+    })
+    if (limited) return limited
+
     const session = await auth.api.getSession({
       headers: req.headers,
     })
@@ -86,6 +95,7 @@ export const POST = async (req: NextRequest) => {
     const product = await createProduct({
       ...rest,
       submitterId: session.user.id,
+      submitterEmail: session.user.email,
       tags: Array.isArray(tags) ? tags : [],
       platforms: (rest.platforms ?? []) as NewProduct["platforms"],
       builtWithTools: Array.isArray(builtWithTools)
@@ -106,6 +116,16 @@ export const POST = async (req: NextRequest) => {
 
     return NextResponse.json({ data: product }, { status: 201 })
   } catch (err: unknown) {
+    if (err instanceof DuplicateListingUrlError) {
+      return NextResponse.json(
+        {
+          error: err.message,
+          code: err.code,
+          existingListing: err.existingListing,
+        },
+        { status: 409 }
+      )
+    }
     console.error("Failed to create product error:", err)
     const message = err instanceof Error ? err.message : "Unknown error"
     if (message.includes("unique")) {

@@ -23,6 +23,12 @@ export interface ComparisonSide extends ToolFacts {
   alternativesSlug?: string
 }
 
+export interface ComparisonFactRow {
+  label: string
+  aValue: string
+  bValue: string
+}
+
 export interface ToolComparison {
   slug: string
   a: ComparisonSide
@@ -30,6 +36,7 @@ export interface ToolComparison {
   verdict: string
   chooseA: readonly string[]
   chooseB: readonly string[]
+  extraRows: readonly ComparisonFactRow[]
   factsCheckedOn: string
 }
 
@@ -89,6 +96,11 @@ const buildComparisons = (): ToolComparison[] => {
         verdict: note.verdict,
         chooseA: mainFirst ? note.chooseTool : note.chooseAlternative,
         chooseB: mainFirst ? note.chooseAlternative : note.chooseTool,
+        extraRows: (note.extraRows ?? []).map((row) => ({
+          label: row.label,
+          aValue: mainFirst ? row.toolValue : row.alternativeValue,
+          bValue: mainFirst ? row.alternativeValue : row.toolValue,
+        })),
         factsCheckedOn: curated.factsCheckedOn,
       })
     }
@@ -190,10 +202,14 @@ export const buildToolComparisonMarkdown = (
   comparison: ToolComparison,
   pageUrl: string
 ) => {
-  const { a, b, verdict, chooseA, chooseB, factsCheckedOn } = comparison
+  const { a, b, verdict, chooseA, chooseB, extraRows, factsCheckedOn } =
+    comparison
   const title = getComparisonTitle(comparison)
   const row = (label: string, pick: (side: ComparisonSide) => string) =>
     `| ${label} | ${pick(a)} | ${pick(b)} |`
+  const extraMarkdownRows = extraRows
+    .map(({ label, aValue, bValue }) => `| ${label} | ${aValue} | ${bValue} |`)
+    .join("\n")
   const faqs = buildToolComparisonFaqs(comparison)
     .map(({ question, answer }) => `### ${question}\n\n${answer}`)
     .join("\n\n")
@@ -213,7 +229,7 @@ ${row("Best for", (side) => side.bestFor)}
 ${row("License", (side) => side.license)}
 ${row("Pricing", (side) => side.pricing)}
 ${row("Platforms", (side) => side.platforms)}
-${row("Website", (side) => side.websiteUrl)}
+${extraMarkdownRows ? `${extraMarkdownRows}\n` : ""}${row("Website", (side) => side.websiteUrl)}
 
 ## Choose ${a.name} if
 

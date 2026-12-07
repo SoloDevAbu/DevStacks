@@ -97,6 +97,18 @@ export const blogGenerationStatusEnum = pgEnum("blog_generation_status", [
   "failed",
 ])
 
+export const claimReasonEnum = pgEnum("claim_reason", [
+  "ownership_claim",
+  "unauthorized_listing",
+  "duplicate",
+])
+
+export const claimStatusEnum = pgEnum("claim_status", [
+  "pending",
+  "resolved",
+  "dismissed",
+])
+
 // ---------------------------------------------------------------------------
 // users (Better Auth user table)
 // ---------------------------------------------------------------------------
@@ -166,6 +178,7 @@ export const tools = pgTable(
 
     // Links & Media
     websiteUrl: text("website_url").notNull(),
+    normalizedWebsiteUrl: text("normalized_website_url"),
     logoUrl: text("logo_url"),
     githubUrl: text("github_url"),
     twitterUrl: text("twitter_url"),
@@ -244,6 +257,7 @@ export const tools = pgTable(
     ),
     index("tools_tags_idx").using("gin", t.tags),
     index("tools_platforms_idx").using("gin", t.platforms),
+    index("tools_normalized_website_url_idx").on(t.normalizedWebsiteUrl),
   ]
 )
 
@@ -272,6 +286,7 @@ export const products = pgTable(
 
     // Links & Media
     websiteUrl: text("website_url").notNull(),
+    normalizedWebsiteUrl: text("normalized_website_url"),
     logoUrl: text("logo_url"),
     githubUrl: text("github_url"),
     twitterUrl: text("twitter_url"),
@@ -349,6 +364,7 @@ export const products = pgTable(
     ),
     index("products_tags_idx").using("gin", t.tags),
     index("products_platforms_idx").using("gin", t.platforms),
+    index("products_normalized_website_url_idx").on(t.normalizedWebsiteUrl),
   ]
 )
 
@@ -1060,6 +1076,51 @@ export const adminAuditLog = pgTable(
 )
 
 // ---------------------------------------------------------------------------
+// listing_claims — ownership claims & unauthorized/duplicate URL reports
+// ---------------------------------------------------------------------------
+
+export const listingClaims = pgTable(
+  "listing_claims",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    itemType: launchItemTypeEnum("item_type").notNull(),
+    productId: uuid("product_id").references(() => products.id, {
+      onDelete: "cascade",
+    }),
+    toolId: uuid("tool_id").references(() => tools.id, { onDelete: "cascade" }),
+    websiteUrl: text("website_url").notNull(),
+    normalizedWebsiteUrl: text("normalized_website_url").notNull(),
+    reporterUserId: text("reporter_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reporterEmail: text("reporter_email").notNull(),
+    reason: claimReasonEnum("reason").notNull(),
+    proofDetails: text("proof_details").notNull(),
+    status: claimStatusEnum("status").notNull().default("pending"),
+    adminNote: text("admin_note"),
+    resolvedBy: text("resolved_by").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("listing_claims_status_idx").on(t.status),
+    index("listing_claims_normalized_url_idx").on(t.normalizedWebsiteUrl),
+    index("listing_claims_created_at_idx").on(t.createdAt),
+    check(
+      "listing_claims_one_item_chk",
+      sql`num_nonnulls(${t.toolId}, ${t.productId}) = 1`
+    ),
+  ]
+)
+
+// ---------------------------------------------------------------------------
 // Relations (Drizzle ORM v1 API)
 // ---------------------------------------------------------------------------
 
@@ -1088,6 +1149,7 @@ export const relations = defineRelations(
     externalLinkVisits,
     feedbacks,
     blogs,
+    listingClaims,
   },
   (r) => ({
     users: {
@@ -1250,6 +1312,21 @@ export const relations = defineRelations(
         to: r.products.id,
       }),
     },
+    listingClaims: {
+      reporter: r.one.users({
+        from: r.listingClaims.reporterUserId,
+        to: r.users.id,
+      }),
+      resolver: r.one.users({
+        from: r.listingClaims.resolvedBy,
+        to: r.users.id,
+      }),
+      tool: r.one.tools({ from: r.listingClaims.toolId, to: r.tools.id }),
+      product: r.one.products({
+        from: r.listingClaims.productId,
+        to: r.products.id,
+      }),
+    },
   })
 )
 
@@ -1333,5 +1410,8 @@ export type ListingRevision = typeof listingRevisions.$inferSelect
 export type NewListingRevision = typeof listingRevisions.$inferInsert
 
 export type AdminAuditEntry = typeof adminAuditLog.$inferSelect
+
+export type ListingClaim = typeof listingClaims.$inferSelect
+export type NewListingClaim = typeof listingClaims.$inferInsert
 
 export * from "./schema/ai"

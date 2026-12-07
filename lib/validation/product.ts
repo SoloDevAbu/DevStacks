@@ -1,8 +1,25 @@
 import { z } from "zod"
 import { STORAGE_CONFIG } from "@/constants/storage"
 import { canonicalCategorySchema } from "@/lib/validation/category"
+import { safeHttpHref } from "@/utils/urls"
 
-const urlSchema = z.string().url("Must be a valid URL").or(z.literal(""))
+const httpUrlRequired = (message: string) =>
+  z
+    .string()
+    .trim()
+    .max(2048, "URL is too long")
+    .refine((val) => safeHttpHref(val) !== null && /^https?:\/\//i.test(val), {
+      message,
+    })
+
+const urlSchema = z
+  .string()
+  .trim()
+  .max(2048, "URL is too long")
+  .refine((val) => safeHttpHref(val) !== null && /^https?:\/\//i.test(val), {
+    message: "Must be a valid HTTP/HTTPS URL",
+  })
+  .or(z.literal(""))
 
 export const platformEnumSchema = z.enum([
   "Web",
@@ -39,7 +56,7 @@ export const submitProductSchema = z.object({
   uniqueValue: z.string().max(1000).optional().or(z.literal("")),
 
   // Links & Media
-  websiteUrl: z.string().url("Website URL must be a valid URL"),
+  websiteUrl: httpUrlRequired("Website URL must be a valid HTTP/HTTPS URL"),
   logoUrl: urlSchema.optional(),
   githubUrl: urlSchema.optional(),
   twitterUrl: urlSchema.optional(),
@@ -49,7 +66,7 @@ export const submitProductSchema = z.object({
   playStoreUrl: urlSchema.optional(),
   chromeExtensionUrl: urlSchema.optional(),
   images: z
-    .array(z.string().url("Must be a valid URL"))
+    .array(httpUrlRequired("Must be a valid HTTP/HTTPS URL"))
     .max(
       STORAGE_CONFIG.SCREENSHOTS.MAX_COUNT,
       `Maximum ${STORAGE_CONFIG.SCREENSHOTS.MAX_COUNT} screenshots allowed`

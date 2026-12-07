@@ -500,6 +500,18 @@ export const submitTypeTabInactive =
 export const submitAiAutofillContainer =
   "flex flex-col gap-3 border-b border-dashed border-border bg-linear-to-r from-indigo-50/70 via-purple-50/30 to-white px-6 py-5 md:px-8"
 
+export const submitAuthStatusBar =
+  "flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-border bg-white px-6 py-4 md:px-8"
+
+export const submitUrlConflictBanner =
+  "flex flex-col gap-2 border border-dashed border-amber-400/90 bg-amber-50/60 p-3 text-xs text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+
+export const claimDialogContent =
+  "w-[92vw] max-w-lg sm:max-w-lg rounded-none border border-dashed border-border bg-white p-6 font-sans shadow-xl"
+
+export const claimConflictBox =
+  "flex flex-col gap-2 border border-dashed border-border bg-slate-50/70 p-3.5 text-xs text-slate-700"
+
 export const socialInputWrapper = "relative"
 
 export const socialInputIconContainer =

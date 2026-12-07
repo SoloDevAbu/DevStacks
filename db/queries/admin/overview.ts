@@ -2,6 +2,7 @@ import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { countFreeLaunchesBooked } from "@/db/queries/launches/availability"
 import { countPendingSubmissions } from "@/db/queries/admin/submissions"
 import { countPendingRevisions } from "@/db/queries/admin/revisions"
+import { countPendingClaims } from "@/db/queries/admin/claims"
 import { sumSucceededPaymentsSince } from "@/db/queries/admin/payments"
 import { getAdminAuditLog } from "@/db/queries/admin/audit"
 import { getISOWeek, getISOWeekRange } from "@/utils/iso-weeks"
@@ -9,11 +10,12 @@ import { getISOWeek, getISOWeekRange } from "@/utils/iso-weeks"
 const RECENT_AUDIT_ENTRIES = 8
 
 export const getAdminPendingCounts = async () => {
-  const [submissions, edits] = await Promise.all([
+  const [submissions, edits, claims] = await Promise.all([
     countPendingSubmissions(),
     countPendingRevisions(),
+    countPendingClaims(),
   ])
-  return { submissions, edits }
+  return { submissions, edits, claims }
 }
 
 export type AdminPendingCounts = Awaited<ReturnType<typeof getAdminPendingCounts>>

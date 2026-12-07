@@ -27,14 +27,28 @@ export const ToolsHero = ({
           <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
             {description}
           </p>
-          <div className="mt-2 text-xs text-slate-600 sm:text-sm">
-            <span>Browse by </span>
-            <Link
-              href={ROUTES.TOOL_CATEGORIES}
-              className="font-bold text-slate-900 underline underline-offset-4 decoration-slate-400 hover:text-indigo-600 hover:decoration-indigo-600 transition-colors"
-            >
-              category
-            </Link>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 sm:text-sm">
+            <span>
+              Browse by{" "}
+              <Link
+                href={ROUTES.TOOL_CATEGORIES}
+                className="font-bold text-slate-900 underline decoration-slate-400 underline-offset-4 transition-colors hover:text-indigo-600 hover:decoration-indigo-600"
+              >
+                category
+              </Link>
+            </span>
+            <span className="text-slate-300" aria-hidden="true">
+              ·
+            </span>
+            <span>
+              Launching your own dev tool?{" "}
+              <Link
+                href={ROUTES.GUIDE_LAUNCH_DEVTOOLS}
+                className="font-semibold text-indigo-600 hover:underline"
+              >
+                Where to launch developer tools →
+              </Link>
+            </span>
           </div>
         </div>
       </div>

@@ -1,7 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { incrementAdImpression } from "@/db/queries/ads"
-import { getClientIp, isDeduplicated } from "@/lib/rate-limit"
+import { z } from "zod"
+import { getAdWithTargetUrl, incrementAdImpression } from "@/db/queries/ads"
+import { getClientIp } from "@/lib/rate-limit"
+import { isDeduplicatedDb } from "@/lib/rate-limit-db"
 import { AD_TRACKING_RATE_LIMIT } from "@/constants/ads"
+
+const uuidSchema = z.string().uuid()
 
 export const POST = async (
   req: NextRequest,
@@ -9,10 +13,19 @@ export const POST = async (
 ) => {
   try {
     const { id } = await context.params
+    if (!uuidSchema.safeParse(id).success) {
+      return NextResponse.json({ ok: false }, { status: 400 })
+    }
+
+    const ad = await getAdWithTargetUrl(id)
+    if (!ad) {
+      return NextResponse.json({ ok: false }, { status: 404 })
+    }
+
     const ip = getClientIp(req)
 
     if (
-      isDeduplicated(
+      await isDeduplicatedDb(
         `ad-imp:${id}:${ip}`,
         AD_TRACKING_RATE_LIMIT.IMPRESSION_WINDOW_MS
       )

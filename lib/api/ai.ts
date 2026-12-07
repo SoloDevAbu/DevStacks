@@ -9,12 +9,15 @@ export interface AutofillResponse {
 
 export const autofillWithAi = async (
   url: string,
-  forceRefresh = false
+  options?: {
+    forceRefresh?: boolean
+    turnstileToken?: string
+  }
 ): Promise<AutofillResponse> => {
   const { data } = await apiClient.post<AutofillResponse>("/ai/autofill", {
     url,
-    forceRefresh,
+    forceRefresh: options?.forceRefresh ?? false,
+    turnstileToken: options?.turnstileToken,
   })
   return data
 }
-
