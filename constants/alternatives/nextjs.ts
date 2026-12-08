@@ -14,6 +14,13 @@ export const NEXTJS_ALTERNATIVES: CuratedAlternatives = {
   },
   intro:
     "Next.js is the open-source React framework from Vercel with Server Components, file-based routing and built-in rendering modes. Alternatives fall into two groups: other React frameworks with a different data model (React Router, TanStack Start) and meta-frameworks for other UI libraries or content-heavy sites (Astro, Nuxt, SvelteKit).",
+  quickPick: {
+    label: "Quick pick",
+    lines: [
+      "React without Vercel lock-in: React Router (web-standard loaders & actions) or TanStack Start (type-safe routing & server functions). Client-only SPAs: Vite.",
+      "Content & marketing sites: Astro (zero JS by default). Other UI frameworks: Nuxt (Vue) or SvelteKit (Svelte).",
+    ],
+  },
   stickWith: [
     "You want React Server Components and streaming as first-class features.",
     "You deploy to Vercel or another host with a mature Next.js adapter.",

@@ -106,14 +106,18 @@ export const generateMetadata = async (
   const canonicalUrl = `${SITE_CONFIG.url}/alternatives/${tool.slug}`
 
   const subject = getAlternativesSubject(tool.name, curated)
-  const title = curated
-    ? buildAlternativesTitle(subject, rows, currentYear)
-    : `Top ${subject} Alternatives & Competitors (${currentYear})`
-  const description = curated
-    ? formatMetaDescription(
-        buildAlternativesMetaDescription(subject, rows, currentYear)
-      )
-    : `Compare ${tool.name} alternatives in ${tool.category ?? "developer tools"} for ${currentYear}, ranked by community upvotes and the products built with them on ${SITE_CONFIG.name}.`
+  const title =
+    curated?.metaTitle ??
+    (curated
+      ? buildAlternativesTitle(subject, rows, currentYear)
+      : `Top ${subject} Alternatives & Competitors (${currentYear})`)
+  const description = curated?.metaDescription
+    ? formatMetaDescription(curated.metaDescription)
+    : curated
+      ? formatMetaDescription(
+          buildAlternativesMetaDescription(subject, rows, currentYear)
+        )
+      : `Compare ${tool.name} alternatives in ${tool.category ?? "developer tools"} for ${currentYear}, ranked by community upvotes and the products built with them on ${SITE_CONFIG.name}.`
 
   return {
     // Curated titles name the alternatives and need the whole result width, so the brand is left off.
@@ -319,6 +323,20 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
                     {line}
                   </p>
                 ))}
+                {curated.quickPick.links &&
+                  curated.quickPick.links.length > 0 && (
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                      {curated.quickPick.links.map((link) => (
+                        <Link
+                          key={link.href}
+                          href={link.href}
+                          className={inlineTextLink}
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
               </div>
             ) : (
               curated && (
@@ -456,11 +474,9 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
               <Table containerClassName="overflow-x-auto" className="text-xs">
                 <TableHeader className="bg-slate-50">
                   <TableRow>
-                    <TableHead>Tool</TableHead>
-                    <TableHead>Free plan</TableHead>
-                    <TableHead>Pricing model</TableHead>
-                    <TableHead>Code export</TableHead>
-                    <TableHead>Where it hosts</TableHead>
+                    {curated.pricingTable.columns.map((column) => (
+                      <TableHead key={column.label}>{column.label}</TableHead>
+                    ))}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -469,21 +485,19 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
                       key={row.name}
                       className={row.isCurrent ? "bg-blue-50/30" : undefined}
                     >
-                      <TableCell className="min-w-36 align-top font-semibold whitespace-normal text-slate-900">
+                      <TableCell
+                        className={`${curated.pricingTable!.columns[0]?.minWidthClass ?? "min-w-36"} align-top font-semibold whitespace-normal text-slate-900`}
+                      >
                         {row.name}
                       </TableCell>
-                      <TableCell className="min-w-44 align-top whitespace-normal text-slate-700">
-                        {row.freePlan}
-                      </TableCell>
-                      <TableCell className="min-w-56 align-top whitespace-normal text-slate-700">
-                        {row.pricingModel}
-                      </TableCell>
-                      <TableCell className="min-w-44 align-top whitespace-normal text-slate-700">
-                        {row.codeExport}
-                      </TableCell>
-                      <TableCell className="min-w-44 align-top whitespace-normal text-slate-700">
-                        {row.hosting}
-                      </TableCell>
+                      {row.cells.map((cell, index) => (
+                        <TableCell
+                          key={`${row.name}-${index}`}
+                          className={`${curated.pricingTable!.columns[index + 1]?.minWidthClass ?? "min-w-44"} align-top whitespace-normal text-slate-700`}
+                        >
+                          {cell}
+                        </TableCell>
+                      ))}
                     </TableRow>
                   ))}
                 </TableBody>
