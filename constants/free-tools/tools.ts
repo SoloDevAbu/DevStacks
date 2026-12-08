@@ -277,6 +277,69 @@ export const FREE_TOOLS: readonly FreeTool[] = [
       },
     ],
   },
+  {
+    slug: "dofollow-checker",
+    name: "Dofollow Link Checker",
+    metaTitle: "Free Dofollow Link Checker: Check Any Page's Backlinks",
+    metaDescription:
+      "Check whether links on any page are dofollow or nofollow for free. Inspect rel attributes (nofollow, ugc, sponsored) and page-level robots directives.",
+    tagline:
+      "Check whether external links on any web page are dofollow or marked nofollow, ugc, or sponsored.",
+    cardDescription:
+      "Inspect external links, rel attributes and page robots tags to verify dofollow status.",
+    howTo: [
+      {
+        name: "Enter the page URL",
+        text: "Paste the page you want to inspect, such as a directory listing or blog post.",
+      },
+      {
+        name: "Add your target domain (optional)",
+        text: "Enter your own domain if you want to highlight links pointing to your site.",
+      },
+      {
+        name: "Read the link audit",
+        text: "See whether page-level robots tags allow link following and inspect every external link's rel attribute.",
+      },
+    ],
+    guide: [
+      {
+        heading: "How the dofollow checker works",
+        paragraphs: [
+          "The checker fetches the page's server-rendered HTML and inspects both page-wide directives (meta robots and X-Robots-Tag HTTP headers) and each <a> tag's rel attribute.",
+          'A link is marked dofollow only when the page does not block link following and the link\'s rel attribute does not contain "nofollow", "ugc", or "sponsored".',
+        ],
+      },
+      {
+        heading: "Why check real listings before submitting",
+        paragraphs: [
+          "Many launch directories advertise dofollow backlinks on their pricing page while serving rel=\"nofollow\" or rel=\"ugc\" in HTML, or wrapping outbound links in client-side redirects.",
+          "Inspecting a live listing page shows what search engine crawlers actually receive in the initial HTML.",
+        ],
+      },
+    ],
+    faqs: [
+      {
+        question: "What makes a link dofollow?",
+        answer:
+          'A normal <a href> link is dofollow by default as long as its rel attribute does not include "nofollow", "ugc", or "sponsored", and the page does not carry a robots nofollow or noindex directive.',
+      },
+      {
+        question: "Is rel=\"dofollow\" required?",
+        answer:
+          'No. rel="dofollow" is not a standard HTML rel value and search engines ignore it. Links without restricting rel values are followed automatically.',
+      },
+      {
+        question: "Why might a link not show up in the check?",
+        answer:
+          "The checker reads server-rendered HTML just like most crawlers. Links injected only by client-side JavaScript or placed behind a login or bot challenge will not appear.",
+      },
+      {
+        question: "How do I check which launch directories give dofollow links?",
+        answer:
+          `Browse ${SITE_CONFIG.name}'s weekly Directory Link Check Report, which automatically tests live listings across tracked launch directories.`,
+      },
+    ],
+  },
 ]
 
 const TOOLS_BY_SLUG = new Map(FREE_TOOLS.map((tool) => [tool.slug, tool]))
