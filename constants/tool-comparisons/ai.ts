@@ -41,6 +41,11 @@ export const CURSOR_PAIRS: ToolPairNotes = {
     ],
   },
   "github-copilot": {
+    metaTitle:
+      "Cursor vs GitHub Copilot (2026): Pricing, Agent Mode & Which to Pick",
+    metaDescription:
+      "Cursor is a standalone AI code editor; GitHub Copilot is an extension for VS Code, JetBrains and more. Plans, prices & agent features, checked Dec 2026.",
+    factsCheckedOn: "2026-12-08",
     verdict:
       "GitHub Copilot is an extension for VS Code, JetBrains, Visual Studio and Xcode, tied into GitHub issues and pull requests. Cursor replaces your editor with a VS Code fork built around AI, with faster completions and a deeper agent mode.",
     chooseTool: [
@@ -51,6 +56,107 @@ export const CURSOR_PAIRS: ToolPairNotes = {
       "You need to stay in JetBrains, Visual Studio or Xcode.",
       "Your work is centred on GitHub and you want an agent that picks up issues and opens pull requests.",
     ],
+    extraRows: [
+      {
+        label: "Form factor",
+        toolValue: "Standalone AI code editor (VS Code fork)",
+        alternativeValue:
+          "Extension for VS Code, JetBrains, Visual Studio, Xcode, CLI & Web",
+      },
+      {
+        label: "Starting paid plan",
+        toolValue: "Plus $8/mo ($80/yr) or Premium $30/mo ($300/yr)",
+        alternativeValue: "Pro $10/mo or Business $19/user/mo",
+      },
+      {
+        label: "Agent mode",
+        toolValue:
+          "In-editor composer agent plus cloud agents, automations and Bugbot on Premium+",
+        alternativeValue:
+          "In-IDE agent mode plus cloud coding agent on GitHub issues and PRs, billed via AI Credits",
+      },
+    ],
+    pricingSection: {
+      heading: "Cursor vs Copilot: plans and pricing (Dec 2026)",
+      subtitle:
+        "Live plans and allowances from cursor.com/pricing and github.com/features/copilot/plans.",
+      checkedLabel: "Checked Dec 8, 2026",
+      columns: ["Tool", "Plan", "Price", "Included usage & agent features"],
+      rows: [
+        [
+          "Cursor",
+          "Free",
+          "$0/mo",
+          "Limited agent and chat requests on Cursor/Grok models (no third-party models)",
+        ],
+        [
+          "Cursor",
+          "Plus",
+          "$8/mo ($80/yr)",
+          "Base shared weekly usage pool for Cursor and Grok models",
+        ],
+        [
+          "Cursor",
+          "Premium",
+          "$30/mo ($300/yr)",
+          "4x Plus usage pool, cloud agents, automations, Bugbot and Origin hosting; third-party models (Claude, GPT, Gemini) billed at API price",
+        ],
+        [
+          "Cursor",
+          "Super",
+          "$100/mo ($1,000/yr)",
+          "15x Plus usage pool with priority access during peak hours",
+        ],
+        [
+          "Cursor",
+          "Ultra",
+          "$200/mo ($2,000/yr)",
+          "50x Plus usage pool with earliest access to new models and features",
+        ],
+        [
+          "Cursor",
+          "Teams / Enterprise",
+          "From $30+/seat/mo / Custom",
+          "Centralized billing, shared prepaid pools and policy caps; Enterprise adds SAML/SSO and SOC 2 compliance",
+        ],
+        [
+          "GitHub Copilot",
+          "Free",
+          "$0/mo",
+          "Limited monthly code completions and basic chat/agent access",
+        ],
+        [
+          "GitHub Copilot",
+          "Pro",
+          "$10/mo",
+          "Unlimited completions & next-edit suggestions, cloud code review, third-party agents and 1,500 AI credits/mo ($15 value)",
+        ],
+        [
+          "GitHub Copilot",
+          "Pro+",
+          "$39/mo",
+          "Everything in Pro plus frontier models (e.g. Claude Opus), audit logs and 7,000 AI credits/mo ($70 value)",
+        ],
+        [
+          "GitHub Copilot",
+          "Max",
+          "$100/mo",
+          "Priority access to new models and 20,000 AI credits/mo ($200 value)",
+        ],
+        [
+          "GitHub Copilot",
+          "Business",
+          "$19/user/mo",
+          "Centralized seat and policy controls, IP indemnity and 1,900 pooled AI credits/user/mo",
+        ],
+        [
+          "GitHub Copilot",
+          "Enterprise",
+          "$39/user/mo",
+          "Enterprise Cloud governance, data residency, EMU and 3,900 pooled AI credits/user/mo",
+        ],
+      ],
+    },
   },
 }
 

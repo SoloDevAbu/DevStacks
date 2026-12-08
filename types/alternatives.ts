@@ -95,12 +95,24 @@ export interface ToolComparisonExtraRow {
   alternativeValue: string
 }
 
+export interface ToolComparisonPricingSection {
+  heading: string
+  subtitle?: string
+  checkedLabel: string
+  columns: readonly string[]
+  rows: readonly (readonly string[])[]
+}
+
 // A hand-written head-to-head between a curated tool and one of its alternatives.
 export interface ToolPairNote {
   verdict: string
+  metaTitle?: string
+  metaDescription?: string
+  factsCheckedOn?: string
   chooseTool: string[]
   chooseAlternative: string[]
   extraRows?: readonly ToolComparisonExtraRow[]
+  pricingSection?: ToolComparisonPricingSection
 }
 
 // Keyed by the alternative's comparison slug (see `getAlternativeSlug`).
