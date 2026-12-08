@@ -85,6 +85,16 @@ export const buildGlossaryTermMarkdown = (
     ...(term.openingHtmlSnippet
       ? ["", "```html", term.openingHtmlSnippet, "```"]
       : []),
+    ...(term.comparisonTable
+      ? [
+          "",
+          `## ${term.comparisonTable.title} (${term.comparisonTable.checkedLabel})`,
+          "",
+          `| ${term.comparisonTable.columns.join(" | ")} |`,
+          `|${term.comparisonTable.columns.map(() => "---").join("|")}|`,
+          ...term.comparisonTable.rows.map((cells) => `| ${cells.join(" | ")} |`),
+        ]
+      : []),
     "",
     `Canonical page: ${pageUrl}`,
     ...(term.aliases.length > 0
