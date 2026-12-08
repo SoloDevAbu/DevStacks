@@ -102,6 +102,10 @@ export const SEO_TERMS: readonly GlossaryTerm[] = [
     relatedTerms: ["nofollow-link", "backlink", "launch-badge"],
     relatedLinks: [
       {
+        label: "Free dofollow link checker",
+        href: ROUTES.FREE_TOOL("dofollow-checker"),
+      },
+      {
         label: "Directory link check report",
         href: ROUTES.DIRECTORIES_LINK_CHECK_REPORT,
       },

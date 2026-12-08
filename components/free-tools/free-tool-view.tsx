@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/shared/page-header"
 import { CategoryFaqSection } from "@/components/shared/category-faqs"
 import { AiReadinessChecker } from "@/components/free-tools/ai-readiness-checker"
 import { BulkDomainRatingChecker } from "@/components/free-tools/bulk-domain-rating-checker"
+import { DofollowChecker } from "@/components/free-tools/dofollow-checker"
 import { DomainRatingChecker } from "@/components/free-tools/domain-rating-checker"
 import { LlmsTxtGenerator } from "@/components/free-tools/llms-txt-generator"
 import { FREE_TOOLS } from "@/constants/free-tools"
@@ -25,6 +26,7 @@ const TOOL_WIDGETS: Record<FreeToolSlug, ComponentType> = {
   "bulk-domain-rating-checker": BulkDomainRatingChecker,
   "ai-readiness-checker": AiReadinessChecker,
   "llms-txt-generator": LlmsTxtGenerator,
+  "dofollow-checker": DofollowChecker,
 }
 
 const NEXT_STEP_LINKS = [

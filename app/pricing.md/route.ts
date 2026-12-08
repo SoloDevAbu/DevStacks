@@ -14,7 +14,7 @@ url: "${SITE_CONFIG.url}/pricing"
 title: "Pricing & Sponsorship Plans — ${SITE_CONFIG.name}"
 spec: "Dualmark AEO 1.0"
 plans_count: 3
-updated: "2026-11-20"
+updated: "2026-12-08"
 \`\`\`
 
 ## Directory Submission & Listing Tiers
@@ -54,9 +54,11 @@ ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 |---|:---:|:---:|:---:|
 | **Directory Presence** | Permanent | Permanent | Permanent |
 | **SEO Backlink** | Nofollow, or Do-Follow with active badge | Permanent Do-Follow | Permanent Do-Follow |
-| **Verification Badge** | Community | Verified Blue Check | Partner Gold Shimmer |
-| **Category Search Placement** | Standard | Featured Placement | Top Sticky Placement |
+| **Verification Badge** | Community | Verified Blue Check badge | Exclusive Gold Shimmer badge |
+| **Category Search Placement** | Standard | Priority placement | Top sticky placement (shown first) |
+| **Featured Story / Blog** | — | Featured in blog section | Featured story at top of blog section |
 | **AI Indexing Priority** | Standard | Priority | Highest / Spotlight |
+| **Support** | Standard | Standard | Priority Support |
 | **Payment Frequency** | Free Forever | One-time Payment | One-time Payment |
 
 ---

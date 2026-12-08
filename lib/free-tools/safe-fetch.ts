@@ -7,6 +7,8 @@ export interface PublicResource {
   contentType: string
   body: string
   finalUrl: string
+  xRobotsTag: string | null
+  cfMitigated: boolean
 }
 
 const readCapped = async (response: Response, maxBytes: number) => {
@@ -64,6 +66,8 @@ export const fetchPublicResource = async (
         contentType: response.headers.get("content-type") ?? "",
         body: await readCapped(response, maxBytes),
         finalUrl: current,
+        xRobotsTag: response.headers.get("x-robots-tag"),
+        cfMitigated: response.headers.has("cf-mitigated"),
       }
     } catch {
       return null

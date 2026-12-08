@@ -18,6 +18,13 @@ export interface GlossaryCodeBlock {
   code: string
 }
 
+export interface GlossaryComparisonTable {
+  title: string
+  checkedLabel: string
+  columns: readonly string[]
+  rows: readonly (readonly string[])[]
+}
+
 export interface GlossarySection {
   heading: string
   paragraphs: readonly string[]
@@ -35,6 +42,7 @@ export interface GlossaryTerm {
   metaTitle?: string
   metaDescription?: string
   openingHtmlSnippet?: string
+  comparisonTable?: GlossaryComparisonTable
   aliases: readonly string[]
   category: GlossaryCategoryId
   shortDefinition: string

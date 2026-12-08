@@ -5,6 +5,7 @@ export type FreeToolSlug =
   | "bulk-domain-rating-checker"
   | "ai-readiness-checker"
   | "llms-txt-generator"
+  | "dofollow-checker"
 
 export interface FreeToolGuideSection {
   heading: string
@@ -64,5 +65,30 @@ export interface LlmsTxtReport {
   generated: string
   linkCount: number
   linkSource: string | null
+  checkedAt: string
+}
+
+export interface DofollowLinkEntry {
+  href: string
+  anchorText: string
+  rel: string | null
+  isDofollow: boolean
+  matchesTarget: boolean
+}
+
+export interface DofollowCheckerReport {
+  url: string
+  targetDomain: string | null
+  pageBlocksLinks: boolean
+  pageRobotsDirective: string | null
+  summary: {
+    totalExternalLinks: number
+    dofollowCount: number
+    nofollowCount: number
+    matchingLinksCount: number
+    matchingDofollowCount: number
+  }
+  checks: FreeToolCheckResult[]
+  links: DofollowLinkEntry[]
   checkedAt: string
 }

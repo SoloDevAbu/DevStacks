@@ -150,8 +150,16 @@ export const ToolComparisonView = ({
   faqs,
   year,
 }: ToolComparisonViewProps) => {
-  const { a, b, verdict, chooseA, chooseB, extraRows, factsCheckedOn } =
-    comparison
+  const {
+    a,
+    b,
+    verdict,
+    chooseA,
+    chooseB,
+    extraRows,
+    pricingSection,
+    factsCheckedOn,
+  } = comparison
   const title = getComparisonTitle(comparison)
   const alternativesSides = [a, b].filter((side) => side.alternativesSlug)
   const tableRows = [
@@ -273,6 +281,63 @@ export const ToolComparisonView = ({
             />
           </div>
         </section>
+
+        {pricingSection && (
+          <section id="pricing" className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <SectionHeading
+                title={pricingSection.heading}
+                subtitle={
+                  pricingSection.subtitle ??
+                  "Current plans and limits verified on each vendor's pricing page."
+                }
+              />
+              <span className="font-mono text-[11px] font-bold tracking-wider text-slate-500 uppercase">
+                {pricingSection.checkedLabel}
+              </span>
+            </div>
+            <div className={comparisonTableCard}>
+              <Table
+                containerClassName="overflow-x-auto"
+                aria-label={pricingSection.heading}
+              >
+                <TableHeader>
+                  <TableRow className="border-b border-dashed border-border bg-slate-50/80">
+                    {pricingSection.columns.map((column) => (
+                      <TableHead
+                        key={column}
+                        className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-900 uppercase"
+                      >
+                        {column}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pricingSection.rows.map((cells, rowIdx) => (
+                    <TableRow
+                      key={`${cells[0]}-${cells[1]}-${rowIdx}`}
+                      className="border-b border-dashed border-border last:border-b-0"
+                    >
+                      {cells.map((cell, cellIdx) => (
+                        <TableCell
+                          key={`${rowIdx}-${cellIdx}`}
+                          className={`px-4 py-3.5 align-top text-xs leading-relaxed whitespace-normal sm:text-sm ${
+                            cellIdx <= 1
+                              ? "font-semibold text-slate-900"
+                              : "text-slate-700"
+                          }`}
+                        >
+                          {cell}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </section>
+        )}
 
         <section id="profiles" className="flex flex-col gap-4">
           <SectionHeading

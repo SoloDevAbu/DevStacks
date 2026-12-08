@@ -2,6 +2,7 @@ import { tools, products } from "@/db/schema"
 import { eq, gte, lte, and, or, isNull, inArray } from "drizzle-orm"
 import { unstable_cache } from "next/cache"
 import { TIER } from "@/constants/plans"
+import { WEEKLY_WINNERS_LIMIT } from "@/constants/rankings"
 import { CACHE_TAGS, CACHE_REVALIDATE_SECONDS } from "@/constants/cache"
 import { getISOWeekRange } from "@/utils/iso-weeks"
 import {
@@ -80,6 +81,20 @@ export const getCachedWeeklyLaunches = unstable_cache(
   [CACHE_TAGS.WEEKLY_LAUNCHES],
   {
     revalidate: CACHE_REVALIDATE_SECONDS.RANKINGS,
+    tags: [CACHE_TAGS.WEEKLY_LAUNCHES],
+  }
+)
+
+export const getCachedWeeklyWinners = unstable_cache(
+  async (year: number, week: number, limit: number = WEEKLY_WINNERS_LIMIT) =>
+    selectRankedLaunches({
+      toolFilter: launchedInWeek(tools, year, week),
+      productFilter: launchedInWeek(products, year, week),
+      limit,
+    }),
+  ["weekly-winners"],
+  {
+    revalidate: CACHE_REVALIDATE_SECONDS.SIDEBAR,
     tags: [CACHE_TAGS.WEEKLY_LAUNCHES],
   }
 )

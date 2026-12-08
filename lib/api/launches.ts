@@ -12,6 +12,21 @@ export const fetchWeeklyPremiumLaunches = async (
   return data
 }
 
+export interface PreviousWeekWinnersResponse {
+  year: number
+  week: number
+  weekLabel: string
+  dateRange: string
+  winners: FeedItem[]
+}
+
+export const fetchPreviousWeekWinners =
+  async (): Promise<PreviousWeekWinnersResponse> => {
+    const { data } =
+      await apiClient.get<PreviousWeekWinnersResponse>("/launches/winners")
+    return data
+  }
+
 export interface LaunchWeekSlot {
   isoYear: number
   isoWeek: number

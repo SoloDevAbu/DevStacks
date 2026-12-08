@@ -18,63 +18,77 @@ export const LOVABLE_ALTERNATIVES: CuratedAlternatives = {
   pricingTable: {
     title: "Lovable Alternatives Pricing, Code Export & Hosting",
     checkedLabel: "Checked Dec 7, 2026",
+    columns: [
+      { label: "Tool", minWidthClass: "min-w-36" },
+      { label: "Free plan", minWidthClass: "min-w-44" },
+      { label: "Pricing model", minWidthClass: "min-w-56" },
+      { label: "Code export", minWidthClass: "min-w-44" },
+      { label: "Where it hosts", minWidthClass: "min-w-44" },
+    ],
     rows: [
       {
         name: "Lovable",
         isCurrent: true,
-        freePlan: "Yes ($0, 5 daily build credits up to 30/mo + 20 Cloud credits/mo)",
-        pricingModel: "Credit-based (Pro & Business from 100 monthly credits)",
-        codeExport:
+        cells: [
+          "Yes ($0, 5 daily build credits up to 30/mo + 20 Cloud credits/mo)",
+          "Credit-based (Pro & Business from 100 monthly credits)",
           "Git sync (GitHub/GitLab/Bitbucket) on Free; code download on Pro+",
-        hosting: "Lovable Cloud (free hosting; custom domains on Pro+)",
+          "Lovable Cloud (free hosting; custom domains on Pro+)",
+        ],
       },
       {
         name: "Bolt.new",
-        freePlan: "Yes ($0)",
-        pricingModel: "Token-based (Pro $25/mo for 10M tokens/mo)",
-        codeExport: "Code & GitHub export",
-        hosting: "Bolt hosting (custom domains on Pro+)",
+        cells: [
+          "Yes ($0)",
+          "Token-based (Pro $25/mo for 10M tokens/mo)",
+          "Code & GitHub export",
+          "Bolt hosting (custom domains on Pro+)",
+        ],
       },
       {
         name: "Replit",
-        freePlan: "Yes (Free Mode)",
-        pricingModel:
+        cells: [
+          "Yes (Free Mode)",
           "Core $20/mo ($18/mo annual) with $20 model credits; Pro $100/mo ($90/mo annual)",
-        codeExport: "Workspace files / Git export",
-        hosting: "Replit Cloud",
+          "Workspace files / Git export",
+          "Replit Cloud",
+        ],
       },
       {
         name: "v0",
-        freePlan: "Yes ($0, 7 messages/day)",
-        pricingModel:
+        cells: [
+          "Yes ($0, 7 messages/day)",
           "Per-user credits (Plus $30/user/mo, Business $100/user/mo)",
-        codeExport: "GitHub sync (on Free)",
-        hosting: "Vercel (one-click deploy)",
+          "GitHub sync (on Free)",
+          "Vercel (one-click deploy)",
+        ],
       },
       {
         name: "Base44",
-        freePlan: "Yes ($0, up to 5 apps)",
-        pricingModel:
+        cells: [
+          "Yes ($0, up to 5 apps)",
           "Message & integration credits (paid plans from $16/mo annual: Starter, Builder, Pro, Elite)",
-        codeExport:
           "In-app code edits (Starter+); GitHub integration gated to Builder+",
-        hosting: "Base44 managed hosting (custom domains on Starter+)",
+          "Base44 managed hosting (custom domains on Starter+)",
+        ],
       },
       {
         name: "Dyad",
-        freePlan:
+        cells: [
           "Yes (Free forever desktop app, BYO API key / local models)",
-        pricingModel: "Free BYOK + optional Dyad Pro from $20/mo",
-        codeExport: "Local codebase & Git repo",
-        hosting: "Self-hosted / deploy anywhere",
+          "Free BYOK + optional Dyad Pro from $20/mo",
+          "Local codebase & Git repo",
+          "Self-hosted / deploy anywhere",
+        ],
       },
       {
         name: "Cursor (now Grok Build)",
-        freePlan: "Yes ($0/mo, limited Grok Build agent requests)",
-        pricingModel:
+        cells: [
+          "Yes ($0/mo, limited Grok Build agent requests)",
           "Shared Grok plans across grok.com & cursor.build: Plus $8/mo (Grok Chat, Grok Build, Grok API & X Premium checkmark — no Grok Bot, cloud agents or Origin hosting); Premium $30/mo (4x usage, Grok Bot, cloud agents, Origin hosting & higher X boost); Super $100/mo; Ultra $200/mo (third-party models billed separately)",
-        codeExport: "Local files & Git",
-        hosting: "Deploy anywhere (Origin hosting on Premium+)",
+          "Local files & Git",
+          "Deploy anywhere (Origin hosting on Premium+)",
+        ],
       },
     ],
   },
