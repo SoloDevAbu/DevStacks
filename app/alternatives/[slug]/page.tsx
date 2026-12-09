@@ -29,6 +29,8 @@ import {
   toAbsoluteRowUrl,
 } from "@/utils/alternatives"
 import { buildSocialMetadata, formatMetaDescription } from "@/utils/seo"
+import { slugify } from "@/utils/slug"
+import { getPairSlugIfCompared } from "@/utils/tool-comparisons"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -554,73 +556,115 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
                   </tr>
 
                   {/* Alternative Tools Rows */}
-                  {rows.map((row) => (
-                    <tr key={row.key} className="hover:bg-slate-50/50">
+                  {rows.map((row) => {
+                    const rowSlug = !row.isExternal
+                      ? row.href.replace("/tools/", "")
+                      : slugify(shortAlternativeName(row.name))
+                    const compareSlug = getPairSlugIfCompared(
+                      tool.slug,
+                      rowSlug
+                    )
+                    return (
+                      <tr key={row.key} className="hover:bg-slate-50/50">
+                        <td className="px-4 py-3 font-semibold text-slate-900">
+                          {row.isExternal ? (
+                            <a
+                              href={getOutboundUrl(row.href)}
+                              target="_blank"
+                              rel={NOFOLLOW_LINK_REL}
+                              className="hover:text-blue-600 hover:underline"
+                            >
+                              {row.name}
+                            </a>
+                          ) : (
+                            <Link
+                              href={row.href}
+                              className="hover:text-blue-600 hover:underline"
+                            >
+                              {row.name}
+                            </Link>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          {row.isOpenSource ? (
+                            <span className="inline-flex items-center gap-1 font-medium text-emerald-600">
+                              <CheckCircle2 className="size-3" /> Open Source
+                            </span>
+                          ) : (
+                            <span className="text-slate-500">
+                              {row.licenseLabel}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Badge variant="outline" className="text-xs">
+                            {row.pricing}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3 font-semibold text-slate-800">
+                          {row.buildsCount === null
+                            ? "—"
+                            : `${row.buildsCount} builds`}
+                        </td>
+                        <td className="px-4 py-3">
+                          {row.upvotesCount ?? "—"}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-slate-500">
+                          {row.platforms}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                            {compareSlug && (
+                              <Link
+                                href={ROUTES.COMPARE(compareSlug)}
+                                className="text-xs font-semibold text-indigo-600 hover:underline"
+                              >
+                                Compare →
+                              </Link>
+                            )}
+                            {row.isExternal ? (
+                              <a
+                                href={getOutboundUrl(row.href)}
+                                target="_blank"
+                                rel={NOFOLLOW_LINK_REL}
+                                className="text-xs font-semibold text-blue-600 hover:underline"
+                              >
+                                Website ↗
+                              </a>
+                            ) : (
+                              <Link
+                                href={row.href}
+                                className="text-xs font-semibold text-blue-600 hover:underline"
+                              >
+                                Explore
+                              </Link>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                  {curated?.tableComparisonCallout && (
+                    <tr className="bg-slate-50/70">
                       <td className="px-4 py-3 font-semibold text-slate-900">
-                        {row.isExternal ? (
-                          <a
-                            href={getOutboundUrl(row.href)}
-                            target="_blank"
-                            rel={NOFOLLOW_LINK_REL}
-                            className="hover:text-blue-600 hover:underline"
-                          >
-                            {row.name}
-                          </a>
-                        ) : (
-                          <Link
-                            href={row.href}
-                            className="hover:text-blue-600 hover:underline"
-                          >
-                            {row.name}
-                          </Link>
-                        )}
+                        {curated.tableComparisonCallout.label}
                       </td>
-                      <td className="px-4 py-3">
-                        {row.isOpenSource ? (
-                          <span className="inline-flex items-center gap-1 font-medium text-emerald-600">
-                            <CheckCircle2 className="size-3" /> Open Source
-                          </span>
-                        ) : (
-                          <span className="text-slate-500">
-                            {row.licenseLabel}
-                          </span>
-                        )}
+                      <td
+                        colSpan={5}
+                        className="px-4 py-3 text-xs leading-relaxed text-slate-700"
+                      >
+                        {curated.tableComparisonCallout.summary}
                       </td>
-                      <td className="px-4 py-3">
-                        <Badge variant="outline" className="text-xs">
-                          {row.pricing}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 font-semibold text-slate-800">
-                        {row.buildsCount === null
-                          ? "—"
-                          : `${row.buildsCount} builds`}
-                      </td>
-                      <td className="px-4 py-3">{row.upvotesCount ?? "—"}</td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
-                        {row.platforms}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        {row.isExternal ? (
-                          <a
-                            href={getOutboundUrl(row.href)}
-                            target="_blank"
-                            rel={NOFOLLOW_LINK_REL}
-                            className="text-xs font-semibold text-blue-600 hover:underline"
-                          >
-                            Website ↗
-                          </a>
-                        ) : (
-                          <Link
-                            href={row.href}
-                            className="text-xs font-semibold text-blue-600 hover:underline"
-                          >
-                            Explore
-                          </Link>
-                        )}
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <Link
+                          href={curated.tableComparisonCallout.href}
+                          className="text-xs font-semibold text-indigo-600 hover:underline"
+                        >
+                          {curated.tableComparisonCallout.linkLabel}
+                        </Link>
                       </td>
                     </tr>
-                  ))}
+                  )}
                 </tbody>
               </table>
             </div>

@@ -58,6 +58,13 @@ export interface AlternativeRelatedNote {
   links: ReadonlyArray<{ label: string; href: string }>
 }
 
+export interface AlternativeTableCallout {
+  label: string
+  summary: string
+  linkLabel: string
+  href: string
+}
+
 export interface CuratedAlternatives {
   toolSlug: string
   toolName: string
@@ -73,6 +80,7 @@ export interface CuratedAlternatives {
   switchWhen: string[]
   factsCheckedOn: string
   alternatives: CuratedAlternative[]
+  tableComparisonCallout?: AlternativeTableCallout
   relatedNote?: AlternativeRelatedNote
 }
 
@@ -82,12 +90,29 @@ export interface ToolComparisonExtraRow {
   alternativeValue: string
 }
 
+export interface ToolComparisonAlternativeItem {
+  name: string
+  summary: string
+  docsUrl: string
+  docsLabel: string
+  internalCompareSlug?: string
+}
+
+export interface ToolComparisonAlternativesSection {
+  heading: string
+  subtitle?: string
+  items: readonly ToolComparisonAlternativeItem[]
+}
+
 // A hand-written head-to-head between a curated tool and one of its alternatives.
 export interface ToolPairNote {
   verdict: string
   chooseTool: string[]
   chooseAlternative: string[]
   extraRows?: readonly ToolComparisonExtraRow[]
+  metaTitle?: string
+  metaDescription?: string
+  alternativesSection?: ToolComparisonAlternativesSection
 }
 
 // Keyed by the alternative's comparison slug (see `getAlternativeSlug`).

@@ -8,6 +8,7 @@ import { LaunchWeekList } from "@/components/shared/launch-week-list"
 import { LaunchWeekNav } from "@/components/launches/launch-week-nav"
 import type { FeedItem } from "@/components/shared/feed-card"
 import { SITE_CONFIG } from "@/constants/site"
+import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { LAUNCH_WEEKS_PRERENDERED } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
@@ -143,12 +144,19 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
           <span>
             Comparing launch weeks, categories, and pricing across Fall 2026?
           </span>
-          <Link
-            href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
-            className={inlineTextLink}
-          >
-            See what 87 launches tell us →
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            {items.length > 0 && (
+              <Link href={ROUTES.DASHBOARD} className={inlineTextLink}>
+                Top-3 winners: embed ranked badge →
+              </Link>
+            )}
+            <Link
+              href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
+              className={inlineTextLink}
+            >
+              See what {LAUNCH_DATA_TOTAL_LAUNCHES} launches tell us →
+            </Link>
+          </div>
         </div>
         <LaunchWeekList items={items} />
       </div>

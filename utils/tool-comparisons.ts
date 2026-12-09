@@ -8,6 +8,7 @@ import type { FaqItem } from "@/constants/faqs"
 import type {
   CuratedAlternative,
   CuratedAlternatives,
+  ToolComparisonAlternativesSection,
   ToolFacts,
 } from "@/types/alternatives"
 import { shortAlternativeName } from "@/utils/alternatives"
@@ -38,6 +39,9 @@ export interface ToolComparison {
   chooseB: readonly string[]
   extraRows: readonly ComparisonFactRow[]
   factsCheckedOn: string
+  metaTitle?: string
+  metaDescription?: string
+  alternativesSection?: ToolComparisonAlternativesSection
 }
 
 export type ToolComparisonLookup =
@@ -102,6 +106,9 @@ const buildComparisons = (): ToolComparison[] => {
           bValue: mainFirst ? row.alternativeValue : row.toolValue,
         })),
         factsCheckedOn: curated.factsCheckedOn,
+        metaTitle: note.metaTitle,
+        metaDescription: note.metaDescription,
+        alternativesSection: note.alternativesSection,
       })
     }
   }
@@ -178,6 +185,7 @@ export const buildToolComparisonFaqs = (
 
 const TITLE_SUFFIXES = [
   ": Differences & Which to Choose",
+  ": Which to Choose",
   ": Key Differences",
   ": Compared",
 ]
@@ -202,14 +210,30 @@ export const buildToolComparisonMarkdown = (
   comparison: ToolComparison,
   pageUrl: string
 ) => {
-  const { a, b, verdict, chooseA, chooseB, extraRows, factsCheckedOn } =
-    comparison
+  const {
+    a,
+    b,
+    verdict,
+    chooseA,
+    chooseB,
+    extraRows,
+    factsCheckedOn,
+    alternativesSection,
+  } = comparison
   const title = getComparisonTitle(comparison)
   const row = (label: string, pick: (side: ComparisonSide) => string) =>
     `| ${label} | ${pick(a)} | ${pick(b)} |`
   const extraMarkdownRows = extraRows
     .map(({ label, aValue, bValue }) => `| ${label} | ${aValue} | ${bValue} |`)
     .join("\n")
+  const alternativesMarkdown = alternativesSection
+    ? `\n## ${alternativesSection.heading}\n\n${alternativesSection.items
+        .map(
+          (item) =>
+            `- **${item.name}**: ${item.summary} ([${item.docsLabel}](${item.docsUrl}))`
+        )
+        .join("\n")}\n`
+    : ""
   const faqs = buildToolComparisonFaqs(comparison)
     .map(({ question, answer }) => `### ${question}\n\n${answer}`)
     .join("\n\n")
@@ -238,7 +262,7 @@ ${chooseA.map((reason) => `- ${reason}`).join("\n")}
 ## Choose ${b.name} if
 
 ${chooseB.map((reason) => `- ${reason}`).join("\n")}
-
+${alternativesMarkdown}
 ## FAQ
 
 ${faqs}

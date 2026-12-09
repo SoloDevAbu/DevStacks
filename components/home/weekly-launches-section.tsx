@@ -3,6 +3,7 @@ import { CalendarDays } from "lucide-react"
 import { SectionHeader } from "@/components/shared/section-header"
 import { LaunchWeekList } from "@/components/shared/launch-week-list"
 import type { FeedItem } from "@/components/shared/feed-card"
+import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { ROUTES } from "@/constants/routes"
 import { formatWeeklyLaunchesSnapshotSentence } from "@/utils/launches/snapshot"
@@ -46,7 +47,7 @@ export const WeeklyLaunchesSection = ({
           href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
           className={inlineTextLink}
         >
-          See what 87 launches tell us →
+          See what {LAUNCH_DATA_TOTAL_LAUNCHES} launches tell us →
         </Link>
       </div>
       <div className="-mt-px flex flex-col">

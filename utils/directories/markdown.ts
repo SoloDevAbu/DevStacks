@@ -28,7 +28,7 @@ export const buildDirectoryMarkdown = (
     `> ${directory.summary}`,
     "",
     `Canonical page: ${toAbsoluteUrl(ROUTES.DIRECTORY(directory.slug))}`,
-    `Facts checked on ${formatFactsCheckedOn(DIRECTORY_FACTS_CHECKED_ON)}.`,
+    `Facts checked on ${formatFactsCheckedOn(directory.factsCheckedOn ?? DIRECTORY_FACTS_CHECKED_ON)}.`,
     "",
     "## Facts",
     "",

@@ -153,7 +153,11 @@ ${tool.description ?? `${tool.name} is a developer tool and API listed on ${SITE
 
 ${quickPickSection}${pricingTableSection}## Comparative Matrix: ${tool.name} vs Competitors
 
-${comparisonTable}
+${comparisonTable}${
+    curated?.tableComparisonCallout
+      ? `\n\n**${curated.tableComparisonCallout.label}:** ${curated.tableComparisonCallout.summary} [${curated.tableComparisonCallout.linkLabel}](${SITE_CONFIG.url}${curated.tableComparisonCallout.href})`
+      : ""
+  }
 
 ---
 

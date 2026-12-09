@@ -24,7 +24,7 @@ export const POSTMAN_ALTERNATIVES: CuratedAlternatives = {
     "You need a free, open-source or self-hosted client (Hoppscotch, Insomnia).",
     "You prefer testing APIs from VS Code or the terminal (Thunder Client, HTTPie, curl).",
   ],
-  factsCheckedOn: "2026-11-18",
+  factsCheckedOn: "2026-12-09",
   alternatives: [
     {
       name: "Bruno",

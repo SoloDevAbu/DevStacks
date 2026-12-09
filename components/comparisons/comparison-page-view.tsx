@@ -82,15 +82,20 @@ import {
   comparisonStepNumber,
   comparisonCtaCard,
   comparisonInlineLink,
+  comparisonTopLinkBar,
 } from "@/utils/styles"
 import { getLaunchDirectory } from "@/constants/launch-directories"
 import { cn } from "@/lib/utils"
 
 interface ComparisonPageViewProps {
   comparison: PlatformComparison
+  topCallout?: React.ReactNode
 }
 
-export const ComparisonPageView = ({ comparison }: ComparisonPageViewProps) => {
+export const ComparisonPageView = ({
+  comparison,
+  topCallout,
+}: ComparisonPageViewProps) => {
   const currentYear = new Date().getFullYear()
   const otherComparisons = getAllComparisons().filter(
     (c) => c.slug !== comparison.slug
@@ -182,6 +187,18 @@ export const ComparisonPageView = ({ comparison }: ComparisonPageViewProps) => {
         <div className={comparisonPageContainer}>
           {/* Hero Section */}
           <header className={comparisonHeroWrapper}>
+            {comparison.topLink && (
+              <p className={comparisonTopLinkBar}>
+                <span>{comparison.topLink.prompt}</span>
+                <Link
+                  href={comparison.topLink.href}
+                  className={comparisonInlineLink}
+                >
+                  {comparison.topLink.label}
+                </Link>
+              </p>
+            )}
+
             <div className={comparisonCategoryPill}>
               <Scale className="size-3.5" />
               <span>{comparison.heroBadge}</span>
@@ -192,6 +209,8 @@ export const ComparisonPageView = ({ comparison }: ComparisonPageViewProps) => {
             <p className={comparisonLeadParagraph}>
               {comparison.heroDescription}
             </p>
+
+            {topCallout}
 
             {/* Direct Action CTAs */}
             <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-3">

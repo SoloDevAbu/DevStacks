@@ -1,10 +1,14 @@
 import type { Metadata } from "next"
 import { ComparisonPageView } from "@/components/comparisons/comparison-page-view"
+import { UneedDecemberCallout } from "@/components/shared/uneed-december-callout"
 import { UNEED_COMPARISON } from "@/constants/comparisons/uneed"
 import { SITE_CONFIG } from "@/constants/site"
+import { getDecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
+
+export const revalidate = 3600
 
 export const metadata: Metadata = {
-  title: UNEED_COMPARISON.metaTitle,
+  title: { absolute: UNEED_COMPARISON.metaTitle },
   description: UNEED_COMPARISON.metaDescription,
   keywords: UNEED_COMPARISON.keywords,
   alternates: {
@@ -40,8 +44,19 @@ export const metadata: Metadata = {
   },
 }
 
-const UneedAlternativePage = () => {
-  return <ComparisonPageView comparison={UNEED_COMPARISON} />
+const UneedAlternativePage = async () => {
+  const decemberCallout = await getDecemberFreeSlotCallout()
+
+  return (
+    <ComparisonPageView
+      comparison={UNEED_COMPARISON}
+      topCallout={
+        decemberCallout ? (
+          <UneedDecemberCallout callout={decemberCallout} />
+        ) : undefined
+      }
+    />
+  )
 }
 
 export default UneedAlternativePage

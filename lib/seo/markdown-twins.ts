@@ -9,6 +9,7 @@ import {
 import type { LaunchWeekSummary } from "@/lib/launches/launch-archive"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 import { toIsoDate } from "@/utils/date"
+import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { formatWeeklyLaunchesSnapshotSentence } from "@/utils/launches/snapshot"
 import {
@@ -378,7 +379,7 @@ export const generateComparisonMarkdown = (
 
 > ${comp.heroDescription}
 
-- Canonical URL: ${comp.canonicalUrl}
+${comp.topLink ? `- ${comp.topLink.prompt} [${comp.topLink.label}](${toAbsoluteUrl(comp.topLink.href)})\n` : ""}- Canonical URL: ${comp.canonicalUrl}
 - Facts checked: ${comp.factsCheckedOn}
 - Written by: the ${ln.name} team. We run ${ln.name}, so weigh this accordingly.
 - Sources: ${comp.sources.map((source) => source.url).join(", ")}
@@ -613,7 +614,7 @@ ${formatLaunchWeekSection(snapshot, "This Week's Launches")}
 ## Explore
 
 - [Trending](${toAbsoluteUrl(ROUTES.TRENDING)}): Community-ranked trending tools and products.
-- [2026 Startup Launch Data](${toAbsoluteUrl(ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA))}): What 87 launches tell us about maker stacks, pricing, and voting.
+- [2026 Startup Launch Data](${toAbsoluteUrl(ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA))}): What ${LAUNCH_DATA_TOTAL_LAUNCHES} launches tell us about maker stacks, pricing, and voting.
 - [Developer tools](${toAbsoluteUrl(ROUTES.TOOLS)}) and [products](${toAbsoluteUrl(ROUTES.PRODUCTS)}) directories.
 - [Launch your product](${toAbsoluteUrl(ROUTES.SUBMIT)}): Free launch with AI autofill.
 - [llms.txt](${toAbsoluteUrl(ROUTES.LLMS_TXT)}) and the [markdown catalog](${toAbsoluteUrl(ROUTES.MARKDOWN_CATALOG)}) for agents.

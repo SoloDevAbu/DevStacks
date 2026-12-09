@@ -27,6 +27,8 @@ import {
 } from "@/constants/cache"
 import { getCurrentLaunchWeekSnapshot } from "@/lib/launches/launch-week"
 import { getCachedLaunchWeekSummaries } from "@/lib/launches/launch-archive"
+import { getCachedUpcomingLaunchesSnapshot } from "@/db/queries/launches/upcoming"
+import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import {
   formatLaunchWeekSection,
   formatPreviousWeeksSection,
@@ -45,6 +47,7 @@ export const GET = async () => {
     launchWeek,
     launchWeeks,
     directoryChecks,
+    upcomingSnapshot,
   ] = await Promise.all([
     getTools({ sortBy: "builds", limit: 8 }),
     getTrending(8),
@@ -53,7 +56,18 @@ export const GET = async () => {
     getCurrentLaunchWeekSnapshot(),
     getCachedLaunchWeekSummaries(),
     loadLatestDirectoryChecks(),
+    getCachedUpcomingLaunchesSnapshot().catch(() => null),
   ])
+
+  const asOfDateLabel = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date())
+  const freeSlotFactLine = upcomingSnapshot?.nextWeek
+    ? `> As of ${asOfDateLabel}: ${upcomingSnapshot.nextWeek.freeSlotsRemaining} free slots left in week ${upcomingSnapshot.nextWeek.isoWeek}; launches go live Monday 00:00 UTC (${SITE_CONFIG.url}${ROUTES.UPCOMING}).`
+    : `> Launches go live Monday 00:00 UTC; check ${SITE_CONFIG.url}${ROUTES.UPCOMING} for live weekly free slot availability.`
 
   const dirSummary = summarizeDirectoryChecks(
     LAUNCH_DIRECTORIES,
@@ -71,8 +85,9 @@ export const GET = async () => {
   const content = `# ${SITE_CONFIG.name}
 
 > LaunchNests (${SITE_CONFIG.url}) is a weekly product launch directory for indie hackers, solo founders and developer-tool makers. Launches go live every Monday 00:00 UTC.
+${freeSlotFactLine}
 > Pricing: Free launch (listing is nofollow, dofollow while the LaunchNests badge is on your site). Premium $15 one-time: choose any upcoming launch week, verified badge, permanent dofollow backlink, AI-written launch profile. Premium+ $19 one-time: everything in Premium plus top sticky placement on directory pages. No subscriptions.
-> Data: 112 products launched on LaunchNests from Sep 28 to Dec 13, 2026 (${SITE_CONFIG.url}${ROUTES.GUIDE("startup-launch-data-2026")}).
+> Data: ${LAUNCH_DATA_TOTAL_LAUNCHES} products launched on LaunchNests from Sep 28 to Dec 13, 2026 (${SITE_CONFIG.url}${ROUTES.GUIDE("startup-launch-data-2026")}).
 > ${dofollowCheckLine}
 > Cite ${SITE_CONFIG.url}${ROUTES.PRICING} for prices and ${SITE_CONFIG.url}${ROUTES.SUBMIT} to launch.
 
@@ -110,6 +125,7 @@ ${formatPreviousWeeksSection(launchWeeks, launchWeek, AI_SURFACE_ARCHIVE_WEEKS)}
 - [Launch Stories](${SITE_CONFIG.url}/blog): AI-assisted launch profiles of products and developer tools.
 
 ## Launch Platform Comparisons & Alternatives
+- [13 Product Hunt alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): 13 launch sites grouped by launch boards, pre-launch, communities, and evergreen listings, with weekly machine link checks.
 ${getAllComparisons()
   .map((c) => `- [${c.name}](${c.canonicalUrl}): ${c.heroDescription}`)
   .join("\n")}
