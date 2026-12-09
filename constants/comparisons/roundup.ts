@@ -1,5 +1,6 @@
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { getLaunchDirectory } from "@/constants/launch-directories"
+import { PLANS, TIER } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import type {
   ComparisonFaqItem,
@@ -70,7 +71,7 @@ export const PRODUCT_HUNT_ALTERNATIVES_LIST: readonly ProductHuntAlternativeItem
       group: "listings-traffic",
       bestFor: "Dev tools, APIs & SaaS wanting tech-stack discovery",
       freeWait: "Next open week (free slots weekly)",
-      cost: "Free; $15 / $19 one-time",
+      cost: `Free; ${PLANS[TIER.PREMIUM].price} / ${PLANS[TIER.PREMIUM_PLUS].price} one-time`,
       launchWindow: "One week + permanent stack pages",
       verdict:
         "Our own site, so weigh this accordingly. Every approved listing stays live with no vote minimum, free listings earn a dofollow link while the badge stays on your site, and products cross-link to the tools they are built with.",

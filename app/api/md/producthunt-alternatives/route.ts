@@ -98,11 +98,16 @@ ${items}`
       })
       .join("\n\n")
 
+    const permanentDirectoriesNote =
+      group.id === "listings-traffic"
+        ? `\n\n### Permanent software & AI directories\nBeyond launch boards, evergreen software directories such as [SaaSHub](${toAbsoluteUrl(ROUTES.DIRECTORY("saashub"))}), [AlternativeTo](${toAbsoluteUrl(ROUTES.DIRECTORY("alternativeto"))}), and [Findly.tools](${toAbsoluteUrl(ROUTES.DIRECTORY("findly-tools"))}) keep sending comparison traffic all year. Browse all verified directories in the [launch directory database](${toAbsoluteUrl(ROUTES.DIRECTORIES)}).`
+        : ""
+
     return `## ${group.title} (${groupPlatforms.length})
 
 ${group.subtitle}
 
-${items}`
+${items}${permanentDirectoriesNote}`
   }).join("\n\n---\n\n")
 
   const faqSection = PRODUCT_HUNT_ALTERNATIVES_FAQS.map(

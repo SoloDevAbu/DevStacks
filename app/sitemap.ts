@@ -18,6 +18,7 @@ import { FREE_TOOLS } from "@/constants/free-tools"
 import { DIRECTORY_FACTS_CHECKED_ON } from "@/constants/directories"
 import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
 import { PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON } from "@/constants/comparisons/roundup"
+import { getLatestDirectoryFactsDate } from "@/utils/directories/summary"
 import { isCategoryIndexable } from "@/utils/indexing"
 import {
   filterBuiltWithIndexable,
@@ -30,6 +31,9 @@ export const revalidate = 86400
 
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const now = new Date()
+  const latestDirectoryFactsDate = new Date(
+    getLatestDirectoryFactsDate(LAUNCH_DIRECTORIES)
+  )
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -184,25 +188,25 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     },
     {
       url: normalizeSitemapUrl(ROUTES.DIRECTORIES),
-      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      lastModified: latestDirectoryFactsDate,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
       url: normalizeSitemapUrl(ROUTES.DIRECTORIES_DOFOLLOW),
-      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      lastModified: latestDirectoryFactsDate,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
       url: normalizeSitemapUrl(ROUTES.DIRECTORIES_FREE_DOFOLLOW),
-      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      lastModified: latestDirectoryFactsDate,
       changeFrequency: "weekly",
       priority: 0.85,
     },
     {
       url: normalizeSitemapUrl(ROUTES.DIRECTORIES_LINK_CHECK_REPORT),
-      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      lastModified: latestDirectoryFactsDate,
       changeFrequency: "weekly",
       priority: 0.8,
     },

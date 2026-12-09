@@ -114,7 +114,9 @@ export const generateMetadata = async (
     ? formatMetaDescription(
         buildAlternativesMetaDescription(subject, rows, currentYear)
       )
-    : `Compare ${tool.name} alternatives in ${tool.category ?? "developer tools"} for ${currentYear}, ranked by community upvotes and the products built with them on ${SITE_CONFIG.name}.`
+    : formatMetaDescription(
+        `Compare ${tool.name} alternatives in ${tool.category ?? "developer tools"} for ${currentYear}, ranked by community upvotes and the products built with them on ${SITE_CONFIG.name}.`
+      )
 
   return {
     // Curated titles name the alternatives and need the whole result width, so the brand is left off.

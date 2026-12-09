@@ -1,5 +1,10 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import { NextRequest } from "next/server"
+import { middleware } from "@/middleware"
+import { GET as getAiTxt } from "@/app/ai.txt/route"
+import { GET as getMdCatalog } from "@/app/api/md/catalog/route"
+import { GET as getCompareMd } from "@/app/api/md/compare/[slug]/route"
 import { isStandaloneComparisonRoute } from "@/components/layout/app-layout-shell"
 import {
   MARKDOWN_SUFFIX_ROUTES,
@@ -220,4 +225,61 @@ test("buildSocialMetadata respects absoluteTitle and formatMetaDescription caps 
 
   const capped = formatMetaDescription("Word ".repeat(60))
   assert.ok(capped.length <= 155, `Expected <= 155, got ${capped.length}`)
+})
+
+test("middleware rewrites /producthunt-alternatives.md and Accept: text/markdown requests", () => {
+  const suffixReq = new NextRequest(
+    "https://www.launchnests.com/producthunt-alternatives.md"
+  )
+  const suffixRes = middleware(suffixReq)
+  assert.equal(
+    suffixRes.headers.get("x-middleware-rewrite"),
+    "https://www.launchnests.com/api/md/producthunt-alternatives"
+  )
+
+  const acceptReq = new NextRequest(
+    "https://www.launchnests.com/producthunt-alternatives",
+    { headers: { accept: "text/markdown" } }
+  )
+  const acceptRes = middleware(acceptReq)
+  assert.equal(
+    acceptRes.headers.get("x-middleware-rewrite"),
+    "https://www.launchnests.com/api/md/producthunt-alternatives"
+  )
+
+  const htmlReq = new NextRequest(
+    "https://www.launchnests.com/producthunt-alternatives",
+    { headers: { accept: "text/html" } }
+  )
+  const htmlRes = middleware(htmlReq)
+  assert.equal(htmlRes.headers.get("x-middleware-rewrite"), null)
+  assert.equal(
+    htmlRes.headers.get("Link"),
+    '<https://www.launchnests.com/producthunt-alternatives.md>; rel="alternate"; type="text/markdown"'
+  )
+  assert.ok(htmlRes.headers.get("Vary")?.includes("Accept"))
+})
+
+test("AI discovery and markdown twin routes serve /producthunt-alternatives and tool comparisons", async () => {
+  const [aiRes, catalogRes, compareNginxRes] = await Promise.all([
+    getAiTxt(),
+    getMdCatalog(),
+    getCompareMd(
+      new Request("https://www.launchnests.com/api/md/compare/nginx-vs-traefik"),
+      { params: Promise.resolve({ slug: "nginx-vs-traefik" }) }
+    ),
+  ])
+
+  const [aiBody, catalogBody, compareNginxBody] = await Promise.all([
+    aiRes.text(),
+    catalogRes.text(),
+    compareNginxRes.text(),
+  ])
+
+  assert.equal(aiRes.status, 200)
+  assert.equal(catalogRes.status, 200)
+  assert.equal(compareNginxRes.status, 200)
+  assert.ok(aiBody.includes("/producthunt-alternatives"))
+  assert.ok(catalogBody.includes("/producthunt-alternatives"))
+  assert.ok(compareNginxBody.includes("/compare/caddy-vs-nginx"))
 })
