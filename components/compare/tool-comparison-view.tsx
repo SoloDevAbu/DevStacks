@@ -341,7 +341,7 @@ export const ToolComparisonView = ({
                           href={ROUTES.COMPARE(item.internalCompareSlug)}
                           className={comparisonInlineLink}
                         >
-                          Compare with NGINX →
+                          {item.internalCompareLabel ?? "Compare →"}
                         </Link>
                       )}
                       <a

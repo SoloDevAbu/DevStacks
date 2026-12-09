@@ -39,7 +39,11 @@ import { getDirectoryCheckHistory } from "@/db/queries/directories"
 import { breadcrumbSchema, safeJsonLd } from "@/lib/seo/schema"
 import type { DirectoryCheck, LaunchDirectory } from "@/types/directory"
 import { formatLongDate } from "@/utils/date"
-import { buildDirectoryReviewTitle, canonicalWithMarkdown } from "@/utils/seo"
+import {
+  buildDirectoryReviewTitle,
+  canonicalWithMarkdown,
+  formatMetaDescription,
+} from "@/utils/seo"
 import {
   comparisonCategoryPill,
   comparisonH1,
@@ -89,7 +93,7 @@ export const generateMetadata = async ({
   if (!directory) return {}
 
   const title = buildDirectoryReviewTitle(directory.name)
-  const description = describeDirectory(directory)
+  const description = formatMetaDescription(describeDirectory(directory))
   const url = pageUrl(directory.slug)
 
   return {

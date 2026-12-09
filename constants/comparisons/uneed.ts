@@ -6,6 +6,10 @@ import {
   LAUNCHNESTS_PROFILE,
 } from "@/constants/comparisons/launchnests"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import { PLANS, TIER } from "@/constants/plans"
+
+const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
+const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
 
 export const UNEED_COMPARISON: PlatformComparison = {
   slug: "uneed",
@@ -130,7 +134,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
       subtitle: "When a free launch actually happens",
       competitorAngle:
         "Uneed's free line is paused until January 1, remaining open only for Uneed Pro members. Normally it assigns a date at least 50 days out and is moderated. Fast-track ($19.99) and Skip the line ($39.99) bypass the queue.",
-      launchNestsAngle: `LaunchNests has ${MAX_FREE_LAUNCHES_PER_WEEK} free launch slots each week. When you submit you choose from the upcoming weeks that still have free slots, and Premium ($15) lets you pick any upcoming week. Every submission is reviewed before it goes live.`,
+      launchNestsAngle: `LaunchNests has ${MAX_FREE_LAUNCHES_PER_WEEK} free launch slots each week. When you submit you choose from the upcoming weeks that still have free slots, and Premium (${PREMIUM_PRICE}) lets you pick any upcoming week. Every submission is reviewed before it goes live.`,
       practicalTakeaway:
         "If you want a free launch in December, Uneed's standard free line is closed until January 1. LaunchNests lets you book an open upcoming week right away.",
     },
@@ -161,7 +165,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
       competitorAngle:
         "Uneed: free line paused until Jan 1 (open for Pro); Fast-track $19.99; Skip the line $39.99; Relaunch $15; Uneed Pro $99/year or $149 lifetime (+3 vote multiplier, free monthly relaunches and Pro launches). Uneed also sells public reviews ($197), newsletter sponsoring ($249), and directory submission ($249).",
       launchNestsAngle:
-        "LaunchNests: free; Premium $15 one-time (choose any upcoming week, permanent dofollow link, priority placement and an AI-written launch profile); Premium+ $19 one-time (top placement across directory pages). There is no subscription.",
+        `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose any upcoming week, permanent dofollow link, priority placement and an AI-written launch profile); Premium+ ${PREMIUM_PLUS_PRICE} one-time (top placement across directory pages). There is no subscription.`,
       practicalTakeaway:
         "Uneed has more paid options and a larger audience to sell to. LaunchNests is cheaper and simpler, with a far smaller audience.",
     },
@@ -222,7 +226,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
         title: "List on LaunchNests",
         timing: "Next open week",
         action:
-          "Submit to LaunchNests in an open free slot (or $15 Premium), list the tools your product is built with, and add the badge for a dofollow link.",
+          `Submit to LaunchNests in an open free slot (or ${PREMIUM_PRICE} Premium), list the tools your product is built with, and add the badge for a dofollow link.`,
         outcome: "A live developer listing with tech-stack links immediately.",
       },
       {
@@ -271,7 +275,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
     {
       question: "How is LaunchNests different from Uneed?",
       answer:
-        "LaunchNests is newer and smaller, and it only lists software. Free launches go into the next open week instead of a paused or 50+ day queue, there's no upvote threshold, paid plans are one-time ($15 or $19), and products link to the tools they are built with. Uneed has a far larger audience, a newsletter and more paid services.",
+        `LaunchNests is newer and smaller, and it only lists software. Free launches go into the next open week instead of a paused or 50+ day queue, there's no upvote threshold, paid plans are one-time (${PREMIUM_PRICE} or ${PREMIUM_PLUS_PRICE}), and products link to the tools they are built with. Uneed has a far larger audience, a newsletter and more paid services.`,
     },
     {
       question: "Can I list on both Uneed and LaunchNests?",

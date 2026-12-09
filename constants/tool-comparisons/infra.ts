@@ -475,6 +475,7 @@ export const NGINX_PAIRS: ToolPairNotes = {
           docsUrl: "https://caddyserver.com/docs/",
           docsLabel: "Caddy docs ↗",
           internalCompareSlug: "caddy-vs-nginx",
+          internalCompareLabel: "Compare with NGINX →",
         },
         {
           name: "HAProxy",
@@ -483,6 +484,7 @@ export const NGINX_PAIRS: ToolPairNotes = {
           docsUrl: "https://docs.haproxy.org/",
           docsLabel: "HAProxy docs ↗",
           internalCompareSlug: "haproxy-vs-nginx",
+          internalCompareLabel: "Compare with NGINX →",
         },
         {
           name: "Envoy",

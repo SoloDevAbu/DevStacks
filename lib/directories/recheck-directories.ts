@@ -37,7 +37,19 @@ export const recheckDueDirectories = async (now = new Date()) => {
 
   if (results.length > 0) {
     revalidatePath(ROUTES.DIRECTORIES)
-    results.forEach(({ slug }) => revalidatePath(ROUTES.DIRECTORY(slug)))
+    revalidatePath("/api/md/directories")
+    revalidatePath(ROUTES.DIRECTORIES_DOFOLLOW)
+    revalidatePath("/api/md/directories/dofollow")
+    revalidatePath(ROUTES.DIRECTORIES_FREE_DOFOLLOW)
+    revalidatePath("/api/md/directories/free-dofollow")
+    revalidatePath(ROUTES.DIRECTORIES_LINK_CHECK_REPORT)
+    revalidatePath(ROUTES.PRODUCTHUNT_ALTERNATIVES)
+    revalidatePath(ROUTES.PRODUCTHUNT_ALTERNATIVES_MARKDOWN)
+    revalidatePath(ROUTES.LLMS_TXT)
+    results.forEach(({ slug }) => {
+      revalidatePath(ROUTES.DIRECTORY(slug))
+      revalidatePath(`/api/md/directories/${slug}`)
+    })
   }
 
   return results

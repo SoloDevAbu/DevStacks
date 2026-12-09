@@ -7,24 +7,19 @@ import {
   CheckCircle2,
   XCircle,
   HelpCircle,
-  Sparkles,
   Layers,
-  Bot,
   Zap,
   ShieldCheck,
   Scale,
   Compass,
   PlusCircle,
-  Flame,
   Clock,
-  Globe,
 } from "lucide-react"
 import type { PlatformComparison } from "@/types/comparison"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
-import { ReadyToShowcaseCta } from "@/components/shared/ready-to-showcase-cta"
 import { RelatedResources } from "@/components/shared/related-resources"
 import { FactSources } from "@/components/shared/fact-sources"
 import { formatLongDate } from "@/utils/date"
@@ -46,7 +41,6 @@ import {
   COMPARISON_BIAS_NOTE,
   getAllComparisons,
 } from "@/constants/comparisons"
-import { AI_PROMPTS } from "@/lib/prompts"
 import {
   breadcrumbSchema,
   faqSchema,

@@ -29,7 +29,6 @@ import {
   toAbsoluteRowUrl,
 } from "@/utils/alternatives"
 import { buildSocialMetadata, formatMetaDescription } from "@/utils/seo"
-import { slugify } from "@/utils/slug"
 import { getPairSlugIfCompared } from "@/utils/tool-comparisons"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -133,7 +132,12 @@ export const generateMetadata = async (
     alternates: { canonical: canonicalUrl },
     // Catalog siblings share one broad category, so only hand-checked lists are worth indexing.
     robots: indexingRobots(Boolean(curated)),
-    ...buildSocialMetadata({ title, description, url: canonicalUrl }),
+    ...buildSocialMetadata({
+      title,
+      description,
+      url: canonicalUrl,
+      absoluteTitle: Boolean(curated),
+    }),
   }
 }
 
@@ -557,12 +561,9 @@ const AlternativesPage = async (props: AlternativesPageProps) => {
 
                   {/* Alternative Tools Rows */}
                   {rows.map((row) => {
-                    const rowSlug = !row.isExternal
-                      ? row.href.replace("/tools/", "")
-                      : slugify(shortAlternativeName(row.name))
                     const compareSlug = getPairSlugIfCompared(
                       tool.slug,
-                      rowSlug
+                      row.toolSlug
                     )
                     return (
                       <tr key={row.key} className="hover:bg-slate-50/50">

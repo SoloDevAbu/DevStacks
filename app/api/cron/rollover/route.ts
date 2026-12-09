@@ -17,6 +17,13 @@ export const dynamic = "force-dynamic"
 
 const ROLLOVER_HUB_PATHS = [ROUTES.HOME, ROUTES.UPCOMING]
 
+const ROLLOVER_WARM_EXTRA_PATHS = [
+  ROUTES.UNEED_ALTERNATIVE,
+  ROUTES.DIRECTORY("uneed"),
+  "/api/md/compare/uneed",
+  "/api/md/directories/uneed",
+]
+
 const ROLLOVER_MACHINE_PATHS = [
   ROUTES.UPCOMING_MARKDOWN,
   ROUTES.LLMS_TXT,
@@ -39,6 +46,7 @@ export const POST = async (req: NextRequest) => {
     revalidateTag(tag, ROLLOVER_HARD_EXPIRE_TAGS.includes(tag) ? { expire: 0 } : "max")
   )
   revalidateHubs()
+  ROLLOVER_WARM_EXTRA_PATHS.forEach((path) => revalidatePath(path))
   // A launch going live adds a listing to its maker's profile, which no mutation signals either.
   revalidatePath(ROUTES.MAKER_PATTERN, "page")
 
@@ -67,7 +75,12 @@ export const POST = async (req: NextRequest) => {
   })
 
   after(() =>
-    warmPaths([...ROLLOVER_HUB_PATHS, weekPath, ...ROLLOVER_MACHINE_PATHS])
+    warmPaths([
+      ...ROLLOVER_HUB_PATHS,
+      weekPath,
+      ...ROLLOVER_WARM_EXTRA_PATHS,
+      ...ROLLOVER_MACHINE_PATHS,
+    ])
   )
   const indexNow = await submitToIndexNow([
     ...ROLLOVER_HUB_PATHS,

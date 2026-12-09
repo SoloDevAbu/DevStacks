@@ -137,8 +137,8 @@ const DIRECTORIES: DirectoryEntry[] = [
     url: "https://www.uneed.best",
     daEstimate: "DA 52",
     linkType: "Do-Follow (20+ votes)",
-    cost: "Free (waitlist) / $15 fast-track",
-    reviewTime: "30–90 Days",
+    cost: "Free (paused; Pro excepted) / $19.99 / $39.99",
+    reviewTime: "Free paused until Jan 1 (50+ days normally)",
     bestFor: "Indie hackers, solopreneurs & micro-SaaS",
   },
   {
@@ -367,7 +367,7 @@ const SaasDirectoriesGuidePage = () => {
     description:
       "A directory submission guide for SaaS founders looking for backlinks and early referral traffic.",
     datePublished: "2026-01-15T00:00:00Z",
-    dateModified: "2026-10-24T00:00:00Z",
+    dateModified: "2026-12-09T00:00:00Z",
     author: {
       "@type": "Organization",
       name: SITE_CONFIG.name,

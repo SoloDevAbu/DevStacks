@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { CheckOutcomeBadge } from "@/components/directories/check-outcome-badge"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
-import { FramedGrid } from "@/components/shared/framed-grid"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
 import { RelatedResources } from "@/components/shared/related-resources"
 import { Button } from "@/components/ui/button"
@@ -37,6 +36,7 @@ import {
 import type { DirectoryCheck } from "@/types/directory"
 import { summarizeDirectoryChecks } from "@/utils/directories/summary"
 import { formatLongDate } from "@/utils/date"
+import { canonicalWithMarkdown } from "@/utils/seo"
 import {
   bulletDot,
   bulletItem,
@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     "where to launch developer tools",
     "dofollow launch directories",
   ],
-  alternates: { canonical: PAGE_URL },
+  alternates: canonicalWithMarkdown(PAGE_URL),
   openGraph: {
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
@@ -107,8 +107,6 @@ export const metadata: Metadata = {
     images: [SITE_CONFIG.ogImageUrl],
   },
 }
-
-const isOwnSiteRow = (directorySlug: string) => directorySlug === "launchnests"
 
 const PlatformRowLinks = ({
   entry,
@@ -211,6 +209,11 @@ const ProductHuntAlternativesPage = async () => {
   const platformDirectories = platforms.map(({ directory }) => directory)
   const summary = summarizeDirectoryChecks(platformDirectories, checks)
   const measuredCount = summary.dofollow + summary.nofollow
+  const editorialCheckedAt = new Date(PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON)
+  const dateModified =
+    summary.lastCheckedAt && summary.lastCheckedAt > editorialCheckedAt
+      ? summary.lastCheckedAt
+      : editorialCheckedAt
 
   const unifiedLd = buildEntityGraph([
     breadcrumbSchema([
@@ -221,9 +224,7 @@ const ProductHuntAlternativesPage = async () => {
       name: PAGE_TITLE,
       description: PAGE_DESCRIPTION,
       url: PAGE_URL,
-      dateModified:
-        summary.lastCheckedAt ??
-        new Date(PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON),
+      dateModified,
       items: platforms.map(({ directory, item }) => ({
         name: directory.name,
         url: `${SITE_CONFIG.url}${ROUTES.DIRECTORY(directory.slug)}`,
@@ -364,7 +365,7 @@ const ProductHuntAlternativesPage = async () => {
                       <TableRow
                         key={directory.slug}
                         className={
-                          isOwnSiteRow(directory.slug)
+                          directory.isOwnSite
                             ? "border-b border-dashed border-border bg-indigo-50/20"
                             : "border-b border-dashed border-border last:border-b-0"
                         }
@@ -494,11 +495,9 @@ const ProductHuntAlternativesPage = async () => {
 
               <div className="flex flex-col gap-4">
                 {rowPairs.map((pair, idx) => (
-                  <FramedGrid
+                  <div
                     key={`${group.id}-${idx}`}
-                    className={
-                      pair.length === 2 ? dashedGrid2 : "relative border border-dashed border-border bg-white"
-                    }
+                    className={pair.length === 2 ? dashedGrid2 : dashedFrame}
                   >
                     {pair.map((entry) => (
                       <PlatformGroupCell
@@ -507,7 +506,7 @@ const ProductHuntAlternativesPage = async () => {
                         check={checks.get(entry.directory.slug)}
                       />
                     ))}
-                  </FramedGrid>
+                  </div>
                 ))}
               </div>
 
@@ -564,7 +563,7 @@ const ProductHuntAlternativesPage = async () => {
               launch-day momentum.
             </p>
           </div>
-          <FramedGrid className={dashedGrid2}>
+          <div className={dashedGrid2}>
             <div className={dashedGridCell}>
               <h3 className={dashedCellTitle}>1. Pre-launch &amp; evergreen first</h3>
               <ul className={bulletList}>
@@ -643,7 +642,7 @@ const ProductHuntAlternativesPage = async () => {
                 </li>
               </ul>
             </div>
-          </FramedGrid>
+          </div>
         </section>
 
         {/* FAQPage block */}

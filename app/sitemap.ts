@@ -17,6 +17,7 @@ import { getCuratedAlternatives } from "@/constants/alternatives"
 import { FREE_TOOLS } from "@/constants/free-tools"
 import { DIRECTORY_FACTS_CHECKED_ON } from "@/constants/directories"
 import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
+import { PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON } from "@/constants/comparisons/roundup"
 import { isCategoryIndexable } from "@/utils/indexing"
 import {
   filterBuiltWithIndexable,
@@ -147,7 +148,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     },
     {
       url: normalizeSitemapUrl(ROUTES.PRODUCTHUNT_ALTERNATIVES),
-      lastModified: now,
+      lastModified: new Date(PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON),
       changeFrequency: "weekly",
       priority: 0.85,
     },
@@ -207,7 +208,9 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     },
     ...LAUNCH_DIRECTORIES.map((directory) => ({
       url: normalizeSitemapUrl(ROUTES.DIRECTORY(directory.slug)),
-      lastModified: new Date(DIRECTORY_FACTS_CHECKED_ON),
+      lastModified: new Date(
+        directory.factsCheckedOn ?? DIRECTORY_FACTS_CHECKED_ON
+      ),
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
@@ -417,7 +420,6 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       ROUTES.SUBMIT,
       ROUTES.MCP,
       ROUTES.CLI,
-      ROUTES.PRODUCTHUNT_ALTERNATIVES,
       ROUTES.SAAS_DIRECTORY,
       ROUTES.PRODUCT_LAUNCH_PLATFORM,
       ROUTES.GUIDE_SAAS_DIRECTORIES,

@@ -24,6 +24,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { AI_PROMPTS } from "@/lib/prompts"
+import { isCompletedWeek } from "@/utils/iso-weeks"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 
 export const revalidate = 86400
@@ -102,6 +103,11 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
   )
   const heading = formatLaunchWeekHeading(snapshot)
   const items = snapshot.items as FeedItem[]
+  const showWinnerBadgeCta =
+    items.length > 0 && isCompletedWeek(snapshot.year, snapshot.week)
+  const topThree = items.slice(0, 3)
+  const hasTopProducts = topThree.some((item) => item.itemKind === "product")
+  const hasTopTools = topThree.some((item) => item.itemKind === "tool")
 
   const jsonLd = buildEntityGraph([
     breadcrumbSchema([
@@ -145,11 +151,37 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
             Comparing launch weeks, categories, and pricing across Fall 2026?
           </span>
           <div className="flex flex-wrap items-center gap-4">
-            {items.length > 0 && (
-              <Link href={ROUTES.DASHBOARD} className={inlineTextLink}>
-                Top-3 winners: embed ranked badge →
-              </Link>
-            )}
+            {showWinnerBadgeCta &&
+              (hasTopProducts && hasTopTools ? (
+                <span>
+                  Top-3 winners: embed ranked badge (
+                  <Link
+                    href={ROUTES.DASHBOARD_PRODUCTS}
+                    className={inlineTextLink}
+                  >
+                    products
+                  </Link>{" "}
+                  ·{" "}
+                  <Link
+                    href={ROUTES.DASHBOARD_TOOLS}
+                    className={inlineTextLink}
+                  >
+                    tools
+                  </Link>
+                  )
+                </span>
+              ) : (
+                <Link
+                  href={
+                    hasTopTools
+                      ? ROUTES.DASHBOARD_TOOLS
+                      : ROUTES.DASHBOARD_PRODUCTS
+                  }
+                  className={inlineTextLink}
+                >
+                  Top-3 winners: embed ranked badge →
+                </Link>
+              ))}
             <Link
               href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
               className={inlineTextLink}

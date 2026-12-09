@@ -6,7 +6,9 @@ import {
 import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
 import { ROUTES } from "@/constants/routes"
 import type { DirectoryCheck, LaunchDirectory } from "@/types/directory"
+import type { DecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
 import { formatFactsCheckedOn } from "@/utils/alternatives"
+import { formatDirectoryPricesCheckedLabel } from "@/utils/directories/summary"
 import { buildDirectoryReviewTitle } from "@/utils/seo"
 import { toAbsoluteUrl } from "@/utils/urls"
 
@@ -20,12 +22,19 @@ const factLine = (label: string, value: string | null | undefined) =>
 
 export const buildDirectoryMarkdown = (
   directory: LaunchDirectory,
-  latestCheck: DirectoryCheck | undefined
+  latestCheck: DirectoryCheck | undefined,
+  callout?: DecemberFreeSlotCallout | null
 ) =>
   [
     `# ${buildDirectoryReviewTitle(directory.name)}`,
     "",
     `> ${directory.summary}`,
+    ...(callout
+      ? [
+          "",
+          `> **Note:** ${callout.lead} ${callout.availability} ([Check /upcoming](${toAbsoluteUrl(ROUTES.UPCOMING)}) | [Reserve a free slot](${toAbsoluteUrl(ROUTES.SUBMIT)}))`,
+        ]
+      : []),
     "",
     `Canonical page: ${toAbsoluteUrl(ROUTES.DIRECTORY(directory.slug))}`,
     `Facts checked on ${formatFactsCheckedOn(directory.factsCheckedOn ?? DIRECTORY_FACTS_CHECKED_ON)}.`,
@@ -73,7 +82,7 @@ export const buildDirectoriesHubMarkdown = (
     "> Prices, review times, stated link policies and a weekly machine check of the link each launch directory gives a real listing.",
     "",
     `Canonical page: ${toAbsoluteUrl(ROUTES.DIRECTORIES)}`,
-    `Facts checked on ${formatFactsCheckedOn(DIRECTORY_FACTS_CHECKED_ON)}.`,
+    formatDirectoryPricesCheckedLabel(LAUNCH_DIRECTORIES),
     "",
     "| Directory | Type | Free option | Paid options | Latest link check |",
     "|---|---|---|---|---|",
@@ -141,7 +150,7 @@ export const buildFilteredDirectoriesMarkdown = ({
     `> ${description}`,
     "",
     `Canonical page: ${toAbsoluteUrl(path)}`,
-    `Prices checked: ${formatFactsCheckedOn(DIRECTORY_FACTS_CHECKED_ON)}`,
+    formatDirectoryPricesCheckedLabel(directories),
     ...(latestDate
       ? [`Links machine-checked: ${latestDate.toISOString().slice(0, 10)}`]
       : []),

@@ -96,6 +96,7 @@ export interface ToolComparisonAlternativeItem {
   docsUrl: string
   docsLabel: string
   internalCompareSlug?: string
+  internalCompareLabel?: string
 }
 
 export interface ToolComparisonAlternativesSection {

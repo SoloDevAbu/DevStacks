@@ -1,4 +1,8 @@
-import { DIRECTORY_CHECK_OUTCOME } from "@/constants/directories"
+import {
+  DIRECTORY_CHECK_OUTCOME,
+  DIRECTORY_FACTS_CHECKED_ON,
+} from "@/constants/directories"
+import { formatLongDate } from "@/utils/date"
 import type {
   DirectoryCheck,
   FreeDofollowPolicy,
@@ -69,3 +73,26 @@ export const summarizeDirectoryChecks = (
 
 export const toPercent = (part: number, whole: number) =>
   whole > 0 ? Math.round((part / whole) * 100) : 0
+
+export const getLatestDirectoryFactsDate = (
+  directories: readonly LaunchDirectory[]
+): string =>
+  directories.reduce(
+    (latest, { factsCheckedOn }) =>
+      factsCheckedOn && factsCheckedOn > latest ? factsCheckedOn : latest,
+    DIRECTORY_FACTS_CHECKED_ON
+  )
+
+export const formatDirectoryPricesCheckedLabel = (
+  directories: readonly LaunchDirectory[]
+): string => {
+  const updated = directories.filter(
+    (directory) =>
+      directory.factsCheckedOn &&
+      directory.factsCheckedOn > DIRECTORY_FACTS_CHECKED_ON
+  )
+  const baseLabel = `Prices checked ${formatLongDate(DIRECTORY_FACTS_CHECKED_ON)}`
+  if (updated.length === 0) return baseLabel
+  const latestOverride = getLatestDirectoryFactsDate(updated)
+  return `${baseLabel} (${updated.map((directory) => directory.name).join(", ")} updated ${formatLongDate(latestOverride)})`
+}

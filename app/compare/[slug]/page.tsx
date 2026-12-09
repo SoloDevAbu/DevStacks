@@ -68,7 +68,12 @@ export const generateMetadata = async ({
     title: { absolute: title },
     description,
     alternates: canonicalWithMarkdown(canonicalUrl),
-    ...buildSocialMetadata({ title, description, url: canonicalUrl }),
+    ...buildSocialMetadata({
+      title,
+      description,
+      url: canonicalUrl,
+      absoluteTitle: true,
+    }),
   }
 }
 

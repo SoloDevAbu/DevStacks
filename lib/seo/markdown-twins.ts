@@ -7,6 +7,9 @@ import {
   type LaunchWeekSnapshot,
 } from "@/lib/launches/launch-week"
 import type { LaunchWeekSummary } from "@/lib/launches/launch-archive"
+import type { UpcomingLaunchesSnapshot } from "@/db/queries/launches/upcoming"
+import type { DecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
+import { PLANS, TIER } from "@/constants/plans"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 import { toIsoDate } from "@/utils/date"
 import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
@@ -21,7 +24,6 @@ import { formatLaunchStart, formatWeekTitle, getISOWeekRange } from "@/utils/iso
 import type { PlatformComparison } from "@/types/comparison"
 import {
   countryCodeToFlag,
-  countryCodeToName,
   formatLocation,
 } from "@/utils/country"
 
@@ -370,15 +372,19 @@ ${productsSection}${toolsSection}${faqsSection}
 }
 
 export const generateComparisonMarkdown = (
-  comp: PlatformComparison
+  comp: PlatformComparison,
+  callout?: DecemberFreeSlotCallout | null
 ): string => {
   const competitor = comp.comparedPlatformProfile
   const ln = comp.launchNestsProfile
+  const calloutBlock = callout
+    ? `\n> **Note:** ${callout.lead} ${callout.availability} ([Check /upcoming](${toAbsoluteUrl(ROUTES.UPCOMING)}) | [Reserve a free slot](${toAbsoluteUrl(ROUTES.SUBMIT)}))\n`
+    : ""
 
   return `# ${comp.heroTitle}
 
 > ${comp.heroDescription}
-
+${calloutBlock}
 ${comp.topLink ? `- ${comp.topLink.prompt} [${comp.topLink.label}](${toAbsoluteUrl(comp.topLink.href)})\n` : ""}- Canonical URL: ${comp.canonicalUrl}
 - Facts checked: ${comp.factsCheckedOn}
 - Written by: the ${ln.name} team. We run ${ln.name}, so weigh this accordingly.
@@ -557,6 +563,38 @@ ${
 - **Pricing**: ${data.item?.pricing ?? "Not specified"}
 - **Verified Directory Profile**: ${data.item?.canonicalUrl ?? `${SITE_CONFIG.url}/blog`}
 `
+}
+
+export const formatFreeSlotFactLine = (
+  upcomingSnapshot: UpcomingLaunchesSnapshot | null | undefined,
+  now: Date = new Date()
+): string => {
+  const asOfDateLabel = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(now)
+
+  const nextWeek = upcomingSnapshot?.nextWeek
+  if (!nextWeek) {
+    return `> Launches go live Monday 00:00 UTC; check ${SITE_CONFIG.url}${ROUTES.UPCOMING} for live weekly free slot availability.`
+  }
+
+  if (nextWeek.freeSlotsRemaining > 0) {
+    const slotWord = nextWeek.freeSlotsRemaining === 1 ? "slot" : "slots"
+    return `> As of ${asOfDateLabel}: ${nextWeek.freeSlotsRemaining} free ${slotWord} left in week ${nextWeek.isoWeek}; launches go live Monday 00:00 UTC (${SITE_CONFIG.url}${ROUTES.UPCOMING}).`
+  }
+
+  const nextOpenWeek = upcomingSnapshot.slotWeeks.find(
+    (week) => week.freeSlotsRemaining > 0
+  )
+  if (nextOpenWeek) {
+    const slotWord = nextOpenWeek.freeSlotsRemaining === 1 ? "slot" : "slots"
+    return `> As of ${asOfDateLabel}: week ${nextWeek.isoWeek} free slots are full; next open week is week ${nextOpenWeek.isoWeek} (${nextOpenWeek.freeSlotsRemaining} free ${slotWord} left); launches go live Monday 00:00 UTC (${SITE_CONFIG.url}${ROUTES.UPCOMING}).`
+  }
+
+  return `> As of ${asOfDateLabel}: free launch slots in week ${nextWeek.isoWeek} are full; check ${SITE_CONFIG.url}${ROUTES.UPCOMING} for later weeks or launch any week on Premium (${PLANS[TIER.PREMIUM].price}).`
 }
 
 export const formatLaunchWeekHeading = (snapshot: LaunchWeekSnapshot): string =>

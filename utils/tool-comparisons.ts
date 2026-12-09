@@ -11,9 +11,15 @@ import type {
   ToolComparisonAlternativesSection,
   ToolFacts,
 } from "@/types/alternatives"
-import { shortAlternativeName } from "@/utils/alternatives"
-import { slugify } from "@/utils/slug"
+import {
+  getAlternativeSlug,
+  shortAlternativeName,
+} from "@/utils/alternatives"
+import { ROUTES } from "@/constants/routes"
 import { fitTitleSuffix } from "@/utils/seo"
+import { toAbsoluteUrl } from "@/utils/urls"
+
+export { getAlternativeSlug }
 
 export interface ComparisonSide extends ToolFacts {
   name: string
@@ -47,9 +53,6 @@ export interface ToolComparison {
 export type ToolComparisonLookup =
   | { kind: "found"; comparison: ToolComparison }
   | { kind: "redirect"; slug: string }
-
-export const getAlternativeSlug = (alternative: CuratedAlternative) =>
-  alternative.toolSlug ?? slugify(shortAlternativeName(alternative.name))
 
 // Pair slugs are alphabetical so "podman vs docker" and "docker vs podman" share one canonical URL.
 export const buildPairSlug = (first: string, second: string) =>
@@ -228,10 +231,16 @@ export const buildToolComparisonMarkdown = (
     .join("\n")
   const alternativesMarkdown = alternativesSection
     ? `\n## ${alternativesSection.heading}\n\n${alternativesSection.items
-        .map(
-          (item) =>
-            `- **${item.name}**: ${item.summary} ([${item.docsLabel}](${item.docsUrl}))`
-        )
+        .map((item) => {
+          const links = [
+            item.internalCompareSlug &&
+              `[${item.internalCompareLabel ?? "Compare →"}](${toAbsoluteUrl(ROUTES.COMPARE(item.internalCompareSlug))})`,
+            `[${item.docsLabel}](${item.docsUrl})`,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+          return `- **${item.name}**: ${item.summary} (${links})`
+        })
         .join("\n")}\n`
     : ""
   const faqs = buildToolComparisonFaqs(comparison)

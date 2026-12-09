@@ -1,4 +1,5 @@
 import { getCachedUpcomingLaunchesSnapshot } from "@/db/queries/launches/upcoming"
+import { PLANS, TIER } from "@/constants/plans"
 import { listNames } from "@/utils/text"
 
 const DECEMBER_MONTH_INDEX = 11
@@ -46,7 +47,7 @@ export const getDecemberFreeSlotCallout = async (
     return {
       lead,
       availability:
-        "December free slots on LaunchNests are currently full — check the upcoming schedule for the next open week or choose any week on Premium ($15).",
+        `December free slots on LaunchNests are currently full — check the upcoming schedule for the next open week or choose any week on Premium (${PLANS[TIER.PREMIUM].price}).`,
     }
   }
 
