@@ -66,7 +66,7 @@ export const consumeDbRateLimit = async ({
       target: rateLimitBuckets.key,
       set: {
         count: sql`CASE WHEN ${rateLimitBuckets.resetAt} <= NOW() THEN 1 ELSE ${rateLimitBuckets.count} + 1 END`,
-        resetAt: sql`CASE WHEN ${rateLimitBuckets.resetAt} <= NOW() THEN ${nextResetAt} ELSE ${rateLimitBuckets.resetAt} END`,
+        resetAt: sql`CASE WHEN ${rateLimitBuckets.resetAt} <= NOW() THEN ${nextResetAt.toISOString()}::timestamptz ELSE ${rateLimitBuckets.resetAt} END`,
       },
     })
     .returning({
