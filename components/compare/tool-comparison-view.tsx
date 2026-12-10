@@ -158,6 +158,7 @@ export const ToolComparisonView = ({
     chooseB,
     extraRows,
     pricingSection,
+    alternativesSection,
     factsCheckedOn,
   } = comparison
   const title = getComparisonTitle(comparison)
@@ -375,6 +376,50 @@ export const ToolComparisonView = ({
             ))}
           </div>
         </section>
+
+        {alternativesSection && (
+          <section id="alternatives" className="flex flex-col gap-4">
+            <SectionHeading
+              title={alternativesSection.heading}
+              subtitle={
+                alternativesSection.subtitle ??
+                "Other tools to consider if neither option fits."
+              }
+            />
+            <div className={dashedFrame}>
+              {alternativesSection.items.map((item) => (
+                <div key={item.name} className={dashedFrameRow}>
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="text-sm font-bold text-slate-900 sm:text-base">
+                      {item.name}
+                    </h3>
+                    <div className="flex flex-wrap items-center gap-4 text-xs">
+                      {item.internalCompareSlug && (
+                        <Link
+                          href={ROUTES.COMPARE(item.internalCompareSlug)}
+                          className={comparisonInlineLink}
+                        >
+                          {item.internalCompareLabel ?? "Compare →"}
+                        </Link>
+                      )}
+                      <a
+                        href={getOutboundUrl(item.docsUrl)}
+                        target="_blank"
+                        rel={NOFOLLOW_LINK_REL}
+                        className={comparisonInlineLink}
+                      >
+                        {item.docsLabel}
+                      </a>
+                    </div>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    {item.summary}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         <section id="faqs" className="flex flex-col gap-4">
           <SectionHeading

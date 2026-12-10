@@ -17,14 +17,15 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     kind: LAUNCH_PLATFORM,
     summary:
       "Maker launch site with daily, weekly, monthly and yearly leaderboards and a weekly newsletter.",
-    freeOption: "Free waiting line; launch date assigned at least 50 days out",
+    freeOption: "Paused until January 1, still open for Uneed Pro members",
     paidOptions:
-      "Fast-track $14.99, Skip the line $39.99, Pro $99/year or $149 lifetime",
+      "Fast-track $19.99, Skip the line $39.99, Relaunch $15, Public review $197, Pro $99/year or $149 lifetime",
     statedLinkPolicy:
-      "Free: dofollow at an upvote score of 20+, nofollow at 10-19, removed below 10. Skip the line and Pro: dofollow for life.",
+      "Free: dofollow at an upvote score of 20+, nofollow at 10-19, removed below 10. Skip the line, Relaunch and Pro: dofollow for life.",
     freeDofollowPolicy: "top-rank",
     freeDofollowNote: "Free listing earns dofollow at 20+ upvotes",
     reviewTime: "Free submissions are moderated and can be declined",
+    factsCheckedOn: "2026-12-09",
     sources: [
       { label: "Uneed: Pricing", url: "https://www.uneed.best/pricing" },
       {

@@ -3,6 +3,7 @@ import { PRICING, type Pricing } from "@/constants/plans"
 import { META_DESCRIPTION_MAX_CHARS, SERP_TITLE_MAX_CHARS } from "@/utils/seo"
 import { toAbsoluteUrl } from "@/utils/urls"
 import { listNames } from "@/utils/text"
+import { slugify } from "@/utils/slug"
 import type { FaqItem } from "@/constants/faqs"
 import {
   CURATED_ALTERNATIVES,
@@ -20,6 +21,7 @@ export type AlternativeEntry =
 
 export interface AlternativeRow {
   key: string
+  toolSlug: string
   name: string
   href: string
   isExternal: boolean
@@ -74,6 +76,7 @@ export const toAlternativeRow = (entry: AlternativeEntry): AlternativeRow =>
   entry.kind === "catalog"
     ? {
         key: entry.tool.id,
+        toolSlug: entry.tool.slug,
         name: entry.tool.name,
         href: ROUTES.TOOL(entry.tool.slug),
         isExternal: false,
@@ -85,6 +88,7 @@ export const toAlternativeRow = (entry: AlternativeEntry): AlternativeRow =>
       }
     : {
         key: entry.curated.websiteUrl,
+        toolSlug: getAlternativeSlug(entry.curated),
         name: entry.curated.name,
         href: entry.curated.websiteUrl,
         isExternal: true,
@@ -117,6 +121,9 @@ export const buildAlternativeEntries = (
 
 export const shortAlternativeName = (name: string) =>
   name.replace(/\s*\(.*\)\s*$/, "")
+
+export const getAlternativeSlug = (alternative: CuratedAlternative) =>
+  alternative.toolSlug ?? slugify(shortAlternativeName(alternative.name))
 
 // Names as many alternatives as fit in a search result title, e.g.
 // "8 Docker Alternatives (2026): Podman, OrbStack, Colima".

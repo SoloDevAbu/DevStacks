@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { usePathname } from "next/navigation"
+import { ROUTES } from "@/constants/routes"
 import { isAdminRoute } from "@/utils/admin/routes"
 // The sidebars and footer are rendered on the server by the root layout and passed in as slots,
 // so only the route check below ships as client code.
@@ -19,7 +20,8 @@ interface AppLayoutShellProps {
 export const isStandaloneComparisonRoute = (pathname: string): boolean => {
   if (!pathname) return false
   return (
-    pathname === "/producthunt-alternative" ||
+    pathname === ROUTES.PRODUCTHUNT_ALTERNATIVE ||
+    pathname === ROUTES.PRODUCTHUNT_ALTERNATIVES ||
     pathname.endsWith("-alternative") ||
     pathname.startsWith("/compare") ||
     pathname.startsWith("/blog/") ||

@@ -7,24 +7,19 @@ import {
   CheckCircle2,
   XCircle,
   HelpCircle,
-  Sparkles,
   Layers,
-  Bot,
   Zap,
   ShieldCheck,
   Scale,
   Compass,
   PlusCircle,
-  Flame,
   Clock,
-  Globe,
 } from "lucide-react"
 import type { PlatformComparison } from "@/types/comparison"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
-import { ReadyToShowcaseCta } from "@/components/shared/ready-to-showcase-cta"
 import { RelatedResources } from "@/components/shared/related-resources"
 import { FactSources } from "@/components/shared/fact-sources"
 import { formatLongDate } from "@/utils/date"
@@ -46,7 +41,6 @@ import {
   COMPARISON_BIAS_NOTE,
   getAllComparisons,
 } from "@/constants/comparisons"
-import { AI_PROMPTS } from "@/lib/prompts"
 import {
   breadcrumbSchema,
   faqSchema,
@@ -82,15 +76,20 @@ import {
   comparisonStepNumber,
   comparisonCtaCard,
   comparisonInlineLink,
+  comparisonTopLinkBar,
 } from "@/utils/styles"
 import { getLaunchDirectory } from "@/constants/launch-directories"
 import { cn } from "@/lib/utils"
 
 interface ComparisonPageViewProps {
   comparison: PlatformComparison
+  topCallout?: React.ReactNode
 }
 
-export const ComparisonPageView = ({ comparison }: ComparisonPageViewProps) => {
+export const ComparisonPageView = ({
+  comparison,
+  topCallout,
+}: ComparisonPageViewProps) => {
   const currentYear = new Date().getFullYear()
   const otherComparisons = getAllComparisons().filter(
     (c) => c.slug !== comparison.slug
@@ -182,6 +181,18 @@ export const ComparisonPageView = ({ comparison }: ComparisonPageViewProps) => {
         <div className={comparisonPageContainer}>
           {/* Hero Section */}
           <header className={comparisonHeroWrapper}>
+            {comparison.topLink && (
+              <p className={comparisonTopLinkBar}>
+                <span>{comparison.topLink.prompt}</span>
+                <Link
+                  href={comparison.topLink.href}
+                  className={comparisonInlineLink}
+                >
+                  {comparison.topLink.label}
+                </Link>
+              </p>
+            )}
+
             <div className={comparisonCategoryPill}>
               <Scale className="size-3.5" />
               <span>{comparison.heroBadge}</span>
@@ -192,6 +203,8 @@ export const ComparisonPageView = ({ comparison }: ComparisonPageViewProps) => {
             <p className={comparisonLeadParagraph}>
               {comparison.heroDescription}
             </p>
+
+            {topCallout}
 
             {/* Direct Action CTAs */}
             <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-3">

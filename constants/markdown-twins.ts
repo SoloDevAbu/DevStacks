@@ -45,6 +45,11 @@ export const MARKDOWN_TWIN_ROUTES: readonly MarkdownTwinRoute[] = [
       `${ROUTES.LAUNCH_WEEK(Number(year), Number(week))}.md`,
   },
   {
+    pattern: /^\/producthunt-alternatives$/,
+    twin: () => ROUTES.PRODUCTHUNT_ALTERNATIVES_MARKDOWN,
+    alias: () => `${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md`,
+  },
+  {
     pattern: /^\/(guides|directories)$/,
     twin: ([, section]) => `/api/md/${section}`,
     alias: ([, section]) => `/${section}.md`,
@@ -78,6 +83,10 @@ export const MARKDOWN_SUFFIX_ROUTES: readonly MarkdownTwinRoute[] = [
   {
     pattern: /^\/(tools|products|blog|makers|glossary)\/([^/]+)\.md$/,
     twin: ([, section, slug]) => `/api/md/${section}/${slug}`,
+  },
+  {
+    pattern: /^\/producthunt-alternatives\.md$/,
+    twin: () => ROUTES.PRODUCTHUNT_ALTERNATIVES_MARKDOWN,
   },
   {
     pattern: /^\/(guides|directories)\.md$/,

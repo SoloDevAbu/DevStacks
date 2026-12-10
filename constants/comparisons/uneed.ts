@@ -1,13 +1,15 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
 import {
-  COMPARISON_FACTS_CHECKED_ON,
-  COMPARISON_YEAR,
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
 } from "@/constants/comparisons/launchnests"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import { PLANS, TIER } from "@/constants/plans"
+
+const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
+const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
 
 export const UNEED_COMPARISON: PlatformComparison = {
   slug: "uneed",
@@ -15,20 +17,21 @@ export const UNEED_COMPARISON: PlatformComparison = {
   targetKeyword: "Uneed alternative",
   name: "Uneed Alternative",
   comparedPlatformName: "Uneed",
-  metaTitle: `Uneed Alternative ${COMPARISON_YEAR}: Pricing & Link Rules`,
+  metaTitle:
+    "Uneed Alternative (Dec 2026): Free Line Paused, Pricing & Link Rules",
   metaDescription:
-    "Uneed's free line launches you at least 50 days out and needs an upvote score of 10 to stay published. How that compares with LaunchNests, with Uneed's own pages as sources.",
+    "Uneed's free line is paused until January 1 (Pro excepted); Fast-track is $19.99, Skip the line $39.99, and public reviews $197. How it compares with LaunchNests.",
   keywords: [
     "Uneed alternative",
     "alternatives to Uneed",
     "Uneed vs LaunchNests",
     "sites like Uneed",
-    "Uneed waiting line",
-    "indie hacker launch platforms",
+    "Uneed free line paused",
+    "Uneed pricing",
     "where to launch software products",
   ],
   canonicalUrl: `${SITE_CONFIG.url}/uneed-alternative`,
-  factsCheckedOn: COMPARISON_FACTS_CHECKED_ON,
+  factsCheckedOn: "2026-12-09",
   sources: [
     { label: "Uneed: Pricing", url: "https://www.uneed.best/pricing" },
     {
@@ -38,9 +41,9 @@ export const UNEED_COMPARISON: PlatformComparison = {
     { label: "Uneed: Home", url: "https://www.uneed.best" },
   ],
   heroBadge: "Comparison guide",
-  heroTitle: "Uneed Alternative for Developer Tools and Software",
+  heroTitle: "Uneed Alternative (Dec 2026): Free Line Paused, Pricing & Link Rules",
   heroDescription:
-    "Uneed is an established launch site for makers, with daily, weekly, monthly and yearly leaderboards. Its free line is moderated and assigns a launch date at least 50 days out. LaunchNests is a smaller, developer-focused site where free launches go into the next open week and stay listed without a vote minimum.",
+    "Uneed is an established launch site for makers with daily, weekly, monthly and yearly leaderboards. As of December 9, 2026, Uneed's free line is paused until January 1 (still open for Uneed Pro members), Fast-track is $19.99, and Skip the line is $39.99. LaunchNests is a smaller, developer-focused site where free launches go into the next open week and stay listed without a vote minimum.",
   comparedPlatformProfile: {
     name: "Uneed",
     tagline: "Launch site and tool directory for makers",
@@ -50,15 +53,15 @@ export const UNEED_COMPARISON: PlatformComparison = {
     discoveryLifespan:
       "Launch day, plus rolling leaderboards for the day, week (last 7 days), month (last 30 days) and year. Product pages stay on Uneed permanently.",
     pricingModel:
-      "Free line (launch date at least 50 days out). Fast-track $14.99 (slot in about 14 days). Skip the line $39.99 (choose your date). Relaunch $15. Uneed Pro $99/year or $149 lifetime. Extra services such as newsletter sponsoring ($249) and directory submission ($249).",
+      "Free line paused until January 1 (still open for Uneed Pro members; normally 50+ days out). Fast-track $19.99. Skip the line $39.99. Relaunch $15. Uneed Pro $99/year or $149 lifetime. Extra services such as public review ($197), newsletter sponsoring ($249) and directory submission ($249).",
     keyStrengths: [
-      "Large maker audience: Uneed states 125K monthly visitors and a 30,000+ subscriber newsletter",
+      "Large maker audience: Uneed states 200K monthly visitors and a 30,000+ subscriber newsletter",
       "Podium badges for the top three, and the top three products are featured in the weekly newsletter",
       "Removes votes from batches of new accounts or a single IP",
       "Paid launches are never declined and get a dofollow link for life",
     ],
     keyLimitations: [
-      "The free line assigns a date at least 50 days out",
+      "Free line is paused until January 1, except for Uneed Pro members (and assigns dates 50+ days out when open)",
       "Free submissions can be declined, often because the category is crowded",
       "Free launches need an upvote score of 10 to stay published and 20 for a dofollow link",
       "Uneed Pro members get a +3 vote multiplier",
@@ -69,19 +72,20 @@ export const UNEED_COMPARISON: PlatformComparison = {
     {
       key: "cost",
       label: "Cost to launch",
-      competitorValue: "Free line, or $14.99 / $39.99 to launch sooner",
+      competitorValue:
+        "Free line paused until Jan 1 (Pro excepted); $19.99 Fast-track / $39.99 Skip the line",
       launchNestsValue: LAUNCHNESTS_FACTS.cost,
     },
     {
       key: "queue",
       label: "Free launch date",
-      competitorValue: "Assigned, at least 50 days out",
+      competitorValue: "Paused until January 1 (still open for Uneed Pro)",
       launchNestsValue: LAUNCHNESTS_FACTS.freeQueue,
     },
     {
       key: "paidscheduling",
       label: "Choosing your date",
-      competitorValue: "Skip the line, $39.99",
+      competitorValue: "Skip the line, $39.99 (Fast-track is $19.99)",
       launchNestsValue: LAUNCHNESTS_FACTS.paidScheduling,
     },
     {
@@ -110,10 +114,10 @@ export const UNEED_COMPARISON: PlatformComparison = {
       launchNestsValue: LAUNCHNESTS_FACTS.subscription,
     },
     {
-      key: "audience",
-      label: "Audience (self-reported)",
-      competitorValue: "125K monthly visitors; 30,000+ newsletter subscribers",
-      launchNestsValue: LAUNCHNESTS_FACTS.audience,
+      key: "extras",
+      label: "Relaunch & paid review",
+      competitorValue: "Relaunch $15; public review $197",
+      launchNestsValue: "No paid reviews or relaunch fees yet",
     },
     {
       key: "focus",
@@ -126,20 +130,20 @@ export const UNEED_COMPARISON: PlatformComparison = {
   deepDives: [
     {
       id: "waiting-line",
-      title: "Waiting line vs next open week",
+      title: "Paused free line vs next open week",
       subtitle: "When a free launch actually happens",
       competitorAngle:
-        "Uneed's free option is a waiting line: Uneed assigns your launch date, at least 50 days out, and launches up to 50 free products a day alongside every paid launch. Free submissions are moderated and can be declined. Fast-track ($14.99) gets a slot in about 14 days, and Skip the line ($39.99) lets you choose the date.",
-      launchNestsAngle: `LaunchNests has ${MAX_FREE_LAUNCHES_PER_WEEK} free launch slots each week. When you submit you choose from the upcoming weeks that still have free slots, and Premium lets you pick any upcoming week. Every submission is reviewed before it goes live.`,
+        "Uneed's free line is paused until January 1, remaining open only for Uneed Pro members. Normally it assigns a date at least 50 days out and is moderated. Fast-track ($19.99) and Skip the line ($39.99) bypass the queue.",
+      launchNestsAngle: `LaunchNests has ${MAX_FREE_LAUNCHES_PER_WEEK} free launch slots each week. When you submit you choose from the upcoming weeks that still have free slots, and Premium (${PREMIUM_PRICE}) lets you pick any upcoming week. Every submission is reviewed before it goes live.`,
       practicalTakeaway:
-        "If you're launching months from now, Uneed's free line costs nothing but time. If your product is ready now, the wait is the main difference.",
+        "If you want a free launch in December, Uneed's standard free line is closed until January 1. LaunchNests lets you book an open upcoming week right away.",
     },
     {
       id: "vote-thresholds",
       title: "Upvote thresholds vs no minimum",
       subtitle: "What happens after launch day",
       competitorAngle:
-        "On Uneed's free line, an upvote score of 20 or more earns a dofollow link, 10 to 19 keeps the product published with a nofollow link, and below 10 the product is removed from the line. Fast-track launches get a dofollow link from a score of 10. Skip the line, Relaunch and Pro launches get a dofollow link for life with no minimum.",
+        "On Uneed's free line, an upvote score of 20 or more earns a dofollow link, 10 to 19 keeps the product published with a nofollow link, and below 10 the product is removed from the line. Fast-track launches get a dofollow link from a score of 10. Skip the line, Relaunch ($15) and Pro launches get a dofollow link for life with no minimum.",
       launchNestsAngle: `${LAUNCHNESTS_ANGLES.retention} Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site; paid listings are dofollow permanently.`,
       practicalTakeaway:
         "Uneed's thresholds reward makers who can bring voters. On LaunchNests the free dofollow link depends on keeping the badge on your site, not on votes.",
@@ -157,11 +161,11 @@ export const UNEED_COMPARISON: PlatformComparison = {
     {
       id: "pricing",
       title: "Pricing side by side",
-      subtitle: "What each option costs",
+      subtitle: "What each option costs (checked Dec 9, 2026)",
       competitorAngle:
-        "Uneed: free line; Fast-track $14.99; Skip the line $39.99; Relaunch $15; Uneed Pro $99/year or $149 lifetime (includes a +3 vote multiplier, one free relaunch a month and five Skip the line launches on the lifetime plan). Uneed also sells newsletter sponsoring ($249), directory submission ($249), public reviews ($147) and ad spots.",
+        "Uneed: free line paused until Jan 1 (open for Pro); Fast-track $19.99; Skip the line $39.99; Relaunch $15; Uneed Pro $99/year or $149 lifetime (+3 vote multiplier, free monthly relaunches and Pro launches). Uneed also sells public reviews ($197), newsletter sponsoring ($249), and directory submission ($249).",
       launchNestsAngle:
-        "LaunchNests: free; Premium $15 one-time (choose any upcoming week, permanent dofollow link, priority placement and an AI-written launch profile); Premium+ $19 one-time (top placement across directory pages). There is no subscription.",
+        `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose any upcoming week, permanent dofollow link, priority placement and an AI-written launch profile); Premium+ ${PREMIUM_PLUS_PRICE} one-time (top placement across directory pages). There is no subscription.`,
       practicalTakeaway:
         "Uneed has more paid options and a larger audience to sell to. LaunchNests is cheaper and simpler, with a far smaller audience.",
     },
@@ -172,11 +176,11 @@ export const UNEED_COMPARISON: PlatformComparison = {
       title: "When Uneed is the better choice",
       badge: "Makers",
       badgeVariant: "hot",
-      recommendedFor: "Products with a maker audience and time to wait",
+      recommendedFor: "Products with a maker audience and launch budget",
       explanation:
-        "Uneed has a much larger audience and a busy community, and its free line is a good deal if you plan ahead.",
+        "Uneed has a much larger audience and a busy community, making Fast-track ($19.99) or Skip the line ($39.99) worthwhile if you want immediate reach.",
       bulletPoints: [
-        "You can wait 50+ days for a free launch, or pay $14.99 / $39.99 to go sooner",
+        "You are happy to pay $19.99 / $39.99 (or hold Uneed Pro) while the free line is paused until Jan 1",
         "You can bring enough voters to reach the 10 and 20 upvote thresholds",
         "Your product isn't only for developers",
         "You want a shot at the weekly newsletter's top three",
@@ -189,9 +193,9 @@ export const UNEED_COMPARISON: PlatformComparison = {
       badgeVariant: "new",
       recommendedFor: "Dev tools, APIs and technical SaaS",
       explanation:
-        "LaunchNests suits developer products that are ready now and want a listing that doesn't depend on votes.",
+        "LaunchNests suits developer products that want a free upcoming launch slot now and a listing that doesn't depend on votes.",
       bulletPoints: [
-        "You want to launch in the next open week",
+        "You want a free launch slot this month while Uneed's free line is paused",
         "You don't want your listing to depend on upvote thresholds",
         "You want your product linked from the pages of the tools it is built with",
       ],
@@ -203,35 +207,35 @@ export const UNEED_COMPARISON: PlatformComparison = {
       badgeVariant: "neutral",
       recommendedFor: "Most software launches",
       explanation:
-        "Join Uneed's line early and list on LaunchNests while you wait.",
+        "Launch on LaunchNests first in an open week, then add Uneed when you're ready to pay or when the free line reopens on January 1.",
       bulletPoints: [
-        "Submit to Uneed's free line as early as possible",
-        "List on LaunchNests in the meantime",
-        "Prepare your audience for your Uneed launch date",
+        "List on LaunchNests right away in an open weekly slot",
+        "Pick a Fast-track ($19.99) / Skip the line ($39.99) date on Uneed, or wait for Jan 1",
+        "Prepare your audience for your Uneed launch day",
       ],
     },
   ],
   canYouUseBoth: {
     heading: "Using Uneed and LaunchNests together",
-    subheading: "Use the wait for Uneed's free line",
+    subheading: "Launch now while Uneed's free line is paused",
     description:
-      "Because Uneed's free line assigns a date at least 50 days out, there is time to list elsewhere first. Here is one way to sequence them:",
+      "With Uneed's free line paused until January 1, you can still get a live launch and tech-stack links first. Here is one way to sequence them:",
     strategySteps: [
       {
         stepNumber: 1,
-        title: "Join Uneed's free line",
-        timing: "As early as possible",
+        title: "List on LaunchNests",
+        timing: "Next open week",
         action:
-          "Submit to Uneed's free line, or pay for Fast-track or Skip the line if you need a date sooner.",
-        outcome: "Your Uneed launch date is set.",
+          `Submit to LaunchNests in an open free slot (or ${PREMIUM_PRICE} Premium), list the tools your product is built with, and add the badge for a dofollow link.`,
+        outcome: "A live developer listing with tech-stack links immediately.",
       },
       {
         stepNumber: 2,
-        title: "List on LaunchNests",
-        timing: "While you wait",
+        title: "Book Uneed (paid or Jan 1)",
+        timing: "When ready for reach",
         action:
-          "Submit to LaunchNests, list the tools your product is built with, and add the badge to your site for a dofollow link on the free plan.",
-        outcome: "A developer listing that's live during the wait.",
+          "Use Uneed Fast-track ($19.99) or Skip the line ($39.99) while the free line is paused, or join the free queue once it reopens on January 1.",
+        outcome: "Your Uneed launch date is locked in.",
       },
       {
         stepNumber: 3,
@@ -244,19 +248,19 @@ export const UNEED_COMPARISON: PlatformComparison = {
       },
     ],
     summary:
-      "Uneed for its maker audience and leaderboards; LaunchNests as a developer listing that doesn't depend on votes.",
+      "LaunchNests for immediate weekly slots and tech-stack discovery; Uneed for its larger maker audience and leaderboards.",
   },
   faqs: [
     {
-      question: "Is Uneed free?",
+      question: "Is Uneed free right now?",
       answer:
-        "Yes. Uneed's free option is its waiting line: Uneed assigns your launch date, at least 50 days out. Free submissions are moderated and can be declined. Fast-track ($14.99) gets a slot in about 14 days, and Skip the line ($39.99) lets you choose your date.",
+        "As of December 9, 2026, Uneed's free line is paused until January 1, remaining open only for Uneed Pro members. Paid options remain open: Fast-track ($19.99), Skip the line ($39.99), and Relaunch ($15).",
     },
     {
       question:
         "What happens if my product doesn't get enough upvotes on Uneed?",
       answer:
-        "On the free line, an upvote score below 10 removes the product from the line, 10 to 19 keeps it published with a nofollow link, and 20 or more earns a dofollow link. Uneed applies this the day after your launch day. Skip the line, Relaunch and Pro launches have no minimum and get a dofollow link for life.",
+        "On the free line, an upvote score below 10 removes the product from the line, 10 to 19 keeps it published with a nofollow link, and 20 or more earns a dofollow link. Uneed applies this the day after your launch day. Skip the line ($39.99), Relaunch ($15) and Pro launches have no minimum and get a dofollow link for life.",
     },
     {
       question: "Does LaunchNests require upvotes to stay listed?",
@@ -264,19 +268,19 @@ export const UNEED_COMPARISON: PlatformComparison = {
         "No. An approved LaunchNests listing stays live whatever its vote count; votes only decide its ranking during its launch week. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site.",
     },
     {
-      question: "How much does Uneed Pro cost?",
+      question: "How much does Uneed Pro and a public review cost?",
       answer:
-        "Uneed's pricing page lists Pro at $99 a year, or $149 once for lifetime access. Pro includes a +3 vote multiplier, a Pro badge and one free relaunch a month.",
+        "Uneed's pricing page lists Pro at $99/year or $149 once for lifetime access (including a +3 vote multiplier, free line access while paused, and monthly relaunches). Paid public reviews are $197.",
     },
     {
       question: "How is LaunchNests different from Uneed?",
       answer:
-        "LaunchNests is newer and much smaller, and it only lists software. Free launches go into the next open week instead of a date 50+ days out, there's no upvote threshold, paid plans are one-time ($15 or $19), and products link to the tools they are built with. Uneed has a far larger audience, a newsletter and more paid services.",
+        `LaunchNests is newer and smaller, and it only lists software. Free launches go into the next open week instead of a paused or 50+ day queue, there's no upvote threshold, paid plans are one-time (${PREMIUM_PRICE} or ${PREMIUM_PLUS_PRICE}), and products link to the tools they are built with. Uneed has a far larger audience, a newsletter and more paid services.`,
     },
     {
       question: "Can I list on both Uneed and LaunchNests?",
       answer:
-        "Yes. A common approach is to join Uneed's free line early and list on LaunchNests while you wait for your Uneed date.",
+        "Yes. A practical approach while Uneed's free line is paused until January 1 is to launch on LaunchNests first in an open December week, then launch on Uneed via Fast-track ($19.99), Skip the line ($39.99), or when the free line reopens.",
     },
   ],
 }

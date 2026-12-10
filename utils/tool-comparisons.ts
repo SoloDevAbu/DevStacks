@@ -8,12 +8,19 @@ import type { FaqItem } from "@/constants/faqs"
 import type {
   CuratedAlternative,
   CuratedAlternatives,
+  ToolComparisonAlternativesSection,
   ToolComparisonPricingSection,
   ToolFacts,
 } from "@/types/alternatives"
-import { shortAlternativeName } from "@/utils/alternatives"
-import { slugify } from "@/utils/slug"
+import {
+  getAlternativeSlug,
+  shortAlternativeName,
+} from "@/utils/alternatives"
+import { ROUTES } from "@/constants/routes"
 import { fitTitleSuffix } from "@/utils/seo"
+import { toAbsoluteUrl } from "@/utils/urls"
+
+export { getAlternativeSlug }
 
 export interface ComparisonSide extends ToolFacts {
   name: string
@@ -41,15 +48,13 @@ export interface ToolComparison {
   chooseB: readonly string[]
   extraRows: readonly ComparisonFactRow[]
   pricingSection?: ToolComparisonPricingSection
+  alternativesSection?: ToolComparisonAlternativesSection
   factsCheckedOn: string
 }
 
 export type ToolComparisonLookup =
   | { kind: "found"; comparison: ToolComparison }
   | { kind: "redirect"; slug: string }
-
-export const getAlternativeSlug = (alternative: CuratedAlternative) =>
-  alternative.toolSlug ?? slugify(shortAlternativeName(alternative.name))
 
 // Pair slugs are alphabetical so "podman vs docker" and "docker vs podman" share one canonical URL.
 export const buildPairSlug = (first: string, second: string) =>
@@ -108,6 +113,7 @@ const buildComparisons = (): ToolComparison[] => {
           bValue: mainFirst ? row.alternativeValue : row.toolValue,
         })),
         pricingSection: note.pricingSection,
+        alternativesSection: note.alternativesSection,
         factsCheckedOn: note.factsCheckedOn ?? curated.factsCheckedOn,
       })
     }
@@ -185,6 +191,7 @@ export const buildToolComparisonFaqs = (
 
 const TITLE_SUFFIXES = [
   ": Differences & Which to Choose",
+  ": Which to Choose",
   ": Key Differences",
   ": Compared",
 ]
@@ -219,6 +226,7 @@ export const buildToolComparisonMarkdown = (
     chooseB,
     extraRows,
     pricingSection,
+    alternativesSection,
     factsCheckedOn,
   } = comparison
   const title = getComparisonTitle(comparison)
@@ -227,6 +235,20 @@ export const buildToolComparisonMarkdown = (
   const extraMarkdownRows = extraRows
     .map(({ label, aValue, bValue }) => `| ${label} | ${aValue} | ${bValue} |`)
     .join("\n")
+  const alternativesMarkdown = alternativesSection
+    ? `\n## ${alternativesSection.heading}\n\n${alternativesSection.items
+        .map((item) => {
+          const links = [
+            item.internalCompareSlug &&
+              `[${item.internalCompareLabel ?? "Compare →"}](${toAbsoluteUrl(ROUTES.COMPARE(item.internalCompareSlug))})`,
+            `[${item.docsLabel}](${item.docsUrl})`,
+          ]
+            .filter(Boolean)
+            .join(" · ")
+          return `- **${item.name}**: ${item.summary} (${links})`
+        })
+        .join("\n")}\n`
+    : ""
   const pricingMarkdown = pricingSection
     ? `
 ## ${pricingSection.heading} (${pricingSection.checkedLabel})
@@ -264,7 +286,7 @@ ${chooseA.map((reason) => `- ${reason}`).join("\n")}
 ## Choose ${b.name} if
 
 ${chooseB.map((reason) => `- ${reason}`).join("\n")}
-
+${alternativesMarkdown}
 ## FAQ
 
 ${faqs}

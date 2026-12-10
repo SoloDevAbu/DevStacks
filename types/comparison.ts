@@ -54,9 +54,41 @@ export interface RoundupEntry {
   limitations: readonly string[]
 }
 
+export interface ComparisonTopLink {
+  prompt: string
+  label: string
+  href: string
+}
+
 export interface ComparisonFaqItem {
   question: string
   answer: string
+}
+
+export type RoundupGroupId =
+  | "launch-boards"
+  | "pre-launch"
+  | "communities"
+  | "listings-traffic"
+
+export interface ProductHuntAlternativeItem {
+  directorySlug: string
+  group: Exclude<RoundupGroupId, "communities">
+  bestFor: string
+  freeWait: string
+  cost: string
+  launchWindow: string
+  verdict: string
+}
+
+export interface ProductHuntCommunityChannel {
+  name: string
+  url: string
+  bestFor: string
+  format: string
+  linkPolicy: string
+  internalGuideHref?: string
+  internalGuideLabel?: string
 }
 
 export interface PlatformComparison {
@@ -76,6 +108,7 @@ export interface PlatformComparison {
   heroBadge: string
   heroTitle: string
   heroDescription: string
+  topLink?: ComparisonTopLink
   comparedPlatformProfile: PlatformProfile
   launchNestsProfile: PlatformProfile
   quickComparisonDimensions: ComparisonDimension[]

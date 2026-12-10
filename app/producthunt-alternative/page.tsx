@@ -4,7 +4,7 @@ import { PRODUCT_HUNT_COMPARISON } from "@/constants/comparisons/product-hunt"
 import { SITE_CONFIG } from "@/constants/site"
 
 export const metadata: Metadata = {
-  title: PRODUCT_HUNT_COMPARISON.metaTitle,
+  title: { absolute: PRODUCT_HUNT_COMPARISON.metaTitle },
   description: PRODUCT_HUNT_COMPARISON.metaDescription,
   keywords: PRODUCT_HUNT_COMPARISON.keywords,
   alternates: {

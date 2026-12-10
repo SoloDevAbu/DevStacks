@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { HOME_ABOUT } from "@/constants/about"
+import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { ROUTES } from "@/constants/routes"
 import { SectionHeader } from "@/components/shared/section-header"
@@ -22,7 +23,7 @@ export const HomeAboutSection = () => (
           href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
           className={smallTextLink}
         >
-          Startup launch data (87 launches) →
+          Startup launch data ({LAUNCH_DATA_TOTAL_LAUNCHES} launches) →
         </Link>
       </div>
     </div>

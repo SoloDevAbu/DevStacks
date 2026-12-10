@@ -31,6 +31,7 @@ import {
 } from "@/lib/seo/schema"
 import { formatLongDate } from "@/utils/date"
 import {
+  getLatestDirectoryFactsDate,
   summarizeDirectoryChecks,
   toPercent,
 } from "@/utils/directories/summary"
@@ -127,6 +128,12 @@ const LinkCheckReportPage = async () => {
     ),
   }))
 
+  const factsDate = new Date(getLatestDirectoryFactsDate(LAUNCH_DIRECTORIES))
+  const dateModified =
+    summary.lastCheckedAt && summary.lastCheckedAt > factsDate
+      ? summary.lastCheckedAt
+      : factsDate
+
   const unifiedLd = buildEntityGraph([
     breadcrumbSchema([
       { name: "Home", url: SITE_CONFIG.url },
@@ -140,8 +147,7 @@ const LinkCheckReportPage = async () => {
       name: PAGE_TITLE,
       description: PAGE_DESCRIPTION,
       url: PAGE_URL,
-      dateModified:
-        summary.lastCheckedAt ?? new Date(DIRECTORY_FACTS_CHECKED_ON),
+      dateModified,
       items: LAUNCH_DIRECTORIES.map((directory) => ({
         name: directory.name,
         url: `${SITE_CONFIG.url}${ROUTES.DIRECTORY(directory.slug)}`,

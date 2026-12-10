@@ -37,6 +37,12 @@ export const revalidateUpcoming = () => {
   revalidatePath(ROUTES.UPCOMING)
   revalidatePath(ROUTES.UPCOMING_MARKDOWN)
   revalidatePath("/v1/upcoming")
+  revalidatePath(ROUTES.LLMS_TXT)
+  revalidatePath(ROUTES.LLMS_FULL_TXT)
+  revalidatePath(ROUTES.UNEED_ALTERNATIVE)
+  revalidatePath(ROUTES.DIRECTORY("uneed"))
+  revalidatePath("/api/md/compare/uneed")
+  revalidatePath("/api/md/directories/uneed")
 }
 
 export const revalidateCatalog = ({

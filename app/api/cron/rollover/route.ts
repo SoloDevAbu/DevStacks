@@ -4,7 +4,7 @@ import { CATALOG_CACHE_TAGS, ROLLOVER_HARD_EXPIRE_TAGS } from "@/constants/cache
 import { ROUTES } from "@/constants/routes"
 import { HOMEPAGE_LIMITS } from "@/constants/rankings"
 import { getWeeklyLaunches } from "@/lib/launches/weekly-launches"
-import { getCurrentWeek } from "@/utils/iso-weeks"
+import { getCurrentWeek, shiftWeek } from "@/utils/iso-weeks"
 import { isCronAuthorized } from "@/lib/auth/cron"
 import { revalidateHubs } from "@/lib/cache/revalidate"
 import { advanceLaunchStatuses } from "@/db/queries/launches/advance-status"
@@ -16,6 +16,13 @@ import { getLiveBlogPathsForItems } from "@/db/queries/blogs"
 export const dynamic = "force-dynamic"
 
 const ROLLOVER_HUB_PATHS = [ROUTES.HOME, ROUTES.UPCOMING]
+
+const ROLLOVER_WARM_EXTRA_PATHS = [
+  ROUTES.UNEED_ALTERNATIVE,
+  ROUTES.DIRECTORY("uneed"),
+  "/api/md/compare/uneed",
+  "/api/md/directories/uneed",
+]
 
 const ROLLOVER_MACHINE_PATHS = [
   ROUTES.UPCOMING_MARKDOWN,
@@ -39,6 +46,7 @@ export const POST = async (req: NextRequest) => {
     revalidateTag(tag, ROLLOVER_HARD_EXPIRE_TAGS.includes(tag) ? { expire: 0 } : "max")
   )
   revalidateHubs()
+  ROLLOVER_WARM_EXTRA_PATHS.forEach((path) => revalidatePath(path))
   // A launch going live adds a listing to its maker's profile, which no mutation signals either.
   revalidatePath(ROUTES.MAKER_PATTERN, "page")
 
@@ -57,6 +65,10 @@ export const POST = async (req: NextRequest) => {
     revalidatePath(`/api/md${path}`)
   })
   const weekPath = ROUTES.LAUNCH_WEEK(year, week)
+  const prev = shiftWeek(year, week, -1)
+  const prevWeekPath = ROUTES.LAUNCH_WEEK(prev.year, prev.week)
+  revalidatePath(prevWeekPath)
+  revalidatePath(`/api/md${prevWeekPath}`)
   const blogPaths = await getLiveBlogPathsForItems({
     toolIds: launches
       .filter((item) => item.itemKind === "tool")
@@ -67,7 +79,13 @@ export const POST = async (req: NextRequest) => {
   })
 
   after(() =>
-    warmPaths([...ROLLOVER_HUB_PATHS, weekPath, ...ROLLOVER_MACHINE_PATHS])
+    warmPaths([
+      ...ROLLOVER_HUB_PATHS,
+      weekPath,
+      prevWeekPath,
+      ...ROLLOVER_WARM_EXTRA_PATHS,
+      ...ROLLOVER_MACHINE_PATHS,
+    ])
   )
   const indexNow = await submitToIndexNow([
     ...ROLLOVER_HUB_PATHS,

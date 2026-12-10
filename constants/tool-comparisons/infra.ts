@@ -452,6 +452,9 @@ export const NGINX_PAIRS: ToolPairNotes = {
   traefik: {
     verdict:
       "NGINX is configured with static files that you reload. Traefik discovers services from Docker, Kubernetes and other providers and updates routes and certificates automatically.",
+    metaTitle: "NGINX vs Traefik (2026): Config, Docker & Alternatives",
+    metaDescription:
+      "NGINX vs Traefik (2026): config, Docker auto-discovery, and the best Traefik alternatives.",
     chooseTool: [
       "Your routes change rarely and you want a fast, proven server.",
       "You also need static file serving and HTTP caching.",
@@ -460,6 +463,38 @@ export const NGINX_PAIRS: ToolPairNotes = {
       "Containers come and go and routes should follow them automatically.",
       "You need a maintained Kubernetes ingress or Gateway API controller.",
     ],
+    alternativesSection: {
+      heading: "Traefik alternatives (if neither fits)",
+      subtitle:
+        "Three established proxies when static NGINX configs feel rigid and Traefik's dynamic label routing is more than you need.",
+      items: [
+        {
+          name: "Caddy",
+          summary:
+            "Automatic HTTPS certificates by default with a short Caddyfile, suited to single-host and small Docker setups without Traefik's label routing.",
+          docsUrl: "https://caddyserver.com/docs/",
+          docsLabel: "Caddy docs ↗",
+          internalCompareSlug: "caddy-vs-nginx",
+          internalCompareLabel: "Compare with NGINX →",
+        },
+        {
+          name: "HAProxy",
+          summary:
+            "Dedicated TCP and HTTP load balancer with detailed health checks, stick tables, and live stats when predictable routing matters more than auto-discovery.",
+          docsUrl: "https://docs.haproxy.org/",
+          docsLabel: "HAProxy docs ↗",
+          internalCompareSlug: "haproxy-vs-nginx",
+          internalCompareLabel: "Compare with NGINX →",
+        },
+        {
+          name: "Envoy",
+          summary:
+            "Programmable C++ edge and service proxy built for xDS dynamic control planes and Kubernetes service meshes rather than standalone Docker hosts.",
+          docsUrl: "https://www.envoyproxy.io/docs",
+          docsLabel: "Envoy docs ↗",
+        },
+      ],
+    },
   },
   haproxy: {
     verdict:
