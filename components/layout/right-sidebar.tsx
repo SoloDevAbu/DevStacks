@@ -1,6 +1,7 @@
 import { SidebarFeedbackButton } from "@/components/layout/sidebar-feedback-button"
 import { SidebarAdCard } from "@/components/ads/sidebar-ad-card"
 import { SidebarFeaturedLaunches } from "@/components/layout/sidebar-featured-launches"
+import { SidebarWeeklyWinners } from "@/components/layout/sidebar-weekly-winners"
 
 export const RightSidebar = () => {
   return (
@@ -13,6 +14,9 @@ export const RightSidebar = () => {
 
       {/* 2. Premium & Premium+ Weekly Launches */}
       <SidebarFeaturedLaunches />
+
+      {/* 3. Past Week's Top 3 Winners */}
+      <SidebarWeeklyWinners />
     </div>
   )
 }

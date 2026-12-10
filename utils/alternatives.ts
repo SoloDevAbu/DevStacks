@@ -257,15 +257,20 @@ export const buildAlternativesFaqs = (
   const subject = getAlternativesSubject(curated.toolName, curated)
   const topPicks = curated.alternatives.slice(0, TOP_PICKS_IN_ANSWER)
   const freeAnswer = freeAlternativesAnswer(curated.alternatives)
+  const extraFaqs = curated.extraFaqs ?? []
+  const hasCustomFreeFaq = extraFaqs.some(({ question }) =>
+    question.toLowerCase().includes("free")
+  )
 
   return [
+    ...extraFaqs,
     {
       question: `What is the best alternative to ${subject}?`,
       answer: `The most common ${subject} alternatives are ${listNames(curated.alternatives.map(({ name }) => name))}. ${topPicks
         .map(({ name, bestFor }) => `${name}: ${bestFor}`)
         .join(" ")}`,
     },
-    ...(freeAnswer
+    ...(freeAnswer && !hasCustomFreeFaq
       ? [
           {
             question: `Is there a free or open source alternative to ${subject}?`,

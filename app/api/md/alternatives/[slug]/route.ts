@@ -74,7 +74,13 @@ ${rows
 
   const quickPickSection = curated?.quickPick
     ? `## ${curated.quickPick.label}
-${curated.quickPick.lines.join("\n")}
+${curated.quickPick.lines.join("\n")}${
+        curated.quickPick.links?.length
+          ? `\n${curated.quickPick.links
+              .map((link) => `- [${link.label}](${SITE_CONFIG.url}${link.href})`)
+              .join("\n")}`
+          : ""
+      }
 
 ---
 
@@ -84,13 +90,10 @@ ${curated.quickPick.lines.join("\n")}
   const pricingTableSection = curated?.pricingTable
     ? `## ${curated.pricingTable.title} (${curated.pricingTable.checkedLabel})
 
-| Tool | Free plan | Pricing model | Code export | Where it hosts |
-|---|---|---|---|---|
+| ${curated.pricingTable.columns.map(({ label }) => label).join(" | ")} |
+|${curated.pricingTable.columns.map(() => "---").join("|")}|
 ${curated.pricingTable.rows
-  .map(
-    (row) =>
-      `| ${row.name} | ${row.freePlan} | ${row.pricingModel} | ${row.codeExport} | ${row.hosting} |`
-  )
+  .map((row) => `| ${[row.name, ...row.cells].join(" | ")} |`)
   .join("\n")}
 
 ---

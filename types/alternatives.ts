@@ -1,4 +1,5 @@
 import type { Pricing } from "@/constants/plans"
+import type { FaqItem } from "@/constants/faqs"
 
 export type AlternativeLicense =
   "Open Source" | "Source Available" | "Commercial"
@@ -19,18 +20,21 @@ export interface CuratedAlternative extends ToolFacts {
   tags: string[]
 }
 
+export interface CuratedTableColumn {
+  label: string
+  minWidthClass?: string
+}
+
 export interface CuratedPricingRow {
   name: string
-  freePlan: string
-  pricingModel: string
-  codeExport: string
-  hosting: string
+  cells: readonly string[]
   isCurrent?: boolean
 }
 
 export interface CuratedPricingTable {
   title: string
   checkedLabel: string
+  columns: readonly CuratedTableColumn[]
   rows: readonly CuratedPricingRow[]
 }
 
@@ -40,9 +44,15 @@ export interface CuratedCompetitorVerdicts {
   items: readonly { name: string; verdict: string }[]
 }
 
+export interface CuratedQuickPickLink {
+  label: string
+  href: string
+}
+
 export interface CuratedQuickPick {
   label: string
   lines: readonly string[]
+  links?: readonly CuratedQuickPickLink[]
 }
 
 export interface CuratedClosingCta {
@@ -70,6 +80,8 @@ export interface CuratedAlternatives {
   toolName: string
   // The name people search with, when it differs from the product name ("OpenAI" for the OpenAI API).
   searchName?: string
+  metaTitle?: string
+  metaDescription?: string
   profile: ToolFacts
   intro: string
   quickPick?: CuratedQuickPick
@@ -81,6 +93,7 @@ export interface CuratedAlternatives {
   factsCheckedOn: string
   alternatives: CuratedAlternative[]
   tableComparisonCallout?: AlternativeTableCallout
+  extraFaqs?: readonly FaqItem[]
   relatedNote?: AlternativeRelatedNote
 }
 
@@ -105,15 +118,25 @@ export interface ToolComparisonAlternativesSection {
   items: readonly ToolComparisonAlternativeItem[]
 }
 
+export interface ToolComparisonPricingSection {
+  heading: string
+  subtitle?: string
+  checkedLabel: string
+  columns: readonly string[]
+  rows: readonly (readonly string[])[]
+}
+
 // A hand-written head-to-head between a curated tool and one of its alternatives.
 export interface ToolPairNote {
   verdict: string
+  metaTitle?: string
+  metaDescription?: string
+  factsCheckedOn?: string
   chooseTool: string[]
   chooseAlternative: string[]
   extraRows?: readonly ToolComparisonExtraRow[]
-  metaTitle?: string
-  metaDescription?: string
   alternativesSection?: ToolComparisonAlternativesSection
+  pricingSection?: ToolComparisonPricingSection
 }
 
 // Keyed by the alternative's comparison slug (see `getAlternativeSlug`).

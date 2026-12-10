@@ -109,3 +109,19 @@ export const LLMS_TXT_GENERATOR = {
 
 export const LLMS_TXT_ACCEPT = "text/markdown,text/plain"
 export const SITEMAP_ACCEPT = "application/xml,text/xml"
+
+export const DOFOLLOW_CHECKER_CONFIG = {
+  MAX_LINKS_RETURNED: 100,
+  MAX_ANCHOR_TEXT_CHARS: 80,
+  INVALID_TARGET_URL: "Target must be a valid public domain or https:// URL.",
+  BLOCKED_BY_SITE:
+    "The target page blocked automated inspection (bot challenge or HTTP 403/429).",
+  NOT_HTML: "The URL did not return an HTML page.",
+} as const
+
+export const DOFOLLOW_CHECKS = {
+  REACHABLE: { label: "Page reachable" },
+  PAGE_ROBOTS: { label: "Page-level robots directives" },
+  TARGET_LINK: { label: "Target link status" },
+  EXTERNAL_LINKS: { label: "External link audit" },
+} as const

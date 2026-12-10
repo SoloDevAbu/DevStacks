@@ -266,15 +266,41 @@ export const DEV_TOOL_TERMS: readonly GlossaryTerm[] = [
   },
   {
     slug: "cdn",
-    metaTitle: "CDN Service Explained: Cloudflare, Fastly, Bunny.net",
+    metaTitle:
+      "CDN Service Compared (2026): Cloudflare vs Fastly vs Bunny.net Free Tiers",
     metaDescription:
-      "A CDN service caches your site on servers close to each visitor so pages load faster. Here's how Cloudflare, Fastly and Bunny.net compare.",
+      "A CDN service caches your site on servers close to each visitor so pages load faster. Compare Cloudflare, Fastly and Bunny.net free tiers and starting prices.",
     term: "CDN (Content Delivery Network)",
     article: "a",
     aliases: ["CDN", "content delivery network", "edge network"],
     category: "dev-tools",
     shortDefinition:
       "A content delivery network is a distributed set of servers that caches and serves a site's content from locations close to each visitor.",
+    comparisonTable: {
+      title: "CDN service free tiers and starting prices",
+      checkedLabel: "Checked Dec 8, 2026",
+      columns: ["Provider", "Free tier", "Starting paid price", "Pricing model"],
+      rows: [
+        [
+          "Cloudflare",
+          "Yes — unmetered CDN caching, DNS, SSL and DDoS protection",
+          "Pro $25/mo ($20/mo annual)",
+          "Flat-rate plans + usage-based add-ons (Workers, Stream)",
+        ],
+        [
+          "Fastly",
+          "Limited — 100 GB/mo bandwidth and 1M requests/mo on free developer tier",
+          "Pay-as-you-go ($0.12/GB NA/EU; $0.19–$0.28/GB APAC/other)",
+          "Consumption-based per GB + request fees (no base fee)",
+        ],
+        [
+          "Bunny.net",
+          "No permanent free tier (14-day free trial)",
+          "$1/month minimum ($0.01/GB EU/NA; $0.005/GB Volume)",
+          "Pay-as-you-go per GB by region ($1/mo minimum)",
+        ],
+      ],
+    },
     definition: [
       "Instead of every request travelling to one origin server, a CDN answers from a nearby edge location. It caches static files and, increasingly, runs code and caches dynamic pages at the edge.",
       "Modern CDNs such as Cloudflare, Fastly, Amazon CloudFront, Akamai and Bunny.net also provide DDoS protection, TLS, firewalls and edge compute.",

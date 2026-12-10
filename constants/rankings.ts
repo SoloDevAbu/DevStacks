@@ -52,3 +52,5 @@ export const HOMEPAGE_LIMITS = {
 export const DISCOVER_PAGE_LIMIT = 20
 
 export const ALTERNATIVES_SIBLINGS_LIMIT = 20
+
+export const WEEKLY_WINNERS_LIMIT = 3

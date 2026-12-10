@@ -3,6 +3,14 @@ import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
 import { PageHeader } from "@/components/shared/page-header"
 import { CategoryFaqSection } from "@/components/shared/category-faqs"
 import { Badge } from "@/components/ui/badge"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
 import { GLOSSARY_UPDATED_ON } from "@/constants/glossary"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
@@ -14,6 +22,7 @@ import {
   aboutSectionTitle,
   compareLinkList,
   compareLinkPill,
+  comparisonTableCard,
   bulletDot,
   bulletItem,
   bulletList,
@@ -62,6 +71,50 @@ export const GlossaryTermView = ({
           <pre className={freeToolCodeBlock}>
             <code>{term.openingHtmlSnippet}</code>
           </pre>
+        </section>
+      )}
+
+      {term.comparisonTable && (
+        <section className={aboutSectionBlock}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className={aboutSectionTitle}>{term.comparisonTable.title}</h2>
+            <span className={monoLabel}>
+              {term.comparisonTable.checkedLabel}
+            </span>
+          </div>
+          <div className={comparisonTableCard}>
+            <Table
+              containerClassName="overflow-x-auto"
+              aria-label={term.comparisonTable.title}
+              className="text-xs"
+            >
+              <TableHeader className="bg-slate-50">
+                <TableRow>
+                  {term.comparisonTable.columns.map((column) => (
+                    <TableHead key={column}>{column}</TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {term.comparisonTable.rows.map((cells, rowIdx) => (
+                  <TableRow key={`${cells[0]}-${rowIdx}`}>
+                    {cells.map((cell, cellIdx) => (
+                      <TableCell
+                        key={`${rowIdx}-${cellIdx}`}
+                        className={`min-w-40 align-top whitespace-normal ${
+                          cellIdx === 0
+                            ? "min-w-32 font-semibold text-slate-900"
+                            : "text-slate-700"
+                        }`}
+                      >
+                        {cell}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         </section>
       )}
 

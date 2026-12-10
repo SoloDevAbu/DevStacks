@@ -9,6 +9,7 @@ import type {
   CuratedAlternative,
   CuratedAlternatives,
   ToolComparisonAlternativesSection,
+  ToolComparisonPricingSection,
   ToolFacts,
 } from "@/types/alternatives"
 import {
@@ -41,13 +42,14 @@ export interface ToolComparison {
   a: ComparisonSide
   b: ComparisonSide
   verdict: string
+  metaTitle?: string
+  metaDescription?: string
   chooseA: readonly string[]
   chooseB: readonly string[]
   extraRows: readonly ComparisonFactRow[]
-  factsCheckedOn: string
-  metaTitle?: string
-  metaDescription?: string
+  pricingSection?: ToolComparisonPricingSection
   alternativesSection?: ToolComparisonAlternativesSection
+  factsCheckedOn: string
 }
 
 export type ToolComparisonLookup =
@@ -101,6 +103,8 @@ const buildComparisons = (): ToolComparison[] => {
         a: mainFirst ? main : other,
         b: mainFirst ? other : main,
         verdict: note.verdict,
+        metaTitle: note.metaTitle,
+        metaDescription: note.metaDescription,
         chooseA: mainFirst ? note.chooseTool : note.chooseAlternative,
         chooseB: mainFirst ? note.chooseAlternative : note.chooseTool,
         extraRows: (note.extraRows ?? []).map((row) => ({
@@ -108,10 +112,9 @@ const buildComparisons = (): ToolComparison[] => {
           aValue: mainFirst ? row.toolValue : row.alternativeValue,
           bValue: mainFirst ? row.alternativeValue : row.toolValue,
         })),
-        factsCheckedOn: curated.factsCheckedOn,
-        metaTitle: note.metaTitle,
-        metaDescription: note.metaDescription,
+        pricingSection: note.pricingSection,
         alternativesSection: note.alternativesSection,
+        factsCheckedOn: note.factsCheckedOn ?? curated.factsCheckedOn,
       })
     }
   }
@@ -199,6 +202,7 @@ export const buildComparisonMetaTitle = (
   year: number,
   maxChars: number
 ) =>
+  comparison.metaTitle ??
   fitTitleSuffix(
     `${getComparisonTitle(comparison)} (${year})`,
     TITLE_SUFFIXES,
@@ -207,6 +211,7 @@ export const buildComparisonMetaTitle = (
 
 // The written verdict answers "X vs Y" directly, so it leads the snippet instead of boilerplate.
 export const buildComparisonMetaDescription = (comparison: ToolComparison) =>
+  comparison.metaDescription ??
   `${getComparisonTitle(comparison)}: ${comparison.verdict}`
 
 export const buildToolComparisonMarkdown = (
@@ -220,8 +225,9 @@ export const buildToolComparisonMarkdown = (
     chooseA,
     chooseB,
     extraRows,
-    factsCheckedOn,
+    pricingSection,
     alternativesSection,
+    factsCheckedOn,
   } = comparison
   const title = getComparisonTitle(comparison)
   const row = (label: string, pick: (side: ComparisonSide) => string) =>
@@ -243,6 +249,15 @@ export const buildToolComparisonMarkdown = (
         })
         .join("\n")}\n`
     : ""
+  const pricingMarkdown = pricingSection
+    ? `
+## ${pricingSection.heading} (${pricingSection.checkedLabel})
+
+| ${pricingSection.columns.join(" | ")} |
+|${pricingSection.columns.map(() => "---").join("|")}|
+${pricingSection.rows.map((cells) => `| ${cells.join(" | ")} |`).join("\n")}
+`
+    : ""
   const faqs = buildToolComparisonFaqs(comparison)
     .map(({ question, answer }) => `### ${question}\n\n${answer}`)
     .join("\n\n")
@@ -263,7 +278,7 @@ ${row("License", (side) => side.license)}
 ${row("Pricing", (side) => side.pricing)}
 ${row("Platforms", (side) => side.platforms)}
 ${extraMarkdownRows ? `${extraMarkdownRows}\n` : ""}${row("Website", (side) => side.websiteUrl)}
-
+${pricingMarkdown}
 ## Choose ${a.name} if
 
 ${chooseA.map((reason) => `- ${reason}`).join("\n")}
