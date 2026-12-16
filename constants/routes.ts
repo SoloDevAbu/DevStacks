@@ -25,6 +25,12 @@ export const ROUTES = {
   SUBMIT: "/submit",
   SUBMIT_PRODUCT: "/submit?type=product",
   SUBMIT_TOOL: "/submit?type=tool",
+  SUBMIT_PREPAID_RETURN: (paymentId: string, tier: string) =>
+    `/submit?${new URLSearchParams({
+      unlocked: "true",
+      payment_id: paymentId,
+      tier,
+    })}`,
   SUBMIT_LAUNCH_RESULT: (
     itemId: string,
     itemType: "product" | "tool",

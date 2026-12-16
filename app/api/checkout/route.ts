@@ -595,7 +595,7 @@ export const POST = async (req: NextRequest) => {
 
       const origin = req.nextUrl.origin || SITE_CONFIG.url
       const returnUrl = !itemId
-        ? `${origin}/submit?unlocked=true&payment_id=${payment.id}&tier=${tier}`
+        ? `${origin}${ROUTES.SUBMIT_PREPAID_RETURN(payment.id, tier)}`
         : returnToSubmit && itemType
           ? `${origin}${ROUTES.SUBMIT_LAUNCH_RESULT(itemId, itemType, tier)}`
           : `${origin}/dashboard/${itemType === "tool" ? "tools" : "products"}?upgraded=true&id=${itemId}`

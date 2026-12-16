@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
-import { PLANS, TIER, isPaidTier, type Tier } from "@/constants/plans"
+import { PLANS, isPaidTier, type Tier } from "@/constants/plans"
 import { scheduleModalContainer, scheduleIconBox } from "@/utils/styles"
 import { TierOptions } from "./tier-options"
 
@@ -30,6 +30,9 @@ interface ScheduleLaunchDialogProps {
   tier: Tier
   onSelectTier: (tier: Tier) => void
   creditTier?: Tier
+  freeWeekFull: boolean
+  creditPending: boolean
+  isCheckingCredit: boolean
   hasPremiumOnlyFields: boolean
   pendingChoice: LaunchChoice | null
   onLaunch: (choice: LaunchChoice) => void
@@ -46,26 +49,30 @@ export const ScheduleLaunchDialog = ({
   tier,
   onSelectTier,
   creditTier,
+  freeWeekFull,
+  creditPending,
+  isCheckingCredit,
   hasPremiumOnlyFields,
   pendingChoice,
   onLaunch,
 }: ScheduleLaunchDialogProps) => {
-  const isBusy = pendingChoice !== null
+  const isBusy = pendingChoice !== null || (creditPending && isCheckingCredit)
   const isPaid = isPaidTier(tier)
   const primaryChoice: LaunchChoice = creditTier
     ? "credit"
     : isPaid
       ? "pay"
       : "free"
-  const primaryLabel =
-    primaryChoice === "credit"
+  const primaryLabel = creditPending
+    ? "Check payment status"
+    : primaryChoice === "credit"
       ? `Launch with your ${PLANS[creditTier ?? tier].name} credit`
       : primaryChoice === "pay"
-        ? `Pay ${PLANS[tier].price} & launch`
+        ? freeWeekFull
+          ? `Continue to checkout (${PLANS[tier].price})`
+          : `Pay ${PLANS[tier].price} & launch`
         : "Launch for free"
 
-  // A paid-in-flow listing is saved as Free first, so it needs a week with an open free slot.
-  const weekPickerTier = creditTier ?? TIER.FREE
 
   return (
     <Dialog
@@ -99,7 +106,7 @@ export const ScheduleLaunchDialog = ({
               selectedYear={launchYear}
               selectedWeek={launchWeek}
               onSelectWeek={onSelectWeek}
-              currentTier={weekPickerTier}
+              currentTier={creditTier ?? tier}
             />
           </div>
 
@@ -116,6 +123,19 @@ export const ScheduleLaunchDialog = ({
             />
           </div>
 
+          {creditPending && (
+            <p className="text-xs text-slate-500">
+              Your draft is saved. Check for your credit before paying again.
+            </p>
+          )}
+
+          {!creditPending && freeWeekFull && primaryChoice === "pay" && (
+            <p className="text-xs text-slate-500">
+              Free spots are full for this week. Pay for a launch credit, then
+              return to confirm your launch from the saved draft.
+            </p>
+          )}
+
           {!isPaid && !creditTier && hasPremiumOnlyFields && (
             <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-600">
               <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
@@ -126,11 +146,11 @@ export const ScheduleLaunchDialog = ({
         </div>
 
         <DialogFooter className="mt-2 flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {primaryChoice !== "free" && (
+          {!creditPending && primaryChoice !== "free" && (
             <Button
               type="button"
               variant="outline"
-              disabled={isBusy}
+              disabled={isBusy || freeWeekFull}
               onClick={() => onLaunch("free")}
               className="gap-2 text-xs font-medium"
             >
@@ -140,7 +160,7 @@ export const ScheduleLaunchDialog = ({
           )}
           <Button
             type="button"
-            disabled={isBusy}
+            disabled={isBusy || (!creditPending && primaryChoice === "free" && freeWeekFull)}
             onClick={() => onLaunch(primaryChoice)}
             className="gap-2 bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800"
           >
