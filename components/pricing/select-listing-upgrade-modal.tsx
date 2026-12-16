@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Sparkles, Crown, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react"
+import { Sparkles, Crown, CheckCircle2, AlertCircle } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -16,6 +16,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { PLANS, TIER, type Tier } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
+import { getSubmitEntryUrl } from "@/utils/submit/checkout-flow"
 import { useSession } from "@/lib/auth/client"
 import { useUserSubmissions } from "@/hooks/ads/use-user-submissions"
 import { useCheckout } from "@/hooks/payments/use-checkout"
@@ -107,7 +108,7 @@ export const SelectListingUpgradeModal = ({
                 size="sm"
                 className="mt-2 text-xs"
                 nativeButton={false}
-                render={<Link href={ROUTES.SUBMIT} />}
+                render={<Link href={getSubmitEntryUrl({ tier: targetTier })} />}
               >
                 Sign In to Continue
               </Button>

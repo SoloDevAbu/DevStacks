@@ -29,6 +29,13 @@ import {
 } from "@/components/ui/select"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useUserListingCredit } from "@/hooks/users/use-user-listing-credit"
+import { useLaunchAvailability } from "@/hooks/launches/use-launch-availability"
+import {
+  getLaunchPaymentPath,
+  getSubmitEntryUrl,
+  getSubmitTier,
+  isSelectedFreeWeekFull,
+} from "@/utils/submit/checkout-flow"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { TierSelector } from "./tier-selector"
 import { LockedSectionBanner } from "./locked-section-banner"
@@ -67,6 +74,7 @@ import {
 } from "@/components/shared/built-with-tools-input"
 import { FaqBuilder } from "@/components/shared/faq-builder"
 import { toast } from "@/components/ui/toast"
+import { getCheckoutReturnStatus } from "@/utils/checkout-status"
 import { getFaviconUrl } from "@/utils/urls"
 import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
 import {
@@ -241,19 +249,40 @@ export const SubmitContent = ({
   const currentUserId = user?.id
 
   const router = useRouter()
-  const { data: userCredit } = useUserListingCredit(Boolean(currentUserId))
+  const { data: userCredit, refetch: refreshCredit, isFetching: isCheckingCredit } =
+    useUserListingCredit(Boolean(currentUserId))
+  const [returningForCredit, setReturningForCredit] = useState(() => {
+    const status = getCheckoutReturnStatus(searchParams)
+    return (
+      searchParams.get("unlocked") === "true" &&
+      Boolean(searchParams.get("payment_id")) &&
+      status !== "failed" &&
+      status !== "cancelled"
+    )
+  })
   const creditTier = userCredit?.id ? userCredit.tier : undefined
+  const creditPending = returningForCredit && !creditTier
   const urlTier = searchParams.get("tier")
 
   // Untouched, the tier follows a prepaid credit, then a ?tier= link, then Free.
-  const selectedTier: Tier =
-    pickedTier ?? creditTier ?? (isPaidTier(urlTier) ? urlTier : TIER.FREE)
+  const selectedTier = getSubmitTier(pickedTier, creditTier, urlTier)
+  const { data: availability } = useLaunchAvailability()
+  const freeWeekFull = isSelectedFreeWeekFull(
+    availability?.weeks,
+    form.launchYear,
+    form.launchWeek
+  )
   const hasActiveAccess = isPaidTier(selectedTier) || Boolean(creditTier)
 
   const checkoutMutation = useCheckout()
 
   const handleSelectTier = (tier: Tier) => {
     setPickedTier(tier)
+    if (urlTier) {
+      const url = new URL(window.location.href)
+      url.searchParams.delete("tier")
+      window.history.replaceState(null, "", url.toString())
+    }
     trackLaunchFunnel("tier_selected", { itemType: activeType, tier })
   }
   const {
@@ -341,12 +370,13 @@ export const SubmitContent = ({
                 ? [initialTool]
                 : [],
         })
-        setPickedTier(draft.pickedTier)
+        setPickedTier(isPaidTier(urlTier) ? urlTier : draft.pickedTier)
         setAutofillUrl(draft.autofillUrl)
         if (draft.pendingScheduleResume || resumeParam) {
           setPendingScheduleResume(true)
         }
       } else {
+        if (isPaidTier(urlTier)) setPickedTier(urlTier)
         if (hasExplicitNewUrl) {
           await clearAllPendingMedia()
         }
@@ -591,13 +621,15 @@ export const SubmitContent = ({
     saveSubmitDraft({
       activeType,
       form,
-      pickedTier,
+      pickedTier: pickedTier ?? (isPaidTier(urlTier) ? urlTier : null),
       autofillUrl,
       pendingScheduleResume: resumeSchedule,
     })
-    const redirectTarget = resumeSchedule
-      ? `${ROUTES.SUBMIT}?type=${activeType}&resume=schedule`
-      : `${ROUTES.SUBMIT}?type=${activeType}`
+    const redirectTarget = getSubmitEntryUrl({
+      type: activeType,
+      tier: isPaidTier(selectedTier) ? selectedTier : null,
+      resumeSchedule,
+    })
     openAuthModal({
       redirectTo: redirectTarget,
       title:
@@ -947,6 +979,14 @@ export const SubmitContent = ({
   }
 
   const resetAfterLaunch = () => {
+    if (returningForCredit) {
+      setReturningForCredit(false)
+      const url = new URL(window.location.href)
+      url.searchParams.delete("unlocked")
+      url.searchParams.delete("payment_id")
+      url.searchParams.delete("tier")
+      window.history.replaceState(null, "", url.toString())
+    }
     setIsScheduleDialogOpen(false)
     setPendingChoice(null)
     setPickedTier(null)
@@ -961,7 +1001,28 @@ export const SubmitContent = ({
   }
 
   const handleLaunch = async (choice: LaunchChoice) => {
-    if (!user?.id) return
+    if (!user?.id || pendingChoice !== null) return
+    if (creditPending) {
+      const result = await refreshCredit()
+      if (!result.data?.id) {
+        toast.error(
+          "Credit not confirmed yet",
+          "Your draft is saved. Check again before attempting another payment."
+        )
+      }
+      return
+    }
+    if (choice === "pay" && isPaidTier(selectedTier)) {
+      trackLaunchFunnel("launch_paid_attempt", {
+        itemType: activeType,
+        tier: selectedTier,
+      })
+    }
+    const paymentPath = getLaunchPaymentPath(choice, freeWeekFull)
+    if (paymentPath === "blocked") {
+      toast.error("Free week is full", "Choose a later week to launch for free.")
+      return
+    }
     const valid = validateForm(user.id, choice !== "free")
     if (!valid) {
       setIsScheduleDialogOpen(false)
@@ -969,6 +1030,27 @@ export const SubmitContent = ({
     }
 
     setPendingChoice(choice)
+    if (paymentPath === "prepay-credit" && isPaidTier(selectedTier)) {
+      // Buy a verified credit without creating a Free listing or consuming a Free slot.
+      saveSubmitDraft({
+        activeType,
+        form,
+        pickedTier: selectedTier,
+        autofillUrl,
+        pendingScheduleResume: false,
+      })
+      try {
+        await checkoutMutation.mutateAsync({
+          paymentType: "listing",
+          tier: selectedTier,
+          returnToSubmit: true,
+        })
+      } catch {
+        // The checkout hook shows the error; keep the draft for a retry.
+        setPendingChoice(null)
+      }
+      return
+    }
     let created: DbProduct | DbTool
     try {
       created = await submitListing(
@@ -1188,7 +1270,7 @@ export const SubmitContent = ({
               <LaunchWeekPicker
                 selectedYear={form.launchYear}
                 selectedWeek={form.launchWeek}
-                currentTier={creditTier ?? TIER.FREE}
+                currentTier={creditTier ?? selectedTier}
                 onSelectWeek={handleSelectWeek}
               />
               {errors.launchWeek && (
@@ -2219,6 +2301,9 @@ export const SubmitContent = ({
         tier={selectedTier}
         onSelectTier={handleSelectTier}
         creditTier={creditTier}
+        freeWeekFull={freeWeekFull}
+        creditPending={creditPending}
+        isCheckingCredit={isCheckingCredit}
         hasPremiumOnlyFields={hasPremiumOnlyFields}
         pendingChoice={pendingChoice}
         onLaunch={handleLaunch}

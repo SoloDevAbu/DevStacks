@@ -247,6 +247,7 @@ export type LaunchFunnelEvent =
   | "tier_selected"
   | "schedule_dialog_open"
   | "launch_free"
+  | "launch_paid_attempt"
   | "launch_paid_click"
   | "launch_payment_retry"
 
