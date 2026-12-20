@@ -128,6 +128,18 @@ export const submitProductSchema = z.object({
 export type SubmitProductInput = z.input<typeof submitProductSchema>
 export type SubmitProductData = z.output<typeof submitProductSchema>
 
+export const submitProductLaunchSchema = submitProductSchema.extend({
+  launchYear: z.coerce
+    .number()
+    .int()
+    .min(2026, "Please select a valid launch week"),
+  launchWeek: z.coerce
+    .number()
+    .int()
+    .min(1, "Please select a launch week")
+    .max(53, "Please select a valid launch week"),
+})
+
 export const updateProductSchema = submitProductSchema
   .omit({
     submitterId: true,

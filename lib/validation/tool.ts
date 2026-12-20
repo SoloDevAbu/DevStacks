@@ -87,6 +87,18 @@ export const submitToolSchema = z.object({
 
 export type SubmitToolInput = z.infer<typeof submitToolSchema>
 
+export const submitToolLaunchSchema = submitToolSchema.extend({
+  launchYear: z.coerce
+    .number()
+    .int()
+    .min(2026, "Please select a valid launch week"),
+  launchWeek: z.coerce
+    .number()
+    .int()
+    .min(1, "Please select a launch week")
+    .max(53, "Please select a valid launch week"),
+})
+
 export const updateToolSchema = submitToolSchema
   .omit({ paymentId: true, checkoutPending: true, launchYear: true, launchWeek: true })
   .partial()

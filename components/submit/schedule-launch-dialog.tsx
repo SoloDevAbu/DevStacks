@@ -51,6 +51,7 @@ export const ScheduleLaunchDialog = ({
   onLaunch,
 }: ScheduleLaunchDialogProps) => {
   const isBusy = pendingChoice !== null
+  const hasSelectedWeek = Boolean(launchYear && launchWeek)
   const isPaid = isPaidTier(tier)
   const primaryChoice: LaunchChoice = creditTier
     ? "credit"
@@ -66,6 +67,11 @@ export const ScheduleLaunchDialog = ({
 
   // A paid-in-flow listing is saved as Free first, so it needs a week with an open free slot.
   const weekPickerTier = creditTier ?? TIER.FREE
+
+  const handleLaunchClick = (choice: LaunchChoice) => {
+    if (!hasSelectedWeek || isBusy) return
+    onLaunch(choice)
+  }
 
   return (
     <Dialog
@@ -93,7 +99,7 @@ export const ScheduleLaunchDialog = ({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
             <Label className="text-xs font-semibold text-slate-700">
-              Launch week
+              Launch week <span className="text-rose-500">*</span>
             </Label>
             <LaunchWeekPicker
               selectedYear={launchYear}
@@ -101,6 +107,11 @@ export const ScheduleLaunchDialog = ({
               onSelectWeek={onSelectWeek}
               currentTier={weekPickerTier}
             />
+            {!hasSelectedWeek && (
+              <p className="text-[11px] text-slate-500">
+                Select an available launch week above to continue.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -130,8 +141,8 @@ export const ScheduleLaunchDialog = ({
             <Button
               type="button"
               variant="outline"
-              disabled={isBusy}
-              onClick={() => onLaunch("free")}
+              disabled={isBusy || !hasSelectedWeek}
+              onClick={() => handleLaunchClick("free")}
               className="gap-2 text-xs font-medium"
             >
               {pendingChoice === "free" && <Spinner className="size-3.5" />}
@@ -140,8 +151,8 @@ export const ScheduleLaunchDialog = ({
           )}
           <Button
             type="button"
-            disabled={isBusy}
-            onClick={() => onLaunch(primaryChoice)}
+            disabled={isBusy || !hasSelectedWeek}
+            onClick={() => handleLaunchClick(primaryChoice)}
             className="gap-2 bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800"
           >
             {pendingChoice === primaryChoice && (

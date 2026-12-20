@@ -3,7 +3,8 @@ import { auth } from "@/lib/auth"
 import { getProducts } from "@/db/queries/products/list"
 import { createProduct } from "@/db/queries/products/create"
 import type { NewProduct } from "@/db/schema"
-import { submitProductSchema } from "@/lib/validation/product"
+import { submitProductLaunchSchema } from "@/lib/validation/product"
+import { LaunchSlotError } from "@/db/queries/launches/book"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
@@ -79,7 +80,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     const body = await req.json()
-    const parsed = submitProductSchema.safeParse({
+    const parsed = submitProductLaunchSchema.safeParse({
       ...body,
       submitterId: session.user.id,
     })
@@ -94,6 +95,7 @@ export const POST = async (req: NextRequest) => {
     const { tags, builtWithTools, checkoutPending, ...rest } = parsed.data
     const product = await createProduct({
       ...rest,
+      requireExplicitSlot: true,
       submitterId: session.user.id,
       submitterEmail: session.user.email,
       tags: Array.isArray(tags) ? tags : [],
@@ -116,6 +118,9 @@ export const POST = async (req: NextRequest) => {
 
     return NextResponse.json({ data: product }, { status: 201 })
   } catch (err: unknown) {
+    if (err instanceof LaunchSlotError) {
+      return NextResponse.json({ error: err.message }, { status: err.status })
+    }
     if (err instanceof DuplicateListingUrlError) {
       return NextResponse.json(
         {

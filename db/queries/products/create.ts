@@ -35,6 +35,7 @@ export type CreateProductInput = Omit<
 > & {
   category?: string
   paymentId?: string
+  requireExplicitSlot?: boolean
   submitterEmail?: string | null
   builtWithTools?: Array<
     | string
@@ -53,6 +54,7 @@ export const createProduct = async (data: CreateProductInput) => {
     builtWithTools: toolsToLink,
     faqs,
     paymentId,
+    requireExplicitSlot,
     submitterEmail,
     ...input
   } = data
@@ -85,32 +87,22 @@ export const createProduct = async (data: CreateProductInput) => {
     }
   }
 
-  const slot = await resolveAndValidateLaunchSlot({
-    launchYear: input.launchYear ?? undefined,
-    launchWeek: input.launchWeek ?? undefined,
-    tier: resolvedTier ?? undefined,
-  })
-
-  const rest = applyFreeTierGuardrails(input, slot.tier)
-
-  let categoryId = rest.categoryId
+  let categoryId = input.categoryId
   if (!categoryId && category && category.trim()) {
     categoryId = await getOrCreateCategory(category)
   }
 
-  const baseSlug = slugify(rest.name, "product")
+  const baseSlug = slugify(input.name, "product")
   const slug = `${baseSlug}-${nanoid()}`
+  const normalizedWebsiteUrl = normalizeCanonicalUrl(input.websiteUrl)
 
-  const logoUrl = rest.logoUrl?.trim() || getFaviconUrl(rest.websiteUrl)
-  const normalizedWebsiteUrl = normalizeCanonicalUrl(rest.websiteUrl)
-
-  const product = await db.transaction(async (tx) => {
+  const { product, slot } = await db.transaction(async (tx) => {
     await tx.execute(
       sql`SELECT pg_advisory_xact_lock(hashtext(${`listing_url:${normalizedWebsiteUrl}`}))`
     )
 
-    const existing = await findActiveListingByUrl(rest.websiteUrl, {
-      currentUserId: rest.submitterId,
+    const existing = await findActiveListingByUrl(input.websiteUrl, {
+      currentUserId: input.submitterId,
       currentUserEmail: submitterEmail,
       client: tx,
     })
@@ -118,15 +110,26 @@ export const createProduct = async (data: CreateProductInput) => {
       throw new DuplicateListingUrlError(existing.listing)
     }
 
+    const resolvedSlot = await resolveAndValidateLaunchSlot({
+      launchYear: input.launchYear ?? undefined,
+      launchWeek: input.launchWeek ?? undefined,
+      tier: resolvedTier ?? undefined,
+      requireExplicitSlot,
+      client: tx,
+    })
+
+    const rest = applyFreeTierGuardrails(input, resolvedSlot.tier)
+    const logoUrl = rest.logoUrl?.trim() || getFaviconUrl(rest.websiteUrl)
+
     const [created] = await tx
       .insert(products)
       .values({
         ...rest,
         normalizedWebsiteUrl,
-        tier: slot.tier,
-        launchYear: slot.launchYear,
-        launchWeek: slot.launchWeek,
-        launchDate: slot.startDate,
+        tier: resolvedSlot.tier,
+        launchYear: resolvedSlot.launchYear,
+        launchWeek: resolvedSlot.launchWeek,
+        launchDate: resolvedSlot.startDate,
         logoUrl,
         categoryId,
         slug,
@@ -139,7 +142,7 @@ export const createProduct = async (data: CreateProductInput) => {
         productId: created.id,
         submitterId: rest.submitterId,
         itemType: "product",
-        slot,
+        slot: resolvedSlot,
         client: tx,
       })
 
@@ -154,7 +157,7 @@ export const createProduct = async (data: CreateProductInput) => {
       }
     }
 
-    return created
+    return { product: created, slot: resolvedSlot }
   })
 
   if (toolsToLink && toolsToLink.length > 0) {

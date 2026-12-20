@@ -68,7 +68,6 @@ import {
 import { FaqBuilder } from "@/components/shared/faq-builder"
 import { toast } from "@/components/ui/toast"
 import { getFaviconUrl } from "@/utils/urls"
-import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
 import {
   ScheduleLaunchDialog,
   type LaunchChoice,
@@ -334,6 +333,8 @@ export const SubmitContent = ({
         setForm({
           ...emptyForm,
           ...draft.form,
+          launchYear: undefined,
+          launchWeek: undefined,
           builtWithTools:
             draft.form.builtWithTools?.length > 0
               ? draft.form.builtWithTools
@@ -553,6 +554,11 @@ export const SubmitContent = ({
         }
       }
 
+      setForm((prev) => ({
+        ...prev,
+        launchYear: undefined,
+        launchWeek: undefined,
+      }))
       setIsScheduleDialogOpen(true)
       trackLaunchFunnel("schedule_dialog_open", {
         itemType: activeType,
@@ -923,6 +929,11 @@ export const SubmitContent = ({
       return
     }
 
+    setForm((prev) => ({
+      ...prev,
+      launchYear: undefined,
+      launchWeek: undefined,
+    }))
     setIsScheduleDialogOpen(true)
     trackLaunchFunnel("schedule_dialog_open", {
       itemType: activeType,
@@ -962,6 +973,13 @@ export const SubmitContent = ({
 
   const handleLaunch = async (choice: LaunchChoice) => {
     if (!user?.id) return
+    if (!form.launchYear || !form.launchWeek) {
+      toast.error(
+        "Launch week required",
+        "Please select an available launch week to schedule."
+      )
+      return
+    }
     const valid = validateForm(user.id, choice !== "free")
     if (!valid) {
       setIsScheduleDialogOpen(false)
@@ -1166,34 +1184,9 @@ export const SubmitContent = ({
                 </Badge>
               </div>
               <p className="text-xs text-slate-500">
-                Launch schedule, core identity, and access links for your{" "}
+                Core identity and access links for your{" "}
                 {typeLabel.toLowerCase()}.
               </p>
-            </div>
-
-            {/* Launch Week Selector - First item in Required Information */}
-            <div className="flex flex-col gap-3 border-b border-dashed border-border px-6 py-5 md:px-8">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Label className="text-xs font-bold tracking-wider text-slate-900 uppercase">
-                    Launch Week *
-                  </Label>
-                  <span className="text-[11px] text-slate-500">
-                    Select when your launch goes live in &ldquo;This Week&apos;s
-                    Launches&rdquo; on the homepage
-                  </span>
-                </div>
-              </div>
-
-              <LaunchWeekPicker
-                selectedYear={form.launchYear}
-                selectedWeek={form.launchWeek}
-                currentTier={creditTier ?? TIER.FREE}
-                onSelectWeek={handleSelectWeek}
-              />
-              {errors.launchWeek && (
-                <p className="text-xs text-red-500">{errors.launchWeek[0]}</p>
-              )}
             </div>
 
             {/* AI Autofill Quickstart */}
@@ -2210,7 +2203,14 @@ export const SubmitContent = ({
 
       <ScheduleLaunchDialog
         isOpen={isScheduleDialogOpen}
-        onClose={() => setIsScheduleDialogOpen(false)}
+        onClose={() => {
+          setIsScheduleDialogOpen(false)
+          setForm((prev) => ({
+            ...prev,
+            launchYear: undefined,
+            launchWeek: undefined,
+          }))
+        }}
         type={activeType}
         name={form.name}
         launchYear={form.launchYear}

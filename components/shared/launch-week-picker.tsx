@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect } from "react"
 import { Calendar } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Select,
@@ -13,7 +13,6 @@ import {
 import { useLaunchAvailability } from "@/hooks/launches/use-launch-availability"
 import { TIER, isPaidTier, type Tier } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
-import { getDefaultLaunchWeek } from "@/utils/iso-weeks"
 
 interface LaunchWeekPickerProps {
   selectedYear: number | undefined
@@ -30,14 +29,8 @@ export const LaunchWeekPicker = ({
   onSelectWeek,
   currentTier = TIER.FREE,
 }: LaunchWeekPickerProps) => {
-  const { data, isLoading, isError } = useLaunchAvailability()
+  const { data, isLoading, isError, refetch } = useLaunchAvailability()
   const isPaid = isPaidTier(currentTier)
-
-  useEffect(() => {
-    if (!data?.weeks?.length || (selectedYear && selectedWeek)) return
-    const defaultWeek = getDefaultLaunchWeek(data.weeks, isPaid)
-    if (defaultWeek) onSelectWeek(defaultWeek.isoYear, defaultWeek.isoWeek)
-  }, [data, selectedYear, selectedWeek, isPaid, onSelectWeek])
 
   const handleValueChange = (val: string | null) => {
     if (!val) return
@@ -51,15 +44,22 @@ export const LaunchWeekPicker = ({
 
   if (isError || !data?.weeks?.length) {
     return (
-      <div className="rounded-md border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-500">
-        Automatic launch schedule active. You will be scheduled for next week
-        automatically.
+      <div className="flex items-center justify-between gap-2 rounded-md border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+        <span>Could not load available launch weeks.</span>
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          onClick={() => void refetch()}
+        >
+          Retry
+        </Button>
       </div>
     )
   }
 
   const currentValue =
-    selectedYear && selectedWeek ? toWeekValue(selectedYear, selectedWeek) : ""
+    selectedYear && selectedWeek ? toWeekValue(selectedYear, selectedWeek) : null
 
   return (
     <Select value={currentValue} onValueChange={handleValueChange}>

@@ -38,12 +38,20 @@ export type CreateToolInput = Omit<
   submitterId: string
   submitterEmail?: string | null
   paymentId?: string
+  requireExplicitSlot?: boolean
   category?: string
   faqs?: Array<{ question: string; answer: string }>
 }
 
 export const createTool = async (data: CreateToolInput) => {
-  const { category, faqs, paymentId, submitterEmail, ...input } = data
+  const {
+    category,
+    faqs,
+    paymentId,
+    requireExplicitSlot,
+    submitterEmail,
+    ...input
+  } = data
 
   let resolvedTier = input.tier
   let validPaymentId: string | null = null
@@ -73,32 +81,22 @@ export const createTool = async (data: CreateToolInput) => {
     }
   }
 
-  const slot = await resolveAndValidateLaunchSlot({
-    launchYear: input.launchYear ?? undefined,
-    launchWeek: input.launchWeek ?? undefined,
-    tier: resolvedTier ?? undefined,
-  })
-
-  const rest = applyFreeTierGuardrails(input, slot.tier)
-
-  let categoryId = rest.categoryId
+  let categoryId = input.categoryId
   if (!categoryId && category && category.trim()) {
     categoryId = await getOrCreateCategory(category)
   }
 
-  const baseSlug = slugify(rest.name, "tool")
+  const baseSlug = slugify(input.name, "tool")
   const slug = `${baseSlug}-${nanoid()}`
+  const normalizedWebsiteUrl = normalizeCanonicalUrl(input.websiteUrl)
 
-  const logoUrl = rest.logoUrl?.trim() || getFaviconUrl(rest.websiteUrl)
-  const normalizedWebsiteUrl = normalizeCanonicalUrl(rest.websiteUrl)
-
-  const tool = await db.transaction(async (tx) => {
+  const { tool, slot } = await db.transaction(async (tx) => {
     await tx.execute(
       sql`SELECT pg_advisory_xact_lock(hashtext(${`listing_url:${normalizedWebsiteUrl}`}))`
     )
 
-    const existing = await findActiveListingByUrl(rest.websiteUrl, {
-      currentUserId: rest.submitterId,
+    const existing = await findActiveListingByUrl(input.websiteUrl, {
+      currentUserId: input.submitterId,
       currentUserEmail: submitterEmail,
       client: tx,
     })
@@ -106,15 +104,26 @@ export const createTool = async (data: CreateToolInput) => {
       throw new DuplicateListingUrlError(existing.listing)
     }
 
+    const resolvedSlot = await resolveAndValidateLaunchSlot({
+      launchYear: input.launchYear ?? undefined,
+      launchWeek: input.launchWeek ?? undefined,
+      tier: resolvedTier ?? undefined,
+      requireExplicitSlot,
+      client: tx,
+    })
+
+    const rest = applyFreeTierGuardrails(input, resolvedSlot.tier)
+    const logoUrl = rest.logoUrl?.trim() || getFaviconUrl(rest.websiteUrl)
+
     const [created] = await tx
       .insert(tools)
       .values({
         ...rest,
         normalizedWebsiteUrl,
-        tier: slot.tier,
-        launchYear: slot.launchYear,
-        launchWeek: slot.launchWeek,
-        launchDate: slot.startDate,
+        tier: resolvedSlot.tier,
+        launchYear: resolvedSlot.launchYear,
+        launchWeek: resolvedSlot.launchWeek,
+        launchDate: resolvedSlot.startDate,
         logoUrl,
         categoryId,
         slug,
@@ -127,7 +136,7 @@ export const createTool = async (data: CreateToolInput) => {
         toolId: created.id,
         submitterId: rest.submitterId,
         itemType: "tool",
-        slot,
+        slot: resolvedSlot,
         client: tx,
       })
 
@@ -142,7 +151,7 @@ export const createTool = async (data: CreateToolInput) => {
       }
     }
 
-    return created
+    return { tool: created, slot: resolvedSlot }
   })
 
   if (tool && faqs && faqs.length > 0 && slot.tier !== "free") {

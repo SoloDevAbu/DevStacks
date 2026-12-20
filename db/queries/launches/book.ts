@@ -4,6 +4,7 @@ import { launches } from "@/db/schema"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { getISOWeekRange, getUpcomingLaunchWeeks } from "@/utils/iso-weeks"
 import { TIER, type Tier } from "@/constants/plans"
+import { sql } from "drizzle-orm"
 
 export interface LaunchSlotResolution {
   launchYear: number
@@ -13,23 +14,70 @@ export interface LaunchSlotResolution {
   tier: Tier
 }
 
+export class LaunchSlotError extends Error {
+  readonly status: 400 | 409
+
+  constructor(message: string, status: 400 | 409 = 400) {
+    super(message)
+    this.name = "LaunchSlotError"
+    this.status = status
+  }
+}
+
+export const resolveTargetLaunchWeek = ({
+  launchYear,
+  launchWeek,
+  requireExplicitSlot = false,
+  now,
+}: {
+  launchYear?: number
+  launchWeek?: number
+  requireExplicitSlot?: boolean
+  now?: Date
+}): { launchYear: number; launchWeek: number } => {
+  const upcomingWeeks = getUpcomingLaunchWeeks(now)
+
+  if (!launchYear || !launchWeek) {
+    if (requireExplicitSlot) {
+      throw new LaunchSlotError("Please select a launch week.", 400)
+    }
+    const nextWeek = upcomingWeeks[0]
+    return { launchYear: nextWeek.isoYear, launchWeek: nextWeek.isoWeek }
+  }
+
+  const isValidUpcoming = upcomingWeeks.some(
+    (w) => w.isoYear === launchYear && w.isoWeek === launchWeek
+  )
+  if (!isValidUpcoming) {
+    throw new LaunchSlotError(
+      "Selected launch week is not available for scheduling. Please choose an upcoming week.",
+      400
+    )
+  }
+
+  return { launchYear, launchWeek }
+}
+
 export const resolveAndValidateLaunchSlot = async ({
   launchYear,
   launchWeek,
   tier,
+  requireExplicitSlot = false,
+  client = db,
 }: {
   launchYear?: number
   launchWeek?: number
   tier?: Tier
+  requireExplicitSlot?: boolean
+  client?: Pick<typeof db, "select" | "execute">
 }): Promise<LaunchSlotResolution> => {
-  let targetYear = launchYear
-  let targetWeek = launchWeek
-
-  if (!targetYear || !targetWeek) {
-    const nextWeek = getUpcomingLaunchWeeks()[0]
-    targetYear = nextWeek.isoYear
-    targetWeek = nextWeek.isoWeek
-  }
+  const target = resolveTargetLaunchWeek({
+    launchYear,
+    launchWeek,
+    requireExplicitSlot,
+  })
+  const targetYear = target.launchYear
+  const targetWeek = target.launchWeek
 
   const { startDate, endDate } = getISOWeekRange(targetYear, targetWeek)
 
@@ -37,10 +85,18 @@ export const resolveAndValidateLaunchSlot = async ({
   const assignedTier: Tier = tier ?? TIER.FREE
 
   if (assignedTier === TIER.FREE) {
-    const bookedCount = await countFreeLaunchesBooked(targetYear, targetWeek)
+    await client.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${`launch_slot:${targetYear}:${targetWeek}`}))`
+    )
+    const bookedCount = await countFreeLaunchesBooked(
+      targetYear,
+      targetWeek,
+      client
+    )
     if (bookedCount >= MAX_FREE_LAUNCHES_PER_WEEK) {
-      throw new Error(
-        `Free launch slots for Week ${targetWeek} are full (${MAX_FREE_LAUNCHES_PER_WEEK}/${MAX_FREE_LAUNCHES_PER_WEEK} taken). Please select a later week or upgrade to Premium.`
+      throw new LaunchSlotError(
+        `Free launch slots for Week ${targetWeek} are full (${MAX_FREE_LAUNCHES_PER_WEEK}/${MAX_FREE_LAUNCHES_PER_WEEK} taken). Please select a later week or upgrade to Premium.`,
+        409
       )
     }
   }
