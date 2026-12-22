@@ -37,5 +37,9 @@ export const runDailyBadgeJobs = async ({
     runJob("Rate limit cleanup", pruneRateLimits),
   ])
 
-  return { winnerEmails, badges }
+  return {
+    isOk: winnerEmails?.failed === 0 && badges !== null,
+    winnerEmails,
+    badges,
+  }
 }

@@ -132,6 +132,52 @@ test(
 )
 
 test(
+  "the sidebar lists the same winners and leaves out listings without votes",
+  options,
+  async () => {
+    const {
+      db,
+      schema,
+      getCachedWeeklyWinners,
+      getWeeklyLaunches,
+      pickPodium,
+    } = modules
+    const podium = pickPodium(
+      await getWeeklyLaunches({ year: 2026, week: 50, limit: 120 })
+    )
+    const winners = await getCachedWeeklyWinners(2026, 50)
+    assert.deepEqual(
+      winners.map(({ id }) => id),
+      podium.map(({ item }) => item.id)
+    )
+
+    const quietWeek = { launchWeek: 49, launchYear: 2026 }
+    await db.insert(schema.products).values([
+      { ...listing(20, "maker", "2026-11-30 10:00:00+00"), ...quietWeek },
+      {
+        ...listing(21, "maker", "2026-11-30 11:00:00+00"),
+        ...quietWeek,
+        likesCount: 1,
+      },
+      {
+        ...listing(22, "maker", "2026-11-23 10:00:00+00"),
+        ...quietWeek,
+        launchWeek: 48,
+      },
+    ])
+    const [oneVoted, noneVoted] = await Promise.all([
+      getCachedWeeklyWinners(2026, 49),
+      getCachedWeeklyWinners(2026, 48),
+    ])
+    assert.deepEqual(
+      oneVoted.map(({ slug }) => slug),
+      ["item-21"]
+    )
+    assert.deepEqual(noneVoted, [])
+  }
+)
+
+test(
   "only winners with a maker and an address are emailed",
   options,
   async (t) => {
@@ -144,6 +190,7 @@ test(
     assert.deepEqual(await modules.sendWeeklyWinnerEmails(MONDAY), {
       attempted: 1,
       sent: 1,
+      failed: 0,
     })
     assert.equal(fetchMock.mock.callCount(), 1)
     const [, init] = fetchMock.mock.calls[0].arguments as unknown as [

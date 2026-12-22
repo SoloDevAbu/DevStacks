@@ -63,19 +63,24 @@ const sendWinnerEmail = (
 export interface WinnerEmailReport {
   attempted: number
   sent: number
+  failed: number
 }
 
-// The job that calls this runs daily; winners are only known once their week has ended.
+const NOTHING_TO_SEND: WinnerEmailReport = { attempted: 0, sent: 0, failed: 0 }
+
+// The job that calls this runs daily; winners are only known once their week has ended. Resend
+// forgets an idempotency key after 24 hours, so a failed email can be sent again by running the job
+// again on the same Monday, but on any later day that could email the other winners twice.
 export const sendWeeklyWinnerEmails = async (
   now = new Date(),
   { loadLaunches, loadMakerEmails } = DEFAULT_SOURCES
 ): Promise<WinnerEmailReport> => {
-  if (now.getUTCDay() !== MONDAY) return { attempted: 0, sent: 0 }
+  if (now.getUTCDay() !== MONDAY) return NOTHING_TO_SEND
 
   const current = getCurrentWeek(now)
   const lastWeek = shiftWeek(current.year, current.week, -1)
   const podium = pickPodium(await loadLaunches(lastWeek))
-  if (podium.length === 0) return { attempted: 0, sent: 0 }
+  if (podium.length === 0) return NOTHING_TO_SEND
 
   const emails = await loadMakerEmails(podium.map(({ item }) => item))
   const deliveries = await Promise.all(
@@ -85,8 +90,14 @@ export const sendWeeklyWinnerEmails = async (
     })
   )
 
-  return {
-    attempted: deliveries.length,
-    sent: deliveries.filter(Boolean).length,
+  const attempted = deliveries.length
+  const sent = deliveries.filter(Boolean).length
+  const failed = attempted - sent
+  if (failed > 0) {
+    console.error(
+      `[Email] ${failed} of ${attempted} weekly winner emails failed for ${lastWeek.year}-W${lastWeek.week}. Run the job again before Monday 24:00 UTC.`
+    )
   }
+
+  return { attempted, sent, failed }
 }

@@ -10,8 +10,8 @@ export type PodiumSpot<T extends RankedItem = RankedItem> = {
   item: T
 }
 
-// The only definition of a weekly winner, shared by the badge, the winner email and the results
-// page. It re-sorts by votes, so a list that shows paid listings first can never change who won, and
+// The only definition of a weekly winner, shared by the badge, the winner email, the results page
+// and the sidebar. It re-sorts by votes, so a list that shows paid listings first can never change who won, and
 // a listing nobody voted for does not win a quiet week.
 export const pickPodium = <T extends RankedItem>(
   launches: readonly T[]

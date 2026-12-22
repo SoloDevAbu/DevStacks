@@ -202,6 +202,7 @@ test("emails go out on Monday UTC only, about the week that just ended", async (
     assert.deepEqual(await sendWeeklyWinnerEmails(now, sources), {
       attempted: 0,
       sent: 0,
+      failed: 0,
     })
   }
   assert.equal(sources.weeks.length, 0)
@@ -242,6 +243,7 @@ test("the email carries the rank, links and badge code as text", async () => {
   assert.deepEqual(await sendWeeklyWinnerEmails(MONDAY, sources), {
     attempted: 1,
     sent: 1,
+    failed: 0,
   })
 
   const [{ to, template }] = accepted.values()
@@ -279,6 +281,7 @@ test("winners without an email address are skipped and keep their rank", async (
   assert.deepEqual(await sendWeeklyWinnerEmails(MONDAY, sources), {
     attempted: 1,
     sent: 1,
+    failed: 0,
   })
   const [email] = accepted.values()
   assert.equal(email.template.variables.RANK_LABEL, "#2")
@@ -289,6 +292,7 @@ test("a week without votes sends nothing", async () => {
   assert.deepEqual(await sendWeeklyWinnerEmails(MONDAY, sources), {
     attempted: 0,
     sent: 0,
+    failed: 0,
   })
   assert.equal(requests, 0)
 })
@@ -313,7 +317,8 @@ test("a repeated run uses the same keys, so nobody is emailed twice", async () =
   )
 })
 
-test("a refused email is not counted as sent", async () => {
+test("a refused email is reported as failed, without logging an address", async (t) => {
+  const log = t.mock.method(console, "error", () => undefined)
   globalThis.fetch = async (_input, init) =>
     String(init?.body).includes("a@maker.test")
       ? Response.json({ message: "template not found" }, { status: 422 })
@@ -325,7 +330,46 @@ test("a refused email is not counted as sent", async () => {
   assert.deepEqual(await sendWeeklyWinnerEmails(MONDAY, sources), {
     attempted: 2,
     sent: 1,
+    failed: 1,
   })
+  const lines = log.mock.calls.map(({ arguments: args }) => args.join(" "))
+  assert.ok(
+    lines.some((line) =>
+      line.includes("1 of 2 weekly winner emails failed for 2026-W50")
+    )
+  )
+  assert.ok(lines.every((line) => !line.includes("@maker.test")))
+})
+
+test("a rerun the same Monday sends only what failed before", async (t) => {
+  t.mock.method(console, "error", () => undefined)
+  const resend = globalThis.fetch
+  const sources = makeSources([makeItem("a", 3), makeItem("b", 2)], {
+    a: "a@maker.test",
+    b: "b@maker.test",
+  })
+  globalThis.fetch = async (input, init) =>
+    String(init?.body).includes("b@maker.test")
+      ? Response.json({ message: "unavailable" }, { status: 503 })
+      : resend(input, init)
+  assert.deepEqual(await sendWeeklyWinnerEmails(MONDAY, sources), {
+    attempted: 2,
+    sent: 1,
+    failed: 1,
+  })
+  assert.deepEqual([...accepted.keys()], ["weekly-winner/a/2026-W50"])
+
+  globalThis.fetch = resend
+  const later = new Date("2026-12-14T23:30:00Z")
+  assert.deepEqual(await sendWeeklyWinnerEmails(later, sources), {
+    attempted: 2,
+    sent: 2,
+    failed: 0,
+  })
+  assert.deepEqual(
+    [...accepted.keys()],
+    ["weekly-winner/a/2026-W50", "weekly-winner/b/2026-W50"]
+  )
 })
 
 const makeJobs = (
@@ -335,7 +379,7 @@ const makeJobs = (
   return {
     limits,
     jobs: {
-      sendWinnerEmails: async () => ({ attempted: 3, sent: 3 }),
+      sendWinnerEmails: async () => ({ attempted: 3, sent: 3, failed: 0 }),
       recheckBadges: async (limit: number) => {
         limits.push(limit)
         return []
@@ -353,15 +397,27 @@ const fail = async () => {
 test("emails and badge checks together never exceed the badge batch", async () => {
   const { jobs, limits } = makeJobs()
   assert.deepEqual(await runDailyBadgeJobs(jobs), {
-    winnerEmails: { attempted: 3, sent: 3 },
+    isOk: true,
+    winnerEmails: { attempted: 3, sent: 3, failed: 0 },
     badges: [],
   })
   assert.deepEqual(limits, [BADGE_CHECK.BATCH_SIZE - 3])
 })
 
+test("a run with a failed email is not reported as ok", async () => {
+  const winnerEmails = { attempted: 3, sent: 2, failed: 1 }
+  const { jobs } = makeJobs({ sendWinnerEmails: async () => winnerEmails })
+  assert.deepEqual(await runDailyBadgeJobs(jobs), {
+    isOk: false,
+    winnerEmails,
+    badges: [],
+  })
+})
+
 test("neither job can stop the other", async () => {
   const emailsFail = makeJobs({ sendWinnerEmails: fail })
   assert.deepEqual(await runDailyBadgeJobs(emailsFail.jobs), {
+    isOk: false,
     winnerEmails: null,
     badges: [],
   })
@@ -369,7 +425,8 @@ test("neither job can stop the other", async () => {
 
   const badgesFail = makeJobs({ recheckBadges: fail, pruneRateLimits: fail })
   assert.deepEqual(await runDailyBadgeJobs(badgesFail.jobs), {
-    winnerEmails: { attempted: 3, sent: 3 },
+    isOk: false,
+    winnerEmails: { attempted: 3, sent: 3, failed: 0 },
     badges: null,
   })
 })

@@ -9,9 +9,9 @@ export const POST = async (req: NextRequest) => {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const { winnerEmails, badges } = await runDailyBadgeJobs()
+  const { isOk, winnerEmails, badges } = await runDailyBadgeJobs()
 
-  // A null result means that job failed. The status makes the Worker log show it.
+  // A null result means that whole job failed. The error status makes the Worker log show it.
   return NextResponse.json(
     {
       winnerEmails,
@@ -19,6 +19,6 @@ export const POST = async (req: NextRequest) => {
       removed: badges?.filter((result) => result.wasRemoved).length ?? null,
       results: badges,
     },
-    { status: winnerEmails && badges ? 200 : 500 }
+    { status: isOk ? 200 : 500 }
   )
 }

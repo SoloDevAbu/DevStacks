@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server"
-import { WEEKLY_WINNERS_LIMIT } from "@/constants/rankings"
 import { getCachedWeeklyWinners } from "@/lib/launches/weekly-launches"
 import {
   formatLaunchWeekDisplay,
@@ -13,11 +12,7 @@ export const GET = async () => {
   const { weekLabel, dateRange } = formatLaunchWeekDisplay(year, week)
 
   try {
-    const winners = await getCachedWeeklyWinners(
-      year,
-      week,
-      WEEKLY_WINNERS_LIMIT
-    )
+    const winners = await getCachedWeeklyWinners(year, week)
     return NextResponse.json(
       { year, week, weekLabel, dateRange, winners },
       {
