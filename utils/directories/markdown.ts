@@ -51,7 +51,9 @@ export const buildDirectoryMarkdown = (
     "",
     "## Measured link check",
     "",
-    describeCheck(latestCheck),
+    directory.sample
+      ? describeCheck(latestCheck)
+      : `${DIRECTORY_COPY.NOT_MEASURED}.`,
     ...(directory.sample
       ? [
           "",

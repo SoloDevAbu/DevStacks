@@ -63,6 +63,8 @@ export const ROUTES = {
   UNEED_ALTERNATIVE: "/uneed-alternative",
   MICROLAUNCH_ALTERNATIVE: "/microlaunch-alternative",
   BETALIST_ALTERNATIVE: "/betalist-alternative",
+  PEERLIST_ALTERNATIVE: "/peerlist-alternative",
+  SMOLLAUNCH_ALTERNATIVE: "/smollaunch-alternative",
   SAAS_DIRECTORY: "/saas-directory",
   PRODUCT_LAUNCH_PLATFORM: "/product-launch-platform",
   GUIDE_SAAS_DIRECTORIES: "/guides/free-saas-directories-for-backlinks-2026",

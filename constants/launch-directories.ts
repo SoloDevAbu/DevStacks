@@ -258,15 +258,15 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     url: "https://smollaunch.com",
     kind: LAUNCH_PLATFORM,
     summary:
-      "Weekly launch site with 50 free and 50 badge-verified slots a week.",
+      "Weekly launch site for indie makers, ranked by votes and participation, with a long free queue.",
     freeOption:
-      "Free; 50 slots a week, plus 50 for badge-verified launches; vote on 5 launches",
+      "Free first launch with their badge and votes for 5 launches; next free week was May 17, 2027 when checked",
     paidOptions:
-      "Premium $19, Premium+ $49; directory submission service from $99",
+      "Premium $19, Premium+ $49 per launch; Maker Pass $99/year; directory submission service from $99",
     statedLinkPolicy:
-      "Every approved product links to your site; the free verified tier's backlink lasts while the badge stays verified.",
+      "Free: dofollow while the badge stays verified, nofollow without it. Premium: a lasting verified listing with no badge.",
     freeDofollowPolicy: "badge",
-    freeDofollowNote: "Free verified tier keeps backlink while badge stays verified",
+    freeDofollowNote: "Free listing is dofollow while the Smol Launch badge stays verified",
     reviewTime: "Reviewed before its launch week starts",
     factsCheckedOn: "2026-12-22",
     sources: [
@@ -275,11 +275,45 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
         label: "Smol Launch: How it works",
         url: "https://smollaunch.com/how-it-works",
       },
+      { label: "Smol Launch: Pricing", url: "https://smollaunch.com/pricing" },
+      {
+        label: "Smol Launch: Launch guide",
+        url: "https://smollaunch.com/guides/launching-on-smol-launch",
+      },
     ],
     sample: {
       listingUrl: "https://smollaunch.com/products/pluginpeer",
       targetUrl: "http://pluginpeer.com",
     },
+    comparisonPath: ROUTES.SMOLLAUNCH_ALTERNATIVE,
+  },
+  {
+    slug: "peerlist",
+    name: "Peerlist Launchpad",
+    url: "https://peerlist.io/launchpad",
+    kind: LAUNCH_PLATFORM,
+    summary:
+      "Weekly launch board inside Peerlist, a professional network for developers and designers.",
+    freeOption: null,
+    paidOptions: "Optional ads: Featured Launch from $29, Launchpad Feed $129/week",
+    statedLinkPolicy:
+      "Only the top 5 projects of the week are awarded a backlink; dofollow not stated.",
+    freeDofollowPolicy: "none",
+    freeDofollowNote: "Backlink for the weekly top 5 only; dofollow not stated",
+    reviewTime: null,
+    factsCheckedOn: "2026-12-22",
+    sources: [
+      { label: "Peerlist: Launchpad", url: "https://peerlist.io/launchpad" },
+      {
+        label: "Peerlist Help: Launchpad FAQs",
+        url: "https://help.peerlist.io/individual/launchpad/frequently-asked-questions-about-spotlight-by-peerlist",
+      },
+      { label: "Peerlist: Advertise", url: "https://peerlist.io/ads" },
+    ],
+    sample: null,
+    unmeasuredReason:
+      "Peerlist answers automated requests with a bot check, so a plain HTML check can't see the link.",
+    comparisonPath: ROUTES.PEERLIST_ALTERNATIVE,
   },
   {
     slug: "launching-next",

@@ -19,7 +19,10 @@ import {
   PRODUCT_HUNT_ALTERNATIVES_COUNT,
   PRODUCT_HUNT_ALTERNATIVES_DESCRIPTION,
   PRODUCT_HUNT_ALTERNATIVES_FAQS,
+  PRODUCT_HUNT_ALTERNATIVES_INTRO,
+  PRODUCT_HUNT_ALTERNATIVES_LINK_CHECK_HEADING,
   PRODUCT_HUNT_ALTERNATIVES_TITLE,
+  PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE,
   PRODUCT_HUNT_ALTERNATIVE_GROUPS,
   PRODUCT_HUNT_COMMUNITIES,
   resolveProductHuntAlternatives,
@@ -153,7 +156,11 @@ const PlatformGroupCell = ({
             Best for: {item.bestFor}
           </p>
         </div>
-        <CheckOutcomeBadge check={check} className="shrink-0" />
+        <CheckOutcomeBadge
+          check={check}
+          isMeasured={Boolean(directory.sample)}
+          className="shrink-0"
+        />
       </div>
 
       <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
@@ -257,13 +264,7 @@ const ProductHuntAlternativesPage = async () => {
           <div className={quickAnswerBlock}>
             <span className={monoLabel}>Short answer</span>
             <p className={quickAnswerText}>
-              You do not have to rely on one 24-hour Product Hunt slot where an
-              editorial team decides who reaches the homepage. These{" "}
-              {PRODUCT_HUNT_ALTERNATIVES_COUNT} launch
-              platforms cover weekly developer boards, pre-launch waitlists, and
-              permanent directories — and we run a machine check on a live
-              listing from each one every week so you know whether the link is
-              actually dofollow before you pay or embed a badge.
+              {PRODUCT_HUNT_ALTERNATIVES_INTRO}
             </p>
           </div>
 
@@ -303,13 +304,13 @@ const ProductHuntAlternativesPage = async () => {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className={comparisonSectionTitle}>
-                Weekly machine link check across all{" "}
-                {PRODUCT_HUNT_ALTERNATIVES_COUNT} sites
+                {PRODUCT_HUNT_ALTERNATIVES_LINK_CHECK_HEADING}
               </h2>
               <p className={comparisonSectionSubtitle}>
                 {measuredCount > 0
                   ? `${summary.dofollow} of ${measuredCount} checked launch sites returned a dofollow link on a real sample listing in our latest automated run.`
                   : "We download one live listing per directory each week and inspect the HTML link attribute."}{" "}
+                {PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE}{" "}
                 Every row links to its full{" "}
                 <Link href={ROUTES.DIRECTORIES} className={inlineTextLink}>
                   /directories
@@ -389,7 +390,10 @@ const ProductHuntAlternativesPage = async () => {
                         </TableCell>
                         <TableCell className="min-w-36 align-top whitespace-normal">
                           <div className="flex flex-col items-start gap-1">
-                            <CheckOutcomeBadge check={check} />
+                            <CheckOutcomeBadge
+                              check={check}
+                              isMeasured={Boolean(directory.sample)}
+                            />
                             {check?.linkPath === LINK_PATH.REDIRECT && (
                               <span className="text-[11px] text-slate-500">
                                 via redirect
@@ -642,7 +646,7 @@ const ProductHuntAlternativesPage = async () => {
               Frequently asked questions
             </h2>
             <p className={comparisonSectionSubtitle}>
-              Quick answers on choosing, timing, and checking links across these
+              Quick answers on choosing, timing, and checking links across these{" "}
               {PRODUCT_HUNT_ALTERNATIVES_COUNT} launch sites.
             </p>
           </div>
