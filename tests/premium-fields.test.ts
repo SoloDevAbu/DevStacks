@@ -4,11 +4,14 @@ import { PENDING_PREMIUM_STORAGE_PREFIX } from "@/constants/submit"
 import {
   PREMIUM_FIELDS_MAX_RETRIES,
   PlanNotActiveError,
+  getDroppedFields,
+  getFieldsToRestore,
   savePremiumFields,
   shouldRetryPremiumFields,
 } from "@/utils/submit/premium-fields"
 import {
   clearPendingLaunch,
+  clearPendingLaunchAfterEdit,
   readPendingLaunch,
   savePendingLaunch,
   type PendingLaunch,
@@ -17,13 +20,8 @@ import {
 const launch: PendingLaunch = {
   id: "item-1",
   slug: "item",
-  name: "Item",
   type: "product",
-  websiteUrl: "https://item.example.test",
-  tier: "premium",
   premiumFields: { metaTitle: "Title" },
-  wantedWeek: { year: 2027, week: 2 },
-  savedWeek: { year: 2027, week: 5 },
 }
 
 const useMemoryStorage = () => {
@@ -55,7 +53,7 @@ test("nothing is sent while the listing is still Free", async () => {
     updates += 1
     return { item: { tier: "free" }, revisionPending: false }
   }
-  for (const listing of [undefined, { tier: "free" }]) {
+  for (const listing of [{}, { tier: "free" }]) {
     await assert.rejects(
       savePremiumFields(launch, {
         getListing: async () => listing,
@@ -102,11 +100,9 @@ test("waiting and network errors are retried, refused requests are not", () => {
   assert.equal(shouldRetryPremiumFields(0, { status: 422 }), false)
 })
 
-test("the stored copy keeps both weeks until it is cleared", () => {
+test("the stored copy is kept until it is cleared", () => {
   savePendingLaunch(launch)
   const stored = readPendingLaunch(launch.id)
-  assert.deepEqual(stored?.wantedWeek, launch.wantedWeek)
-  assert.deepEqual(stored?.savedWeek, launch.savedWeek)
   assert.deepEqual(stored?.premiumFields, launch.premiumFields)
   clearPendingLaunch(launch.id)
   assert.equal(readPendingLaunch(launch.id), null)
@@ -123,4 +119,52 @@ test("copies older than a week are dropped, and other stored data is left alone"
     `${PENDING_PREMIUM_STORAGE_PREFIX}${launch.id}`,
     "theme",
   ])
+})
+
+const FAQ = { question: "Is it open source?", answer: "Yes." }
+
+test("only filled-in fields that a free save drops are stored", () => {
+  const blank = { faqs: [], images: ["a"], metaTitle: "", keywords: "  " }
+  assert.equal(getDroppedFields(blank), null)
+  assert.deepEqual(
+    getDroppedFields({ ...blank, metaTitle: "Title", images: ["a", "b"] }),
+    { metaTitle: "Title", images: ["a", "b"] }
+  )
+})
+
+test("a stored copy fills gaps and never replaces what the listing has", () => {
+  const stored = {
+    metaTitle: "Old title",
+    keywords: "queues",
+    faqs: [FAQ],
+    images: ["a", "b"],
+  }
+  assert.deepEqual(getFieldsToRestore(stored, { images: ["a"] }), stored)
+  assert.deepEqual(
+    getFieldsToRestore(stored, {
+      metaTitle: "New title",
+      faqs: [{ ...FAQ, answer: "Not any more." }],
+      images: ["replaced"],
+    }),
+    { keywords: "queues" }
+  )
+  assert.equal(getFieldsToRestore(stored, { images: [] }).images, undefined)
+})
+
+test("nothing is sent when the listing already has every stored field", async () => {
+  await savePremiumFields(launch, {
+    getListing: async () => ({ tier: "premium", metaTitle: "Newer" }),
+    updateListing: async () => assert.fail("sent an update"),
+  })
+})
+
+test("an edit clears the copy once the listing can hold its fields", () => {
+  const edit = (listing: { tier: string; status: string }) => {
+    savePendingLaunch(launch)
+    clearPendingLaunchAfterEdit({ id: launch.id, ...listing })
+    return readPendingLaunch(launch.id) !== null
+  }
+  assert.equal(edit({ tier: "premium", status: "pending" }), false)
+  assert.equal(edit({ tier: "free", status: "pending" }), true)
+  assert.equal(edit({ tier: "premium", status: "rejected" }), true)
 })

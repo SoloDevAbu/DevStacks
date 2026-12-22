@@ -79,14 +79,13 @@ import {
 } from "@/components/shared/built-with-tools-input"
 import { toast } from "@/components/ui/toast"
 import { getFaviconUrl } from "@/utils/urls"
+import type { BadgeListing } from "./launch-result-dialog"
 import type { LaunchChoice } from "./schedule-launch-dialog"
 import { SubmitAuthBar } from "./submit-auth-bar"
 import { SubmitTypeTabs } from "./submit-type-tabs"
 import { TurnstileWidget } from "./turnstile-widget"
-import {
-  savePendingLaunch,
-  type PendingLaunch,
-} from "@/utils/submit/pending-launch"
+import { savePendingLaunch } from "@/utils/submit/pending-launch"
+import { getDroppedFields } from "@/utils/submit/premium-fields"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import {
   dropUrlParams,
@@ -224,10 +223,9 @@ export const SubmitForm = ({
   const [pickedTier, setPickedTier] = useState<Tier | null>(null)
   const [releasedWeek, setReleasedWeek] = useState<SubmitWeek | null>(null)
   const [isBadgeDialogOpen, setIsBadgeDialogOpen] = useState(false)
-  const [scheduledEntity, setScheduledEntity] = useState<Pick<
-    PendingLaunch,
-    "name" | "slug" | "type" | "websiteUrl"
-  > | null>(null)
+  const [scheduledEntity, setScheduledEntity] = useState<BadgeListing | null>(
+    null
+  )
   const [autofillUrl, setAutofillUrl] = useState(initialUrl || "")
   const [undoSnapshot, setUndoSnapshot] = useState<SubmitFormDraftState | null>(
     null
@@ -1112,14 +1110,15 @@ export const SubmitForm = ({
     }
 
     if (paidTier) {
-      savePendingLaunch({
-        ...entity,
-        id: created.id,
-        tier: paidTier,
-        premiumFields: valid.premiumFields,
-        wantedWeek: selectedWeek,
-        savedWeek: getSavedWeek(created) ?? undefined,
-      })
+      const droppedFields = getDroppedFields(valid.premiumFields)
+      if (droppedFields) {
+        savePendingLaunch({
+          id: created.id,
+          slug: created.slug,
+          type: valid.type,
+          premiumFields: droppedFields,
+        })
+      }
       // The listing is saved now, so Back from checkout must open its result, not the old draft.
       setPickedTier(paidTier)
       clearSubmitDraft()
@@ -1170,8 +1169,8 @@ export const SubmitForm = ({
     }
   }
 
-  const showBadgeFor = (launch: PendingLaunch) => {
-    setScheduledEntity(launch)
+  const showBadgeFor = (listing: BadgeListing) => {
+    setScheduledEntity(listing)
     setIsBadgeDialogOpen(true)
   }
 

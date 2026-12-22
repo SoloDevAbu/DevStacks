@@ -49,6 +49,7 @@ import {
   type DashboardStatusFilter,
 } from "@/constants/moderation"
 import { ListingStatusLine } from "@/components/dashboard/listing-status-line"
+import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
 import { ListingStatusFilter } from "@/components/dashboard/listing-status-filter"
 import { useListingDialogParams } from "@/hooks/dashboard/use-listing-dialog-params"
 import { TIER, type Pricing, type Tier } from "@/constants/plans"
@@ -375,6 +376,11 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                 <ListingStatusLine
                   listing={product}
                   editHref={ROUTES.DASHBOARD_PRODUCT_EDIT(product.slug)}
+                />
+
+                <StoredFieldsNotice
+                  listing={product}
+                  onApplied={() => router.refresh()}
                 />
 
                 <BadgeStatusNotice

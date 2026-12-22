@@ -8,13 +8,12 @@ import {
   insertUser,
   readListing,
 } from "./helpers/test-database"
-import type { ListingUpdateResult } from "@/lib/api/listing-update"
+import { updateProductSchema } from "@/lib/validation/product"
 import { getPaymentWeek } from "@/utils/launches/week-choice"
 import {
   PlanNotActiveError,
   savePremiumFields,
 } from "@/utils/submit/premium-fields"
-import type { PendingLaunch } from "@/utils/submit/pending-launch"
 
 const NOW = new Date("2026-12-22T10:00:00Z")
 const PREMIUM_FIELDS = {
@@ -28,12 +27,14 @@ describe("paid fields and weeks", { skip: SKIP_WITHOUT_DATABASE }, () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>
   let settle: typeof import("@/db/queries/payments/settle-listing")
   let edits: typeof import("@/lib/listings/submit-edit")
+  let listings: typeof import("@/db/queries/users/get-listing-premium-fields")
   let userId: string
 
   before(async () => {
     database = await createTestDatabase()
     settle = await import("@/db/queries/payments/settle-listing")
     edits = await import("@/lib/listings/submit-edit")
+    listings = await import("@/db/queries/users/get-listing-premium-fields")
   })
   after(() => database?.drop())
   beforeEach(async () => {
@@ -46,23 +47,19 @@ describe("paid fields and weeks", { skip: SKIP_WITHOUT_DATABASE }, () => {
       {
         id,
         slug: `item-${id}`,
+        type: "product",
         premiumFields: PREMIUM_FIELDS,
-      } as unknown as PendingLaunch,
+      },
       {
-        getListing: async () => {
-          const [row] =
-            await database.sql`SELECT tier FROM products WHERE id = ${id}`
-          return { tier: row.tier as string }
-        },
-        updateListing: async ({ slug, premiumFields }) => {
+        getListing: async ({ type, slug }) =>
+          (await listings.getListingPremiumFields(type, slug, userId)) ?? {},
+        updateListing: async ({ slug }, fields) => {
           const { item, queued } = await edits.submitProductEdit(
             slug,
             userId,
-            premiumFields
+            updateProductSchema.parse(fields)
           )
-          return { item, revisionPending: queued } as ListingUpdateResult<{
-            tier: string
-          }>
+          return { item, revisionPending: queued }
         },
       }
     )
@@ -81,6 +78,8 @@ describe("paid fields and weeks", { skip: SKIP_WITHOUT_DATABASE }, () => {
       year: 2027,
       week: 3,
     })
+    // A free save keeps the first screenshot.
+    await database.sql`UPDATE products SET images = ${PREMIUM_FIELDS.images.slice(0, 1)} WHERE id = ${itemId}`
     const paymentId = await insertPayment(database.sql, { userId, itemId })
 
     await assert.rejects(saveFields(itemId), PlanNotActiveError)
@@ -93,6 +92,26 @@ describe("paid fields and weeks", { skip: SKIP_WITHOUT_DATABASE }, () => {
     assert.equal(saved.meta_title, PREMIUM_FIELDS.metaTitle)
     assert.equal(saved.keywords, PREMIUM_FIELDS.keywords)
     assert.deepEqual(saved.images, PREMIUM_FIELDS.images)
+    assert.equal(saved.faqs, 1)
+  })
+
+  test("a screenshot changed after the abandoned checkout is not undone", async () => {
+    const itemId = await insertListing(database.sql, {
+      userId,
+      year: 2027,
+      week: 3,
+    })
+    const replaced = ["https://a.test/new.png"]
+    await edits.submitProductEdit(`item-${itemId}`, userId, {
+      images: replaced,
+    })
+    const paymentId = await insertPayment(database.sql, { userId, itemId })
+    await settle.settleListingPayment({ paymentId, now: NOW })
+    await saveFields(itemId)
+
+    const saved = await readFields(itemId)
+    assert.deepEqual(saved.images, replaced)
+    assert.equal(saved.meta_title, PREMIUM_FIELDS.metaTitle)
     assert.equal(saved.faqs, 1)
   })
 

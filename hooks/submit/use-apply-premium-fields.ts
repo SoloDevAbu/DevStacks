@@ -1,10 +1,9 @@
 "use client"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { userSubmissionsKey } from "@/hooks/ads/use-user-submissions"
-import { fetchUserSubmissions } from "@/lib/api/ads"
 import { updateProductApi } from "@/lib/api/products"
 import { updateToolApi } from "@/lib/api/tools"
+import { fetchListingPremiumFields } from "@/lib/api/users"
 import {
   clearPendingLaunch,
   type PendingLaunch,
@@ -22,18 +21,11 @@ export const useApplyPremiumFields = () => {
   return useMutation({
     mutationFn: (launch: PendingLaunch) =>
       savePremiumFields(launch, {
-        getListing: async (id) => {
-          const listings = await queryClient.fetchQuery({
-            queryKey: userSubmissionsKey(true),
-            queryFn: () => fetchUserSubmissions(true),
-            staleTime: 0,
-          })
-          return listings.find((listing) => listing.id === id)
-        },
-        updateListing: ({ type, slug, premiumFields }) =>
+        getListing: ({ type, slug }) => fetchListingPremiumFields(type, slug),
+        updateListing: ({ type, slug }, fields) =>
           type === "product"
-            ? updateProductApi(slug, premiumFields)
-            : updateToolApi(slug, premiumFields),
+            ? updateProductApi(slug, fields)
+            : updateToolApi(slug, fields),
       }),
     retry: shouldRetryPremiumFields,
     retryDelay: PREMIUM_FIELDS_RETRY_MS,

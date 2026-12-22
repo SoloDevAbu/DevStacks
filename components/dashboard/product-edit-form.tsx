@@ -2,6 +2,7 @@
 
 import { LISTING_EDIT_MESSAGE, SUBMISSION_STATUS } from "@/constants/moderation"
 import { ListingReviewNotice, type ListingReviewSummary } from "@/components/dashboard/listing-review-notice"
+import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -264,6 +265,10 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
         )}
 
         <ListingReviewNotice review={review} />
+        <StoredFieldsNotice
+          listing={product}
+          onApplied={() => window.location.reload()}
+        />
 
         {successMessage && (
           <div className="flex items-center gap-2 border-b border-emerald-200 bg-emerald-50 px-6 py-3 text-xs font-semibold text-emerald-800 md:px-8">

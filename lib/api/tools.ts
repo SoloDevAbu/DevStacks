@@ -1,7 +1,10 @@
 import { apiClient } from "@/lib/api/axios-instance"
 import type { VoteResult } from "@/lib/api/users"
 import type { DbTool } from "@/types/entities"
-import { toListingUpdateResult } from "@/lib/api/listing-update"
+import {
+  toListingUpdateResult,
+  type EditedListing,
+} from "@/lib/api/listing-update"
 
 export type ToolListParams = {
   q?: string
@@ -63,7 +66,7 @@ export const updateToolApi = async (
   payload: Record<string, unknown>
 ) => {
   const { data } = await apiClient.patch(`/tools/${slug}`, payload)
-  return toListingUpdateResult(data)
+  return toListingUpdateResult<EditedListing>(data)
 }
 
 export const deleteToolApi = async (slug: string) => {

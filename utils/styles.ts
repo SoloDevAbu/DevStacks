@@ -484,7 +484,7 @@ export const submitSectionHeaderDiscoverability =
 
 // Matches the height of the submit form at each breakpoint.
 export const submitFormPlaceholder =
-  "min-h-[6800px] bg-slate-50/50 md:min-h-[5000px]"
+  "min-h-[6800px] bg-slate-50/50 px-6 py-6 text-xs text-slate-600 md:min-h-[5000px] md:px-8"
 
 export const submitTypeTab = (isActive: boolean) =>
   cn(

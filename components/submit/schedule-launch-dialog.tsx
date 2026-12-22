@@ -15,6 +15,7 @@ import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
 import { PLANS, TIER, isPaidTier, type Tier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE, type LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
+import { isTierUpgrade } from "@/utils/launches/paid-week"
 import { formatWeekDates } from "@/utils/launches/week-choice"
 import { launchChoiceNote, scheduleModalContainer } from "@/utils/styles"
 import { TierOptions } from "./tier-options"
@@ -161,10 +162,17 @@ export const ScheduleLaunchDialog = ({
             />
           </div>
 
-          {!isPaid && !creditTier && hasPremiumOnlyFields && (
+          {creditTier && isTierUpgrade(creditTier, tier) && (
+            <p role="status" className={launchChoiceNote}>
+              Your credit launches this with {PLANS[creditTier].name}. You can
+              upgrade to {PLANS[tier].name} from your dashboard after that.
+            </p>
+          )}
+
+          {hasPremiumOnlyFields && (
             <p className={launchChoiceNote}>
-              FAQs, extra screenshots and SEO fields are kept only with Premium.
-              A free launch saves the rest of your listing.
+              FAQs, extra screenshots and SEO fields are kept only with a paid
+              plan. A free launch saves the rest of your listing.
             </p>
           )}
 

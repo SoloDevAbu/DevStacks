@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import { PLANS, isPaidTier } from "@/constants/plans"
+import { PLANS, TIER, isPaidTier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import {
   ROUTES,
@@ -27,12 +27,12 @@ import {
   useLaunchedListing,
 } from "@/hooks/submit/use-launched-listing"
 import { trackLaunchFunnel } from "@/lib/analytics/events"
-import { getCheckoutReturnStatus } from "@/utils/checkout-status"
+import type { UserSubmissionDto } from "@/lib/api/ads"
 import {
-  readPendingLaunch,
-  savePendingLaunch,
-  type PendingLaunch,
-} from "@/utils/submit/pending-launch"
+  getCheckoutReturnStatus,
+  isPaymentUnconfirmed,
+} from "@/utils/checkout-status"
+import { readPendingLaunch } from "@/utils/submit/pending-launch"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import {
   formatWeekDates,
@@ -42,8 +42,13 @@ import {
 } from "@/utils/launches/week-choice"
 import { launchChoiceNote, scheduleModalContainer } from "@/utils/styles"
 
+export type BadgeListing = Pick<
+  UserSubmissionDto,
+  "name" | "slug" | "type" | "websiteUrl"
+>
+
 interface LaunchResultDialogProps {
-  onShowBadge: (launch: PendingLaunch) => void
+  onShowBadge: (listing: BadgeListing) => void
 }
 
 const describePaymentWeek = ({
@@ -52,12 +57,14 @@ const describePaymentWeek = ({
   wanted,
   saved,
   planName,
+  isFree,
 }: {
   reason: PaymentWeekReason
   week: SubmitWeek | null
   wanted: SubmitWeek | null
   saved: SubmitWeek | null
   planName: string
+  isFree: boolean
 }): string => {
   if (!week || reason === "live") {
     return `Your listing is already live. Paying switches it to ${planName}, and its launch week stays the same.`
@@ -69,13 +76,15 @@ const describePaymentWeek = ({
   }
   if (reason === "moves" && saved) {
     const choice = wanted ? `You picked ${dates}. ` : ""
-    return `${choice}The free launch is saved for ${formatWeekDates(saved)} instead, and paying moves it to ${dates}.`
+    return isFree
+      ? `${choice}The free launch is saved for ${formatWeekDates(saved)} instead, and paying moves it to ${dates}.`
+      : `${choice}Your launch is booked for ${formatWeekDates(saved)}, and paying moves it to ${dates}.`
   }
   return `Paying switches it to ${planName} and you launch ${dates}.`
 }
 
 // Shown on /submit when an in-flow listing checkout returns or is abandoned. The listing already
-// exists as a Free launch; a successful payment upgrades it through the webhook.
+// exists, usually as a Free launch; a successful payment upgrades it through the webhook.
 export const LaunchResultDialog = ({
   onShowBadge,
 }: LaunchResultDialogProps) => {
@@ -86,6 +95,7 @@ export const LaunchResultDialog = ({
   const tierParam = searchParams.get(SUBMIT_LAUNCH_PARAMS.TIER)
   const tier = isPaidTier(tierParam) ? tierParam : undefined
   const hasPaid = getCheckoutReturnStatus(searchParams) === "succeeded"
+  const isUnconfirmed = isPaymentUnconfirmed(searchParams)
 
   const [pending] = useState(() => readPendingLaunch(itemId))
   const checkout = useCheckout()
@@ -96,17 +106,19 @@ export const LaunchResultDialog = ({
   } = useApplyPremiumFields()
   const hasApplied = useRef(false)
 
-  // Saving the stored fields already checks the plan until it is active.
   const {
     data: listing,
     refetch: refreshListing,
     isFetching,
+    isFetchedAfterMount,
   } = useLaunchedListing({
     itemId,
-    awaitTier: hasPaid && !pending ? tier : undefined,
+    awaitTier: hasPaid || isUnconfirmed ? tier : undefined,
   })
   const isPlanActive = tier !== undefined && hasReachedTier(listing, tier)
   const isSucceeded = hasPaid || isPlanActive
+  // Until the listing has been read, an earlier payment may already have gone through.
+  const isChecking = !isSucceeded && !isUnconfirmed && !isFetchedAfterMount
 
   useEffect(() => {
     if (!isSucceeded || !pending || hasApplied.current) return
@@ -117,10 +129,11 @@ export const LaunchResultDialog = ({
   if (!tier || (itemType !== "product" && itemType !== "tool")) return null
 
   const plan = PLANS[tier]
-  const name = pending?.name ?? listing?.name ?? `Your ${itemType}`
-  const linkedWeek = parseWeekParam(searchParams.get(SUBMIT_LAUNCH_PARAMS.WEEK))
-  const wanted = linkedWeek ?? pending?.wantedWeek ?? null
-  const saved = listing ? getSavedWeek(listing) : (pending?.savedWeek ?? null)
+  const currentPlan = PLANS[listing?.tier ?? TIER.FREE]
+  const isFree = currentPlan === PLANS[TIER.FREE]
+  const name = listing?.name ?? `Your ${itemType}`
+  const wanted = parseWeekParam(searchParams.get(SUBMIT_LAUNCH_PARAMS.WEEK))
+  const saved = listing ? getSavedWeek(listing) : null
   const payment = getPaymentWeek({
     wanted,
     listing: {
@@ -140,17 +153,14 @@ export const LaunchResultDialog = ({
       week: payment.week,
       place: LAUNCH_FUNNEL_PLACE.LAUNCH_RESULT,
     })
-    if (pending && payment.week) {
-      savePendingLaunch({ ...pending, wantedWeek: payment.week })
-    }
     checkout.mutate(
       buildListingCheckout({ tier, itemType, itemId, wantedWeek: payment.week })
     )
   }
 
   const showBadge = () => {
-    if (!pending) return
-    onShowBadge(pending)
+    if (!listing) return
+    onShowBadge(listing)
     close()
   }
 
@@ -174,60 +184,98 @@ export const LaunchResultDialog = ({
       retry: { label: "Check again", run: () => void refreshListing() },
     }
   }
-  const successNote = isSucceeded ? getSuccessNote() : null
+  const waitingNote = {
+    isBusy: isFetching,
+    text: `${plan.name} switches on by itself once the payment is confirmed. If you didn't finish paying, you can upgrade from your dashboard.`,
+    retry: { label: "Check again", run: () => void refreshListing() },
+  }
+
+  const getView = () => {
+    if (isSucceeded) {
+      return {
+        title: `${name} is launching with ${plan.name}`,
+        description: `Payment confirmed.${launchWeek ? ` Launch week: ${formatWeekDates(launchWeek)}.` : ""} Your link is permanently Do-Follow, and your launch blog is written once the listing is approved.`,
+        note: getSuccessNote(),
+      }
+    }
+    if (isUnconfirmed) {
+      return {
+        title: `Waiting for your payment for ${name}`,
+        description:
+          "Your payment isn't confirmed yet, which can take a few minutes with some payment methods. Your listing is saved, so please don't pay again.",
+        note: waitingNote,
+      }
+    }
+    if (isChecking) {
+      return {
+        title: "Checking your launch",
+        description: "Reading your listing's current plan and week.",
+        note: null,
+      }
+    }
+    const savedWeek = saved ? ` Launch week: ${formatWeekDates(saved)}.` : ""
+    return isFree
+      ? {
+          title: `${name} is saved as a free launch`,
+          description: `The payment wasn't completed.${savedWeek} You can still upgrade, or earn a Do-Follow link with our badge.`,
+          note: null,
+        }
+      : {
+          title: `${name} is still on ${currentPlan.name}`,
+          description: `The payment wasn't completed, so your plan hasn't changed.${savedWeek}`,
+          note: null,
+        }
+  }
+  const { title, description, note } = getView()
+  const canPay = !isSucceeded && !isUnconfirmed
 
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
       <DialogContent className={scheduleModalContainer}>
         <DialogHeader className="p-0 pr-8 text-left">
           <DialogTitle className="text-xl font-bold text-slate-900">
-            {isSucceeded
-              ? `${name} is launching with ${plan.name}`
-              : `${name} is saved as a free launch`}
+            {title}
           </DialogTitle>
           <DialogDescription className="text-xs leading-relaxed text-slate-600">
-            {isSucceeded
-              ? `Payment confirmed.${launchWeek ? ` Launch week: ${formatWeekDates(launchWeek)}.` : ""} Your link is permanently Do-Follow, and your launch blog is written once the listing is approved.`
-              : `The payment wasn't completed.${saved ? ` Launch week: ${formatWeekDates(saved)}.` : ""} You can still upgrade, or earn a Do-Follow link with our badge.`}
+            {description}
           </DialogDescription>
         </DialogHeader>
 
-        {!isSucceeded && (
+        {canPay && !isChecking && (
           <p className={launchChoiceNote}>
             {describePaymentWeek({
               ...payment,
               wanted,
               saved,
               planName: plan.name,
+              isFree,
             })}
           </p>
         )}
 
-        {successNote && (
+        {note && (
           <div
             role="status"
             className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className={launchChoiceNote}>
-              {successNote.isBusy && (
-                <Spinner className="mr-2 inline size-3.5" />
-              )}
-              {successNote.text}
+              {note.isBusy && <Spinner className="mr-2 inline size-3.5" />}
+              {note.text}
             </p>
-            {successNote.retry && (
+            {note.retry && (
               <Button
                 variant="outline"
-                disabled={successNote.isBusy}
-                onClick={successNote.retry.run}
+                disabled={note.isBusy}
+                onClick={note.retry.run}
               >
-                {successNote.retry.label}
+                {note.retry.label}
               </Button>
             )}
           </div>
         )}
 
         <DialogFooter className="mt-2 flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {isSucceeded ? (
+          {!canPay ? (
             <>
               <Button
                 size="lg"
@@ -242,17 +290,19 @@ export const LaunchResultDialog = ({
             </>
           ) : (
             <>
-              {pending && (
+              {listing && isFree && (
                 <Button size="lg" variant="outline" onClick={showBadge}>
                   Get the badge instead
                 </Button>
               )}
               <Button
                 size="lg"
-                disabled={checkout.isPending}
+                disabled={checkout.isPending || isChecking}
                 onClick={retryPayment}
               >
-                {checkout.isPending && <Spinner className="size-3.5" />}
+                {(checkout.isPending || isChecking) && (
+                  <Spinner className="size-3.5" />
+                )}
                 Complete payment ({plan.price})
               </Button>
             </>

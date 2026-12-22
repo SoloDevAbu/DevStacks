@@ -24,7 +24,11 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ROUTES, SUBMIT_LAUNCH_PARAMS } from "@/constants/routes"
+import {
+  ROUTES,
+  SUBMIT_LAUNCH_PARAMS,
+  SUBMIT_PREPAID_PARAMS,
+} from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import { getCheckoutReturnStatus } from "@/utils/checkout-status"
 
@@ -66,6 +70,8 @@ const CheckoutStatusDialogInner = () => {
       params.delete("email")
       params.delete("message")
       params.delete("error")
+      // Without a payment there is no credit to wait for on /submit.
+      if (!isSucceeded) params.delete(SUBMIT_PREPAID_PARAMS.UNLOCKED)
 
       const nextQuery = params.toString()
       const destination = targetPath ?? pathname
@@ -73,7 +79,7 @@ const CheckoutStatusDialogInner = () => {
 
       router.replace(nextUrl)
     },
-    [searchParams, pathname, router]
+    [searchParams, pathname, router, isSucceeded]
   )
 
   const handleOpenChange = (open: boolean) => {

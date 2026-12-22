@@ -140,6 +140,10 @@ export const submitProductLaunchSchema = submitProductSchema.extend({
     .max(53, "Please select a valid launch week"),
 })
 
+// `.partial()` still fills in a default for a field that wasn't sent, which would overwrite the saved
+// value. An update must leave those fields alone, so its schema has no defaults.
+const { images, tags, platforms, pricing } = submitProductSchema.shape
+
 export const updateProductSchema = submitProductSchema
   .omit({
     submitterId: true,
@@ -147,6 +151,12 @@ export const updateProductSchema = submitProductSchema
     checkoutPending: true,
     launchYear: true,
     launchWeek: true,
+  })
+  .extend({
+    images: images.unwrap(),
+    tags: tags.unwrap(),
+    platforms: platforms.unwrap(),
+    pricing: pricing.unwrap(),
   })
   .partial()
 

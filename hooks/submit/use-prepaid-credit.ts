@@ -12,9 +12,9 @@ export const usePrepaidCredit = (isSignedIn: boolean) => {
   const searchParams = useSearchParams()
   const [isReturning, setIsReturning] = useState(() => {
     const status = getCheckoutReturnStatus(searchParams)
+    // The payment id leaves the address when the payment dialog is closed, so it can't decide this.
     return (
       searchParams.get(SUBMIT_PREPAID_PARAMS.UNLOCKED) === "true" &&
-      searchParams.has(SUBMIT_PREPAID_PARAMS.PAYMENT_ID) &&
       status !== "failed" &&
       status !== "cancelled"
     )

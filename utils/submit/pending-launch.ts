@@ -1,5 +1,9 @@
 import { PENDING_PREMIUM_STORAGE_PREFIX } from "@/constants/submit"
-import type { SubmitWeek } from "@/constants/routes"
+import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { isPaidTier } from "@/constants/plans"
+import type { EditedListing } from "@/lib/api/listing-update"
+import type { LaunchItemType } from "@/constants/launches"
+import type { PremiumFields } from "@/utils/submit/premium-fields"
 
 const PENDING_LAUNCH_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -9,14 +13,8 @@ const PENDING_LAUNCH_TTL_MS = 7 * 24 * 60 * 60 * 1000
 export interface PendingLaunch {
   id: string
   slug: string
-  name: string
-  type: "product" | "tool"
-  websiteUrl: string
-  tier: string
-  premiumFields: Record<string, unknown>
-  // The week the buyer asked for, which can differ from the week the unpaid listing was saved in.
-  wantedWeek?: SubmitWeek
-  savedWeek?: SubmitWeek
+  type: LaunchItemType
+  premiumFields: PremiumFields
 }
 
 type StoredLaunch = PendingLaunch & { savedAt: number }
@@ -63,4 +61,17 @@ export const clearPendingLaunch = (itemId: string) => {
   try {
     localStorage.removeItem(storageKey(itemId))
   } catch {}
+}
+
+// Once a maker edits a paid listing, their edit is the latest word on these fields. A Free listing
+// can't hold them yet, so its copy is still the only one and stays until the plan is paid for.
+// Neither does a rejected listing's copy go: it is offered again after the listing is resubmitted.
+export const clearPendingLaunchAfterEdit = ({
+  id,
+  tier,
+  status,
+}: EditedListing) => {
+  if (isPaidTier(tier) && status !== SUBMISSION_STATUS.REJECTED) {
+    clearPendingLaunch(id)
+  }
 }
