@@ -1056,7 +1056,7 @@ const TIER_SELECTED_BORDER: Record<Tier, string> = {
 
 export const submitTierFullWidthColumn = (isSelected: boolean, tier: Tier) =>
   cn(
-    "group relative flex cursor-pointer flex-col justify-between p-6 transition-colors md:p-8",
+    "group relative flex cursor-pointer flex-col p-6 transition-colors md:p-8",
     isSelected ? TIER_SELECTED_SURFACE[tier] : "bg-white hover:bg-slate-50/50"
   )
 
