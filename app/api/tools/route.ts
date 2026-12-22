@@ -7,6 +7,7 @@ import { submitToolSchema } from "@/lib/validation/tool"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
+import { usesPaidPlacement } from "@/lib/rankings/placement"
 import { revalidateUpcoming } from "@/lib/cache/revalidate"
 import { z } from "zod"
 
@@ -45,7 +46,10 @@ export const GET = async (req: NextRequest) => {
       )
     }
 
-    const tools = await getTools(parsed.data)
+    const tools = await getTools({
+      ...parsed.data,
+      promotedFirst: usesPaidPlacement(parsed.data),
+    })
     return NextResponse.json({ data: tools ?? [] }, { status: 200 })
   } catch {
     return NextResponse.json(

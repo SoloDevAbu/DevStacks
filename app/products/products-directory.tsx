@@ -19,6 +19,7 @@ import type { DbProduct } from "@/types/entities"
 import { ProductsDirectoryContent } from "./products-content"
 import type { ProductSortOption } from "@/components/products/products-filter-bar"
 import { resolveCategoryHubPath } from "@/lib/catalog/category-url"
+import { usesPaidPlacement } from "@/lib/rankings/placement"
 import { indexingRobots, isListViewIndexable } from "@/utils/indexing"
 import { getCategoryPath, toAbsoluteUrl } from "@/utils/urls"
 import { notFound, permanentRedirect } from "next/navigation"
@@ -157,6 +158,7 @@ export const ProductsDirectory = async ({
       sortBy: sortBy === "upvotes" ? "likes" : sortBy,
       limit: pageSize,
       page: currentPage,
+      promotedFirst: usesPaidPlacement({ q, sortBy }),
     }).catch(() => []),
     getCachedProductsStats().catch(() => ({ totalCount: 0, totalLikes: 0 })),
     getCachedProductCategories().catch(() => []),

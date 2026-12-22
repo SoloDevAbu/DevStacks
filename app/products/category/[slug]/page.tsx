@@ -123,7 +123,12 @@ const CategoryProductsPage = async (props: ProductCategoryPageProps) => {
   }
 
   const [productsList, stats, allCategories] = await Promise.all([
-    getProducts({ category: category.slug, limit: 100, sortBy: "likes" }),
+    getProducts({
+      category: category.slug,
+      limit: 100,
+      sortBy: "likes",
+      promotedFirst: true,
+    }),
     getCategoryStats(category.id),
     getProductCategories(),
   ])

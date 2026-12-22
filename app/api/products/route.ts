@@ -7,6 +7,7 @@ import { submitProductSchema } from "@/lib/validation/product"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
+import { usesPaidPlacement } from "@/lib/rankings/placement"
 import { revalidateUpcoming } from "@/lib/cache/revalidate"
 import { z } from "zod"
 
@@ -48,7 +49,10 @@ export const GET = async (req: NextRequest) => {
       )
     }
 
-    const products = await getProducts(parsed.data)
+    const products = await getProducts({
+      ...parsed.data,
+      promotedFirst: usesPaidPlacement(parsed.data),
+    })
     return NextResponse.json({ data: products ?? [] }, { status: 200 })
   } catch {
     return NextResponse.json(

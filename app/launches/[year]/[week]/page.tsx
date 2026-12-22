@@ -103,8 +103,8 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
   )
   const heading = formatLaunchWeekHeading(snapshot)
   const items = snapshot.items as FeedItem[]
-  const showWinnerBadgeCta =
-    items.length > 0 && isCompletedWeek(snapshot.year, snapshot.week)
+  const isFinishedWeek = isCompletedWeek(snapshot.year, snapshot.week)
+  const showWinnerBadgeCta = items.length > 0 && isFinishedWeek
   const topThree = items.slice(0, 3)
   const hasTopProducts = topThree.some((item) => item.itemKind === "product")
   const hasTopTools = topThree.some((item) => item.itemKind === "tool")
@@ -190,7 +190,7 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
             </Link>
           </div>
         </div>
-        <LaunchWeekList items={items} />
+        <LaunchWeekList items={items} promotedFirst={!isFinishedWeek} />
       </div>
     </>
   )

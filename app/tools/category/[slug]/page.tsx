@@ -117,7 +117,12 @@ const CategoryToolsPage = async (props: CategoryPageProps) => {
   }
 
   const [toolsList, stats, allCategories] = await Promise.all([
-    getTools({ category: category.slug, limit: 100, sortBy: "builds" }),
+    getTools({
+      category: category.slug,
+      limit: 100,
+      sortBy: "builds",
+      promotedFirst: true,
+    }),
     getCategoryStats(category.id),
     getToolCategories(),
   ])

@@ -6,6 +6,7 @@ import { getLaunchWeekAvailability } from "@/db/queries/launches/availability"
 import { CACHE_REVALIDATE_SECONDS, CACHE_TAGS } from "@/constants/cache"
 import { MAX_FREE_LAUNCHES_PER_WEEK, type LaunchItemType } from "@/constants/launches"
 import { TIER, type Pricing, type Tier } from "@/constants/plans"
+import { compareByTier } from "@/lib/rankings/compare"
 import { formatLaunchWeekDisplay, getCurrentWeek, getISOWeekRange } from "@/utils/iso-weeks"
 
 export interface UpcomingLaunchItem {
@@ -48,12 +49,6 @@ export interface UpcomingLaunchesSnapshot {
   scheduledWeeks: UpcomingLaunchWeek[]
   totalApprovedUpcoming: number
   lastUpdated: string
-}
-
-const TIER_SORT_WEIGHT: Record<Tier, number> = {
-  [TIER.PREMIUM_PLUS]: 0,
-  [TIER.PREMIUM]: 1,
-  [TIER.FREE]: 2,
 }
 
 const futureWeekCondition = (
@@ -114,11 +109,11 @@ const selectUpcomingRows = async (
 }
 
 const sortUpcomingItems = (items: UpcomingLaunchItem[]) =>
-  items.sort((a, b) => {
-    const tierDiff = (TIER_SORT_WEIGHT[a.tier] ?? 2) - (TIER_SORT_WEIGHT[b.tier] ?? 2)
-    if (tierDiff !== 0) return tierDiff
-    return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-  })
+  items.sort(
+    (a, b) =>
+      compareByTier(a, b) ||
+      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+  )
 
 const weekKey = (year: number, week: number) => `${year}-${week}`
 

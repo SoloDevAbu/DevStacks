@@ -19,6 +19,7 @@ import type { DbTool } from "@/types/entities"
 import { ToolsDirectoryContent } from "./tools-content"
 import type { SortOption } from "@/components/tools/tools-filter-bar"
 import { resolveCategoryHubPath } from "@/lib/catalog/category-url"
+import { usesPaidPlacement } from "@/lib/rankings/placement"
 import { indexingRobots, isListViewIndexable } from "@/utils/indexing"
 import { getCategoryPath, toAbsoluteUrl } from "@/utils/urls"
 import { notFound, permanentRedirect } from "next/navigation"
@@ -157,6 +158,7 @@ export const ToolsDirectory = async ({
       sortBy,
       limit: pageSize,
       page: currentPage,
+      promotedFirst: usesPaidPlacement({ q, sortBy }),
     }).catch(() => []),
     getCachedToolsStats().catch(() => ({ totalCount: 0, totalBuilds: 0 })),
     getCachedToolCategories().catch(() => []),

@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
 
 export interface TermItem {
   id: string
@@ -17,7 +18,7 @@ export interface TermCategory {
   items: TermItem[]
 }
 
-export const TERMS_LAST_UPDATED = "November 20, 2026"
+export const TERMS_LAST_UPDATED = "December 22, 2026"
 
 export const TERMS_CATEGORIES: TermCategory[] = [
   {
@@ -79,7 +80,7 @@ export const TERMS_CATEGORIES: TermCategory[] = [
         id: "directory-listings-tools-and-products",
         number: 5,
         title: "Directory Listings — Tools & Products",
-        content: `${SITE_CONFIG.name} operates a dual-taxonomy directory of developer Tools and Products:\n\n• Tools are foundational building blocks, APIs, libraries, databases, and infrastructure services.\n• Products are end-user software applications, SaaS products, desktop utilities, and indie apps built by developers.\n\nSubmissions are subject to editorial review for authenticity, verified URLs, and developer categorization. Approval is not guaranteed. We reserve the right to reject, remove, unpublish, or recategorize listings that are misleading, low-quality, malicious, or outside our technical scope.\n\nRankings across the platform are transparent, verified, and community-driven:\n• Once approved, new listings are scheduled for and feature in "This Week's Launches" for the specific ISO calendar week to which the user submitted their project, ranked strictly by live community votes (upvotes for tools, likes for products, comments tie-breaker). Every launch competes on genuine community merit during its scheduled launch week.\n• The homepage highlights the current week's active developer launches alongside "Popular Building Blocks".\n• Directory catalogs (${ROUTES.TOOLS} and ${ROUTES.PRODUCTS}) provide filtering by category and pricing, and sorting by Upvoted, Most Builds (connected projects), or Most Viewed.\n• The Trending leaderboard (${ROUTES.TRENDING}) ranks items algorithmically based on vote and view velocity with time decay.`,
+        content: `${SITE_CONFIG.name} operates a dual-taxonomy directory of developer Tools and Products:\n\n• Tools are foundational building blocks, APIs, libraries, databases, and infrastructure services.\n• Products are end-user software applications, SaaS products, desktop utilities, and indie apps built by developers.\n\nSubmissions are subject to editorial review for authenticity, verified URLs, and developer categorization. Approval is not guaranteed. We reserve the right to reject, remove, unpublish, or recategorize listings that are misleading, low-quality, malicious, or outside our technical scope.\n\nRankings across the platform are based on verified community votes, with labelled paid placement:\n• ${PAID_PLACEMENT_DISCLOSURE}\n• Once approved, new listings are scheduled for and feature in "This Week's Launches" for the specific ISO calendar week to which the user submitted their project. Promoted launches come first, and launches on the same plan are ordered by live community votes (upvotes for tools, likes for products, comments tie-breaker). When the week ends, its page returns to pure vote order.\n• The homepage highlights the current week's active developer launches alongside "Popular Building Blocks".\n• Directory catalogs (${ROUTES.TOOLS} and ${ROUTES.PRODUCTS}) provide filtering by category and pricing, and sorting by Upvoted, Most Builds (connected projects), or Most Viewed.\n• The Trending leaderboard (${ROUTES.TRENDING}) ranks items algorithmically based on vote and view velocity with time decay.`,
       },
       {
         id: "built-with-tech-stack-graph",

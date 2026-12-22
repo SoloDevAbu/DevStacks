@@ -6,6 +6,7 @@ import { useDebounce } from "@/hooks/shared/use-debounce"
 import { useFlipList } from "@/hooks/shared/use-flip-list"
 import { useUserInteractions } from "@/hooks/users/use-user-interactions"
 import {
+  applyPaidPlacement,
   calculatePopularScore,
   compareByCommunityVotes,
   compareByPopularScore,
@@ -25,12 +26,14 @@ interface RankedFeedListProps {
   items: FeedItem[]
   mode: RankingMode
   showMedals?: boolean
+  promotedFirst?: boolean
 }
 
 export const RankedFeedList = ({
   items,
   mode,
   showMedals,
+  promotedFirst = false,
 }: RankedFeedListProps) => {
   const { getProductLikes, getToolUpvotes } = useUserInteractions()
 
@@ -67,7 +70,10 @@ export const RankedFeedList = ({
     rankedIds.split(ID_SEPARATOR).map((id, rank) => [id, rank])
   )
   const getRank = ({ id }: FeedItem) => ranks.get(id) ?? items.length
-  const orderedItems = [...items].sort((a, b) => getRank(a) - getRank(b))
+  const voteOrderedItems = [...items].sort((a, b) => getRank(a) - getRank(b))
+  const orderedItems: FeedItem[] = promotedFirst
+    ? applyPaidPlacement(voteOrderedItems)
+    : voteOrderedItems
 
   return (
     <ol ref={listRef} className="flex flex-col">
