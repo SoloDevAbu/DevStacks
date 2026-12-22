@@ -66,7 +66,7 @@ export const getToolsMetadata = async (
 
   const description = category
     ? `Browse verified developer tools, infrastructure, and APIs in the ${category} category on ${SITE_CONFIG.name}. Explore upvotes and products built with them.`
-    : `Browse developer tools, APIs, SDKs and infrastructure on ${SITE_CONFIG.name}. ${PROMOTED_FIRST_RANKED_BY} community upvotes. See the products built on each one.`
+    : `Browse developer tools, APIs, SDKs and infrastructure on ${SITE_CONFIG.name}. ${PROMOTED_FIRST_RANKED_BY} community upvotes. See what each one powers.`
 
   const cleanCategory = category?.trim()
 
