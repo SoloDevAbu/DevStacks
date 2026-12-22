@@ -237,6 +237,23 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
     assert.deepEqual([row.year, row.week, row.launchYear, row.launchWeek], [2027, 1, 2027, 1])
   })
 
+  test("without a requested week, only an unapproved listing leaves a week that has started", async () => {
+    const started = { year: 2026, week: 51 }
+    const waiting = await insertListing(database.sql, { userId, ...started })
+    const live = await insertListing(database.sql, { userId, ...started, status: "approved" })
+    for (const itemId of [waiting, live]) {
+      await run(await insertPayment(database.sql, { userId, itemId }))
+    }
+
+    const [waitingRow, liveRow] = [await readListing(database.sql, waiting), await readListing(database.sql, live)]
+    const next = shiftWeek(getCurrentWeek(NOW).year, getCurrentWeek(NOW).week, 1)
+    assert.deepEqual(
+      [waitingRow.tier, waitingRow.year, waitingRow.week, waitingRow.launchWeek],
+      ["premium", next.year, next.week, next.week]
+    )
+    assert.deepEqual([liveRow.tier, liveRow.year, liveRow.week], ["premium", 2026, 51])
+  })
+
   test("a public listing gets the plan but never moves; an unapproved one still moves", async () => {
     const started = { year: 2026, week: 50 }
     const live = await insertListing(database.sql, { userId, ...started, status: "approved" })
@@ -365,6 +382,31 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       const again = await insertPayment(database.sql, { userId, itemId })
       await sendPayment("succeeded", again)
       assert.match(loggedAbout(again)[0], /Duplicate payment/)
+    })
+
+    test("a full-price payment from a cart recovery email is applied", async () => {
+      const recovered = { checkout_session_id: "sess_recovery", payment_id: "dodo_recovery" }
+      const { itemId, paymentId } = await setup()
+      await sendPayment("failed", paymentId)
+      await sendPayment("succeeded", paymentId, recovered)
+      assert.equal(await readPaymentStatus(database.sql, paymentId), "succeeded")
+      assert.equal((await readListing(database.sql, itemId)).tier, "premium")
+      assert.deepEqual(errors, [])
+
+      for (const extra of [
+        { total_amount: 1499 },
+        // Tax lifts the total back to the full price, but a code was still used.
+        { total_amount: 1500, discounts: [discount("flat")] },
+        { currency: "INR", total_amount: 150000 },
+        { product_cart: [{ product_id: "prod_cheap", quantity: 1 }] },
+        { product_cart: null },
+      ]) {
+        const refused = await setup()
+        await sendPayment("succeeded", refused.paymentId, { ...recovered, ...extra })
+        assert.equal(await readPaymentStatus(database.sql, refused.paymentId), "pending")
+        assert.equal((await readListing(database.sql, refused.itemId)).tier, "free")
+        assert.equal(loggedAbout(refused.paymentId).length, 1)
+      }
     })
 
     test("a charge from outside our checkout session applies nothing and leaves the payment open", async () => {

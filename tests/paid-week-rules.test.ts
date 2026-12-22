@@ -37,6 +37,18 @@ test("resolvePaidLaunchWeek uses a week that is still ahead and otherwise the ne
   assert.deepEqual(weekOf(resolve(2026, 40)), [2026, 53])
 })
 
+test("resolvePaidLaunchWeek moves an unrequested listing only out of a week that has started", () => {
+  const resolve = (year: number, week: number, isPublic = false) =>
+    weekOf(
+      resolvePaidLaunchWeek({ requested: null, saved: { year, week }, isPublic, now: TUESDAY_W52 })
+    )
+
+  assert.equal(resolve(2027, 2), null)
+  assert.deepEqual(resolve(2026, 52), [2026, 53])
+  assert.deepEqual(resolve(2026, 40), [2026, 53])
+  assert.equal(resolve(2026, 40, true), null)
+})
+
 test("resolvePaidLaunchWeek crosses from week 53 of 2026 to week 1 of 2027", () => {
   const requested = { year: 2026, week: 53 }
   const beforeMonday = new Date("2026-12-27T23:59:59.999Z")

@@ -3,8 +3,10 @@ import assert from "node:assert/strict"
 import { NextRequest } from "next/server"
 import {
   SKIP_WITHOUT_DATABASE,
+  TEST_AD_PRODUCT,
   createTestDatabase,
   insertListing,
+  insertPayment,
   insertUser,
   readListing,
 } from "./helpers/test-database"
@@ -113,6 +115,54 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
 
     const started = buildListingCheckout({ tier: "premium", itemType: "product", itemId: parked.id, wantedWeek: current })
     assert.equal("launchWeek" in started, false)
+  })
+
+  test("without a week, an unpaid choice is reused unless it started, was paid over, or the listing is live", async () => {
+    const next = shiftWeek(current.year, current.week, 1)
+    const wanted = { year: target.isoYear, week: target.isoWeek }
+    const earlier = new Date(Date.now() - 60_000)
+    const earliest = new Date(Date.now() - 120_000)
+    const checkoutWeek = async (itemId: string) => {
+      const result = await post({ itemId, tier: "premium+" })
+      assert.equal(result.status, 200, JSON.stringify(result.body))
+      const [payment] = await database.sql`
+        SELECT metadata FROM payments WHERE product_id = ${itemId} ORDER BY created_at DESC LIMIT 1`
+      return parseRequestedWeek(payment.metadata)
+    }
+
+    for (const status of ["pending", "failed"]) {
+      const itemId = await insertListing(database.sql, { userId, ...next })
+      await insertPayment(database.sql, { userId, itemId, status, requestedWeek: wanted, createdAt: earlier })
+      assert.deepEqual(await checkoutWeek(itemId), wanted)
+    }
+
+    const started = await insertListing(database.sql, { userId, ...next })
+    await insertPayment(database.sql, { userId, itemId: started, requestedWeek: current, createdAt: earlier })
+    assert.equal(await checkoutWeek(started), null)
+
+    const paidOver = await insertListing(database.sql, { userId, ...next, tier: "premium" })
+    await insertPayment(database.sql, { userId, itemId: paidOver, requestedWeek: wanted, createdAt: earliest })
+    await insertPayment(database.sql, { userId, itemId: paidOver, status: "succeeded", requestedWeek: next, createdAt: earlier })
+    assert.equal(await checkoutWeek(paidOver), null)
+
+    const live = await insertListing(database.sql, { userId, ...shiftWeek(current.year, current.week, -1), status: "approved" })
+    await insertPayment(database.sql, { userId, itemId: live, requestedWeek: wanted, createdAt: earlier })
+    assert.equal(await checkoutWeek(live), null)
+  })
+
+  test("an ad payment remembers the Dodo product it was sold with", async () => {
+    const productId = await insertListing(database.sql, { userId, ...current, status: "approved" })
+    const result = await post({
+      paymentType: "ad",
+      itemType: undefined,
+      tier: undefined,
+      productId,
+      placement: "feed",
+      selectedWeeks: [{ isoYear: target.isoYear, isoWeek: target.isoWeek }],
+    })
+    assert.equal(result.status, 200, JSON.stringify(result.body))
+    const [payment] = await readPayments()
+    assert.equal(JSON.parse(payment.metadata).dodoProductId, TEST_AD_PRODUCT)
   })
 
   test("old clients without a week still work, and the prepaid return keeps premium+", async () => {

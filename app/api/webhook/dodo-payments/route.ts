@@ -1,5 +1,5 @@
 import { revalidatePath } from "next/cache"
-import { after } from "next/server"
+import { after, type NextRequest } from "next/server"
 import { Webhooks } from "@dodopayments/nextjs"
 import type { Payment } from "@/db/schema"
 import { generateAndSaveLaunchBlog } from "@/lib/ai/launch-blog-service"
@@ -287,82 +287,89 @@ const pauseAd = async (adId: string) => {
   await updateAdStatus(adId, "paused")
 }
 
-export const POST = Webhooks({
-  webhookKey: getWebhookKey(),
+const createWebhookHandler = () =>
+  Webhooks({
+    webhookKey: getWebhookKey(),
 
-  onPaymentSucceeded: async (rawPayload: unknown) => {
-    const data = getEventData(rawPayload)
-    if (!data) return
+    onPaymentSucceeded: async (rawPayload: unknown) => {
+      const data = getEventData(rawPayload)
+      if (!data) return
 
-    const payment = await findPayment("payment.succeeded", data)
-    if (!payment) return
+      const payment = await findPayment("payment.succeeded", data)
+      if (!payment) return
 
-    // The payment itself stays open: the buyer may still pay through the real checkout.
-    if (!isFromOwnSession(data, payment)) {
-      console.error(
-        `[Dodo Webhook] Charge ${data.payment_id} names payment ${payment.id} but came from checkout session ${data.checkout_session_id ?? "none"}. Nothing was applied; check whether to refund it in Dodo.`
-      )
-      return
-    }
+      const problem = getPaymentProblem(data, payment)
+      if (problem) {
+        console.error(
+          `[Dodo Webhook] Charge ${data.payment_id} from checkout session ${data.checkout_session_id ?? "none"} does not cover payment ${payment.id}: ${problem}. Nothing was applied; refund it in Dodo.`
+        )
+        // A charge from another session leaves the payment open for the checkout we opened.
+        if (isFromOwnSession(data, payment)) {
+          await failPendingPayment({
+            id: payment.id,
+            dodoPaymentId: data.payment_id,
+          })
+        }
+        return
+      }
 
-    const problem = getPaymentProblem(data, payment)
-    if (problem) {
-      console.error(
-        `[Dodo Webhook] Charge ${data.payment_id} does not cover payment ${payment.id}: ${problem}. Nothing was applied; refund it in Dodo.`
-      )
-      await failPendingPayment({
+      if (payment.paymentType === "listing") await settleListing(payment, data)
+      else await settleAd(payment, data)
+    },
+
+    onPaymentFailed: async (rawPayload: unknown) => {
+      const data = getEventData(rawPayload)
+      if (!data) return
+
+      const payment = await findPayment("payment.failed", data)
+      if (!payment) return
+
+      // A declined card in another session says nothing about the checkout we opened.
+      if (payment.dodoCheckoutSessionId && !isFromOwnSession(data, payment)) {
+        return
+      }
+
+      const failed = await failPendingPayment({
         id: payment.id,
         dodoPaymentId: data.payment_id,
       })
-      return
-    }
+      // Also true on a redelivery, so an ad that could not be paused the first time still is.
+      const isFailed = failed !== null || payment.status === "failed"
+      if (payment.adId && isFailed) await pauseAd(payment.adId)
+    },
 
-    if (payment.paymentType === "listing") await settleListing(payment, data)
-    else await settleAd(payment, data)
-  },
+    onRefundSucceeded: async (rawPayload: unknown) => {
+      const data = getEventData(rawPayload)
+      if (!data) return
 
-  onPaymentFailed: async (rawPayload: unknown) => {
-    const data = getEventData(rawPayload)
-    if (!data) return
+      const payment = await findRefundedPayment(data)
+      if (!payment) return
 
-    const payment = await findPayment("payment.failed", data)
-    if (!payment) return
+      // A partial refund is a goodwill gesture or a price correction; the sale itself stands.
+      if (data.is_partial && payment.paymentType === "listing") {
+        console.warn(
+          `[Dodo Webhook] Partial refund of ${data.amount ?? "unknown amount"} (${data.currency ?? payment.currency}, smallest unit) for payment ${payment.id} of ${payment.amount}: the plan was kept`
+        )
+        return
+      }
 
-    if (!isFromOwnSession(data, payment)) return
+      const refund = await refundPayment({
+        paymentId: payment.id,
+        dodoPaymentId: data.payment_id,
+      })
+      if (payment.adId) await pauseAd(payment.adId)
+      if (refund) {
+        await runAfterCommit("Cache refresh", () =>
+          refreshListingCaches(refund.itemType, refund.listing.slug)
+        )
+      }
+    },
+  })
 
-    const failed = await failPendingPayment({
-      id: payment.id,
-      dodoPaymentId: data.payment_id,
-    })
-    // Also true on a redelivery, so an ad that could not be paused the first time still is.
-    const isFailed = failed !== null || payment.status === "failed"
-    if (payment.adId && isFailed) await pauseAd(payment.adId)
-  },
+let handleWebhook: ReturnType<typeof createWebhookHandler> | undefined
 
-  onRefundSucceeded: async (rawPayload: unknown) => {
-    const data = getEventData(rawPayload)
-    if (!data) return
-
-    const payment = await findRefundedPayment(data)
-    if (!payment) return
-
-    // A partial refund is a goodwill gesture or a price correction; the sale itself stands.
-    if (data.is_partial && payment.paymentType === "listing") {
-      console.warn(
-        `[Dodo Webhook] Partial refund of ${data.amount ?? "unknown amount"} (${data.currency ?? payment.currency}, smallest unit) for payment ${payment.id} of ${payment.amount}: the plan was kept`
-      )
-      return
-    }
-
-    const refund = await refundPayment({
-      paymentId: payment.id,
-      dodoPaymentId: data.payment_id,
-    })
-    if (payment.adId) await pauseAd(payment.adId)
-    if (refund) {
-      await runAfterCommit("Cache refresh", () =>
-        refreshListingCaches(refund.itemType, refund.listing.slug)
-      )
-    }
-  },
-})
+// Created on the first request, because a build imports this file without the webhook secret.
+export const POST = async (request: NextRequest) => {
+  handleWebhook ??= createWebhookHandler()
+  return handleWebhook(request)
+}

@@ -41,20 +41,24 @@ export const parseRequestedWeek = (
 }
 
 // Returns null when the listing keeps its current week. A public listing never moves, because a
-// future week would hide a live page.
+// future week would hide a live page. Any other listing is never left in a week that has started.
 export const resolvePaidLaunchWeek = ({
   requested,
+  saved = null,
   isPublic,
   now = new Date(),
 }: {
   requested: RequestedWeek | null
+  saved?: RequestedWeek | null
   isPublic: boolean
   now?: Date
 }): ISOWeekInfo | null => {
-  if (!requested || isPublic) return null
+  const target = requested ?? saved
+  if (!target || isPublic) return null
 
-  const { startDate, endDate } = getISOWeekRange(requested.year, requested.week)
+  const { startDate, endDate } = getISOWeekRange(target.year, target.week)
   if (startDate > now) {
+    if (!requested) return null
     return {
       isoYear: requested.year,
       isoWeek: requested.week,

@@ -29,7 +29,9 @@ const paymentMetadataSchema = z.object({
 
 const readMetadata = (metadata: string | null) => {
   try {
-    return paymentMetadataSchema.safeParse(JSON.parse(metadata ?? "")).data ?? {}
+    return (
+      paymentMetadataSchema.safeParse(JSON.parse(metadata ?? "")).data ?? {}
+    )
   } catch {
     return {}
   }
@@ -50,15 +52,15 @@ const getExpectedProductId = ({
   return tier ? getPlanDodoProductId(tier) : undefined
 }
 
-// metadata.paymentId alone proves nothing: Dodo's public payment links let a buyer set it. The
-// checkout session is created by our server, so an event from another session is not this sale.
-// The id is empty only if saving it failed after Dodo created the session; Dodo can still email
-// that buyer a recovery link, so those events are accepted here and checked in full below.
+// metadata.paymentId alone proves nothing: Dodo's public payment links let a buyer set it. Only
+// the session our server created is trusted. Dodo's cart recovery emails open a new session for a
+// real sale, so other sessions are not refused outright but checked without any allowance below.
 export const isFromOwnSession = (
   { checkout_session_id }: PaidEventData,
   { dodoCheckoutSessionId }: ExpectedPayment
 ): boolean =>
-  !dodoCheckoutSessionId || checkout_session_id === dodoCheckoutSessionId
+  Boolean(dodoCheckoutSessionId) &&
+  checkout_session_id === dodoCheckoutSessionId
 
 // Returns why a paid event does not cover the payment, or null when it does.
 export const getPaymentProblem = (
@@ -71,20 +73,24 @@ export const getPaymentProblem = (
     return `expected ${expectedCurrency}, got ${paidCurrency ?? "no currency"}`
   }
 
-  const hasKnownSession = Boolean(payment.dodoCheckoutSessionId)
+  const isOwnSession = isFromOwnSession(data, payment)
   const expectedProduct = getExpectedProductId(payment)
   const boughtProducts = data.product_cart?.map((item) => item.product_id)
   const canCompareProducts = Boolean(expectedProduct && boughtProducts?.length)
   if (
     canCompareProducts
       ? !boughtProducts?.every((id) => id === expectedProduct)
-      : !hasKnownSession
+      : !isOwnSession
   ) {
     return `expected product ${expectedProduct ?? "unknown"}, got ${boughtProducts?.join(", ") || "none"}`
   }
 
-  const isDiscounted =
-    hasKnownSession && Boolean(data.discount_id || data.discounts?.length)
+  // Checked apart from the total, which includes tax and can hide a small discount.
+  const isDiscounted = Boolean(data.discount_id || data.discounts?.length)
+  if (isDiscounted && !isOwnSession) {
+    return "a discount was used outside our checkout session"
+  }
+
   const paid = data.total_amount ?? 0
   if (paid < payment.amount && !isDiscounted) {
     return `expected ${payment.amount}, got ${paid} ${expectedCurrency}`

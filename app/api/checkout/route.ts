@@ -29,6 +29,7 @@ import {
   getPaymentByIdempotencyKey,
   updatePaymentDodoSession,
   cancelPendingPaymentsByAdIds,
+  getUnpaidRequestedWeek,
 } from "@/db/queries/payments"
 import {
   LaunchSlotError,
@@ -38,7 +39,7 @@ import { createDodoCheckoutSession } from "@/lib/payments/dodo"
 import { isPubliclyVisible } from "@/lib/catalog/visibility"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { isTierUpgrade, type RequestedWeek } from "@/utils/launches/paid-week"
-import { getISOWeekRange } from "@/utils/iso-weeks"
+import { getISOWeekRange, isFutureWeek } from "@/utils/iso-weeks"
 import { db } from "@/db"
 import { tools, products, adWeeks } from "@/db/schema"
 import { eq, and, sql } from "drizzle-orm"
@@ -321,6 +322,7 @@ export const POST = async (req: NextRequest) => {
                 adId: ad.id,
                 tierBonusApplied,
                 discountInCents,
+                dodoProductId: getAdDodoProductId(placement as AdPlacement),
               }),
             },
             tx
@@ -470,6 +472,8 @@ export const POST = async (req: NextRequest) => {
       )
     }
 
+    let requestedWeek: RequestedWeek | null = null
+
     // Verify ownership and eligibility of the item being upgraded (if itemId provided)
     if (itemId && itemType) {
       const table = itemType === "tool" ? tools : products
@@ -510,8 +514,10 @@ export const POST = async (req: NextRequest) => {
         )
       }
 
+      const isLive = isPubliclyVisible(listing)
+
       // A live listing keeps its week after payment, so say so before taking the money.
-      if (launchWeek && isPubliclyVisible(listing)) {
+      if (launchWeek && isLive) {
         return NextResponse.json(
           {
             error:
@@ -520,9 +526,20 @@ export const POST = async (req: NextRequest) => {
           { status: 400 }
         )
       }
+
+      // An unpaid listing may be parked in a week the buyer never picked, and the dashboard and
+      // pricing upgrades don't ask for one, so the choice from the abandoned checkout still counts.
+      if (!launchWeek && !isLive) {
+        const earlierChoice = await getUnpaidRequestedWeek({ itemType, itemId })
+        if (
+          earlierChoice &&
+          isFutureWeek(earlierChoice.year, earlierChoice.week)
+        ) {
+          requestedWeek = earlierChoice
+        }
+      }
     }
 
-    let requestedWeek: RequestedWeek | null = null
     if (launchYear && launchWeek) {
       try {
         resolveTargetLaunchWeek({ launchYear, launchWeek })

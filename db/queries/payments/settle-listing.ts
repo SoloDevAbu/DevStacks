@@ -227,13 +227,17 @@ export const settleListingPayment = ({
         parseRequestedWeek(other.metadata) !== null
     )
 
-    const week = hasNewerWeekChoice
-      ? null
-      : resolvePaidLaunchWeek({
-          requested: parseRequestedWeek(payment.metadata),
-          isPublic: isApprovedListing(current) && hasLaunched(current, now),
-          now,
-        })
+    const week = resolvePaidLaunchWeek({
+      requested: hasNewerWeekChoice
+        ? null
+        : parseRequestedWeek(payment.metadata),
+      saved:
+        current.launchYear && current.launchWeek
+          ? { year: current.launchYear, week: current.launchWeek }
+          : null,
+      isPublic: isApprovedListing(current) && hasLaunched(current, now),
+      now,
+    })
 
     const listing = await updateListing(
       tx,
