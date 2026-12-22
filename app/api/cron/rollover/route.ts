@@ -12,6 +12,7 @@ import { warmPaths } from "@/lib/cache/warm"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
 import { getListingPath } from "@/utils/urls"
 import { getLiveBlogPathsForItems } from "@/db/queries/blogs"
+import type { RankedItem } from "@/lib/rankings/types"
 
 export const dynamic = "force-dynamic"
 
@@ -40,6 +41,16 @@ const ROLLOVER_PAGE_PATTERNS = [
   "/products/category/[slug]",
 ]
 
+// A tool's alternatives and built-with pages answer 404 until it launches, and that 404 is cached.
+const getLaunchedPagePaths = (item: RankedItem): string[] =>
+  item.itemKind === "tool"
+    ? [
+        getListingPath(item),
+        ROUTES.ALTERNATIVES(item.slug),
+        ROUTES.BUILT_WITH(item.slug),
+      ]
+    : [getListingPath(item)]
+
 // Scheduled launches go live when the ISO week turns over (Monday 00:00 UTC), which no mutation
 // signals. Every listing query hides future-week launches, so the cron expires all listing caches
 // and the new launches' own pages (cached as upcoming until now), re-renders the pages that list the
@@ -67,7 +78,7 @@ export const POST = async (req: NextRequest) => {
     advanceLaunchStatuses({ year, week }),
   ])
   const launchPaths = launches.map(getListingPath)
-  launchPaths.forEach((path) => {
+  launches.flatMap(getLaunchedPagePaths).forEach((path) => {
     revalidateEntityPath(path)
     revalidateEntityPath(`/api/md${path}`)
   })

@@ -12,12 +12,12 @@ const decodeFully = (segment: string): string => {
   return decoded === segment ? segment : decodeFully(decoded)
 }
 
+export const decodePath = (path: string): string =>
+  path.split("/").map(decodeFully).join("/")
+
 // Encodes each segment exactly once, however many times the path was encoded before.
 export const encodePath = (path: string): string =>
-  path
-    .split("/")
-    .map((segment) => encodeURIComponent(decodeFully(segment)))
-    .join("/")
+  decodePath(path).split("/").map(encodeURIComponent).join("/")
 
 export const getListingPath = (item: {
   itemKind: "tool" | "product"

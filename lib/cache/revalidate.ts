@@ -2,7 +2,7 @@ import { revalidatePath, revalidateTag } from "next/cache"
 import { CATALOG_CACHE_TAGS } from "@/constants/cache"
 import { CACHE_TAGS } from "@/constants/cache"
 import { ROUTES } from "@/constants/routes"
-import { encodePath } from "@/utils/urls"
+import { decodePath, encodePath } from "@/utils/urls"
 
 interface CatalogChange {
   productSlug?: string
@@ -11,10 +11,13 @@ interface CatalogChange {
   blogSlug?: string
 }
 
-// Next tags a page with its percent-encoded path, so a raw path with non-ASCII characters never
-// matches and the page stays stale. Every path built from a slug is refreshed through here.
+// Next tags a page built during the deploy, and every route handler, with the percent-encoded path,
+// but tags a page rendered later with the decoded one. Both are expired, or a listing with a
+// non-ASCII slug stays stale. Every path built from a slug is refreshed through here.
 export const revalidateEntityPath = (path: string) =>
-  revalidatePath(encodePath(path))
+  new Set([encodePath(path), decodePath(path)]).forEach((form) =>
+    revalidatePath(form)
+  )
 
 // Hub pages that read the database directly instead of through a tagged cache. They are few and
 // fixed, so a catalog change or the weekly rollover expires them by path.

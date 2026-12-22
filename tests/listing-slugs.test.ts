@@ -9,6 +9,8 @@ import {
   getToolBySlug,
   getToolLaunchTargetBySlug,
 } from "@/db/queries/tools/get"
+import { BADGE_CHECK_OUTCOME } from "@/constants/badges"
+import { findBadgeLink } from "@/lib/badges/check-link"
 import { revalidateBadgeListing } from "@/lib/badges/recheck-badges"
 import { revalidateCatalog, revalidateVote } from "@/lib/cache/revalidate"
 import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
@@ -52,13 +54,19 @@ test("encodePath encodes once and leaves ASCII paths alone", () => {
   assert.equal(encodePath("/tools/100%"), "/tools/100%25")
 })
 
-test("listing changes expire the encoded path that Next tags the page with", async () => {
+test("listing changes expire both the encoded and the raw path Next may tag a page with", async () => {
   for (const slug of [RAW_SLUG, ENCODED_SLUG]) {
     const tags = await collectRevalidatedTags(() => {
       revalidateCatalog({ toolSlug: slug, productSlug: slug })
     })
     ;["tools", "products", "built-with", "alternatives"].forEach((section) =>
-      assert.ok(tags.includes(`_N_T_/${section}/${ENCODED_SLUG}`), section)
+      [ENCODED_SLUG, RAW_SLUG].forEach((form) =>
+        assert.equal(
+          tags.filter((tag) => tag === `_N_T_/${section}/${form}`).length,
+          1,
+          `${section}/${form}`
+        )
+      )
     )
   }
 
@@ -68,12 +76,30 @@ test("listing changes expire the encoded path that Next tags the page with", asy
   assert.deepEqual(voteTags, [
     "_N_T_/products/plain",
     `_N_T_/tools/${ENCODED_SLUG}`,
+    `_N_T_/tools/${RAW_SLUG}`,
   ])
 
   const badgeTags = await collectRevalidatedTags(() =>
     revalidateBadgeListing({ itemKind: "product", slug: RAW_SLUG })
   )
-  assert.deepEqual(badgeTags, [`_N_T_/products/${ENCODED_SLUG}`])
+  assert.deepEqual(badgeTags, [
+    `_N_T_/products/${ENCODED_SLUG}`,
+    `_N_T_/products/${RAW_SLUG}`,
+  ])
+})
+
+test("badge links to a non-English listing count in raw and encoded form", () => {
+  const listingPath = ROUTES.TOOL(RAW_SLUG)
+  const check = (slug: string) =>
+    findBadgeLink(
+      `<a href="https://www.launchnests.com/tools/${slug}/">LaunchNests</a>`,
+      new URL("https://maker.example"),
+      listingPath
+    )
+
+  assert.equal(check(RAW_SLUG), BADGE_CHECK_OUTCOME.ACTIVE)
+  assert.equal(check(ENCODED_SLUG), BADGE_CHECK_OUTCOME.ACTIVE)
+  assert.equal(check("another-tool"), BADGE_CHECK_OUTCOME.MISSING)
 })
 
 test("listing routes stay unencoded for badge checks and emails", () => {
