@@ -89,16 +89,16 @@ export const savePremiumFields = async (
       fields: PremiumFields
     ) => Promise<ListingUpdateResult<Pick<EditedListing, "tier">>>
   }
-): Promise<{ revisionPending: boolean }> => {
+): Promise<{ restored: PremiumFields; revisionPending: boolean }> => {
   const listing = await getListing(launch)
   if (!isPaidTier(listing.tier)) throw new PlanNotActiveError()
 
   const fields = getFieldsToRestore(launch.premiumFields, listing)
-  if (!hasAnyField(fields)) return { revisionPending: false }
+  if (!hasAnyField(fields)) return { restored: fields, revisionPending: false }
 
   const { item, revisionPending } = await updateListing(launch, fields)
   if (!isPaidTier(item.tier)) throw new PlanNotActiveError()
-  return { revisionPending }
+  return { restored: fields, revisionPending }
 }
 
 const isRejectedRequest = (error: unknown): boolean => {

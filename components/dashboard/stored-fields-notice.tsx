@@ -12,11 +12,12 @@ import {
   clearPendingLaunch,
   readPendingLaunch,
 } from "@/utils/submit/pending-launch"
+import type { PremiumFields } from "@/utils/submit/premium-fields"
 import { listingStatusLine } from "@/utils/dashboard/styles"
 
 interface StoredFieldsNoticeProps {
   listing: EditedListing
-  onApplied: () => void
+  onApplied: (restored: PremiumFields) => void
 }
 
 // A buyer who never came back from the payment page still has their paid-only fields in this browser.
@@ -63,7 +64,11 @@ export const StoredFieldsNotice = ({
         <Button
           type="button"
           disabled={isPending}
-          onClick={() => mutate(stored, { onSuccess: onApplied })}
+          onClick={() =>
+            mutate(stored, {
+              onSuccess: ({ restored }) => onApplied(restored),
+            })
+          }
         >
           {isPending && <Spinner className="size-3.5" />}
           {isError ? "Try again" : "Add them"}

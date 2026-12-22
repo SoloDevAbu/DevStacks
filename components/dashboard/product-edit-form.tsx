@@ -3,6 +3,10 @@
 import { LISTING_EDIT_MESSAGE, SUBMISSION_STATUS } from "@/constants/moderation"
 import { ListingReviewNotice, type ListingReviewSummary } from "@/components/dashboard/listing-review-notice"
 import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
+import {
+  getFieldsToRestore,
+  type PremiumFields,
+} from "@/utils/submit/premium-fields"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -105,6 +109,18 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+
+  // Unsaved changes in the form win over the restored values, like saved ones do.
+  const showRestoredFields = (restored: PremiumFields) => {
+    setImages(
+      (current) =>
+        getFieldsToRestore(restored, { images: current }).images ?? current
+    )
+    setFaqs(
+      (current) =>
+        getFieldsToRestore(restored, { faqs: current }).faqs ?? current
+    )
+  }
 
   const addFaq = () => {
     setFaqs((prev) => [...prev, { question: "", answer: "" }])
@@ -267,7 +283,7 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
         <ListingReviewNotice review={review} />
         <StoredFieldsNotice
           listing={product}
-          onApplied={() => window.location.reload()}
+          onApplied={showRestoredFields}
         />
 
         {successMessage && (
