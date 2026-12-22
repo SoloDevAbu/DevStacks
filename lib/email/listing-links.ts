@@ -19,7 +19,7 @@ export const getPublicListingUrl = ({ itemType, slug }: EmailListing) =>
   toAbsoluteUrl(getListingPath({ itemKind: itemType, slug }))
 
 export const getDashboardListingsUrl = (
-  { itemType, slug }: Pick<EmailListing, "itemType" | "slug">,
+  { itemType, slug }: Partial<EmailListing> & Pick<EmailListing, "itemType" | "slug">,
   param?: DashboardListingParam
 ) => {
   const path = itemType === "tool" ? ROUTES.DASHBOARD_TOOLS : ROUTES.DASHBOARD_PRODUCTS
