@@ -13,6 +13,7 @@ import dynamic from "next/dynamic"
 import { useSession } from "@/lib/auth/client"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
 import { trackLogin, trackSignUp } from "@/lib/analytics/events"
+import { getSameSitePath } from "@/utils/auth/return-path"
 import { clearCachedInteractions } from "@/utils/cached-interactions"
 
 // Only loaded once someone opens it, keeping the auth UI out of every page's initial bundle.
@@ -105,7 +106,11 @@ export const AuthModalProvider = ({ children }: { children: ReactNode }) => {
   }, [session?.user?.id, session?.user])
 
   const openAuthModal = useCallback((opts: OpenAuthModalOptions = {}) => {
-    setOptions(opts)
+    // redirectTo can come straight from a link (?redirect=), so no caller may send it off-site.
+    setOptions({
+      ...opts,
+      redirectTo: getSameSitePath(opts.redirectTo, window.location.origin),
+    })
     setIsOpen(true)
   }, [])
 

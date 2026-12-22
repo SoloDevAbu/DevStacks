@@ -16,6 +16,7 @@ const badgeColumns = (table: ListingTable) => ({
   id: table.id,
   slug: table.slug,
   websiteUrl: table.websiteUrl,
+  tier: table.tier,
   badgeVerified: table.badgeVerified,
   badgeUrl: table.badgeUrl,
   badgeCheckedAt: table.badgeCheckedAt,
