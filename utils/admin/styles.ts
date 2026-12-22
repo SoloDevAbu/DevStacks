@@ -93,6 +93,15 @@ export const adAdminStatusBadge = {
   rejected: "border-rose-200 bg-rose-50 text-rose-700",
 } as const
 
+export const refundDueBadge = {
+  refund: "border-rose-600 bg-rose-600 text-white",
+  check: "border-amber-300 bg-amber-50 text-amber-800",
+} as const
+
+export const refundDueNote = "mt-2 flex w-56 flex-col items-start gap-1 text-xs whitespace-normal text-slate-700"
+
+export const refundDueCharge = "font-mono text-[11px] break-all text-slate-500"
+
 export const paymentStatusBadge = {
   pending: "border-slate-200 bg-slate-50 text-slate-600",
   succeeded: "border-emerald-200 bg-emerald-50 text-emerald-700",

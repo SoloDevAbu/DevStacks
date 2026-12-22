@@ -6,6 +6,7 @@ import type { Tier } from "@/constants/plans"
 import type { LaunchItemType } from "@/constants/launches"
 import type { RequestedWeek } from "@/utils/launches/paid-week"
 import { getISOWeekRange } from "@/utils/iso-weeks"
+import { parseRefundsDue } from "@/utils/payments/refunds-due"
 
 const LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 
@@ -234,6 +235,11 @@ export const readListing = async (
            l.start_date AS "startDate", l.end_date AS "endDate", l.launch_status AS "launchStatus"
     FROM ${table} i JOIN launches l ON l.${owner} = i.id WHERE i.id = ${id}`
   return row
+}
+
+export const readRefundsDue = async (sql: TestSql, id: string) => {
+  const [row] = await sql`SELECT metadata FROM payments WHERE id = ${id}`
+  return parseRefundsDue(row.metadata)
 }
 
 export const readPaymentStatus = async (sql: TestSql, id: string) => {

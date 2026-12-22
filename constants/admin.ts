@@ -1,5 +1,6 @@
 import { ROUTES } from "@/constants/routes"
 import { ADMIN_FILTER_ANY } from "@/constants/moderation"
+import type { RefundDueKind } from "@/constants/payments"
 
 export const ADMIN_AUDIT_ACTION = {
   SUBMISSION_APPROVED: "submission.approved",
@@ -87,6 +88,18 @@ export const ADMIN_PAYMENT_STATUS_OPTIONS = [
   { value: "refunded", label: "Refunded" },
   { value: "cancelled", label: "Cancelled" },
 ] as const
+
+export const ADMIN_REFUND_DUE_VALUE = "due"
+
+export const ADMIN_PAYMENT_REFUND_OPTIONS = [
+  { value: ADMIN_FILTER_ANY, label: "All payments" },
+  { value: ADMIN_REFUND_DUE_VALUE, label: "Refund needed" },
+] as const
+
+export const REFUND_DUE_LABEL: Record<RefundDueKind, string> = {
+  refund: "Refund needed",
+  check: "Check refund",
+}
 
 export const ADMIN_PAYMENT_TYPE_OPTIONS = [
   { value: ADMIN_FILTER_ANY, label: "All types" },

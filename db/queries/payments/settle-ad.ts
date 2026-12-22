@@ -10,20 +10,27 @@ import {
 import type { DbClient } from "@/db/queries/listings/check-url"
 import { lockAndCountAdSlots } from "@/db/queries/ads/slots"
 import {
+  closeRefundDue,
+  lockPayment,
+  recordRefundDue,
+  recordUnexpectedCharge,
+} from "@/db/queries/payments/refunds-due"
+import {
   applyListingBonusTier,
   getListingRef,
+  isOpenPayment,
+  lockListing,
   type ListingUpgrade,
 } from "@/db/queries/payments/settle-listing"
 import { AD_SLOTS_PER_WEEK, AD_STATUS } from "@/constants/ads"
+import type { RefundDue } from "@/utils/payments/refunds-due"
 import { asc, eq } from "drizzle-orm"
 
-export type AdSettlement =
-  | {
-      outcome: "not-open"
-      payment: Pick<Payment, "id" | "status" | "dodoPaymentId">
-    }
-  | { outcome: "unavailable"; reason: string }
-  | { outcome: "applied"; upgrade: ListingUpgrade | null }
+export interface AdSettlement {
+  outcome: "not-open" | "unavailable" | "applied"
+  upgrade: ListingUpgrade | null
+  refundDue: RefundDue | null
+}
 
 interface LockedAdPayment {
   payment: Payment
@@ -51,18 +58,10 @@ const lockAdPayment = async (
         .where(eq(adWeeks.adId, ad.id))
         .orderBy(asc(adWeeks.isoYear), asc(adWeeks.isoWeek))
     : []
-  const [payment] = await client
-    .select()
-    .from(payments)
-    .where(eq(payments.id, paymentId))
-    .for("update")
-  if (!payment) throw new Error(`Payment ${paymentId} not found`)
+  const payment = await lockPayment(client, paymentId)
 
   return { payment, ad: ad ?? null, weeks }
 }
-
-const isOpen = ({ status }: Payment): boolean =>
-  status === "pending" || status === "failed"
 
 const setAdState = async (
   client: DbClient,
@@ -82,9 +81,22 @@ const setAdState = async (
     .where(eq(adWeeks.adId, adId))
 }
 
+// The listing is locked after the week slots, as in checkout, so the two can't wait for each other.
+const findListingProblem = async (
+  client: DbClient,
+  ad: Ad
+): Promise<string | null> => {
+  const ref = getListingRef(ad)
+  const listing = ref && (await lockListing(client, ref))
+  if (!listing || listing.isDeleted) return "the advertised listing was deleted"
+  return listing.submitterId === ad.userId
+    ? null
+    : "the advertised listing no longer belongs to the buyer"
+}
+
 // The slots were only held for a few minutes and a declined card releases them, so a payment can
 // arrive after a week was sold to someone else or has passed.
-const findBookingProblem = async (
+const findWeekProblem = async (
   client: DbClient,
   weeks: AdWeek[],
   now: Date
@@ -106,6 +118,19 @@ const findBookingProblem = async (
   return null
 }
 
+const findAdProblem = async (
+  client: DbClient,
+  { ad, weeks }: Pick<LockedAdPayment, "ad" | "weeks">,
+  now: Date
+): Promise<string | null> => {
+  if (!ad || weeks.length === 0) return "the ad no longer exists"
+  if (ad.status === AD_STATUS.REJECTED) return "the ad was rejected"
+  return (
+    (await findWeekProblem(client, weeks, now)) ??
+    (await findListingProblem(client, ad))
+  )
+}
+
 // Claiming the payment, activating the ad and raising the listing's plan share one transaction, so
 // an error rolls all of it back and the provider's next delivery can repair it. A charge whose
 // weeks are gone is still recorded as paid, which lets its refund find the payment.
@@ -122,7 +147,13 @@ export const settleAdPayment = ({
 }): Promise<AdSettlement> =>
   db.transaction(async (tx) => {
     const { payment, ad, weeks } = await lockAdPayment(tx, paymentId)
-    if (!isOpen(payment)) return { outcome: "not-open", payment }
+    if (!isOpenPayment(payment)) {
+      return {
+        outcome: "not-open",
+        upgrade: null,
+        refundDue: await recordUnexpectedCharge(tx, payment, dodoPaymentId),
+      }
+    }
 
     await tx
       .update(payments)
@@ -134,26 +165,31 @@ export const settleAdPayment = ({
       })
       .where(eq(payments.id, paymentId))
 
-    if (!ad || weeks.length === 0) {
-      return { outcome: "unavailable", reason: "its ad no longer exists" }
-    }
-    if (ad.status === AD_STATUS.REJECTED) {
-      return { outcome: "unavailable", reason: "the ad was rejected" }
-    }
-
-    const reason = await findBookingProblem(tx, weeks, now)
-    if (reason) {
-      await setAdState(tx, ad.id, false)
-      return { outcome: "unavailable", reason }
+    const reason = await findAdProblem(tx, { ad, weeks }, now)
+    if (!ad || reason) {
+      // A rejection was the admin's decision, so the ad keeps that status.
+      if (ad && ad.status !== AD_STATUS.REJECTED) {
+        await setAdState(tx, ad.id, false)
+      }
+      return {
+        outcome: "unavailable",
+        upgrade: null,
+        refundDue: await recordRefundDue(tx, payment, {
+          chargeId: dodoPaymentId,
+          reason: `the ad was not activated because ${reason}`,
+        }),
+      }
     }
 
     await setAdState(tx, ad.id, true)
+    await closeRefundDue(tx, payment, dodoPaymentId)
     const tier = payment.tier ?? ad.tierBonusApplied
     const ref = getListingRef(payment) ?? getListingRef(ad)
     return {
       outcome: "applied",
       upgrade:
         tier && ref ? await applyListingBonusTier(tx, { ...ref, tier }) : null,
+      refundDue: null,
     }
   })
 
@@ -168,7 +204,7 @@ export const failAdPayment = ({
 }): Promise<void> =>
   db.transaction(async (tx) => {
     const { payment, ad } = await lockAdPayment(tx, paymentId)
-    if (!isOpen(payment)) return
+    if (!isOpenPayment(payment)) return
 
     if (payment.status === "pending") {
       await tx

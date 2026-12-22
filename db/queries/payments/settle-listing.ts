@@ -9,6 +9,12 @@ import {
 } from "@/db/schema"
 import type { DbClient } from "@/db/queries/listings/check-url"
 import {
+  closeRefundDue,
+  lockPayment,
+  recordRefundDue,
+  recordUnexpectedCharge,
+} from "@/db/queries/payments/refunds-due"
+import {
   blogIsLive,
   hasLaunched,
   isApprovedListing,
@@ -21,7 +27,10 @@ import {
 } from "@/utils/launches/paid-week"
 import type { ISOWeekInfo } from "@/utils/iso-weeks"
 import type { LaunchItemType } from "@/constants/launches"
+import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { REFUND_DUE_KIND } from "@/constants/payments"
 import { TIER, type Tier } from "@/constants/plans"
+import type { RefundDue } from "@/utils/payments/refunds-due"
 import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm"
 
 interface ListingRef {
@@ -39,6 +48,7 @@ const listingColumns = (table: typeof tools | typeof products) => ({
   status: table.status,
   tier: table.tier,
   isDeleted: table.isDeleted,
+  submitterId: table.submitterId,
   launchYear: table.launchYear,
   launchWeek: table.launchWeek,
 })
@@ -50,21 +60,20 @@ export interface SettledListing {
   status: string
   tier: Tier
   isDeleted: boolean
+  submitterId: string | null
   launchYear: number | null
   launchWeek: number | null
 }
 
-export type ListingSettlement =
-  | { outcome: "already-settled" }
-  | { outcome: "credit" }
-  | { outcome: "listing-unavailable" }
+export type ListingSettlement = { refundDue: RefundDue | null } & (
+  | { outcome: "not-open" | "credit" | "listing-unavailable" }
   | {
       outcome: "applied"
       itemType: LaunchItemType
       listing: SettledListing
       blogSlug?: string
-      isDuplicate: boolean
     }
+)
 
 export interface ListingUpgrade {
   itemType: LaunchItemType
@@ -80,7 +89,7 @@ export const getListingRef = ({
   return null
 }
 
-const lockListing = async (
+export const lockListing = async (
   client: DbClient,
   { itemType, itemId }: ListingRef
 ): Promise<SettledListing | null> => {
@@ -209,6 +218,21 @@ const holdUnapprovedStory = async (
 const isRaisedToPremiumPlus = (current: Tier, next: Tier): boolean =>
   next === TIER.PREMIUM_PLUS && isTierUpgrade(current, next)
 
+export const isOpenPayment = ({ status }: Pick<Payment, "status">): boolean =>
+  status === "pending" || status === "failed"
+
+const findPurchaseDoubt = (
+  current: SettledListing,
+  payment: Payment
+): string | null => {
+  if (!isTierUpgrade(current.tier, payment.tier)) {
+    return `duplicate payment, the listing already had the ${current.tier} plan`
+  }
+  return current.status === SUBMISSION_STATUS.REJECTED
+    ? "the listing was rejected"
+    : null
+}
+
 // Claiming the payment and applying the purchase share one transaction. If any step throws, the
 // claim rolls back too, so the provider's next delivery can repair it.
 export const settleListingPayment = ({
@@ -223,7 +247,15 @@ export const settleListingPayment = ({
   now?: Date
 }): Promise<ListingSettlement> =>
   db.transaction(async (tx) => {
-    const [payment] = await tx
+    const payment = await lockPayment(tx, paymentId)
+    if (!isOpenPayment(payment)) {
+      return {
+        outcome: "not-open",
+        refundDue: await recordUnexpectedCharge(tx, payment, dodoPaymentId),
+      }
+    }
+
+    await tx
       .update(payments)
       .set({
         status: "succeeded",
@@ -231,22 +263,21 @@ export const settleListingPayment = ({
         ...(dodoPaymentId && { dodoPaymentId }),
         ...(dodoCustomerId && { dodoCustomerId }),
       })
-      .where(
-        and(
-          eq(payments.id, paymentId),
-          eq(payments.paymentType, "listing"),
-          inArray(payments.status, ["pending", "failed"])
-        )
-      )
-      .returning()
-
-    if (!payment) return { outcome: "already-settled" }
+      .where(eq(payments.id, paymentId))
 
     const ref = getListingRef(payment)
-    if (!ref) return { outcome: "credit" }
+    if (!ref) return { outcome: "credit", refundDue: null }
 
     const current = await lockListing(tx, ref)
-    if (!current || current.isDeleted) return { outcome: "listing-unavailable" }
+    if (!current || current.isDeleted) {
+      return {
+        outcome: "listing-unavailable",
+        refundDue: await recordRefundDue(tx, payment, {
+          chargeId: dodoPaymentId,
+          reason: "the listing was deleted",
+        }),
+      }
+    }
 
     const others = await getOtherSucceededPayments(tx, payment.id, ref)
     // Events can arrive out of order. The week from the newest checkout is the buyer's latest choice.
@@ -281,12 +312,21 @@ export const settleListingPayment = ({
       await holdUnapprovedStory(tx, ref, now)
     }
 
+    const doubt = findPurchaseDoubt(current, payment)
+    if (!doubt) await closeRefundDue(tx, payment, dodoPaymentId)
+
     return {
       outcome: "applied",
       itemType: ref.itemType,
       listing,
       blogSlug,
-      isDuplicate: !isTierUpgrade(current.tier, payment.tier),
+      refundDue: doubt
+        ? await recordRefundDue(tx, payment, {
+            chargeId: dodoPaymentId,
+            kind: REFUND_DUE_KIND.CHECK,
+            reason: doubt,
+          })
+        : null,
     }
   })
 
@@ -311,18 +351,16 @@ export const applyListingBonusTier = async (
 export const refundPayment = ({
   paymentId,
   dodoPaymentId,
+  isPartial = false,
 }: {
   paymentId: string
   dodoPaymentId?: string
+  isPartial?: boolean
 }): Promise<ListingUpgrade | null> =>
   db.transaction(async (tx) => {
-    const [payment] = await tx
-      .select()
-      .from(payments)
-      .where(eq(payments.id, paymentId))
-      .for("update")
-
-    if (!payment || payment.status === "refunded") return null
+    const payment = await lockPayment(tx, paymentId)
+    if (!isPartial) await closeRefundDue(tx, payment, dodoPaymentId)
+    if (payment.status === "refunded") return null
 
     await tx
       .update(payments)

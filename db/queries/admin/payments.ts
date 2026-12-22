@@ -1,5 +1,7 @@
 import { db } from "@/db"
 import { payments, products, tools, users } from "@/db/schema"
+import { hasRefundDue } from "@/db/queries/payments/refunds-due"
+import { parseRefundsDue } from "@/utils/payments/refunds-due"
 import { and, count, desc, eq, gte, sum, type SQL } from "drizzle-orm"
 import { ADMIN_PAGE_SIZE } from "@/constants/moderation"
 
@@ -9,20 +11,23 @@ type PaymentType = (typeof payments.$inferSelect)["paymentType"]
 export const getAdminPayments = async ({
   status,
   paymentType,
+  isRefundDue = false,
   page = 1,
   pageSize = ADMIN_PAGE_SIZE,
 }: {
   status?: PaymentStatus
   paymentType?: PaymentType
+  isRefundDue?: boolean
   page?: number
   pageSize?: number
 } = {}) => {
   const conditions: SQL[] = []
   if (status) conditions.push(eq(payments.status, status))
   if (paymentType) conditions.push(eq(payments.paymentType, paymentType))
+  if (isRefundDue) conditions.push(hasRefundDue())
   const where = conditions.length ? and(...conditions) : undefined
 
-  const [rows, [total]] = await Promise.all([
+  const [rows, [total], [due]] = await Promise.all([
     db
       .select({
         id: payments.id,
@@ -33,6 +38,7 @@ export const getAdminPayments = async ({
         status: payments.status,
         dodoPaymentId: payments.dodoPaymentId,
         adId: payments.adId,
+        metadata: payments.metadata,
         createdAt: payments.createdAt,
         userEmail: users.email,
         toolName: tools.name,
@@ -47,14 +53,17 @@ export const getAdminPayments = async ({
       .limit(pageSize)
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(payments).where(where),
+    db.select({ value: count() }).from(payments).where(hasRefundDue()),
   ])
 
   return {
-    rows: rows.map(({ toolName, productName, ...row }) => ({
+    rows: rows.map(({ toolName, productName, metadata, ...row }) => ({
       ...row,
+      refundsDue: parseRefundsDue(metadata),
       listingName: toolName ?? productName ?? null,
     })),
     total: total?.value ?? 0,
+    refundDueTotal: due?.value ?? 0,
   }
 }
 
