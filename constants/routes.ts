@@ -83,6 +83,7 @@ export const ROUTES = {
   ADMIN_SUBMISSIONS: "/admin/submissions",
   ADMIN_SUBMISSION: (type: string, id: string) =>
     `/admin/submissions/${encodeURIComponent(type)}/${encodeURIComponent(id)}`,
+  ADMIN_STORIES: "/admin/stories",
   ADMIN_EDITS: "/admin/edits",
   ADMIN_EDIT: (id: string) => `/admin/edits/${encodeURIComponent(id)}`,
   ADMIN_CLAIMS: "/admin/claims",

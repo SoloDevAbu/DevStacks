@@ -516,6 +516,11 @@ export interface BlogTwinInput {
   } | null
 }
 
+const formatTwinList = (heading: string, items?: string[] | null): string =>
+  items?.length
+    ? `\n### ${heading}\n${items.map((item) => `- ${item}`).join("\n")}\n`
+    : ""
+
 export const generateBlogMarkdown = (data: BlogTwinInput): string => {
   const canonical = `${SITE_CONFIG.url}/blog/${data.slug}`
   const publishedDate = data.publishedAt
@@ -537,13 +542,7 @@ website: "${data.item?.websiteUrl ?? ""}"
 
 ## Quick Verdict
 ${data.verdictSummary ?? data.excerpt ?? ""}
-
-### Key Strengths
-${(data.pros ?? []).map((p) => `- ${p}`).join("\n")}
-
-### Tradeoffs & Limitations
-${(data.cons ?? []).map((c) => `- ${c}`).join("\n")}
-
+${formatTwinList("Key Strengths", data.pros)}${formatTwinList("Tradeoffs & Limitations", data.cons)}
 ---
 
 ${data.content}

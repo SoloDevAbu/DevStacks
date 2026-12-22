@@ -1,3 +1,4 @@
+import { STORY_TIME_BUDGET_MS } from "@/constants/blog"
 import { isPaidTier } from "@/constants/plans"
 import { db } from "@/db"
 import { tools, products, users, launches, blogs, payments } from "@/db/schema"
@@ -259,6 +260,7 @@ export const updateSubmissionStatusAndTriggerBlog = async ({
           itemType,
           itemId: id,
           forceRegenerate: false,
+          timeBudgetMs: STORY_TIME_BUDGET_MS.ADMIN,
         })
       : null
 

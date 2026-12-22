@@ -16,6 +16,16 @@ const reviewNoteSchema = z
 
 export const listingItemTypeSchema = z.enum(["tool", "product"])
 
+export const storyRegenerateSchema = z.object({
+  itemType: listingItemTypeSchema,
+  itemId: z.uuid("Invalid item ID"),
+})
+
+// `version` is the updatedAt of the text the admin read.
+export const storyPublishSchema = storyRegenerateSchema.extend({
+  version: z.iso.datetime(),
+})
+
 export const submissionReviewSchema = z
   .object({
     status: z.enum(SUBMISSION_STATUSES),
@@ -40,6 +50,8 @@ export const adStatusUpdateSchema = z.object({
   status: z.enum(ADMIN_AD_TARGET_STATUSES),
 })
 
+export type StoryRegenerateInput = z.infer<typeof storyRegenerateSchema>
+export type StoryPublishInput = z.infer<typeof storyPublishSchema>
 export type SubmissionReviewInput = z.infer<typeof submissionReviewSchema>
 export type RevisionReviewInput = z.infer<typeof revisionReviewSchema>
 export type AdStatusUpdateInput = z.infer<typeof adStatusUpdateSchema>

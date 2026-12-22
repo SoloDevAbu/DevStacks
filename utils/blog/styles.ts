@@ -38,7 +38,8 @@ export const verdictHeaderArea = "flex flex-col gap-4 p-6 sm:p-8 md:p-10"
 export const verdictHeader =
   "flex items-center justify-between flex-wrap gap-4 border-b border-dashed border-border pb-4"
 export const verdictProsConsTable =
-  "relative grid grid-cols-1 divide-y divide-dashed divide-border border-t border-dashed border-border bg-white md:grid-cols-2 md:divide-y-0 md:divide-x"
+  "relative grid grid-cols-1 divide-y divide-dashed divide-border border-t border-dashed border-border bg-white"
+export const verdictProsConsColumns = "md:grid-cols-2 md:divide-x md:divide-y-0"
 export const verdictProsCol = "flex flex-col gap-3 p-6 sm:p-8 bg-emerald-50/20"
 export const verdictConsCol = "flex flex-col gap-3 p-6 sm:p-8 bg-slate-50/40"
 
