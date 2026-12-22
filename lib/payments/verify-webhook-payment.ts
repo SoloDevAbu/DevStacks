@@ -6,6 +6,7 @@ import { z } from "zod"
 export interface PaidEventData {
   checkout_session_id?: string | null
   total_amount?: number
+  tax?: number | null
   currency?: string
   discount_id?: string | null
   discounts?: unknown[] | null
@@ -92,8 +93,14 @@ export const getPaymentProblem = (
   }
 
   const paid = data.total_amount ?? 0
-  if (paid < payment.amount && !isDiscounted) {
-    return `expected ${payment.amount}, got ${paid} ${expectedCurrency}`
+  const tax = data.tax ?? 0
+  // Tax on top of a lower amount can add up to the full price. Dodo doesn't say whether a price
+  // includes its tax; when it does, an honest total is exactly the price.
+  const isFullPrice = isOwnSession
+    ? paid >= payment.amount
+    : paid === payment.amount || paid - tax >= payment.amount
+  if (!isFullPrice && !isDiscounted) {
+    return `expected ${payment.amount}, got ${paid} ${expectedCurrency} including ${tax} tax`
   }
   return null
 }

@@ -4,11 +4,8 @@ import type { Ad, NewAd, AdWeek, NewAdWeek } from "@/db/schema"
 import { eq, and, lte, gte, desc, sql, inArray } from "drizzle-orm"
 import { unstable_cache } from "next/cache"
 import { CACHE_REVALIDATE_SECONDS, CACHE_TAGS } from "@/constants/cache"
-import {
-  AD_HOLD_DURATION_MINUTES,
-  type AdPlacement,
-  type AdStatus,
-} from "@/constants/ads"
+import type { AdPlacement, AdStatus } from "@/constants/ads"
+import { holdsAdSlot } from "@/db/queries/ads/slots"
 
 import type { Tier } from "@/constants/plans"
 
@@ -112,11 +109,6 @@ export const getCachedActiveAdsForCurrentWeek = unstable_cache(
   { revalidate: CACHE_REVALIDATE_SECONDS.SIDEBAR, tags: [CACHE_TAGS.ADS] }
 )
 
-export const getAdById = async (id: string): Promise<Ad | null> => {
-  const [ad] = await db.select().from(ads).where(eq(ads.id, id)).limit(1)
-  return ad ?? null
-}
-
 export const getAdWithTargetUrl = async (
   id: string
 ): Promise<{ id: string; targetUrl: string } | null> => {
@@ -176,13 +168,6 @@ export const updateAdStatus = async (
   return updated ?? null
 }
 
-export const activateAdWeeks = async (adId: string): Promise<void> => {
-  await db
-    .update(adWeeks)
-    .set({ status: "active" })
-    .where(eq(adWeeks.adId, adId))
-}
-
 export const deactivateAdWeeks = async (adId: string): Promise<void> => {
   await db
     .update(adWeeks)
@@ -204,10 +189,7 @@ export const getProductAdWeekCount = async (
 ): Promise<number> => {
   if (!toolId && !productId) return 0
 
-  const conditions = [
-    eq(ads.placement, placement),
-    sql`(${adWeeks.status} = 'active' OR (${adWeeks.status} = 'pending_payment' AND ${adWeeks.createdAt} > NOW() - (${AD_HOLD_DURATION_MINUTES} || ' minutes')::interval))`,
-  ]
+  const conditions = [eq(ads.placement, placement), holdsAdSlot()]
 
   if (toolId) conditions.push(eq(ads.toolId, toolId))
   if (productId) conditions.push(eq(ads.productId, productId))
@@ -260,24 +242,21 @@ export const cancelPendingAdsForProduct = async (
   if (toolId) conditions.push(eq(ads.toolId, toolId))
   if (productId) conditions.push(eq(ads.productId, productId))
 
-  const pendingAds = await client
-    .select({ id: ads.id })
-    .from(ads)
+  // One statement, so an ad that was paid for in the meantime is left alone.
+  const cancelledAds: Array<{ id: string }> = await client
+    .update(ads)
+    .set({ status: "paused" as AdStatus, updatedAt: new Date() })
     .where(and(...conditions))
+    .returning({ id: ads.id })
 
-  if (pendingAds.length === 0) return []
+  if (cancelledAds.length === 0) return []
 
-  const pendingAdIds = pendingAds.map((a: { id: string }) => a.id)
+  const cancelledAdIds = cancelledAds.map(({ id }) => id)
 
   await client
     .update(adWeeks)
     .set({ status: "expired" })
-    .where(inArray(adWeeks.adId, pendingAdIds))
+    .where(inArray(adWeeks.adId, cancelledAdIds))
 
-  await client
-    .update(ads)
-    .set({ status: "paused" as AdStatus, updatedAt: new Date() })
-    .where(inArray(ads.id, pendingAdIds))
-
-  return pendingAdIds
+  return cancelledAdIds
 }

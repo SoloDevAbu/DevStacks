@@ -1,0 +1,184 @@
+import { db } from "@/db"
+import {
+  ads,
+  adWeeks,
+  payments,
+  type Ad,
+  type AdWeek,
+  type Payment,
+} from "@/db/schema"
+import type { DbClient } from "@/db/queries/listings/check-url"
+import { lockAndCountAdSlots } from "@/db/queries/ads/slots"
+import {
+  applyListingBonusTier,
+  getListingRef,
+  type ListingUpgrade,
+} from "@/db/queries/payments/settle-listing"
+import { AD_SLOTS_PER_WEEK, AD_STATUS } from "@/constants/ads"
+import { asc, eq } from "drizzle-orm"
+
+export type AdSettlement =
+  | {
+      outcome: "not-open"
+      payment: Pick<Payment, "id" | "status" | "dodoPaymentId">
+    }
+  | { outcome: "unavailable"; reason: string }
+  | { outcome: "applied"; upgrade: ListingUpgrade | null }
+
+interface LockedAdPayment {
+  payment: Payment
+  ad: Ad | null
+  weeks: AdWeek[]
+}
+
+// Checkout cancels an older ad in this same order (ad, weeks, payment) before it locks week slots.
+const lockAdPayment = async (
+  client: DbClient,
+  paymentId: string
+): Promise<LockedAdPayment> => {
+  const [ref] = await client
+    .select({ adId: payments.adId })
+    .from(payments)
+    .where(eq(payments.id, paymentId))
+
+  const [ad] = ref?.adId
+    ? await client.select().from(ads).where(eq(ads.id, ref.adId)).for("update")
+    : []
+  const weeks = ad
+    ? await client
+        .select()
+        .from(adWeeks)
+        .where(eq(adWeeks.adId, ad.id))
+        .orderBy(asc(adWeeks.isoYear), asc(adWeeks.isoWeek))
+    : []
+  const [payment] = await client
+    .select()
+    .from(payments)
+    .where(eq(payments.id, paymentId))
+    .for("update")
+  if (!payment) throw new Error(`Payment ${paymentId} not found`)
+
+  return { payment, ad: ad ?? null, weeks }
+}
+
+const isOpen = ({ status }: Payment): boolean =>
+  status === "pending" || status === "failed"
+
+const setAdState = async (
+  client: DbClient,
+  adId: string,
+  isActive: boolean
+): Promise<void> => {
+  await client
+    .update(ads)
+    .set({
+      status: isActive ? AD_STATUS.ACTIVE : AD_STATUS.PAUSED,
+      updatedAt: new Date(),
+    })
+    .where(eq(ads.id, adId))
+  await client
+    .update(adWeeks)
+    .set({ status: isActive ? AD_STATUS.ACTIVE : AD_STATUS.EXPIRED })
+    .where(eq(adWeeks.adId, adId))
+}
+
+// The slots were only held for a few minutes and a declined card releases them, so a payment can
+// arrive after a week was sold to someone else or has passed.
+const findBookingProblem = async (
+  client: DbClient,
+  weeks: AdWeek[],
+  now: Date
+): Promise<string | null> => {
+  const ended = weeks.find(({ endDate }) => endDate < now)
+  if (ended) return `week ${ended.isoWeek} of ${ended.isoYear} has ended`
+
+  for (const { adId, placement, isoYear, isoWeek } of weeks) {
+    const usedByOthers = await lockAndCountAdSlots(client, {
+      placement,
+      isoYear,
+      isoWeek,
+      ignoreAdId: adId,
+    })
+    if (usedByOthers >= AD_SLOTS_PER_WEEK) {
+      return `week ${isoWeek} of ${isoYear} has no free slot left`
+    }
+  }
+  return null
+}
+
+// Claiming the payment, activating the ad and raising the listing's plan share one transaction, so
+// an error rolls all of it back and the provider's next delivery can repair it. A charge whose
+// weeks are gone is still recorded as paid, which lets its refund find the payment.
+export const settleAdPayment = ({
+  paymentId,
+  dodoPaymentId,
+  dodoCustomerId,
+  now = new Date(),
+}: {
+  paymentId: string
+  dodoPaymentId?: string
+  dodoCustomerId?: string
+  now?: Date
+}): Promise<AdSettlement> =>
+  db.transaction(async (tx) => {
+    const { payment, ad, weeks } = await lockAdPayment(tx, paymentId)
+    if (!isOpen(payment)) return { outcome: "not-open", payment }
+
+    await tx
+      .update(payments)
+      .set({
+        status: "succeeded",
+        updatedAt: new Date(),
+        ...(dodoPaymentId && { dodoPaymentId }),
+        ...(dodoCustomerId && { dodoCustomerId }),
+      })
+      .where(eq(payments.id, paymentId))
+
+    if (!ad || weeks.length === 0) {
+      return { outcome: "unavailable", reason: "its ad no longer exists" }
+    }
+    if (ad.status === AD_STATUS.REJECTED) {
+      return { outcome: "unavailable", reason: "the ad was rejected" }
+    }
+
+    const reason = await findBookingProblem(tx, weeks, now)
+    if (reason) {
+      await setAdState(tx, ad.id, false)
+      return { outcome: "unavailable", reason }
+    }
+
+    await setAdState(tx, ad.id, true)
+    const tier = payment.tier ?? ad.tierBonusApplied
+    const ref = getListingRef(payment) ?? getListingRef(ad)
+    return {
+      outcome: "applied",
+      upgrade:
+        tier && ref ? await applyListingBonusTier(tx, { ...ref, tier }) : null,
+    }
+  })
+
+// The payment is checked under its lock, so a late failure can't pause an ad that was paid for. A
+// repeated failure pauses the ad again, in case the first delivery was cut off.
+export const failAdPayment = ({
+  paymentId,
+  dodoPaymentId,
+}: {
+  paymentId: string
+  dodoPaymentId?: string
+}): Promise<void> =>
+  db.transaction(async (tx) => {
+    const { payment, ad } = await lockAdPayment(tx, paymentId)
+    if (!isOpen(payment)) return
+
+    if (payment.status === "pending") {
+      await tx
+        .update(payments)
+        .set({
+          status: "failed",
+          updatedAt: new Date(),
+          ...(dodoPaymentId && { dodoPaymentId }),
+        })
+        .where(eq(payments.id, paymentId))
+    }
+    if (ad) await setAdState(tx, ad.id, false)
+  })

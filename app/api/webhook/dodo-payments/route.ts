@@ -7,10 +7,9 @@ import {
   failPendingPayment,
   getPaymentById,
   getPaymentByDodoPaymentId,
-  updatePaymentStatus,
 } from "@/db/queries/payments"
+import { failAdPayment, settleAdPayment } from "@/db/queries/payments/settle-ad"
 import {
-  applyListingBonusTier,
   refundPayment,
   settleListingPayment,
   type SettledListing,
@@ -20,13 +19,7 @@ import {
   isFromOwnSession,
   type PaidEventData,
 } from "@/lib/payments/verify-webhook-payment"
-import {
-  getAdById,
-  updateAdStatus,
-  activateAdWeeks,
-  deactivateAdWeeks,
-} from "@/db/queries/ads"
-import type { Tier } from "@/constants/plans"
+import { updateAdStatus, deactivateAdWeeks } from "@/db/queries/ads"
 import { revalidateCatalog, revalidateUpcoming } from "@/lib/cache/revalidate"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
@@ -186,6 +179,22 @@ const finishPaidListing = async (
   )
 }
 
+// The same charge arriving again is a harmless redelivery; another charge is the buyer's money.
+const logRepeatedCharge = (
+  payment: Pick<Payment, "id" | "status" | "dodoPaymentId">,
+  chargeId?: string
+) => {
+  if (chargeId && payment.dodoPaymentId && chargeId !== payment.dodoPaymentId) {
+    console.error(
+      `[Dodo Webhook] Duplicate charge ${chargeId} for payment ${payment.id}, already ${payment.status} by ${payment.dodoPaymentId}. Refund it in Dodo.`
+    )
+    return
+  }
+  console.warn(
+    `[Dodo Webhook] Skipped: payment ${payment.id} was already settled`
+  )
+}
+
 const settleListing = async (payment: Payment, data: DodoWebhookData) => {
   const dodoPaymentId = data.payment_id
   const settlement = await settleListingPayment({
@@ -195,22 +204,9 @@ const settleListing = async (payment: Payment, data: DodoWebhookData) => {
   })
 
   switch (settlement.outcome) {
-    case "already-settled": {
-      const isSecondCharge =
-        dodoPaymentId &&
-        payment.dodoPaymentId &&
-        dodoPaymentId !== payment.dodoPaymentId
-      if (isSecondCharge) {
-        console.error(
-          `[Dodo Webhook] Duplicate charge ${dodoPaymentId} for payment ${payment.id}, already ${payment.status} by ${payment.dodoPaymentId}. Refund it in Dodo.`
-        )
-      } else {
-        console.warn(
-          `[Dodo Webhook] Skipped: payment ${payment.id} was already settled`
-        )
-      }
+    case "already-settled":
+      logRepeatedCharge(payment, dodoPaymentId)
       return
-    }
     case "credit":
       return
     case "listing-unavailable":
@@ -235,51 +231,43 @@ const settleListing = async (payment: Payment, data: DodoWebhookData) => {
   }
 }
 
-const isSettled = ({ status }: Payment) =>
-  status === "succeeded" || status === "refunded"
-
 const settleAd = async (payment: Payment, data: DodoWebhookData) => {
-  if (payment.status !== "pending") {
-    if (isSettled(payment)) {
-      console.warn(
-        `[Dodo Webhook] Skipped: ad payment ${payment.id} is already ${payment.status}`
-      )
-    } else {
-      console.error(
-        `[Dodo Webhook] Ad payment ${payment.id} succeeded as ${data.payment_id} after it was ${payment.status}. The ad was not activated; refund it in Dodo.`
-      )
-    }
-    return
-  }
-
-  await updatePaymentStatus({
-    id: payment.id,
-    status: "succeeded",
-    dodoPaymentId: data.payment_id,
+  const dodoPaymentId = data.payment_id
+  const settlement = await settleAdPayment({
+    paymentId: payment.id,
+    dodoPaymentId,
     dodoCustomerId: data.customer?.customer_id,
   })
 
-  const adId = payment.adId || data.metadata?.adId
-  const ad = adId ? await getAdById(adId) : null
-  if (ad) {
-    await activateAdWeeks(ad.id)
-    await updateAdStatus(ad.id, "active")
+  switch (settlement.outcome) {
+    case "not-open": {
+      const { status } = settlement.payment
+      if (status === "succeeded" || status === "refunded") {
+        logRepeatedCharge(settlement.payment, dodoPaymentId)
+      } else {
+        console.error(
+          `[Dodo Webhook] Ad payment ${payment.id} succeeded as ${dodoPaymentId} after it was ${status}. The ad was not activated; refund it in Dodo.`
+        )
+      }
+      return
+    }
+    case "unavailable":
+      console.error(
+        `[Dodo Webhook] Ad payment ${payment.id} succeeded as ${dodoPaymentId}, but ${settlement.reason}. The ad was not activated; refund it in Dodo.`
+      )
+      return
+    case "applied": {
+      const { upgrade } = settlement
+      if (upgrade) {
+        await finishPaidListing(
+          payment.userId,
+          upgrade.itemType,
+          upgrade.listing
+        )
+      }
+      await runAfterCommit("Cache refresh", () => revalidateCatalog())
+    }
   }
-
-  const tier = (payment.tier ?? ad?.tierBonusApplied) as Tier | null | undefined
-  const toolId = payment.toolId ?? ad?.toolId
-  const productId = payment.productId ?? ad?.productId
-  const bonusItems: Array<[LaunchItemType, string | null | undefined]> = [
-    ["tool", toolId],
-    ["product", productId],
-  ]
-  for (const [itemType, itemId] of bonusItems) {
-    if (!tier || !itemId) continue
-    const listing = await applyListingBonusTier({ itemType, itemId, tier })
-    if (listing) await finishPaidListing(payment.userId, itemType, listing)
-  }
-
-  await runAfterCommit("Cache refresh", () => revalidateCatalog())
 }
 
 const pauseAd = async (adId: string) => {
@@ -329,13 +317,17 @@ const createWebhookHandler = () =>
         return
       }
 
-      const failed = await failPendingPayment({
+      if (payment.adId) {
+        await failAdPayment({
+          paymentId: payment.id,
+          dodoPaymentId: data.payment_id,
+        })
+        return
+      }
+      await failPendingPayment({
         id: payment.id,
         dodoPaymentId: data.payment_id,
       })
-      // Also true on a redelivery, so an ad that could not be paused the first time still is.
-      const isFailed = failed !== null || payment.status === "failed"
-      if (payment.adId && isFailed) await pauseAd(payment.adId)
     },
 
     onRefundSucceeded: async (rawPayload: unknown) => {

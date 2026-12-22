@@ -152,17 +152,52 @@ export const insertAd = async (
     userId,
     productId,
     tierBonus = null,
-  }: { userId: string; productId: string; tierBonus?: Tier | null }
+    weeks = [10],
+    status = "pending_payment",
+    bookedAt = new Date(),
+  }: {
+    userId: string
+    productId: string
+    tierBonus?: Tier | null
+    // ISO weeks of 2027
+    weeks?: number[]
+    status?: string
+    bookedAt?: Date
+  }
 ) => {
   const id = randomUUID()
-  const { startDate, endDate } = getISOWeekRange(2027, 10)
   await sql`
-    INSERT INTO ads (id, user_id, product_id, placement, tier_bonus_applied)
-    VALUES (${id}, ${userId}, ${productId}, 'feed', ${tierBonus})`
-  await sql`
-    INSERT INTO ad_weeks (ad_id, placement, iso_year, iso_week, start_date, end_date)
-    VALUES (${id}, 'feed', 2027, 10, ${startDate}, ${endDate})`
+    INSERT INTO ads (id, user_id, product_id, placement, tier_bonus_applied, status)
+    VALUES (${id}, ${userId}, ${productId}, 'feed', ${tierBonus}, ${status})`
+  for (const week of weeks) {
+    const { startDate, endDate } = getISOWeekRange(2027, week)
+    await sql`
+      INSERT INTO ad_weeks (ad_id, placement, iso_year, iso_week, start_date, end_date, status, created_at)
+      VALUES (${id}, 'feed', 2027, ${week}, ${startDate}, ${endDate}, ${status}, ${bookedAt})`
+  }
   return id
+}
+
+export const readAd = async (sql: TestSql, adId: string) => {
+  const [row] = await sql`
+    SELECT a.status, array_agg(DISTINCT w.status::text) AS weeks
+    FROM ads a JOIN ad_weeks w ON w.ad_id = a.id WHERE a.id = ${adId} GROUP BY a.id`
+  return { status: row.status as string, weeks: row.weeks as string[] }
+}
+
+// Makes the plan upgrade fail, which is the last write of a settlement.
+export const withFailingLaunchUpdate = async (
+  sql: TestSql,
+  work: () => Promise<void>
+) => {
+  await sql.unsafe(`
+    CREATE FUNCTION fail_launch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'forced'; END $$;
+    CREATE TRIGGER fail_launch BEFORE UPDATE ON launches FOR EACH ROW EXECUTE FUNCTION fail_launch();`)
+  try {
+    await work()
+  } finally {
+    await sql.unsafe("DROP TRIGGER fail_launch ON launches; DROP FUNCTION fail_launch();")
+  }
 }
 
 export const insertBlog = async (

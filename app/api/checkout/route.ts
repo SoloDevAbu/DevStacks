@@ -7,7 +7,6 @@ import {
   AD_MAX_WEEKS_PER_PRODUCT,
   AD_TIER_BONUS,
   AD_EXISTING_TIER_DISCOUNT,
-  AD_HOLD_DURATION_MINUTES,
   AD_TRACKING_RATE_LIMIT,
   type AdPlacement,
   getAdDodoProductId,
@@ -35,14 +34,15 @@ import {
   LaunchSlotError,
   resolveTargetLaunchWeek,
 } from "@/db/queries/launches/book"
+import { lockAndCountAdSlots } from "@/db/queries/ads/slots"
 import { createDodoCheckoutSession } from "@/lib/payments/dodo"
 import { isPubliclyVisible } from "@/lib/catalog/visibility"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { isTierUpgrade, type RequestedWeek } from "@/utils/launches/paid-week"
 import { getISOWeekRange, isFutureWeek } from "@/utils/iso-weeks"
 import { db } from "@/db"
-import { tools, products, adWeeks } from "@/db/schema"
-import { eq, and, sql } from "drizzle-orm"
+import { tools, products } from "@/db/schema"
+import { eq, and } from "drizzle-orm"
 import { getClientIp } from "@/lib/rate-limit"
 import { isRateLimitedDb } from "@/lib/rate-limit-db"
 
@@ -197,23 +197,11 @@ export const POST = async (req: NextRequest) => {
 
           // 1. Acquire transaction-level advisory locks & check real-time availability
           for (const week of sortedWeeks) {
-            await tx.execute(
-              sql`SELECT pg_advisory_xact_lock(hashtext(${`ad_slot:${placement}:${week.isoYear}:${week.isoWeek}`}))`
-            )
-
-            const [slotResult] = await tx
-              .select({ count: sql<number>`count(${adWeeks.id})::int` })
-              .from(adWeeks)
-              .where(
-                and(
-                  eq(adWeeks.placement, placement as AdPlacement),
-                  eq(adWeeks.isoYear, week.isoYear),
-                  eq(adWeeks.isoWeek, week.isoWeek),
-                  sql`(${adWeeks.status} = 'active' OR (${adWeeks.status} = 'pending_payment' AND ${adWeeks.createdAt} > NOW() - (${AD_HOLD_DURATION_MINUTES} || ' minutes')::interval))`
-                )
-              )
-
-            const usedSlots = slotResult?.count ?? 0
+            const usedSlots = await lockAndCountAdSlots(tx, {
+              placement: placement as AdPlacement,
+              isoYear: week.isoYear,
+              isoWeek: week.isoWeek,
+            })
             if (usedSlots >= AD_SLOTS_PER_WEEK) {
               throw new Error(`WEEK_FULL:${week.isoYear}:${week.isoWeek}`)
             }

@@ -17,9 +17,12 @@ import {
   insertListing,
   insertPayment,
   insertUser,
+  readAd,
   readListing,
   readPaymentStatus,
+  withFailingLaunchUpdate,
 } from "./helpers/test-database"
+import { AD_SLOTS_PER_WEEK } from "@/constants/ads"
 import type { Tier } from "@/constants/plans"
 import { shiftWeek, getCurrentWeek, getISOWeekRange } from "@/utils/iso-weeks"
 
@@ -208,18 +211,12 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
   test("an error halfway rolls back the claim, and the next delivery repairs it", async () => {
     const itemId = await insertListing(database.sql, { userId, ...FREE_WEEK })
     const paymentId = await insertPayment(database.sql, { userId, itemId, requestedWeek: PAID_WEEK })
-    await database.sql.unsafe(`
-      CREATE FUNCTION fail_launch() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'forced'; END $$;
-      CREATE TRIGGER fail_launch BEFORE UPDATE ON launches FOR EACH ROW EXECUTE FUNCTION fail_launch();`)
-
-    try {
+    await withFailingLaunchUpdate(database.sql, async () => {
       await assert.rejects(run(paymentId))
       assert.equal(await readPaymentStatus(database.sql, paymentId), "pending")
       const row = await readListing(database.sql, itemId)
       assert.deepEqual([row.tier, row.week], ["free", 3])
-    } finally {
-      await database.sql.unsafe("DROP TRIGGER fail_launch ON launches; DROP FUNCTION fail_launch();")
-    }
+    })
 
     assert.equal((await run(paymentId)).outcome, "applied")
     const row = await readListing(database.sql, itemId)
@@ -308,6 +305,33 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
     }
   })
 
+  test("an upgrade to Premium+ holds a story that isn't live yet, and only then", async () => {
+    const past = new Date("2026-12-01T00:00:00Z")
+    const future = getISOWeekRange(FREE_WEEK.year, FREE_WEEK.week).startDate
+    const cases = [
+      { from: "premium", to: "premium+", status: "scheduled", publishedAt: future, expected: "draft" },
+      { from: "free", to: "premium+", status: "scheduled", publishedAt: future, expected: "draft" },
+      { from: "premium", to: "premium+", status: "scheduled", publishedAt: past, expected: "scheduled" },
+      { from: "premium", to: "premium+", status: "published", publishedAt: past, expected: "published" },
+      { from: "premium", to: "premium+", status: "archived", publishedAt: future, expected: "archived" },
+      { from: "free", to: "premium", status: "scheduled", publishedAt: future, expected: "scheduled" },
+      { from: "premium+", to: "premium+", status: "scheduled", publishedAt: future, expected: "scheduled" },
+    ] as const
+    const { applyListingBonusTier } = settle
+    const { db } = await import("@/db")
+
+    for (const { from, to, status, publishedAt, expected } of cases) {
+      for (const source of ["listing", "ad"]) {
+        const itemId = await insertListing(database.sql, { userId, ...FREE_WEEK, tier: from })
+        const blogId = await insertBlog(database.sql, { productId: itemId, status, publishedAt })
+        if (source === "listing") await run(await insertPayment(database.sql, { userId, itemId, tier: to }))
+        else await applyListingBonusTier(db, { itemType: "product", itemId, tier: to })
+        const [blog] = await database.sql`SELECT status FROM blogs WHERE id = ${blogId}`
+        assert.equal(blog.status, expected, `${source}: ${from} to ${to}, ${status}`)
+      }
+    }
+  })
+
   test("a deleted listing records the payment and changes nothing else", async () => {
     const itemId = await insertListing(database.sql, { userId, ...FREE_WEEK })
     await database.sql`UPDATE products SET is_deleted = true WHERE id = ${itemId}`
@@ -391,10 +415,17 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       await sendPayment("succeeded", paymentId, recovered)
       assert.equal(await readPaymentStatus(database.sql, paymentId), "succeeded")
       assert.equal((await readListing(database.sql, itemId)).tier, "premium")
+      // Tax added on top of the price, then tax included in it.
+      for (const amounts of [{ total_amount: 1770, tax: 270 }, { total_amount: 1500, tax: 229 }]) {
+        const taxed = await setup()
+        await sendPayment("succeeded", taxed.paymentId, { ...amounts, ...recovered, payment_id: `dodo_${amounts.tax}` })
+        assert.equal((await readListing(database.sql, taxed.itemId)).tier, "premium")
+      }
       assert.deepEqual(errors, [])
 
       for (const extra of [
         { total_amount: 1499 },
+        { total_amount: 1534, tax: 234 },
         // Tax lifts the total back to the full price, but a code was still used.
         { total_amount: 1500, discounts: [discount("flat")] },
         { currency: "INR", total_amount: 150000 },
@@ -491,18 +522,13 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       return { productId, adId, paymentId }
     }
     const adEvent = { product_cart: [{ product_id: TEST_AD_PRODUCT, quantity: 4 }] }
-    const readAd = async (adId: string) => {
-      const [row] = await database.sql`
-        SELECT a.status, w.status AS week FROM ads a JOIN ad_weeks w ON w.ad_id = a.id WHERE a.id = ${adId}`
-      return { ...row }
-    }
 
     test("an ad's plan bonus raises a listing but never lowers it", async () => {
       const higher = await setupAd("premium+", "premium")
       await sendPayment("succeeded", higher.paymentId, adEvent)
       const kept = await readListing(database.sql, higher.productId)
       assert.deepEqual([kept.tier, kept.launchTier], ["premium+", "premium+"])
-      assert.deepEqual(await readAd(higher.adId), { status: "active", week: "active" })
+      assert.deepEqual(await readAd(database.sql, higher.adId), { status: "active", weeks: ["active"] })
 
       const lower = await setupAd("free", "premium")
       await sendPayment("succeeded", lower.paymentId, adEvent)
@@ -510,19 +536,51 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       assert.deepEqual([raised.tier, raised.launchTier, raised.week], ["premium", "premium", future(4).week])
     })
 
-    test("a failed ad is paused even on a redelivery, and a later success is logged for a refund", async () => {
-      const { adId, paymentId } = await setupAd("free", "premium")
-      await sendPayment("failed", paymentId, adEvent)
-      assert.deepEqual(await readAd(adId), { status: "paused", week: "expired" })
+    test("an ad whose first card was declined goes live when the second one works", async () => {
+      const { productId, adId, paymentId } = await setupAd("free", "premium")
+      const declined = { ...adEvent, payment_id: "dodo_declined" }
+      await sendPayment("failed", paymentId, declined)
+      assert.deepEqual(await readAd(database.sql, adId), { status: "paused", weeks: ["expired"] })
 
       await database.sql`UPDATE ads SET status = 'pending_payment' WHERE id = ${adId}`
-      await sendPayment("failed", paymentId, adEvent)
-      assert.equal((await readAd(adId)).status, "paused")
+      await sendPayment("failed", paymentId, declined)
+      assert.equal((await readAd(database.sql, adId)).status, "paused")
 
-      assert.deepEqual(errors, [])
       await sendPayment("succeeded", paymentId, adEvent)
-      assert.equal(loggedAbout(paymentId).length, 1)
-      assert.match(errors[0], /refund it in Dodo/)
+      await sendPayment("succeeded", paymentId, adEvent)
+      await sendPayment("failed", paymentId, declined)
+      assert.deepEqual(await readAd(database.sql, adId), { status: "active", weeks: ["active"] })
+      assert.equal(await readPaymentStatus(database.sql, paymentId), "succeeded")
+      assert.equal((await readListing(database.sql, productId)).tier, "premium")
+      assert.deepEqual(errors, [])
+
+      await sendPayment("succeeded", paymentId, { ...adEvent, payment_id: "dodo_second" })
+      assert.match(loggedAbout(paymentId)[0], /Duplicate charge dodo_second.*Refund it in Dodo/)
+      await sendRefund(paymentId, false, { payment_id: "dodo_second", metadata: { paymentId } })
+      assert.equal((await readAd(database.sql, adId)).status, "active")
+    })
+
+    test("a paid ad with a sold-out week stays off, is logged for a refund and gives no plan", async () => {
+      const { productId, adId, paymentId } = await setupAd("free", "premium")
+      for (let i = 0; i < AD_SLOTS_PER_WEEK; i++) {
+        await insertAd(database.sql, { userId, productId, status: "active" })
+      }
+      await sendPayment("succeeded", paymentId, adEvent)
+
+      assert.deepEqual(await readAd(database.sql, adId), { status: "paused", weeks: ["expired"] })
+      assert.equal((await readListing(database.sql, productId)).tier, "free")
+      assert.match(loggedAbout(paymentId)[0], /week 10 of 2027 has no free slot left.*refund it in Dodo/)
+
+      await sendRefund(paymentId)
+      assert.equal(await readPaymentStatus(database.sql, paymentId), "refunded")
+    })
+
+    test("a replaced ad checkout that is paid anyway is logged for a refund", async () => {
+      const { adId, paymentId } = await setupAd("free", "premium")
+      await database.sql`UPDATE payments SET status = 'cancelled' WHERE id = ${paymentId}`
+      await sendPayment("succeeded", paymentId, adEvent)
+      assert.match(loggedAbout(paymentId)[0], /after it was cancelled.*refund it in Dodo/)
+      assert.notEqual((await readAd(database.sql, adId)).status, "active")
     })
 
     test("a refund falls back to the best plan still paid for, then to free, and keeps the week", async () => {
