@@ -4,6 +4,8 @@ import {
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
+  PREMIUM_PLUS_PRICE,
+  PREMIUM_PRICE,
 } from "@/constants/comparisons/launchnests"
 
 export const CODEHYPE_COMPARISON: PlatformComparison = {
@@ -14,7 +16,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
   comparedPlatformName: "CodeHype",
   metaTitle: "CodeHype Alternative: LaunchNests vs CodeHype",
   metaDescription:
-    "CodeHype and LaunchNests both give free listings a dofollow link while your badge stays live. Compare queues, paid plans ($15-$25 vs $15-$19), focus and audience, with sources.",
+    "CodeHype and LaunchNests both give free listings a dofollow link while your badge stays live. Compare free queues, one-time plans, focus and audience.",
   keywords: [
     "CodeHype alternative",
     "alternatives to CodeHype",
@@ -24,7 +26,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
     "where to launch software products",
   ],
   canonicalUrl: `${SITE_CONFIG.url}/codehype-alternative`,
-  factsCheckedOn: "2026-12-07",
+  factsCheckedOn: "2026-12-22",
   sources: [
     {
       label: "CodeHype: Pricing and FAQ",
@@ -34,6 +36,10 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
     {
       label: "CodeHype: Why CodeHype",
       url: "https://www.codehype.ai/why-codehype",
+    },
+    {
+      label: "CodeHype: Site overview for AI tools",
+      url: "https://www.codehype.ai/llms.txt",
     },
   ],
   heroBadge: "Comparison guide",
@@ -46,9 +52,9 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
     websiteUrl: "https://www.codehype.ai",
     primaryAudience: "People looking for AI tools, SaaS and new startups.",
     discoveryLifespan:
-      "Weekly launches with weekly winners, plus monthly and yearly top lists.",
+      "One-week launch board with a top three each week, plus a permanent product page.",
     pricingModel:
-      "Free launch (standard listing queue on /pricing; 14-day queue noted on /submit). Plus $15 (pick your date, permanent dofollow, no badge) and Pro $25 (adds 7 days on homepage, 2 extra backlinks, 1,500-word dedicated blog post), one-time per product. Ads $79-$99 a month; directory submission $49-$149.",
+      "Free launch in a 14-day queue, badge required. Plus $15 (pick your date, permanent dofollow, no badge) and Pro $25 (adds 7 days on the homepage, 2 extra backlinks and a 1,500-word blog post), one-time per product. Homepage ads $79-$99 a month, Instagram campaigns from $250, directory submission $49-$149.",
     keyStrengths: [
       "Free listings get a dofollow link while the badge stays verified (re-checked every 3 days)",
       "Plus ($15) gives a permanent dofollow link, date selection, and no badge requirement",
@@ -56,7 +62,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
       "Large social following: CodeHype states a 170K+ combined audience, mostly Instagram and YouTube",
     ],
     keyLimitations: [
-      "Free launches enter the standard listing queue (14-day queue noted on /submit)",
+      "Free launches wait in a 14-day queue",
       "Free listings need the badge installed",
       "Focused on AI tools and SaaS rather than developer tools",
     ],
@@ -72,8 +78,14 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
     {
       key: "queue",
       label: "Free launch timing",
-      competitorValue: "Standard listing queue (14-day queue noted on /submit)",
+      competitorValue: "14-day queue",
       launchNestsValue: LAUNCHNESTS_FACTS.freeQueue,
+    },
+    {
+      key: "window",
+      label: "Launch window",
+      competitorValue: "One week on the weekly launch board",
+      launchNestsValue: LAUNCHNESTS_FACTS.launchFormat,
     },
     {
       key: "freelink",
@@ -103,7 +115,8 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
     {
       key: "techstack",
       label: "Tech-stack links",
-      competitorValue: "Not part of the listing format",
+      competitorValue:
+        "Optional tech-stack field; links to tool pages not stated",
       launchNestsValue: LAUNCHNESTS_FACTS.techStack,
     },
     {
@@ -120,17 +133,16 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
       subtitle: "Badge-based dofollow on both",
       competitorAngle:
         "CodeHype's free launch links to your site as dofollow while its badge stays verified on your site, and it re-checks every 3 days. Plus ($15) gives a permanent dofollow link, date selection, and no badge; Pro ($25) adds 7 days on the homepage, 2 extra backlinks, and a 1,500-word dedicated blog post.",
-      launchNestsAngle:
-        "LaunchNests works the same way: free listings are dofollow while the LaunchNests badge is live, and Premium ($15) or Premium+ ($19) give a permanent dofollow link.",
+      launchNestsAngle: `LaunchNests works the same way: free listings are dofollow while the LaunchNests badge is live, and Premium (${PREMIUM_PRICE}) or Premium+ (${PREMIUM_PLUS_PRICE}) give a permanent dofollow link.`,
       practicalTakeaway:
         "On links and price the two are close. Choose on audience and focus.",
     },
     {
       id: "queue",
-      title: "Standard queue vs next open week",
+      title: "14-day queue vs next open week",
       subtitle: "When a free launch goes live",
       competitorAngle:
-        "Free launches on CodeHype enter a standard listing queue (a 14-day queue is noted on /submit). Plus ($15) lets you pick your launch date, and every launch still goes through human review.",
+        "Free launches on CodeHype join a 14-day queue. Plus ($15) lets you pick your launch date, and every launch still goes through human review.",
       launchNestsAngle:
         "Free LaunchNests launches go into an upcoming week that still has free slots, and Premium lets you pick any upcoming week. Every submission is reviewed.",
       practicalTakeaway: "Similar waits; neither takes months.",
@@ -140,7 +152,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
       title: "AI directory vs tech-stack links",
       subtitle: "Who finds you afterwards",
       competitorAngle:
-        "CodeHype is organised around AI tools, SaaS and startups by category, with weekly winners. Its listings don't connect products to the tools they are built with.",
+        "CodeHype is organised around AI tools, SaaS and startups by category, with weekly winners. Its submit form has an optional tech-stack field, but its pages don't mention linking a product to a page for each tool.",
       launchNestsAngle: LAUNCHNESTS_ANGLES.techStack,
       practicalTakeaway:
         "AI and consumer SaaS may fit CodeHype's audience better; developer products fit LaunchNests.",
@@ -172,7 +184,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
       bulletPoints: [
         "Your audience is developers",
         "You want your product linked from the pages of the tools it is built with",
-        "You want your listing readable through /llms.txt and an MCP server",
+        "You want developers who look up a tool to find the products built with it",
       ],
     },
     {
@@ -200,7 +212,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
         title: "Submit to both",
         timing: "Day 1",
         action:
-          "Submit to CodeHype (standard listing queue) and LaunchNests (next open week).",
+          "Submit to CodeHype (14-day queue) and LaunchNests (next open week).",
         outcome: "Two launches within a few weeks.",
       },
       {
@@ -217,7 +229,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
     {
       question: "Is CodeHype free?",
       answer:
-        "Yes. CodeHype's free launch costs $0 and enters the standard listing queue (14-day queue noted on /submit). You install its badge to verify ownership and unlock a dofollow link. Plus ($15) lets you pick your date with no badge, and Pro ($25) adds 7 days on the homepage, 2 extra backlinks, and a 1,500-word dedicated blog post.",
+        "Yes. CodeHype's free launch costs $0 and joins a 14-day queue. You install its badge to verify ownership and unlock a dofollow link. Plus ($15) lets you pick your date with no badge, and Pro ($25) adds 7 days on the homepage, 2 extra backlinks, and a 1,500-word dedicated blog post.",
     },
     {
       question: "Does CodeHype give a dofollow link?",
@@ -227,7 +239,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
     {
       question: "How is LaunchNests different from CodeHype?",
       answer:
-        "The pricing and link models are similar. LaunchNests focuses on developer tools and the products built with them, links products to their tech stack, and publishes listings for AI tools via /llms.txt and an MCP server. CodeHype focuses on AI tools and SaaS and has a much larger social audience.",
+        "The pricing and link models are similar. LaunchNests focuses on developer tools and the products built with them, and links products to a page for each tool in their stack. CodeHype focuses on AI tools and SaaS and has a much larger social audience. Both publish an /llms.txt file and an MCP server for AI assistants.",
     },
   ],
 }

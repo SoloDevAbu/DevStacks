@@ -3,6 +3,7 @@ import {
   DIRECTORY_FACTS_CHECKED_ON,
 } from "@/constants/directories"
 import { formatLongDate } from "@/utils/date"
+import { listNames } from "@/utils/text"
 import type {
   DirectoryCheck,
   FreeDofollowPolicy,
@@ -83,16 +84,25 @@ export const getLatestDirectoryFactsDate = (
     DIRECTORY_FACTS_CHECKED_ON
   )
 
+// The date most directories share leads, so only the exceptions have to be named.
 export const formatDirectoryPricesCheckedLabel = (
   directories: readonly LaunchDirectory[]
 ): string => {
-  const updated = directories.filter(
-    (directory) =>
-      directory.factsCheckedOn &&
-      directory.factsCheckedOn > DIRECTORY_FACTS_CHECKED_ON
+  const namesByDate = new Map<string, string[]>()
+  for (const { name, factsCheckedOn } of directories) {
+    const date = factsCheckedOn ?? DIRECTORY_FACTS_CHECKED_ON
+    namesByDate.set(date, [...(namesByDate.get(date) ?? []), name])
+  }
+
+  const [main, ...exceptions] = [...namesByDate].sort(
+    ([dateA, namesA], [dateB, namesB]) =>
+      namesB.length - namesA.length || dateB.localeCompare(dateA)
   )
-  const baseLabel = `Prices checked ${formatLongDate(DIRECTORY_FACTS_CHECKED_ON)}`
-  if (updated.length === 0) return baseLabel
-  const latestOverride = getLatestDirectoryFactsDate(updated)
-  return `${baseLabel} (${updated.map((directory) => directory.name).join(", ")} updated ${formatLongDate(latestOverride)})`
+  const baseLabel = `Prices checked ${formatLongDate(main?.[0] ?? DIRECTORY_FACTS_CHECKED_ON)}`
+  if (exceptions.length === 0) return baseLabel
+
+  const exceptionLabels = exceptions.map(
+    ([date, names]) => `${listNames(names, names.length)}: ${formatLongDate(date)}`
+  )
+  return `${baseLabel} (${exceptionLabels.join("; ")})`
 }

@@ -4,12 +4,8 @@ import { PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { BADGE_CHECK } from "@/constants/badges"
 
-export const COMPARISON_FACTS_CHECKED_ON = "2026-11-09"
-
-export const COMPARISON_YEAR = COMPARISON_FACTS_CHECKED_ON.slice(0, 4)
-
-const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
-const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
+export const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
+export const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
 
 // The LaunchNests side of every comparison. Kept in one place so each page states the same,
 // current terms; change them here when plans or rules change.
@@ -61,5 +57,5 @@ export const LAUNCHNESTS_ANGLES = {
   aiAccess:
     "Every LaunchNests listing is also published as plain Markdown, indexed in /llms.txt, and available through an MCP server and a CLI. AI assistants and coding agents can read a listing without parsing the HTML page. Whether a given assistant actually uses these is up to that assistant.",
   retention:
-    "On LaunchNests there is no vote threshold. Once a listing is approved it stays live, whatever happens during its launch week. Votes only decide where it ranks that week.",
+    "On LaunchNests there is no vote threshold. Once a listing is approved it stays live, whatever happens during its launch week. Community votes decide the weekly winners, not whether you stay listed.",
 } as const

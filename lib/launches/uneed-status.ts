@@ -24,7 +24,7 @@ export const getDecemberFreeSlotCallout = async (
 
   const snapshot = await getCachedUpcomingLaunchesSnapshot().catch(() => null)
   const lead =
-    "Uneed's free line is paused until January 1 (Pro members excepted)."
+    "Uneed's free line gives you a launch date at least 50 days out."
 
   if (!snapshot) {
     return {

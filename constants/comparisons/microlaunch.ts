@@ -1,11 +1,11 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
 import {
-  COMPARISON_FACTS_CHECKED_ON,
-  COMPARISON_YEAR,
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
+  PREMIUM_PLUS_PRICE,
+  PREMIUM_PRICE,
 } from "@/constants/comparisons/launchnests"
 
 export const MICROLAUNCH_COMPARISON: PlatformComparison = {
@@ -14,9 +14,9 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
   targetKeyword: "MicroLaunch alternative",
   name: "MicroLaunch Alternative",
   comparedPlatformName: "MicroLaunch",
-  metaTitle: `MicroLaunch Alternative ${COMPARISON_YEAR}: Pricing & Links`,
+  metaTitle: "MicroLaunch Alternative: Pricing, Links & Free Launch",
   metaDescription:
-    "MicroLaunch runs 30-day launches with paid plans from $39 to $149. How its launch format, pricing and links compare with LaunchNests, sourced from MicroLaunch's own pages.",
+    "MicroLaunch runs 30-day launches with paid plans from $49 at list price. Compare its launch format, pricing and links with a free LaunchNests launch.",
   keywords: [
     "MicroLaunch alternative",
     "alternatives to MicroLaunch",
@@ -26,18 +26,21 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
     "where to launch software products",
   ],
   canonicalUrl: `${SITE_CONFIG.url}/microlaunch-alternative`,
-  factsCheckedOn: COMPARISON_FACTS_CHECKED_ON,
+  factsCheckedOn: "2026-12-22",
   sources: [
     {
       label: "MicroLaunch: Submit and plans",
       url: "https://microlaunch.net/submit",
     },
     { label: "MicroLaunch: Home", url: "https://microlaunch.net" },
+    {
+      label: "MicroLaunch: Site overview for AI tools",
+      url: "https://microlaunch.net/llms.txt",
+    },
   ],
   heroBadge: "Comparison guide",
   heroTitle: "MicroLaunch Alternative for Developer Tools and Software",
-  heroDescription:
-    "MicroLaunch gives each launch 30 days of visibility and a monthly leaderboard, and sells launch plans from $39 to $149 plus a $299 product review. LaunchNests is a smaller, developer-focused site with week-long launches, a free plan and one-time plans of $15 and $19.",
+  heroDescription: `MicroLaunch gives each launch 30 days of visibility with weekly and monthly leaderboards. Its launch plans list at $49 to $199, often discounted, plus a $299 product review. LaunchNests is a smaller, developer-focused site with week-long launches, a free plan and one-time plans of ${PREMIUM_PRICE} and ${PREMIUM_PLUS_PRICE}.`,
   comparedPlatformProfile: {
     name: "MicroLaunch",
     tagline: "Get reviews, exposure and first sales over 30 days",
@@ -45,14 +48,14 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
     primaryAudience:
       "Startup founders and early adopters looking for new products.",
     discoveryLifespan:
-      "30 days of continuous visibility per launch, with monthly rankings.",
+      "30 days of continuous visibility per launch, with weekly and monthly rankings. Launch Pro includes lifetime dofollow backlinks.",
     pricingModel:
-      "Launch Pro $39, Launch Plus $79, Launch Everywhere $149 (includes submission to 50 directories), Product Review & GTM Plan $299. Prices shown as discounted from $49 / $99 / $199. Free terms aren't stated on the pages we checked.",
+      "List prices: Launch Pro $49, Launch Plus $99, Launch Everywhere $199 (includes submission to 50 directories), all one-time. On December 22, 2026 they were discounted to $39, $79 and $149. Product Review & GTM Plan $299. Free launch terms: not stated on the pages we checked.",
     keyStrengths: [
       "Each launch gets 30 days of visibility instead of one day",
-      "Paid plans add reviews, boosts and extra SEO pages",
+      "Paid plans add your choice of date, boosts and extra SEO pages",
       "Launch Everywhere bundles submission to 50 other directories",
-      "MicroLaunch states 30k+ unique visitors a month",
+      "MicroLaunch states about 30,000 unique visitors a month (August 2026)",
     ],
     keyLimitations: [
       "Free launch terms aren't spelled out on its submit page; the plans shown there are paid",
@@ -63,14 +66,20 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
   quickComparisonDimensions: [
     {
       key: "cost",
-      label: "Paid plans",
-      competitorValue: "$39, $79 or $149 per launch; $299 review",
+      label: "Cost to launch",
+      competitorValue: "$49, $99 or $199 list price, often discounted",
       launchNestsValue: LAUNCHNESTS_FACTS.cost,
+    },
+    {
+      key: "free",
+      label: "Free launch",
+      competitorValue: "Not stated",
+      launchNestsValue: LAUNCHNESTS_FACTS.freeQueue,
     },
     {
       key: "window",
       label: "Launch window",
-      competitorValue: "30 days, monthly rankings",
+      competitorValue: "30 days, weekly and monthly rankings",
       launchNestsValue: LAUNCHNESTS_FACTS.launchFormat,
     },
     {
@@ -82,7 +91,7 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
     {
       key: "links",
       label: "Dofollow link",
-      competitorValue: "Listed on Launch Pro and Launch Everywhere",
+      competitorValue: "Included with Launch Pro and above; free not stated",
       launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
@@ -101,7 +110,7 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
     {
       key: "audience",
       label: "Audience (self-reported)",
-      competitorValue: "30k+ unique visitors a month",
+      competitorValue: "About 30,000 unique visitors a month",
       launchNestsValue: LAUNCHNESTS_FACTS.audience,
     },
   ],
@@ -111,20 +120,19 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
       title: "30-day launches vs week-long launches",
       subtitle: "How long a launch stays in front of visitors",
       competitorAngle:
-        "MicroLaunch says it helps you get reviews, exposure and first sales over 30 days, with a monthly leaderboard. Launch Pro and above let you launch on a date you choose; re-launching is reserved for major feature releases.",
+        "MicroLaunch says it helps you get reviews, exposure and first sales over 30 days, with weekly and monthly leaderboards. Launch Pro and above let you launch on a date you choose; re-launching is reserved for major feature releases.",
       launchNestsAngle:
-        "A LaunchNests launch runs for a week on the homepage and ranks by votes that week. Afterwards the listing stays on its category, tech-stack and maker pages.",
+        "A LaunchNests launch runs for a week on the homepage, and community votes decide that week's winners. Afterwards the listing stays on its category, tech-stack and maker pages.",
       practicalTakeaway:
-        "MicroLaunch gives a longer launch window; LaunchNests gives a shorter launch and a listing that stays afterwards.",
+        "MicroLaunch gives a longer launch window; LaunchNests gives a shorter one for free, and an approved listing stays up afterwards.",
     },
     {
       id: "pricing",
       title: "Pricing side by side",
       subtitle: "What each plan includes",
       competitorAngle:
-        "Launch Pro ($39) includes choosing your date, featured spots with two boosts, extra SEO pages, a marketplace spot, verified reviews and a dofollow link. Launch Plus ($79) adds more SEO pages, automated boosts and social mentions. Launch Everywhere ($149) adds submission to 50 launch and SaaS directories. A Product Review & GTM Plan costs $299.",
-      launchNestsAngle:
-        "LaunchNests is free to launch. Premium ($15 one-time) adds choosing any upcoming week, a permanent dofollow link, priority placement and an AI-written launch profile. Premium+ ($19) adds top placement across directory pages.",
+        "Launch Pro ($49 list price) includes choosing your date, featured spots with two boosts, extra SEO pages, a marketplace spot, verified reviews and dofollow links. Launch Plus ($99) adds more SEO pages, automated boosts and social mentions. Launch Everywhere ($199) adds submission to 50 launch and SaaS directories. MicroLaunch often shows discount codes on its pricing page. A Product Review & GTM Plan costs $299.",
+      launchNestsAngle: `LaunchNests is free to launch. Premium (${PREMIUM_PRICE} one-time) adds choosing any upcoming week, a permanent dofollow link, priority placement and an AI-written launch profile. Premium+ (${PREMIUM_PLUS_PRICE}) adds top placement across directory pages.`,
       practicalTakeaway:
         "MicroLaunch bundles more marketing services at a higher price. LaunchNests is cheaper and does less.",
     },
@@ -161,10 +169,9 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
       badge: "Developers",
       badgeVariant: "new",
       recommendedFor: "Dev tools, APIs and technical SaaS on a small budget",
-      explanation:
-        "LaunchNests is free or $15-$19 once, and focused on developer products.",
+      explanation: `LaunchNests is free, or ${PREMIUM_PRICE} to ${PREMIUM_PLUS_PRICE} once, and focused on developer products.`,
       bulletPoints: [
-        "You want to launch free, or pay a one-time $15",
+        `You want to launch free, or pay a one-time ${PREMIUM_PRICE}`,
         "You want your product linked from the pages of the tools it is built with",
         "You want a listing with no vote minimum",
       ],
@@ -211,12 +218,12 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
     {
       question: "How much does MicroLaunch cost?",
       answer:
-        "MicroLaunch's submit page lists Launch Pro at $39, Launch Plus at $79 and Launch Everywhere at $149, shown as discounts from $49, $99 and $199. A Product Review & GTM Plan costs $299. We couldn't find free launch terms on the pages we checked.",
+        "MicroLaunch's list prices are $49 for Launch Pro, $99 for Launch Plus and $199 for Launch Everywhere, all one-time. Its pricing page often shows discounts: on December 22, 2026 they were $39, $79 and $149. A Product Review & GTM Plan costs $299. We couldn't find free launch terms on the pages we checked.",
     },
     {
       question: "How long does a MicroLaunch launch last?",
       answer:
-        "MicroLaunch says a launch gets 30 days of continuous visibility, and its leaderboard ranks products monthly.",
+        "MicroLaunch says a launch gets 30 days of continuous visibility, with weekly and monthly leaderboards.",
     },
     {
       question: "Does MicroLaunch give a dofollow link?",
@@ -225,8 +232,7 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
     },
     {
       question: "How is LaunchNests different from MicroLaunch?",
-      answer:
-        "LaunchNests is free to launch, with one-time plans of $15 and $19; launches last a week rather than 30 days; listings stay up with no vote minimum; and products link to the tools they are built with. MicroLaunch offers a longer launch and more bundled marketing services, and has a larger audience.",
+      answer: `LaunchNests is free to launch, with one-time plans of ${PREMIUM_PRICE} and ${PREMIUM_PLUS_PRICE}; launches last a week rather than 30 days; listings stay up with no vote minimum; and products link to the tools they are built with. MicroLaunch offers a longer launch and more bundled marketing services, and has a larger audience.`,
     },
   ],
 }

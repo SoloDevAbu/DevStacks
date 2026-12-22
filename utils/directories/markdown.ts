@@ -1,5 +1,6 @@
 import {
   DIRECTORY_CHECK_OUTCOME_META,
+  DIRECTORY_COPY,
   DIRECTORY_FACTS_CHECKED_ON,
   DIRECTORY_KIND_LABELS,
 } from "@/constants/directories"
@@ -91,8 +92,8 @@ export const buildDirectoriesHubMarkdown = (
       const cells = [
         `[${directory.name}](${toAbsoluteUrl(ROUTES.DIRECTORY(directory.slug))})`,
         DIRECTORY_KIND_LABELS[directory.kind],
-        directory.freeOption ?? "None",
-        directory.paidOptions ?? "None",
+        directory.freeOption ?? DIRECTORY_COPY.NOT_STATED,
+        directory.paidOptions ?? DIRECTORY_COPY.NOT_STATED,
         check ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label : "Not checked",
       ]
       return `| ${cells.map((cell) => cell.replace(/\|/g, "/")).join(" | ")} |`
@@ -137,8 +138,8 @@ export const buildFilteredDirectoriesMarkdown = ({
       ...(includeFreeCondition
         ? [directory.freeDofollowNote ?? directory.statedLinkPolicy ?? "Free"]
         : []),
-      directory.freeOption ?? "None",
-      directory.paidOptions ?? "None",
+      directory.freeOption ?? DIRECTORY_COPY.NOT_STATED,
+      directory.paidOptions ?? DIRECTORY_COPY.NOT_STATED,
       check ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label : "Not checked",
     ]
     return `| ${cells.map((cell) => cell.replace(/\|/g, "/")).join(" | ")} |`

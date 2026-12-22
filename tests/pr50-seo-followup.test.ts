@@ -12,6 +12,7 @@ import {
 } from "@/constants/markdown-twins"
 import { CURATED_ALTERNATIVES } from "@/constants/alternatives"
 import { UNEED_COMPARISON } from "@/constants/comparisons/uneed"
+import { DIRECTORY_FACTS_CHECKED_ON } from "@/constants/directories"
 import {
   LAUNCH_DIRECTORIES,
   getLaunchDirectory,
@@ -22,6 +23,7 @@ import {
 } from "@/lib/seo/markdown-twins"
 import { buildAlternativeEntries, toAlternativeRow } from "@/utils/alternatives"
 import { buildDirectoryMarkdown } from "@/utils/directories/markdown"
+import { formatLongDate } from "@/utils/date"
 import { formatDirectoryPricesCheckedLabel } from "@/utils/directories/summary"
 import { getCurrentWeek, isCompletedWeek } from "@/utils/iso-weeks"
 import { buildSocialMetadata, formatMetaDescription } from "@/utils/seo"
@@ -186,7 +188,7 @@ test("buildToolComparisonMarkdown includes internalCompareSlug links in alternat
 
 test("Uneed markdown twins include dynamic December callout when provided", () => {
   const callout = {
-    lead: "Uneed's free line is paused until January 1 (Pro members excepted).",
+    lead: "Uneed's free line gives you a launch date at least 50 days out.",
     availability: "LaunchNests has open free slots in week 51.",
   }
   const compareMd = generateComparisonMarkdown(UNEED_COMPARISON, callout)
@@ -200,10 +202,43 @@ test("Uneed markdown twins include dynamic December callout when provided", () =
   assert.ok(dirMd.includes(callout.availability))
 })
 
-test("formatDirectoryPricesCheckedLabel reports Uneed Dec 9 update alongside Nov 10 base date", () => {
+test("formatDirectoryPricesCheckedLabel shows each directory's own check date", () => {
+  const [base] = LAUNCH_DIRECTORIES
+  const withDates = (dates: Record<string, string | undefined>) =>
+    Object.entries(dates).map(([name, factsCheckedOn]) => ({
+      ...base,
+      name,
+      factsCheckedOn,
+    }))
+
+  assert.equal(
+    formatDirectoryPricesCheckedLabel(
+      withDates({
+        Alpha: undefined,
+        Beta: undefined,
+        Gamma: undefined,
+        Delta: "2026-12-09",
+        Epsilon: "2026-12-22",
+        Zeta: "2026-12-22",
+      })
+    ),
+    "Prices checked November 10, 2026 (Epsilon and Zeta: December 22, 2026; Delta: December 9, 2026)"
+  )
+  assert.equal(
+    formatDirectoryPricesCheckedLabel(
+      withDates({ Alpha: "2026-12-22", Beta: "2026-12-22" })
+    ),
+    "Prices checked December 22, 2026"
+  )
+})
+
+test("formatDirectoryPricesCheckedLabel names every directory outside the main date", () => {
   const label = formatDirectoryPricesCheckedLabel(LAUNCH_DIRECTORIES)
-  assert.ok(label.includes("November 10, 2026"), label)
-  assert.ok(label.includes("Uneed updated December 9, 2026"), label)
+  const mainDate = label.slice(0, label.indexOf(" ("))
+  for (const { name, factsCheckedOn } of LAUNCH_DIRECTORIES) {
+    const date = formatLongDate(factsCheckedOn ?? DIRECTORY_FACTS_CHECKED_ON)
+    assert.ok(mainDate.endsWith(date) || label.includes(name), name)
+  }
 })
 
 test("isCompletedWeek returns false for current/future weeks and true for past weeks", () => {

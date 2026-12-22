@@ -20,6 +20,7 @@ import {
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { PREMIUM_PRICE } from "@/constants/comparisons/launchnests"
 import {
   comparisonPageContainer,
   comparisonHeroWrapper,
@@ -99,8 +100,8 @@ const DIRECTORIES: DirectoryEntry[] = [
     name: "LaunchNests",
     url: "https://www.launchnests.com",
     daEstimate: "DA 30+ (Fast Growth)",
-    linkType: "Do-Follow (Verified)",
-    cost: "Free core / $15 verified",
+    linkType: "Do-Follow (badge or Premium)",
+    cost: `Free / ${PREMIUM_PRICE} Premium`,
     reviewTime: "12–24 Hours",
     bestFor: "Software, Developer Tools, AI apps & tech stacks",
     highlight: true,
@@ -118,18 +119,18 @@ const DIRECTORIES: DirectoryEntry[] = [
     name: "DevHunt",
     url: "https://devhunt.org",
     daEstimate: "DA 45",
-    linkType: "Do-Follow",
-    cost: "Free",
-    reviewTime: "24–48 Hours",
+    linkType: "No-Follow (free) / Do-Follow ($49)",
+    cost: "Free listing / $49 launch week",
+    reviewTime: "Not stated",
     bestFor: "Open-source tools, developer utilities & APIs",
   },
   {
     name: "BetaList",
     url: "https://betalist.com",
     daEstimate: "DA 70",
-    linkType: "Do-Follow",
-    cost: "Free (long wait) / $129 fast-track",
-    reviewTime: "30–60 Days",
+    linkType: "Do-Follow (via redirect)",
+    cost: "Paid; refunded if not selected",
+    reviewTime: "Depends on plan",
     bestFor: "Pre-launch startups & private beta signups",
   },
   {
@@ -137,18 +138,18 @@ const DIRECTORIES: DirectoryEntry[] = [
     url: "https://www.uneed.best",
     daEstimate: "DA 52",
     linkType: "Do-Follow (20+ votes)",
-    cost: "Free (paused; Pro excepted) / $19.99 / $39.99",
-    reviewTime: "Free paused until Jan 1 (50+ days normally)",
+    cost: "Free / $19.99 / $39.99",
+    reviewTime: "Free launch date 50+ days out",
     bestFor: "Indie hackers, solopreneurs & micro-SaaS",
   },
   {
     name: "MicroLaunch",
     url: "https://microlaunch.net",
     daEstimate: "DA 41",
-    linkType: "Do-Follow",
-    cost: "Free / $19 fast-track",
-    reviewTime: "Monthly cycles",
-    bestFor: "Monthly competition for bootstrapped builders",
+    linkType: "Do-Follow (paid plans)",
+    cost: "From $49 list price; free terms not stated",
+    reviewTime: "Not stated",
+    bestFor: "30-day launches for bootstrapped builders",
   },
   {
     name: "AlternativeTo",
@@ -227,8 +228,8 @@ const DIRECTORIES: DirectoryEntry[] = [
     url: "https://www.launchingnext.com",
     daEstimate: "DA 51",
     linkType: "Do-Follow",
-    cost: "Free",
-    reviewTime: "7–14 Days",
+    cost: "Free / $99 faster review",
+    reviewTime: "Reviewed daily",
     bestFor: "Trending startups & daily newsletter distribution",
   },
   {
@@ -284,9 +285,9 @@ const DIRECTORY_TIERS = [
     label: "Fast Indexing Catalogs",
     title: "LaunchNests, DevHunt & MicroLaunch",
     description:
-      "Modern platforms built with fast review turnarounds, clean Do-Follow link architecture, and native AI engine readiness (/llms.txt). On LaunchNests, you also gain two-way 'Built With' mapping linking your product to developer building blocks.",
+      "Launch sites that keep a permanent page for each product. Check the link rule first: on DevHunt and MicroLaunch the Do-Follow link comes with a paid launch. On LaunchNests, you also gain two-way 'Built With' mapping linking your product to developer building blocks.",
     primaryValue:
-      "Fast Google indexing, permanent SEO link equity, and tech-stack discovery.",
+      "A permanent product page, a launch window, and tech-stack discovery.",
   },
   {
     tierNumber: "02",
@@ -367,7 +368,7 @@ const SaasDirectoriesGuidePage = () => {
     description:
       "A directory submission guide for SaaS founders looking for backlinks and early referral traffic.",
     datePublished: "2026-01-15T00:00:00Z",
-    dateModified: "2026-12-09T00:00:00Z",
+    dateModified: "2026-12-22T00:00:00Z",
     author: {
       "@type": "Organization",
       name: SITE_CONFIG.name,
