@@ -127,5 +127,8 @@ test("submit page copy leaves medals and winners to community votes", () => {
 test("LaunchNests paid placement is never described as open-ended", () => {
   const copy = JSON.stringify([getAllComparisons(), SOLO_FOUNDER_LAUNCH_PLAN_GUIDE])
   assert.doesNotMatch(copy, /sticky|top placement|priority placement/i)
-  assert.match(LAUNCHNESTS_FACTS.paidPlacement, /30 days from launch or upgrade/)
+  assert.match(
+    LAUNCHNESTS_FACTS.paidPlacement,
+    /on the homepage in launch week and on the Tools, Products and category pages for 30 days from launch or upgrade/
+  )
 })
