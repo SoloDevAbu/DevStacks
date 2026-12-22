@@ -260,7 +260,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     summary:
       "Weekly launch site for indie makers, ranked by votes and participation, with a long free queue.",
     freeOption:
-      "Free first launch with their badge and votes for 5 launches; next free week was May 17, 2027 when checked",
+      "Free first launch with votes for 5 launches (its pages differ on whether the badge is required); next free week was May 17, 2027 when checked",
     paidOptions:
       "Premium $19, Premium+ $49 per launch; Maker Pass $99/year; directory submission service from $99",
     statedLinkPolicy:

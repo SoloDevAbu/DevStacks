@@ -133,7 +133,7 @@ export const PRODUCT_HUNT_ALTERNATIVES_LIST: readonly ProductHuntAlternativeItem
       directorySlug: "smol-launch",
       group: "launch-boards",
       bestFor: "Small weekly cohorts with badge-verified slots",
-      freeWait: "About 21 weeks (badge and 5 votes required)",
+      freeWait: "About 21 weeks, after 5 votes (its pages differ on whether the badge is required)",
       cost: "Free first launch; $19 / $49 per launch",
       launchWindow: "One week",
       verdict:

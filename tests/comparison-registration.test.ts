@@ -7,6 +7,7 @@ import { GET as getMarkdownCatalog } from "@/app/api/md/catalog/route"
 import { GET as getComparisonMarkdown } from "@/app/api/md/compare/[slug]/route"
 import sitemap from "@/app/sitemap"
 import { getAllComparisons } from "@/constants/comparisons"
+import { SMOL_LAUNCH_COMPARISON } from "@/constants/comparisons/smol-launch"
 import {
   PRODUCT_HUNT_ALTERNATIVES_COUNT,
   PRODUCT_HUNT_ALTERNATIVES_DESCRIPTION,
@@ -23,6 +24,7 @@ import {
 } from "@/constants/launch-directories"
 import { ROUTES } from "@/constants/routes"
 import { config, middleware } from "@/middleware"
+import { describeDirectory } from "@/utils/directories/description"
 import { installFakeDb } from "./helpers/fake-db"
 
 // ScrollLaunch has a comparison page but no /directories entry yet.
@@ -119,6 +121,45 @@ test("a platform we can't check says why, in the directory and the roundup", () 
     assert.ok(sample || unmeasuredReason, `${name} has no reason`)
   }
   assert.match(PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE, /Peerlist Launchpad/)
+})
+
+test("only measured directories promise a weekly link check", () => {
+  for (const directory of LAUNCH_DIRECTORIES) {
+    assert.equal(
+      describeDirectory(directory).includes("weekly machine check"),
+      Boolean(directory.sample),
+      directory.name
+    )
+  }
+  assert.match(
+    readFileSync("app/directories/[slug]/page.tsx", "utf8"),
+    /check=\{latest\}\s+isMeasured=\{Boolean\(directory\.sample\)\}/
+  )
+})
+
+test("every Smol Launch section says its pages differ on the badge", () => {
+  const { heroDescription, comparedPlatformProfile, faqs, deepDives } =
+    SMOL_LAUNCH_COMPARISON
+  const requirements = SMOL_LAUNCH_COMPARISON.quickComparisonDimensions.find(
+    ({ key }) => key === "requirements"
+  )
+  const queue = deepDives.find(({ id }) => id === "free-queue")
+  const freeFaq = faqs.find(
+    ({ question }) => question === "Is Smol Launch free?"
+  )
+  for (const copy of [
+    heroDescription,
+    comparedPlatformProfile.pricingModel,
+    requirements?.competitorValue,
+    queue?.competitorAngle,
+    freeFaq?.answer,
+  ]) {
+    assert.match(copy ?? "", /pricing page/)
+    assert.match(
+      copy ?? "",
+      /home page and launch guide also describe 50 plain/
+    )
+  }
 })
 
 test("the sitemap lists every comparison and the Peerlist review", async () => {
