@@ -11,7 +11,8 @@ export const POST = async (req: NextRequest) => {
 
   const { isOk, winnerEmails, badges } = await runDailyBadgeJobs()
 
-  // A null result means that whole job failed. The error status makes the Worker log show it.
+  // A null result means that whole job failed. worker.ts turns the error status into a
+  // failed scheduled run, which Cloudflare lists even when the log line is not kept.
   return NextResponse.json(
     {
       winnerEmails,

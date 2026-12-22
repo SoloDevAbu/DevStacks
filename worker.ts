@@ -8,6 +8,7 @@ import { ROUTES } from "./constants/routes"
 import { SITE_CONFIG } from "./constants/site"
 import { getCurrentWeek } from "./utils/iso-weeks"
 import { withEdgeCache } from "./lib/cache/edge-cache"
+import { runCronRoutes } from "./lib/cron/run-routes"
 
 interface MarkerBucket {
   head: (key: string) => Promise<unknown>
@@ -70,10 +71,10 @@ const worker = {
   scheduled: (event: ScheduledEvent, env: CronEnv, ctx: ScheduledContext) => {
     if (event.cron === CRON.BADGE_CHECK) {
       ctx.waitUntil(
-        Promise.all([
-          triggerCronRoute(env, ROUTES.CRON_BADGE_CHECK),
-          triggerCronRoute(env, ROUTES.CRON_DIRECTORY_CHECK),
-        ])
+        runCronRoutes(
+          [ROUTES.CRON_BADGE_CHECK, ROUTES.CRON_DIRECTORY_CHECK],
+          (route) => triggerCronRoute(env, route)
+        )
       )
       return
     }
