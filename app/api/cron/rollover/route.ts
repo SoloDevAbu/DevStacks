@@ -6,13 +6,17 @@ import { HOMEPAGE_LIMITS } from "@/constants/rankings"
 import { getWeeklyLaunches } from "@/lib/launches/weekly-launches"
 import { getCurrentWeek, shiftWeek } from "@/utils/iso-weeks"
 import { isCronAuthorized } from "@/lib/auth/cron"
-import { revalidateEntityPath, revalidateHubs } from "@/lib/cache/revalidate"
+import {
+  PRODUCT_CATEGORY_PATTERN,
+  TOOL_CATEGORY_PATTERN,
+  revalidateEntityPath,
+  revalidateHubs,
+} from "@/lib/cache/revalidate"
 import { advanceLaunchStatuses } from "@/db/queries/launches/advance-status"
 import { warmPaths } from "@/lib/cache/warm"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
 import { getListingPath } from "@/utils/urls"
 import { getLiveBlogPathsForItems } from "@/db/queries/blogs"
-import type { RankedItem } from "@/lib/rankings/types"
 
 export const dynamic = "force-dynamic"
 
@@ -34,22 +38,15 @@ const ROLLOVER_MACHINE_PATHS = [
 ]
 
 // A launch going live adds a listing to its maker's profile and its category page, which no mutation
-// signals and which read the database directly.
+// signals and which read the database directly. A tool's alternatives and built-with pages answer 404
+// until it launches, and that 404 is cached.
 const ROLLOVER_PAGE_PATTERNS = [
   ROUTES.MAKER_PATTERN,
-  "/tools/category/[slug]",
-  "/products/category/[slug]",
+  TOOL_CATEGORY_PATTERN,
+  PRODUCT_CATEGORY_PATTERN,
+  "/alternatives/[slug]",
+  "/built-with/[slug]",
 ]
-
-// A tool's alternatives and built-with pages answer 404 until it launches, and that 404 is cached.
-const getLaunchedPagePaths = (item: RankedItem): string[] =>
-  item.itemKind === "tool"
-    ? [
-        getListingPath(item),
-        ROUTES.ALTERNATIVES(item.slug),
-        ROUTES.BUILT_WITH(item.slug),
-      ]
-    : [getListingPath(item)]
 
 // Scheduled launches go live when the ISO week turns over (Monday 00:00 UTC), which no mutation
 // signals. Every listing query hides future-week launches, so the cron expires all listing caches
@@ -61,14 +58,22 @@ export const POST = async (req: NextRequest) => {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
+  const { year, week } = getCurrentWeek()
+  const weekPath = ROUTES.LAUNCH_WEEK(year, week)
+  const prev = shiftWeek(year, week, -1)
+  const prevWeekPath = ROUTES.LAUNCH_WEEK(prev.year, prev.week)
+
+  // Every expired tag costs one cache operation, sent in this order, and Cloudflare caps them per
+  // request. The shared pages go first so a big launch week can only cut off single listings.
   CATALOG_CACHE_TAGS.forEach((tag) =>
     revalidateTag(tag, ROLLOVER_HARD_EXPIRE_TAGS.includes(tag) ? { expire: 0 } : "max")
   )
   revalidateHubs()
+  revalidatePath(prevWeekPath)
+  revalidatePath(`/api/md${prevWeekPath}`)
   ROLLOVER_WARM_EXTRA_PATHS.forEach((path) => revalidatePath(path))
   ROLLOVER_PAGE_PATTERNS.forEach((pattern) => revalidatePath(pattern, "page"))
 
-  const { year, week } = getCurrentWeek()
   const [launches, launchStatuses] = await Promise.all([
     getWeeklyLaunches({
       year,
@@ -78,15 +83,8 @@ export const POST = async (req: NextRequest) => {
     advanceLaunchStatuses({ year, week }),
   ])
   const launchPaths = launches.map(getListingPath)
-  launches.flatMap(getLaunchedPagePaths).forEach((path) => {
-    revalidateEntityPath(path)
-    revalidateEntityPath(`/api/md${path}`)
-  })
-  const weekPath = ROUTES.LAUNCH_WEEK(year, week)
-  const prev = shiftWeek(year, week, -1)
-  const prevWeekPath = ROUTES.LAUNCH_WEEK(prev.year, prev.week)
-  revalidatePath(prevWeekPath)
-  revalidatePath(`/api/md${prevWeekPath}`)
+  // Only the page itself: a listing's markdown version is rendered on every request, never cached.
+  launchPaths.forEach(revalidateEntityPath)
   const blogPaths = await getLiveBlogPathsForItems({
     toolIds: launches
       .filter((item) => item.itemKind === "tool")

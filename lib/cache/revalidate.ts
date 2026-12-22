@@ -4,6 +4,9 @@ import { CACHE_TAGS } from "@/constants/cache"
 import { ROUTES } from "@/constants/routes"
 import { decodePath, encodePath } from "@/utils/urls"
 
+export const TOOL_CATEGORY_PATTERN = "/tools/category/[slug]"
+export const PRODUCT_CATEGORY_PATTERN = "/products/category/[slug]"
+
 interface CatalogChange {
   productSlug?: string
   toolSlug?: string
@@ -73,6 +76,10 @@ export const revalidateCatalog = ({
   ].filter((path): path is string => Boolean(path))
 
   entityPaths.forEach(revalidateEntityPath)
+
+  // Category pages read the database directly and the caller does not know the listing's category.
+  if (toolSlug) revalidatePath(TOOL_CATEGORY_PATTERN, "page")
+  if (productSlug) revalidatePath(PRODUCT_CATEGORY_PATTERN, "page")
 }
 
 // A profile edit only changes the maker's own page and the makers hub; expiring the catalog here
