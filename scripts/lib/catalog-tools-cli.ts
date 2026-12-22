@@ -72,9 +72,11 @@ export interface DatabaseTarget {
   projectRef: string | null
 }
 
-// Returns null when the address can't be read safely. An unescaped "/" or "?" in a password moves
-// part of it into the host, port or path, and leaves the username empty.
+// Returns null when the address can't be read safely. An unescaped "/", "?" or "#" in a password moves
+// part of it into the host, port or path. With a second "@", this parser and the postgres client also
+// disagree on where the password ends.
 export const describeDatabase = (raw: string): DatabaseTarget | null => {
+  if (raw.split("@").length > 2) return null
   try {
     const parsed = new URL(raw)
     if (!parsed.username || !/^\/[\w-]+$/.test(parsed.pathname)) return null
@@ -85,6 +87,18 @@ export const describeDatabase = (raw: string): DatabaseTarget | null => {
   } catch {
     return null
   }
+}
+
+const URL_TO_END = /[a-z][a-z\d+.-]*:\/\/[\s\S]*/gi
+
+// Never print an error object from the database client: Node's ERR_INVALID_URL carries the whole
+// address in `input`. Drizzle keeps the real reason in `cause`, so that is described as well.
+export const describeError = (error: unknown): string => {
+  if (!(error instanceof Error)) return "Unknown error"
+  const code = "code" in error && error.code ? ` (${error.code})` : ""
+  const message = error.message.replace(URL_TO_END, "[address removed]")
+  const cause = error.cause ? `\n  Caused by ${describeError(error.cause)}` : ""
+  return `${error.name}${code}: ${message}${cause}`
 }
 
 // Every reason an existing row's page returns 404. Empty means the page is public.

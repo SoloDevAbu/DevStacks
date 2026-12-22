@@ -8,6 +8,7 @@ import { buildSeedToolValues, seedToolsData } from "../db/seed"
 import { getISOWeekRange } from "../utils/iso-weeks"
 import {
   describeDatabase,
+  describeError,
   getHiddenReasons,
   parseCatalogToolsArgs,
 } from "./lib/catalog-tools-cli"
@@ -228,6 +229,5 @@ const main = async () => {
 }
 
 main().catch((error) => {
-  console.error("❌ Failed:", error)
-  process.exit(1)
+  fail(`Failed: ${describeError(error)}`)
 })

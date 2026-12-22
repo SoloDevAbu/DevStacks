@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import postgres from "postgres"
 import {
   describeDatabase,
+  describeError,
   getHiddenReasons,
   parseCatalogToolsArgs,
 } from "@/scripts/lib/catalog-tools-cli"
@@ -75,6 +77,65 @@ test("an address that would leak part of the password is refused", () => {
     )
   }
   assert.equal(describeDatabase("not a url"), null)
+})
+
+const withPassword = (password: string) =>
+  `postgresql://postgres.ref:${password}@127.0.0.1:1/postgres`
+
+const UNSAFE_PASSWORDS = [
+  "SEC@RET",
+  "SEC:RET",
+  "SEC/RET",
+  "SEC,RET",
+  "SEC#RET",
+  "SEC%RET",
+  "SEC@R:ET,x",
+  "a@SEC/RET?x",
+  "a@SEC/RET#x",
+  "@:/,#%SEC",
+]
+
+for (const password of UNSAFE_PASSWORDS) {
+  test(`nothing printed contains the password "${password}"`, () => {
+    const url = withPassword(password)
+    const printed = [JSON.stringify(describeDatabase(url))]
+    // Creating a client parses the address without connecting.
+    try {
+      postgres(url)
+    } catch (error) {
+      printed.push(describeError(error))
+    }
+    assert.doesNotMatch(printed.join("\n"), /SEC|RET|R:ET/i)
+  })
+
+  test(`the password "${password}" works once percent-encoded`, () => {
+    const url = withPassword(encodeURIComponent(password))
+    assert.equal(describeDatabase(url)?.address, "127.0.0.1:1/postgres")
+    assert.equal(postgres(url).options.pass, password)
+  })
+}
+
+test("an address with more than one @ is refused", () => {
+  for (const password of ["SEC@RET", "SEC@R:ET,x", "a@SEC/RET?x"]) {
+    assert.equal(describeDatabase(withPassword(password)), null, password)
+  }
+})
+
+test("errors keep their code and cause but lose any address", () => {
+  const url = withPassword("SEC RET")
+  const invalid = Object.assign(new TypeError("Invalid URL"), {
+    code: "ERR_INVALID_URL",
+    input: url,
+  })
+  assert.equal(
+    describeError(invalid),
+    "TypeError (ERR_INVALID_URL): Invalid URL"
+  )
+  assert.equal(
+    describeError(new Error(`Cannot reach ${url}`, { cause: invalid })),
+    "Error: Cannot reach [address removed]\n  Caused by TypeError (ERR_INVALID_URL): Invalid URL"
+  )
+  assert.equal(describeError(url), "Unknown error")
 })
 
 test("existing rows report why their page returns 404", () => {
