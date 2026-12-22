@@ -2,13 +2,16 @@ import type { PlatformComparison } from "@/types/comparison"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import {
-  COMPARISON_YEAR,
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
 } from "@/constants/comparisons/launchnests"
+import { PRODUCT_HUNT_ALTERNATIVES_COUNT } from "@/constants/comparisons/roundup"
 
 const PH_HELP = "https://help.producthunt.com/en/articles"
+
+const PAGE_TITLE =
+  "Product Hunt vs LaunchNests: Featuring, Free Launch & Links"
 
 export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
   slug: "producthunt",
@@ -17,9 +20,9 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
   targetKeyword: "Product Hunt vs LaunchNests",
   name: "Product Hunt vs LaunchNests",
   comparedPlatformName: "Product Hunt",
-  metaTitle: `Product Hunt vs LaunchNests (${COMPARISON_YEAR}): Featured Picks, Free Launch & Links`,
+  metaTitle: PAGE_TITLE,
   metaDescription:
-    "Product Hunt vs LaunchNests (2026): editorial featuring vs guaranteed weekly slots, one-day vs one-week windows, dofollow link rules, and when to use both.",
+    "Product Hunt vs LaunchNests: hand-picked featuring vs a spot for every approved launch, one day vs one week, link rules, and when to use both.",
   keywords: [
     "Product Hunt vs LaunchNests",
     "Product Hunt alternative",
@@ -30,10 +33,10 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
     "where to launch software products",
   ],
   canonicalUrl: `${SITE_CONFIG.url}/producthunt-alternative`,
-  factsCheckedOn: "2026-12-09",
+  factsCheckedOn: "2026-12-22",
   topLink: {
     prompt: "Looking for the full list?",
-    label: "13 Product Hunt alternatives →",
+    label: `${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives →`,
     href: ROUTES.PRODUCTHUNT_ALTERNATIVES,
   },
   sources: [
@@ -59,7 +62,7 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
     },
   ],
   heroBadge: "Head-to-head comparison",
-  heroTitle: `Product Hunt vs LaunchNests (${COMPARISON_YEAR}): Featured Picks, Free Launch & Links`,
+  heroTitle: PAGE_TITLE,
   heroDescription:
     "Product Hunt is the largest launch site in tech: launching is free, every launch lasts one Pacific-time day, and its team decides which launches are featured on the homepage. LaunchNests is a much smaller, developer-focused site where a launch runs for a week and the listing stays on category and tech-stack pages afterwards.",
   comparedPlatformProfile: {
@@ -69,9 +72,9 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
     primaryAudience:
       "A broad tech audience: early adopters, founders, investors and press.",
     discoveryLifespan:
-      "One day. Launches go live at 12:01 AM Pacific and run until midnight Pacific.",
+      "One day. Launches go live at 12:01 AM Pacific and run until midnight Pacific. The product page stays up afterwards.",
     pricingModel:
-      "Launching, commenting and winning Product of the Day are free. Product Hunt also sells self-service ads.",
+      "Launching, commenting and winning Product of the Day are free.",
     keyStrengths: [
       "By far the largest audience of any launch site",
       "Free to launch, and you can schedule up to 30 days ahead",
@@ -118,7 +121,13 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
       key: "ranking",
       label: "Ranking",
       competitorValue: "Points, comments, time and undisclosed signals",
-      launchNestsValue: "Community votes within the launch week",
+      launchNestsValue: "Community votes decide the weekly winners",
+    },
+    {
+      key: "links",
+      label: "Dofollow link",
+      competitorValue: "Not stated",
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "relaunch",
@@ -129,7 +138,7 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
     {
       key: "techstack",
       label: "Tech-stack links",
-      competitorValue: "Not part of the launch format",
+      competitorValue: "Shoutouts: short public thanks to tools you used",
       launchNestsValue: LAUNCHNESTS_FACTS.techStack,
     },
     {
@@ -158,16 +167,16 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
       competitorAngle:
         "Every Product Hunt launch runs for one Pacific-time day. Your position depends on points, comments, time since launch and other signals; upvotes from established members count for more, and Product Hunt doesn't publish the formula.",
       launchNestsAngle:
-        "A LaunchNests launch runs for a week on the homepage and ranks by community votes within that week. After the week it moves to the archive and keeps its category and tech-stack pages.",
+        "A LaunchNests launch runs for a week on the homepage, and community votes decide that week's winners. After the week it moves to the archive and keeps its category and tech-stack pages.",
       practicalTakeaway:
         "A one-day launch rewards having your audience ready on the day. A weekly launch is more forgiving, but the pool of voters on LaunchNests is much smaller.",
     },
     {
       id: "tech-stack",
-      title: "Launch page vs tech-stack links",
+      title: "Shoutouts vs tech-stack links",
       subtitle: "Discovery after launch day",
       competitorAngle:
-        "Product Hunt organises products by launch day, topic and maker. Its launch format doesn't connect a product to the developer tools it is built with.",
+        "Product Hunt organises products by launch day, topic and maker. Makers can add Shoutouts, short public reviews that thank the tools they used to build the product.",
       launchNestsAngle: LAUNCHNESTS_ANGLES.techStack,
       practicalTakeaway:
         "For developer-facing products, tech-stack links give people a way to find you long after the launch, through the tools you already use.",
@@ -268,7 +277,7 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
     {
       question: "Is it free to launch on Product Hunt?",
       answer:
-        "Yes. Product Hunt's help center says submitting a launch, commenting and reaching Product of the Day are all free. It also sells self-service ads, which are separate from launching.",
+        "Yes. Product Hunt's help center says submitting a launch, commenting and reaching Product of the Day are all free.",
     },
     {
       question: "Does every Product Hunt launch appear on the homepage?",

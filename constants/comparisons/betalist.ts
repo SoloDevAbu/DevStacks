@@ -1,11 +1,11 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
 import {
-  COMPARISON_FACTS_CHECKED_ON,
-  COMPARISON_YEAR,
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
+  PREMIUM_PLUS_PRICE,
+  PREMIUM_PRICE,
 } from "@/constants/comparisons/launchnests"
 
 export const BETALIST_COMPARISON: PlatformComparison = {
@@ -14,9 +14,9 @@ export const BETALIST_COMPARISON: PlatformComparison = {
   targetKeyword: "BetaList alternative",
   name: "BetaList Alternative",
   comparedPlatformName: "BetaList",
-  metaTitle: `BetaList Alternative ${COMPARISON_YEAR}: Launch for Free`,
+  metaTitle: "BetaList Alternative: Launch Software for Free",
   metaDescription:
-    "Every BetaList submission is paid, with a refund if you aren't selected. How its curated features, links and audience compare with LaunchNests, using BetaList's own pages.",
+    "Every BetaList submission is paid, refunded if you aren't selected. Compare its curated features, links and audience with a free LaunchNests launch.",
   keywords: [
     "BetaList alternative",
     "alternatives to BetaList",
@@ -27,7 +27,7 @@ export const BETALIST_COMPARISON: PlatformComparison = {
     "where to launch software products",
   ],
   canonicalUrl: `${SITE_CONFIG.url}/betalist-alternative`,
-  factsCheckedOn: COMPARISON_FACTS_CHECKED_ON,
+  factsCheckedOn: "2026-12-22",
   sources: [
     { label: "BetaList: Help", url: "https://betalist.com/help" },
     { label: "BetaList: Criteria", url: "https://betalist.com/criteria" },
@@ -47,11 +47,11 @@ export const BETALIST_COMPARISON: PlatformComparison = {
     discoveryLifespan:
       "A curated feature, up to twice per startup (once pre-launch and once at launch), plus the newsletter.",
     pricingModel:
-      "All submissions are paid, with an automatic full refund if not selected; plan prices are shown at the end of the submission form. Boosts from $99 a week, sponsorship $4,999 a month.",
+      "All submissions are paid, with an automatic full refund if not selected; plan prices are shown at the end of the submission form. Boosts for featured startups cost $99 a week or $199 a month; sponsorship is $4,999 a month.",
     keyStrengths: [
       "Large audience: BetaList states 70,000+ newsletter subscribers and 500,000+ pageviews a month",
       "Features pre-launch waitlists and betas as well as launched products",
-      "Featured startups get a dofollow link",
+      "Featured startups get a dofollow link and a permanent listing",
       "Refund if your startup isn't selected",
     ],
     keyLimitations: [
@@ -90,7 +90,7 @@ export const BETALIST_COMPARISON: PlatformComparison = {
     {
       key: "links",
       label: "Dofollow link",
-      competitorValue: "Yes, if featured (through a BetaList redirect)",
+      competitorValue: "Yes, if featured (through a permanent BetaList redirect)",
       launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
@@ -113,8 +113,7 @@ export const BETALIST_COMPARISON: PlatformComparison = {
       subtitle: "How you get in",
       competitorAngle:
         "BetaList says all submissions are paid and there is no free option. Its editors review submissions and feature around 20 startups a day; if yours isn't selected, the payment is refunded automatically. How fast you're featured depends on the plan you paid for, and faster plans guarantee a newsletter spot.",
-      launchNestsAngle:
-        "LaunchNests has a free plan. Every submission is reviewed, and approved software launches in the week you pick. Premium ($15) and Premium+ ($19) are one-time payments for choosing any week, a permanent dofollow link and better placement.",
+      launchNestsAngle: `LaunchNests has a free plan. Every submission is reviewed, and approved software launches in an open week. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing any upcoming week, a permanent dofollow link and better placement.`,
       practicalTakeaway:
         "BetaList's selectivity is part of its value to readers. LaunchNests is easier to get onto and reaches far fewer people.",
     },
@@ -229,7 +228,7 @@ export const BETALIST_COMPARISON: PlatformComparison = {
     {
       question: "Does BetaList give a dofollow link?",
       answer:
-        "Yes, for featured startups. BetaList says its link doesn't use rel=nofollow; it goes through a BetaList redirect that adds tracking parameters.",
+        "Yes, for featured startups. BetaList says its link doesn't use rel=nofollow; it goes through a permanent (301) BetaList redirect that adds tracking parameters.",
     },
     {
       question: "How is LaunchNests different from BetaList?",

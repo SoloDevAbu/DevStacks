@@ -1,7 +1,9 @@
 import { COMPARISON_BIAS_NOTE } from "@/constants/comparisons"
 import {
   PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON,
+  PRODUCT_HUNT_ALTERNATIVES_COUNT,
   PRODUCT_HUNT_ALTERNATIVES_FAQS,
+  PRODUCT_HUNT_ALTERNATIVES_TITLE,
   PRODUCT_HUNT_ALTERNATIVE_GROUPS,
   PRODUCT_HUNT_COMMUNITIES,
   resolveProductHuntAlternatives,
@@ -114,9 +116,9 @@ ${items}${permanentDirectoriesNote}`
     (faq) => `### ${faq.question}\n${faq.answer}`
   ).join("\n\n")
 
-  const content = `# Product Hunt Alternatives (2026): 13 Launch Sites, Links Checked Weekly
+  const content = `# ${PRODUCT_HUNT_ALTERNATIVES_TITLE}
 
-> You do not have to rely on one 24-hour Product Hunt slot where an editorial team decides who reaches the homepage. These 13 launch platforms cover weekly developer boards, pre-launch waitlists, and permanent directories — and we run a machine check on a live listing from each one every week so you know whether the link is actually dofollow before you pay or embed a badge.
+> You do not have to rely on one 24-hour Product Hunt slot where an editorial team decides who reaches the homepage. These ${PRODUCT_HUNT_ALTERNATIVES_COUNT} launch platforms cover weekly developer boards, pre-launch waitlists, and permanent directories — and we run a machine check on a live listing from each one every week so you know whether the link is actually dofollow before you pay or embed a badge.
 
 - Canonical URL: ${canonicalUrl}
 - Facts checked: ${formatLongDate(PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON)}
@@ -125,7 +127,7 @@ ${summary.lastCheckedAt ? `- Links machine-checked: ${formatLongDate(summary.las
 
 ---
 
-## Weekly machine link check across all 13 sites
+## Weekly machine link check across all ${PRODUCT_HUNT_ALTERNATIVES_COUNT} sites
 
 ${
   measuredCount > 0

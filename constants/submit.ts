@@ -1,23 +1,12 @@
-import { SITE_CONFIG } from "@/constants/site"
+import { Package, Wrench } from "lucide-react"
+import { BADGE_CHECK } from "@/constants/badges"
+import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import { PLANS, TIER } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
-import {
-  Globe,
-  Sparkles,
-  Layers,
-  Cpu,
-  Package,
-  Wrench,
-  Search,
-  CheckCircle2,
-  Share2,
-  Code2,
-} from "lucide-react"
+import { SITE_CONFIG } from "@/constants/site"
 
-export interface SubmissionBenefit {
-  icon: typeof Globe
-  title: string
-  description: string
-}
+const PREMIUM_PLAN = PLANS[TIER.PREMIUM]
+const PREMIUM_PLUS_PLAN = PLANS[TIER.PREMIUM_PLUS]
 
 export interface LaunchTrackInfo {
   id: "product" | "tool"
@@ -37,40 +26,12 @@ export interface SubmissionStep {
   step: number
   title: string
   description: string
-  icon: typeof Search
 }
 
 export interface SubmissionFaq {
   question: string
   answer: string
 }
-
-export const SUBMISSION_BENEFITS: SubmissionBenefit[] = [
-  {
-    icon: Globe,
-    title: "High-Authority Organic SEO",
-    description:
-      "Permanent directory listing with verified meta tags, structured SoftwareApplication & Product schema, and high-crawl category indexes.",
-  },
-  {
-    icon: Sparkles,
-    title: "AEO & GEO Optimization",
-    description:
-      "Automatic inclusion in /llms.txt and /llms-full.txt, ensuring ChatGPT, Claude, and Perplexity understand and recommend your product or tool.",
-  },
-  {
-    icon: Layers,
-    title: "Bidirectional Tech-Stack Graph",
-    description:
-      "Products showcase their underlying building blocks; developer tools showcase live real-world applications built with their software.",
-  },
-  {
-    icon: Cpu,
-    title: "This Week's Launches",
-    description:
-      "Every new submission features in This Week's Launches on the homepage, ranked directly by verified community votes.",
-  },
-]
 
 export const LAUNCH_TRACKS: Record<"product" | "tool", LaunchTrackInfo> = {
   product: {
@@ -136,66 +97,67 @@ export const LAUNCH_TRACKS: Record<"product" | "tool", LaunchTrackInfo> = {
 export const SUBMISSION_STEPS: SubmissionStep[] = [
   {
     step: 1,
-    title: "Select Your Launch Track",
+    title: "Choose product or developer tool",
     description:
-      "Choose whether you are launching a Software Product (SaaS, app) or a Developer Tool (API, library, infra).",
-    icon: Layers,
+      "Pick Product for an app or SaaS people use. Pick Developer Tool for something developers build with, such as an API, library or database.",
   },
   {
     step: 2,
-    title: "Instant AI Autofill or Manual Entry",
+    title: "Fill in the details",
     description:
-      "Enter your HTTPS URL to autofill name, tagline, description, tech stack, and links in seconds using AI, or fill fields manually.",
-    icon: CheckCircle2,
+      "Paste your website URL and AI Autofill drafts the name, tagline, description and links for you to check. You can also type everything yourself.",
   },
   {
     step: 3,
-    title: "Detail Architecture & Media",
+    title: "Add your tech stack, links and media",
     description:
-      "Add 'Built With' tools or GitHub/documentation links, problem/solution breakdown, demo videos, and store badges.",
-    icon: Code2,
+      "For a product, list the tools it is built with. For a developer tool, add its docs and GitHub repository. Then add a logo, screenshots and a demo video.",
   },
   {
     step: 4,
-    title: "Configure AI & SEO Metadata",
+    title: "Pick a launch week",
+    description: `Sign in with Google and choose a week that still has a free slot. ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} one-time) lets you choose any upcoming week.`,
+  },
+  {
+    step: 5,
+    title: "We review it, then it launches",
     description:
-      "Provide targeted search keywords, target audience, regional geo-targeting (GEO), and an AI Context prompt for LLMs.",
-    icon: Share2,
+      "Every submission is reviewed. Once approved, your listing is on the homepage for its launch week and stays on the site afterwards.",
   },
 ]
 
 export const SUBMISSION_FAQS: SubmissionFaq[] = [
   {
-    question: `How do I list my product or developer tool on ${SITE_CONFIG.name}?`,
-    answer: `Navigate to ${ROUTES.SUBMIT}, enter your website URL to instantly autofill details with AI (or input manually), select your launch track (Product or Developer Tool), review your architecture and media, choose an upcoming launch week, and sign in with your Google account when scheduling your launch for editorial verification.`,
+    question: `Is it free to submit to ${SITE_CONFIG.name}?`,
+    answer: `Yes. A free launch gets a full launch week and a permanent listing, and there are ${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week. ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) and ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}) are optional one-time upgrades.`,
   },
   {
-    question: `How does the AI Autofill feature work during submission?`,
-    answer: `Enter your product or developer tool's official HTTPS website URL and click "Autofill with AI". Our secure analysis engine inspects your public website metadata and tech stack, automatically populating your project name, tagline, description, problem and solution breakdown, detected framework or tools, and store links in seconds. You can review, edit, or adjust any field before submitting.`,
+    question: "Will I get a dofollow link to my site?",
+    answer: `On a free listing the link is dofollow while the ${SITE_CONFIG.name} badge is live on your site, and nofollow without it. We re-check the badge every ${BADGE_CHECK.INTERVAL_DAYS} days. ${PREMIUM_PLAN.name} and ${PREMIUM_PLUS_PLAN.name} listings keep a dofollow link permanently, with no badge needed.`,
   },
   {
-    question: `What is the difference between launching a Product vs. a Developer Tool?`,
-    answer: `Developer Tools are foundational building blocks, APIs, libraries, SDKs, databases, and developer infrastructure that other developers build with (e.g. Supabase, Stripe, Docker, Prisma). Products are end-user software applications, SaaS platforms, mobile apps, desktop tools, and web applications built using those underlying tools. Submitting a product lets you declare your tech stack, while submitting a tool gives you a dedicated listing in the devtools directory and tracks every product built with your tool.`,
+    question: `How do I submit my product or developer tool to ${SITE_CONFIG.name}?`,
+    answer: `Go to ${SITE_CONFIG.url}${ROUTES.SUBMIT}, choose product or developer tool, and paste your website URL to autofill the form or type it in yourself. Then sign in with Google and pick a launch week. We review every submission before it goes live.`,
   },
   {
-    question: `How does the "Built With" tech-stack graph benefit both products and tools?`,
-    answer: `The tech-stack graph creates high-intent bidirectional discovery: product pages showcase an interactive architectural blueprint of the developer tools used to build them, while tool pages feature real-world products built with their software. This provides authentic social proof for tools and discoverability for products.`,
+    question: "Should I submit a product or a developer tool?",
+    answer:
+      "Submit a developer tool if other developers build with it, such as an API, library, SDK or database. Submit a product if people use it as finished software, such as a SaaS, mobile app or browser extension. Products list the tools they are built with, and each tool page shows the products that use it.",
   },
   {
-    question: `What are the discoverability benefits of launching on ${SITE_CONFIG.name}?`,
-    answer: `Listings receive permanent directory indexing, inclusion in /llms.txt and /llms-full.txt for generative AI engines (ChatGPT, Claude, Perplexity), structured SoftwareApplication JSON-LD, Do-Follow links on paid tiers or with an active badge, and placement in This Week's Launches on the homepage ranked by verified community votes.`,
+    question: "How does AI Autofill work?",
+    answer:
+      "Enter your website's HTTPS address and select Autofill. It reads your public page and drafts the name, tagline, description, tech stack and links. You can change every field before you submit.",
   },
   {
-    question: `What metadata is collected for AEO and GEO optimization?`,
-    answer: `Submissions collect targeted search keywords, audience personas, regional geo-targeting (GEO), directory categories (ASO), SERP meta tags, and an AI Context prompt. This machine-readable metadata feeds directly into search crawlers and AI answer engines, allowing models like ChatGPT, Claude, and Perplexity to accurately cite and recommend your product or tool.`,
+    question: "How do launch weeks and voting work?",
+    answer:
+      "Your launch appears on the homepage during the week you pick, where people can vote and comment. During that week, paid launches are shown first with a Promoted label, then votes decide the order. Medals, weekly winners and badges are decided by community votes only, and no plan can buy them. Your listing stays up after the week ends, however many votes it gets.",
   },
   {
-    question: `Is listing on ${SITE_CONFIG.name} free?`,
-    answer: `Yes, listing on ${SITE_CONFIG.name} is 100% free for open-source projects, indie hackers, and software companies. Every approved listing receives permanent indexing, rich snippets, and inclusion in AI crawler feeds. Free listings earn a Do-Follow backlink by embedding our badge, and optional Premium tiers include one permanently.`,
-  },
-  {
-    question: `How do launch weeks and community voting work?`,
-    answer: `When submitting, you pick an upcoming launch week (or the next available week). During that week, your launch is prominently featured on the homepage in "This Week's Launches", where community members vote and comment. Listings are ranked fairly by genuine community votes, giving your launch organic reach and feedback.`,
+    question: "Can AI assistants find my listing?",
+    answer:
+      "Every listing is also published as plain Markdown and included in /llms.txt, so AI assistants and coding agents can read it. Whether a given assistant uses it is up to that assistant.",
   },
 ]
 

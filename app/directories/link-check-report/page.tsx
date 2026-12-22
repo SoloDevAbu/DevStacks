@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/table"
 import {
   DIRECTORY_COPY,
-  DIRECTORY_FACTS_CHECKED_ON,
   DIRECTORY_KIND,
   DIRECTORY_KIND_PLURAL_LABELS,
 } from "@/constants/directories"
@@ -31,6 +30,7 @@ import {
 } from "@/lib/seo/schema"
 import { formatLongDate } from "@/utils/date"
 import {
+  formatDirectoryPricesCheckedLabel,
   getLatestDirectoryFactsDate,
   summarizeDirectoryChecks,
   toPercent,
@@ -203,7 +203,10 @@ const LinkCheckReportPage = async () => {
             )}
             <span>·</span>
             <span>
-              Policies read {formatLongDate(DIRECTORY_FACTS_CHECKED_ON)}
+              {formatDirectoryPricesCheckedLabel(
+                LAUNCH_DIRECTORIES,
+                "Policies read"
+              )}
             </span>
             <span>·</span>
             <Link

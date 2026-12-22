@@ -1,10 +1,10 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
 import {
-  COMPARISON_FACTS_CHECKED_ON,
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
+  PREMIUM_PRICE,
 } from "@/constants/comparisons/launchnests"
 
 export const DEVHUNT_COMPARISON: PlatformComparison = {
@@ -15,7 +15,7 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
   comparedPlatformName: "DevHunt",
   metaTitle: "DevHunt Alternative: LaunchNests vs DevHunt",
   metaDescription:
-    "DevHunt and LaunchNests both run weekly launches for developer tools. Compare free vs paid links ($49 on DevHunt, $15 on LaunchNests), audience and scope, with sources.",
+    "On DevHunt a listing is free but a launch week costs $49. LaunchNests launches are free, with one-time upgrades. Compare links, audience and scope.",
   keywords: [
     "DevHunt alternative",
     "alternatives to DevHunt",
@@ -25,7 +25,7 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
     "dev tool launch platforms",
   ],
   canonicalUrl: `${SITE_CONFIG.url}/devhunt-alternative`,
-  factsCheckedOn: COMPARISON_FACTS_CHECKED_ON,
+  factsCheckedOn: "2026-12-22",
   sources: [
     { label: "DevHunt: FAQ", url: "https://devhunt.org/faq" },
     { label: "DevHunt: Home", url: "https://devhunt.org" },
@@ -33,25 +33,26 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
   heroBadge: "Comparison guide",
   heroTitle: "DevHunt Alternative for Developer Tools",
   heroDescription:
-    "DevHunt and LaunchNests are closer than most launch sites: both are for developer tools and both run weekly launches. DevHunt is older, open source and has a much larger audience. The main differences are link policy, price and what each lists.",
+    "DevHunt and LaunchNests are closer than most launch sites: both are for developer tools and both run weekly launches. DevHunt is older, open source and has a much larger audience. The main difference is cost: on DevHunt listing a tool is free but a launch week costs $49, while a LaunchNests launch is free. Link rules and what each site lists also differ.",
   comparedPlatformProfile: {
     name: "DevHunt",
     tagline: "Weekly launches for developer tools",
     websiteUrl: "https://devhunt.org",
     primaryAudience: "Developers looking for new developer tools.",
     discoveryLifespan:
-      "A new batch of launches every week on the homepage; every tool keeps a permanent page.",
+      "Paid launches run for one week on the homepage; every tool, listed free or launched, keeps a permanent page.",
     pricingModel:
-      "Free listing (nofollow). Paid launch $49 once (choose your week, newsletter spot, dofollow link, boost). Super boosts $99-$199. Ads from $99 a week.",
+      "Free listing with a nofollow link. A launch costs $49 once (choose your week, newsletter spot, permanent dofollow link, own post on X, listed first on equal votes). Weekly super boosts $69-$199. Ads from $99 a week.",
     keyStrengths: [
       "Developer tools only, so the audience matches dev products",
       "Open source",
-      "Large audience: DevHunt states 655,823 unique visitors since launch and 7,464 tools launched",
+      "Large audience: DevHunt states 964,347 unique visitors since it started and 8,104 tools launched",
       "Weekly winners are featured in the newsletter and on social, and get a badge",
     ],
     keyLimitations: [
+      "A free listing is a page, not a launch: taking part in a launch week costs $49",
       "Free listings get a nofollow link; dofollow needs the $49 launch",
-      "Super boosts ($99-$199) open the week at #1-#3 on the homepage",
+      "Super boosts ($69-$199) open the week in the top spots on the homepage",
       "Voting needs a GitHub or Google sign-in",
     ],
   },
@@ -60,13 +61,13 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
     {
       key: "cost",
       label: "Cost to launch",
-      competitorValue: "Free, or $49 paid launch",
+      competitorValue: "$49 once; listing without a launch is free",
       launchNestsValue: LAUNCHNESTS_FACTS.cost,
     },
     {
       key: "window",
       label: "Launch window",
-      competitorValue: "Weekly batch on the homepage",
+      competitorValue: "One week on the homepage (paid launches)",
       launchNestsValue: LAUNCHNESTS_FACTS.launchFormat,
     },
     {
@@ -86,8 +87,8 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
     {
       key: "boosts",
       label: "Paid ranking boosts",
-      competitorValue: "Super boosts $99-$199 for the top three opening spots",
-      launchNestsValue: "Premium+ ($19) gets top placement on directory pages",
+      competitorValue: "Five weekly super boosts, $69-$199, for opening spots",
+      launchNestsValue: LAUNCHNESTS_FACTS.paidPlacement,
     },
     {
       key: "scope",
@@ -104,7 +105,7 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
     {
       key: "audience",
       label: "Audience (self-reported)",
-      competitorValue: "655,823 unique visitors since launch",
+      competitorValue: "964,347 unique visitors since it started",
       launchNestsValue: LAUNCHNESTS_FACTS.audience,
     },
   ],
@@ -115,21 +116,19 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
       subtitle: "What a free listing gives you",
       competitorAngle:
         "DevHunt's FAQ says every tool gets a permanent page with a nofollow link. The paid launch ($49 once) adds a permanent dofollow link, a choice of launch week, a newsletter spot and a boost.",
-      launchNestsAngle:
-        "LaunchNests free listings are nofollow by default and switch to dofollow while the LaunchNests badge is live on your site; we re-check the badge regularly. Premium ($15 once) gives a permanent dofollow link without the badge.",
-      practicalTakeaway:
-        "If you don't want to pay, LaunchNests gives a way to a dofollow link; DevHunt doesn't. If you'll pay, compare $49 on DevHunt (larger audience) with $15 on LaunchNests.",
+      launchNestsAngle: `LaunchNests free listings are nofollow by default and switch to dofollow while the LaunchNests badge is live on your site; we re-check the badge regularly. Premium (${PREMIUM_PRICE} once) gives a permanent dofollow link without the badge.`,
+      practicalTakeaway: `If you don't want to pay, LaunchNests gives a way to a dofollow link; DevHunt doesn't. If you'll pay, compare $49 on DevHunt (larger audience) with ${PREMIUM_PRICE} on LaunchNests.`,
     },
     {
       id: "weekly",
       title: "Two weekly launch formats",
       subtitle: "How a launch week works",
       competitorAngle:
-        "DevHunt shows a new batch of launches each week. Paid launches win ties and get their own post on X; super boosts ($99-$199) open the week at #1-#3, after which the homepage ranks by votes. The most-voted tools at the end of the week win and are featured in the Tuesday newsletter.",
+        "DevHunt shows a new batch of launches each week, and each launch costs $49. Super boosts ($69-$199) set the opening order and the order in the launch email; on the homepage the order then follows votes. The most-voted tools at the end of the week win and are featured in the Tuesday newsletter.",
       launchNestsAngle:
-        "LaunchNests also runs weekly launches ranked by votes. Premium+ listings are pinned at the top of directory pages; there's no newsletter.",
+        "LaunchNests also runs weekly launches, and a free launch gets a full week. Paid launches are shown first with a Promoted label, but only community votes decide the weekly winners. There's no newsletter.",
       practicalTakeaway:
-        "The formats are similar. DevHunt's audience and newsletter are the main reasons to prefer it.",
+        "The formats are similar, but only LaunchNests has a free launch week. DevHunt's audience and newsletter are the main reasons to prefer it.",
     },
     {
       id: "tech-stack",
@@ -164,10 +163,11 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
       badgeVariant: "new",
       recommendedFor: "Dev tools and products built with them",
       explanation:
-        "LaunchNests is cheaper and lists products as well as tools.",
+        "LaunchNests has a free launch week and lists products as well as tools.",
       bulletPoints: [
         "You want a dofollow link without paying (by keeping the badge live)",
-        "You'd rather pay $15 than $49",
+        "You want a launch week without paying for it",
+        `You'd rather pay ${PREMIUM_PRICE} than $49 for a permanent dofollow link`,
         "Your product is built with developer tools but isn't one itself",
       ],
     },
@@ -203,7 +203,8 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
         stepNumber: 2,
         title: "Launch on DevHunt",
         timing: "A later week",
-        action: "Launch on DevHunt and promote it to your audience.",
+        action:
+          "Book a DevHunt launch week ($49), or add a free listing, and promote it to your audience.",
         outcome: "A second launch week in front of DevHunt's larger audience.",
       },
     ],
@@ -214,7 +215,7 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
     {
       question: "Is DevHunt free?",
       answer:
-        "Yes. DevHunt's FAQ says listing is free and every tool gets a permanent page with a nofollow link. A paid launch costs $49 once and adds a choice of launch week, a newsletter spot, a dofollow link and a boost.",
+        "Partly. DevHunt's FAQ says listing a tool is free: you get a permanent page with a nofollow link. Taking part in a launch week costs $49 once, which includes your choice of week, a newsletter spot and a permanent dofollow link.",
     },
     {
       question: "Does DevHunt give a dofollow link?",
@@ -227,8 +228,7 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
     },
     {
       question: "How is LaunchNests different from DevHunt?",
-      answer:
-        "Both run weekly launches for developer products. LaunchNests free listings can get a dofollow link by keeping the badge live, its paid plan is $15 once rather than $49, and it lists products built with developer tools as well as the tools. DevHunt has a much larger audience, a weekly newsletter and is open source.",
+      answer: `Both run weekly launches for developer products. A LaunchNests launch is free, while a DevHunt launch costs $49. LaunchNests free listings can get a dofollow link by keeping the badge live, its Premium plan is ${PREMIUM_PRICE} once, and it lists products built with developer tools as well as the tools. DevHunt has a much larger audience, a weekly newsletter and is open source.`,
     },
   ],
 }

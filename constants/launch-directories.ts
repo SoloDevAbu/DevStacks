@@ -7,7 +7,7 @@ import { LAUNCHNESTS_FACTS } from "@/constants/comparisons/launchnests"
 const { LAUNCH_PLATFORM, SOFTWARE_DIRECTORY, AI_DIRECTORY } = DIRECTORY_KIND
 
 // Every stated fact below comes from the directory's own pages listed in `sources`, read on
-// DIRECTORY_FACTS_CHECKED_ON. `null` means the pages we read didn't say. Link status is never
+// `factsCheckedOn`, or DIRECTORY_FACTS_CHECKED_ON when an entry has none. `null` means the pages we read didn't say. Link status is never
 // written here: it comes from the weekly check of `sample`.
 export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
   {
@@ -17,15 +17,15 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     kind: LAUNCH_PLATFORM,
     summary:
       "Maker launch site with daily, weekly, monthly and yearly leaderboards and a weekly newsletter.",
-    freeOption: "Paused until January 1, still open for Uneed Pro members",
+    freeOption: "Free; launch date at least 50 days out",
     paidOptions:
-      "Fast-track $19.99, Skip the line $39.99, Relaunch $15, Public review $197, Pro $99/year or $149 lifetime",
+      "Fast-track $19.99, Skip the line $39.99, Relaunch $15, Public review $197, Pro $99/year or monthly",
     statedLinkPolicy:
-      "Free: dofollow at an upvote score of 20+, nofollow at 10-19, removed below 10. Skip the line, Relaunch and Pro: dofollow for life.",
+      "Free: dofollow at an upvote score of 20+, nofollow at 10-19, removed below 10. Fast-track: dofollow at 10+. Skip the line, Relaunch and Pro: dofollow for life.",
     freeDofollowPolicy: "top-rank",
     freeDofollowNote: "Free listing earns dofollow at 20+ upvotes",
     reviewTime: "Free submissions are moderated and can be declined",
-    factsCheckedOn: "2026-12-09",
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "Uneed: Pricing", url: "https://www.uneed.best/pricing" },
       {
@@ -45,13 +45,14 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     url: "https://devhunt.org",
     kind: LAUNCH_PLATFORM,
     summary: "Open-source weekly launch site for developer tools only.",
-    freeOption: "Free listing with a permanent page",
-    paidOptions: "Paid launch $49; super boosts $99-$199",
+    freeOption: "Free listing with a permanent page; launch weeks are paid",
+    paidOptions: "Launch week $49; super boosts $69-$199",
     statedLinkPolicy:
       "Free listings are nofollow. Paid launches get a permanent dofollow link.",
     freeDofollowPolicy: "none",
     freeDofollowNote: "Free listings are nofollow; paid launches ($49+) get dofollow",
     reviewTime: null,
+    factsCheckedOn: "2026-12-22",
     sources: [{ label: "DevHunt: FAQ", url: "https://devhunt.org/faq" }],
     sample: {
       listingUrl: "https://devhunt.org/tool/pingwise",
@@ -73,6 +74,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
       "Featured startups get a dofollow link through a BetaList redirect.",
     freeDofollowPolicy: "none",
     reviewTime: "Depends on the plan paid for",
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "BetaList: Help", url: "https://betalist.com/help" },
       { label: "BetaList: Boost", url: "https://betalist.com/boost" },
@@ -89,12 +91,14 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     url: "https://microlaunch.net",
     kind: LAUNCH_PLATFORM,
     summary:
-      "Launch site where each launch gets 30 days of visibility and a monthly ranking.",
+      "Launch site where each launch gets 30 days of visibility, with weekly and monthly rankings.",
     freeOption: null,
-    paidOptions: "Launch Pro $39, Launch Plus $79, Launch Everywhere $149",
+    paidOptions:
+      "Launch Pro $49, Launch Plus $99, Launch Everywhere $199 (list prices, often discounted)",
     statedLinkPolicy: "Launch Pro lists dofollow backlinks.",
     freeDofollowPolicy: "none",
     reviewTime: null,
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "MicroLaunch: Submit", url: "https://microlaunch.net/submit" },
     ],
@@ -118,6 +122,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeDofollowPolicy: "badge",
     freeDofollowNote: "Free dofollow requires verified badge (sample on paid Plus plan)",
     reviewTime: "Every launch, paid or free, is reviewed by a person",
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "CodeHype: Pricing", url: "https://www.codehype.ai/pricing" },
     ],
@@ -137,10 +142,11 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeOption: "Free; listed within 30 days; backlink to Fazier required",
     paidOptions: "Lite $29, Premium $49, Super $99 (one-time)",
     statedLinkPolicy:
-      "Lite: backlink for top 3 daily products. Premium: dofollow link forever.",
+      "Lite: backlink for top 3 daily products. Premium and Super: dofollow link forever.",
     freeDofollowPolicy: "none",
-    freeDofollowNote: "Free requires a backlink; stated dofollow starts on Lite/Premium",
+    freeDofollowNote: "Free requires a backlink; stated dofollow starts on Premium",
     reviewTime: "Free: within 30 days",
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "Fazier: Submit", url: "https://fazier.com/submit" },
       { label: "Fazier: Advertise", url: "https://fazier.com/advertise" },
@@ -159,12 +165,13 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     summary:
       "Launch site with a standard queue and paid launches that skip it.",
     freeOption: "Free standard launch queue",
-    paidOptions: "Premium launch $39; featured spot $30/week",
+    paidOptions: "Premium launch $39; featured spots $15 or $30/week",
     statedLinkPolicy:
-      "Dofollow when you embed the TinyLaunch badge with a dofollow link; Premium gets a guaranteed backlink.",
-    freeDofollowPolicy: "badge",
-    freeDofollowNote: "Free dofollow requires embedding TinyLaunch badge (sample finished 3rd)",
+      "Top 3: backlink, dofollow when they embed the TinyLaunch badge with a dofollow link. Premium: guaranteed backlink.",
+    freeDofollowPolicy: "top-rank",
+    freeDofollowNote: "Free dofollow needs a top-3 finish and the TinyLaunch badge (sample finished 3rd)",
     reviewTime: null,
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "TinyLaunch: Home", url: "https://www.tinylaunch.com" },
       {
@@ -192,6 +199,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
       "Paid launches get a permanent listing link; dofollow not stated.",
     freeDofollowPolicy: "none",
     reviewTime: "Paid: live in 60 seconds",
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "PeerPush: Pricing", url: "https://peerpush.com/pricing" },
     ],
@@ -207,12 +215,13 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     kind: LAUNCH_PLATFORM,
     summary: "Weekly launch site; launches go live on Monday of their week.",
     freeOption: "Free; waits for an open slot and is reviewed by an admin",
-    paidOptions: "Premium $11, Spotlight $49 (one-time)",
+    paidOptions: "Premium $19, Spotlight $49 (one-time)",
     statedLinkPolicy:
       "Free: nofollow, dofollow for good if it finishes top 3 of its week. Premium and Spotlight: dofollow.",
     freeDofollowPolicy: "top-rank",
     freeDofollowNote: "Free listing is nofollow unless finishing top 3 of its week",
     reviewTime: null,
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "Noonlaunch: Pricing", url: "https://noonlaunch.com/pricing" },
     ],
@@ -228,11 +237,12 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     kind: LAUNCH_PLATFORM,
     summary: "Weekly launch site with 20 free slots a week, launching Mondays.",
     freeOption: "Free; queue around 60 weeks, or add their badge to skip",
-    paidOptions: "Premium launch $9.90; highlight $20/week",
+    paidOptions: "Premium launch $14.90; highlight from $20/week",
     statedLinkPolicy: "Free: dofollow if top 3. Premium: guaranteed dofollow.",
     freeDofollowPolicy: "top-rank",
     freeDofollowNote: "Free listing earns dofollow if top 3 (sample was top-2 winner)",
     reviewTime: null,
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "OpenHunts: Pricing", url: "https://openhunts.com/pricing" },
     ],
@@ -250,13 +260,15 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     summary:
       "Weekly launch site with 50 free and 50 badge-verified slots a week.",
     freeOption:
-      "Free; 50 slots a week, plus 50 for badge-verified launches; vote on 3 launches",
-    paidOptions: "Directory submission service from $99",
+      "Free; 50 slots a week, plus 50 for badge-verified launches; vote on 5 launches",
+    paidOptions:
+      "Premium $19, Premium+ $49; directory submission service from $99",
     statedLinkPolicy:
       "Every approved product links to your site; the free verified tier's backlink lasts while the badge stays verified.",
     freeDofollowPolicy: "badge",
     freeDofollowNote: "Free verified tier keeps backlink while badge stays verified",
     reviewTime: "Reviewed before its launch week starts",
+    factsCheckedOn: "2026-12-22",
     sources: [
       { label: "Smol Launch: Home", url: "https://smollaunch.com" },
       {
@@ -281,6 +293,7 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeDofollowPolicy: "always",
     freeDofollowNote: "Free submission with no badge requirement stated",
     reviewTime: "Reviewed every day; paid within 1 business day",
+    factsCheckedOn: "2026-12-22",
     sources: [
       {
         label: "Launching Next: Submit",
@@ -299,9 +312,10 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     kind: LAUNCH_PLATFORM,
     summary: "The largest launch site; launches last one Pacific-time day.",
     freeOption: "Free; schedule up to 30 days ahead",
-    paidOptions: "Self-service ads",
+    paidOptions: null,
     statedLinkPolicy: null,
     reviewTime: "The team picks which launches are featured",
+    factsCheckedOn: "2026-12-22",
     sources: [
       {
         label: "Product Hunt: How Product Hunt works",
