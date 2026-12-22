@@ -52,6 +52,6 @@ export const sendSubmissionReceivedEmail = async ({ to, listing }: SubmissionRec
           UPGRADE_URL: getDashboardListingsUrl(listing, DASHBOARD_LISTING_PARAMS.UPGRADE),
           BADGE_URL: getDashboardListingsUrl(listing, DASHBOARD_LISTING_PARAMS.BADGE),
         },
-    idempotencyKey: `submission-received/${listing.id}`,
+    idempotencyKey: `submission-received/${listing.id}/${listing.tier}`,
   })
 }

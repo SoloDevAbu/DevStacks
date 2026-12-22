@@ -1,5 +1,7 @@
 export const MAX_FREE_LAUNCHES_PER_WEEK = 25
 export const LAUNCH_HORIZON_WEEKS = 8
+// How far ahead a listing awaiting payment may be parked when its chosen week has no free spot.
+export const CHECKOUT_FALLBACK_HORIZON_WEEKS = 26
 
 export const LAUNCH_ITEM_TYPE = {
   TOOL: "tool",

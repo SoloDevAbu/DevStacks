@@ -3,7 +3,37 @@ export const SUBMIT_LAUNCH_PARAMS = {
   ID: "launched",
   TYPE: "launchedType",
   TIER: "launchedTier",
+  WEEK: "launchedWeek",
 } as const
+
+// Query params that open /submit with choices already made, e.g. from pricing or a full week.
+export const SUBMIT_ENTRY_PARAMS = {
+  TYPE: "type",
+  TIER: "tier",
+  WEEK: "week",
+  RESUME: "resume",
+} as const
+
+export const SUBMIT_RESUME_SCHEDULE = "schedule"
+
+export interface SubmitWeek {
+  year: number
+  week: number
+}
+
+const WEEK_PARAM_PATTERN = /^(\d{4})-(\d{1,2})$/
+
+export const formatWeekParam = ({ year, week }: SubmitWeek): string =>
+  `${year}-${week}`
+
+export const parseWeekParam = (
+  value: string | null | undefined
+): SubmitWeek | null => {
+  const match = value?.match(WEEK_PARAM_PATTERN)
+  if (!match) return null
+  const week = Number(match[2])
+  return week >= 1 && week <= 53 ? { year: Number(match[1]), week } : null
+}
 
 // Query params that open a listing's dialog on the dashboard list, used by links in emails.
 export const DASHBOARD_LISTING_PARAMS = {
@@ -25,15 +55,44 @@ export const ROUTES = {
   SUBMIT: "/submit",
   SUBMIT_PRODUCT: "/submit?type=product",
   SUBMIT_TOOL: "/submit?type=tool",
+  SUBMIT_ENTRY: ({
+    type,
+    tier,
+    week,
+    resumeSchedule,
+  }: {
+    type?: "product" | "tool"
+    tier?: string
+    week?: SubmitWeek
+    resumeSchedule?: boolean
+  } = {}) => {
+    const params = new URLSearchParams({
+      ...(type && { [SUBMIT_ENTRY_PARAMS.TYPE]: type }),
+      ...(tier && { [SUBMIT_ENTRY_PARAMS.TIER]: tier }),
+      ...(week && { [SUBMIT_ENTRY_PARAMS.WEEK]: formatWeekParam(week) }),
+      ...(resumeSchedule && {
+        [SUBMIT_ENTRY_PARAMS.RESUME]: SUBMIT_RESUME_SCHEDULE,
+      }),
+    }).toString()
+    return params ? `/submit?${params}` : "/submit"
+  },
+  SUBMIT_PREPAID_RETURN: (paymentId: string, tier: string) =>
+    `/submit?${new URLSearchParams({
+      unlocked: "true",
+      payment_id: paymentId,
+      [SUBMIT_ENTRY_PARAMS.TIER]: tier,
+    })}`,
   SUBMIT_LAUNCH_RESULT: (
     itemId: string,
     itemType: "product" | "tool",
-    tier: string
+    tier: string,
+    week?: SubmitWeek
   ) =>
     `/submit?${new URLSearchParams({
       [SUBMIT_LAUNCH_PARAMS.ID]: itemId,
       [SUBMIT_LAUNCH_PARAMS.TYPE]: itemType,
       [SUBMIT_LAUNCH_PARAMS.TIER]: tier,
+      ...(week && { [SUBMIT_LAUNCH_PARAMS.WEEK]: formatWeekParam(week) }),
     })}`,
   SUBMIT_PRODUCT_WITH_TOOL: (toolSlug: string) =>
     `/submit?type=product&tool=${encodeURIComponent(toolSlug)}`,

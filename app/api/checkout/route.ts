@@ -30,7 +30,14 @@ import {
   updatePaymentDodoSession,
   cancelPendingPaymentsByAdIds,
 } from "@/db/queries/payments"
+import {
+  LaunchSlotError,
+  resolveTargetLaunchWeek,
+} from "@/db/queries/launches/book"
 import { createDodoCheckoutSession } from "@/lib/payments/dodo"
+import { isPubliclyVisible } from "@/lib/catalog/visibility"
+import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { isTierUpgrade, type RequestedWeek } from "@/utils/launches/paid-week"
 import { getISOWeekRange } from "@/utils/iso-weeks"
 import { db } from "@/db"
 import { tools, products, adWeeks } from "@/db/schema"
@@ -452,7 +459,8 @@ export const POST = async (req: NextRequest) => {
     }
 
     // Listing payment (Premium / Premium+)
-    const { itemType, itemId, tier, returnToSubmit } = parsed.data
+    const { itemType, itemId, tier, returnToSubmit, launchYear, launchWeek } =
+      parsed.data
     const plan = PLANS[tier as Tier]
 
     if (!plan || plan.priceInCents <= 0) {
@@ -463,72 +471,69 @@ export const POST = async (req: NextRequest) => {
     }
 
     // Verify ownership and eligibility of the item being upgraded (if itemId provided)
-    if (itemId) {
-      if (itemType === "tool") {
-        const [tool] = await db
-          .select({
-            id: tools.id,
-            submitterId: tools.submitterId,
-            status: tools.status,
-            tier: tools.tier,
-          })
-          .from(tools)
-          .where(and(eq(tools.id, itemId), eq(tools.isDeleted, false)))
-          .limit(1)
+    if (itemId && itemType) {
+      const table = itemType === "tool" ? tools : products
+      const itemLabel = itemType === "tool" ? "Tool" : "Product"
+      const [listing] = await db
+        .select({
+          submitterId: table.submitterId,
+          status: table.status,
+          isDeleted: table.isDeleted,
+          tier: table.tier,
+          launchYear: table.launchYear,
+          launchWeek: table.launchWeek,
+        })
+        .from(table)
+        .where(and(eq(table.id, itemId), eq(table.isDeleted, false)))
+        .limit(1)
 
-        if (!tool || tool.submitterId !== user.id) {
-          return NextResponse.json(
-            { error: "Tool not found or not owned by you" },
-            { status: 403 }
-          )
-        }
-
-        if (tool.status === "rejected") {
-          return NextResponse.json(
-            { error: "Cannot upgrade a rejected listing." },
-            { status: 400 }
-          )
-        }
-
-        if (tool.tier === tier) {
-          return NextResponse.json(
-            { error: `This tool is already on the ${plan.name} tier.` },
-            { status: 400 }
-          )
-        }
-      } else if (itemType === "product") {
-        const [product] = await db
-          .select({
-            id: products.id,
-            submitterId: products.submitterId,
-            status: products.status,
-            tier: products.tier,
-          })
-          .from(products)
-          .where(and(eq(products.id, itemId), eq(products.isDeleted, false)))
-          .limit(1)
-
-        if (!product || product.submitterId !== user.id) {
-          return NextResponse.json(
-            { error: "Product not found or not owned by you" },
-            { status: 403 }
-          )
-        }
-
-        if (product.status === "rejected") {
-          return NextResponse.json(
-            { error: "Cannot upgrade a rejected listing." },
-            { status: 400 }
-          )
-        }
-
-        if (product.tier === tier) {
-          return NextResponse.json(
-            { error: `This product is already on the ${plan.name} tier.` },
-            { status: 400 }
-          )
-        }
+      if (!listing || listing.submitterId !== user.id) {
+        return NextResponse.json(
+          { error: `${itemLabel} not found or not owned by you` },
+          { status: 403 }
+        )
       }
+
+      if (listing.status === SUBMISSION_STATUS.REJECTED) {
+        return NextResponse.json(
+          { error: "Cannot upgrade a rejected listing." },
+          { status: 400 }
+        )
+      }
+
+      if (!isTierUpgrade(listing.tier, tier)) {
+        return NextResponse.json(
+          {
+            error: `This ${itemType} is already on the ${PLANS[listing.tier].name} plan.`,
+          },
+          { status: 400 }
+        )
+      }
+
+      // A live listing keeps its week after payment, so say so before taking the money.
+      if (launchWeek && isPubliclyVisible(listing)) {
+        return NextResponse.json(
+          {
+            error:
+              "This listing is already live, so its launch week can't change. Upgrade without choosing a week.",
+          },
+          { status: 400 }
+        )
+      }
+    }
+
+    let requestedWeek: RequestedWeek | null = null
+    if (launchYear && launchWeek) {
+      try {
+        resolveTargetLaunchWeek({ launchYear, launchWeek })
+      } catch (slotError) {
+        if (!(slotError instanceof LaunchSlotError)) throw slotError
+        return NextResponse.json(
+          { error: slotError.message },
+          { status: slotError.status }
+        )
+      }
+      requestedWeek = { year: launchYear, week: launchWeek }
     }
 
     let payment
@@ -550,6 +555,7 @@ export const POST = async (req: NextRequest) => {
               itemId: itemId ?? null,
               tier,
               isPreSubmit: !itemId,
+              ...(requestedWeek && { requestedWeek }),
             }),
           },
           tx
@@ -595,9 +601,9 @@ export const POST = async (req: NextRequest) => {
 
       const origin = req.nextUrl.origin || SITE_CONFIG.url
       const returnUrl = !itemId
-        ? `${origin}/submit?unlocked=true&payment_id=${payment.id}&tier=${tier}`
+        ? `${origin}${ROUTES.SUBMIT_PREPAID_RETURN(payment.id, tier)}`
         : returnToSubmit && itemType
-          ? `${origin}${ROUTES.SUBMIT_LAUNCH_RESULT(itemId, itemType, tier)}`
+          ? `${origin}${ROUTES.SUBMIT_LAUNCH_RESULT(itemId, itemType, tier, requestedWeek ?? undefined)}`
           : `${origin}/dashboard/${itemType === "tool" ? "tools" : "products"}?upgraded=true&id=${itemId}`
 
       const dodoSession = await createDodoCheckoutSession({

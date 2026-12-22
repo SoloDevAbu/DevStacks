@@ -29,14 +29,26 @@ export const checkoutAdSchema = z
     message: "Either toolId or productId must be provided",
   })
 
-export const checkoutListingSchema = z.object({
-  paymentType: z.literal("listing"),
-  itemType: z.enum(["tool", "product"]).optional(),
-  itemId: z.string().uuid("Item ID must be a valid UUID").optional(),
-  tier: z.enum([TIER.PREMIUM, TIER.PREMIUM_PLUS]),
-  idempotencyKey: z.string().uuid().optional(),
-  returnToSubmit: z.boolean().optional(),
-})
+export const checkoutListingSchema = z
+  .object({
+    paymentType: z.literal("listing"),
+    itemType: z.enum(["tool", "product"]).optional(),
+    itemId: z.string().uuid("Item ID must be a valid UUID").optional(),
+    tier: z.enum([TIER.PREMIUM, TIER.PREMIUM_PLUS]),
+    // The week the listing moves to once the payment succeeds. Omit both to keep its current week.
+    launchYear: z.number().int().min(2026).max(2100).optional(),
+    launchWeek: z.number().int().min(1).max(53).optional(),
+    idempotencyKey: z.string().uuid().optional(),
+    returnToSubmit: z.boolean().optional(),
+  })
+  .refine((d) => !d.itemId || d.itemType, {
+    message: "itemType is required with itemId",
+    path: ["itemType"],
+  })
+  .refine((d) => (d.launchYear === undefined) === (d.launchWeek === undefined), {
+    message: "launchYear and launchWeek must be sent together",
+    path: ["launchWeek"],
+  })
 
 export const checkoutRequestSchema = z.discriminatedUnion("paymentType", [
   checkoutAdSchema,
