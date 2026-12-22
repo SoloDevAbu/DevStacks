@@ -12,6 +12,7 @@ import {
 } from "@/utils/alternatives"
 import { META_DESCRIPTION_MAX_CHARS, SERP_TITLE_MAX_CHARS } from "@/utils/seo"
 import {
+  buildToolComparisonMarkdown,
   getAllToolComparisons,
   getToolComparison,
 } from "@/utils/tool-comparisons"
@@ -51,13 +52,39 @@ test("the Traefik page and NGINX vs Traefik link to each other", () => {
   const lookup = getToolComparison(NGINX_VS_TRAEFIK)
   assert.equal(lookup?.kind, "found")
   assert.equal(lookup.comparison.b.alternativesSlug, "traefik")
+  assert.equal(
+    lookup.comparison.alternativesSection?.moreLink?.href,
+    ROUTES.ALTERNATIVES("traefik")
+  )
+  assert.match(
+    buildToolComparisonMarkdown(lookup.comparison, "https://example.com"),
+    /\[See all Traefik alternatives →\]\([^)]*\/alternatives\/traefik\)/
+  )
+})
+
+test("NGINX vs Traefik targets the comparison, not Traefik alternatives", () => {
+  const lookup = getToolComparison(NGINX_VS_TRAEFIK)
+  assert.equal(lookup?.kind, "found")
+  const { metaTitle, metaDescription, alternativesSection } = lookup.comparison
+  assert.ok(metaTitle && metaDescription && alternativesSection)
+  for (const text of [
+    metaTitle,
+    metaDescription,
+    alternativesSection.heading,
+  ]) {
+    assert.doesNotMatch(text, /alternatives/i)
+  }
+  assert.match(metaTitle, /^NGINX vs Traefik/)
+  assert.ok(metaTitle.length <= SERP_TITLE_MAX_CHARS, metaTitle)
+  assert.ok(metaDescription.length <= META_DESCRIPTION_MAX_CHARS)
+  assert.ok(alternativesSection.items.length < traefik.alternatives.length)
 })
 
 test("the Traefik page does not repeat the NGINX vs Traefik copy", () => {
   const lookup = getToolComparison(NGINX_VS_TRAEFIK)
   assert.equal(lookup?.kind, "found")
   const section = lookup.comparison.alternativesSection
-  assert.equal(section?.heading, "Traefik alternatives (if neither fits)")
+  assert.ok(section)
   const pageCopy = JSON.stringify(traefik)
   for (const { name, summary } of section.items) {
     assert.ok(!pageCopy.includes(summary), name)
