@@ -86,7 +86,8 @@ export const getLatestDirectoryFactsDate = (
 
 // The date most directories share leads, so only the exceptions have to be named.
 export const formatDirectoryPricesCheckedLabel = (
-  directories: readonly LaunchDirectory[]
+  directories: readonly LaunchDirectory[],
+  prefix = "Prices checked"
 ): string => {
   const namesByDate = new Map<string, string[]>()
   for (const { name, factsCheckedOn } of directories) {
@@ -98,7 +99,7 @@ export const formatDirectoryPricesCheckedLabel = (
     ([dateA, namesA], [dateB, namesB]) =>
       namesB.length - namesA.length || dateB.localeCompare(dateA)
   )
-  const baseLabel = `Prices checked ${formatLongDate(main?.[0] ?? DIRECTORY_FACTS_CHECKED_ON)}`
+  const baseLabel = `${prefix} ${formatLongDate(main?.[0] ?? DIRECTORY_FACTS_CHECKED_ON)}`
   if (exceptions.length === 0) return baseLabel
 
   const exceptionLabels = exceptions.map(

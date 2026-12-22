@@ -10,6 +10,10 @@ import {
   resolveProductHuntAlternatives,
 } from "@/constants/comparisons/roundup"
 import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
+import {
+  buildDecemberFreeSlotCallout,
+  type DecemberSlotWeek,
+} from "@/lib/launches/uneed-status"
 import { SUBMISSION_FAQS, SUBMISSION_STEPS } from "@/constants/submit"
 import { buildComparisonMetadata } from "@/utils/comparisons"
 import { META_DESCRIPTION_MAX_CHARS, SERP_TITLE_MAX_CHARS } from "@/utils/seo"
@@ -77,6 +81,37 @@ test("launch copy has no offers or pauses that end on 1 January 2027", () => {
     /reopens on/i,
   ]) {
     assert.doesNotMatch(copy, expired)
+  }
+})
+
+test("Uneed December callout disappears once no December week can be booked", () => {
+  const week = (
+    isoWeek: number,
+    startDate: string,
+    freeSlotsRemaining: number
+  ): DecemberSlotWeek => ({ isoWeek, startDate, freeSlotsRemaining })
+  const lastDecemberWeek = week(53, "2026-12-28T00:00:00.000Z", 5)
+  const januaryWeek = week(1, "2027-01-04T00:00:00.000Z", 25)
+  const beforeLastWeek = new Date("2026-12-27T23:59:59Z")
+
+  assert.match(
+    buildDecemberFreeSlotCallout([lastDecemberWeek, januaryWeek], beforeLastWeek)
+      ?.availability ?? "",
+    /open free slots in week 53 \(week 53: 5 free slots left\)/
+  )
+  assert.match(
+    buildDecemberFreeSlotCallout(
+      [{ ...lastDecemberWeek, freeSlotsRemaining: 0 }, januaryWeek],
+      beforeLastWeek
+    )?.availability ?? "",
+    /currently full/
+  )
+  assert.equal(buildDecemberFreeSlotCallout([januaryWeek], beforeLastWeek), null)
+
+  for (const date of ["2026-12-28T00:00:00Z", "2026-12-31T23:59:59Z"]) {
+    const now = new Date(date)
+    assert.equal(buildDecemberFreeSlotCallout([januaryWeek], now), null)
+    assert.equal(buildDecemberFreeSlotCallout(null, now), null)
   }
 })
 

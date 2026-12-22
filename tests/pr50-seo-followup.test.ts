@@ -230,6 +230,13 @@ test("formatDirectoryPricesCheckedLabel shows each directory's own check date", 
     ),
     "Prices checked December 22, 2026"
   )
+  assert.equal(
+    formatDirectoryPricesCheckedLabel(
+      withDates({ Alpha: "2026-12-22" }),
+      "Policies read"
+    ),
+    "Policies read December 22, 2026"
+  )
 })
 
 test("formatDirectoryPricesCheckedLabel names every directory outside the main date", () => {

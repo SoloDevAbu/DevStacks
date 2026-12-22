@@ -42,7 +42,7 @@ export const revalidate = 86400
 export const metadata: Metadata = {
   title: "Product Launch Platform for SaaS & Dev Tools",
   description:
-    "Launch your SaaS, developer tool, or AI application on LaunchNests. Experience weekly launch momentum, permanent catalog indexing, Do-Follow SEO backlinks, and AI agent citations.",
+    "Launch your SaaS, developer tool or AI app on LaunchNests: a week on the homepage, a permanent listing, and a dofollow link while our badge is live.",
   keywords: [
     "product launch platform",
     "where to launch product",
@@ -220,7 +220,7 @@ const FAQS = [
   {
     question: "How does the weekly launch cycle work?",
     answer:
-      "Approved products are grouped into weekly launch cohorts. Throughout the week, community members discover, test, upvote, and review your product. Top products earn coveted podium badges and newsletter feature slots.",
+      "Approved products are grouped into weekly launch cohorts. Throughout the week, community members discover, test, upvote, and review your product. The top launches of the week, decided by community votes, earn a badge.",
   },
 ]
 

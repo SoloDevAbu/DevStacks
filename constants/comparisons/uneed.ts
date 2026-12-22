@@ -57,7 +57,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
       "Large maker audience: Uneed states 200K monthly visitors and a 34,000-subscriber newsletter",
       "Podium badges for the top three, and the top three products are featured in the weekly newsletter",
       "Removes votes from batches of new accounts or a single IP",
-      "Paid launches are never declined and get a dofollow link for life",
+      "Paid launches are never declined. Skip the line, Relaunch and Pro launches get a dofollow link for life; Fast-track needs an upvote score of 10",
     ],
     keyLimitations: [
       "Free launches get a date at least 50 days out, and Uneed has paused its free line before",

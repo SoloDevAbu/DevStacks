@@ -36,10 +36,13 @@ import {
 
 export const revalidate = 86400
 
+const PAGE_TITLE = "Free SaaS Directories for Backlinks"
+const PAGE_DESCRIPTION =
+  "SaaS directories for backlinks and early users, compared by domain authority, price, link type and review time, with free and paid options for each."
+
 export const metadata: Metadata = {
-  title: `25+ Free SaaS Directories for Backlinks (${new Date().getFullYear()})`,
-  description:
-    "The definitive 2026 guide to free SaaS directories for high-authority backlinks, referral traffic, and SEO domain growth. Evaluated by domain authority, submission cost, link type, and review turnaround.",
+  title: `${PAGE_TITLE} (${new Date().getFullYear()})`,
+  description: PAGE_DESCRIPTION,
   keywords: [
     "free saas directories for backlinks",
     "saas directories list 2026",
@@ -56,9 +59,8 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/guides/free-saas-directories-for-backlinks-2026`,
   },
   openGraph: {
-    title: `25+ Best Free SaaS Directories for Backlinks & Traffic (${new Date().getFullYear()}) | ${SITE_CONFIG.name}`,
-    description:
-      "A list of SaaS directories for founders looking for backlinks and early users in 2026.",
+    title: `${PAGE_TITLE} (${new Date().getFullYear()}) | ${SITE_CONFIG.name}`,
+    description: PAGE_DESCRIPTION,
     url: `${SITE_CONFIG.url}/guides/free-saas-directories-for-backlinks-2026`,
     type: "article",
     siteName: SITE_CONFIG.name,
@@ -73,9 +75,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `25+ Best Free SaaS Directories for Backlinks (${new Date().getFullYear()})`,
-    description:
-      "Vetted guide to SaaS directories for high-authority backlinks and traffic.",
+    title: `${PAGE_TITLE} (${new Date().getFullYear()})`,
+    description: PAGE_DESCRIPTION,
     images: [SITE_CONFIG.ogImageUrl],
   },
   robots: {
@@ -364,9 +365,8 @@ const SaasDirectoriesGuidePage = () => {
   const articleLd = {
     "@type": "Article",
     "@id": `${SITE_CONFIG.url}/guides/free-saas-directories-for-backlinks-2026#article`,
-    headline: `25+ Best Free SaaS Directories for Backlinks & Traffic (${currentYear} Guide)`,
-    description:
-      "A directory submission guide for SaaS founders looking for backlinks and early referral traffic.",
+    headline: `${PAGE_TITLE} (${currentYear})`,
+    description: PAGE_DESCRIPTION,
     datePublished: "2026-01-15T00:00:00Z",
     dateModified: "2026-12-22T00:00:00Z",
     author: {
@@ -431,7 +431,7 @@ const SaasDirectoriesGuidePage = () => {
             </div>
 
             <h1 className={comparisonH1}>
-              25+ Best Free SaaS Directories for Backlinks & Organic Traffic
+              {PAGE_TITLE}
             </h1>
 
             <p className={comparisonLeadParagraph}>
