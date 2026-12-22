@@ -20,35 +20,45 @@ const CREDIT_AFTER_QUOTE =
 // It works. — Jane Doe, CTO
 const CREDITED_LINE =
   /[.!?]["”’*_]*\s*(?:[—–―]|--)\s*[*_]*\p{Lu}[\p{L}.'’-]*(?:\s+\p{Lu}[\p{L}.'’-]*){1,3}(?:,[^.!?\n]*)?[*_]*\s*$/u
-const CREDIT_ON_ITS_OWN_LINE = /^\s*[*_]*(?:[—–―~]|--?)\s*[*_]*\p{Lu}/u
+// A single hyphen starts a list item far more often than a credit, so it does not count here.
+const CREDIT_ON_ITS_OWN_LINE = /^\s*[*_]*(?:[—–―~]|--)\s*[*_]*\p{Lu}/u
 
-const NAME_WORD = "\\p{Lu}[\\p{L}.'’-]*"
-const FULL_NAME = `${NAME_WORD}(?:\\s+${NAME_WORD}){1,3}`
-const JOB =
-  "(?:[\\p{L}-]+\\s+){0,2}(?:CEO|CTO|COO|CFO|CMO|VP|(?:co-?)?founder|engineer|developer|designer|manager|director|head|lead|owner|maker|freelancer|consultant|analyst|architect|marketer|president|student|teacher|customer|user)\\b"
-const DETAILS = "[^.!?:\"“”\\n]{0,60}"
-// Jane, CTO at Acme
-const NAME_WITH_JOB = `${NAME_WORD}(?:\\s+${NAME_WORD}){0,3}[*_]*\\s*[,(]\\s*(?!the\\b)${JOB}${DETAILS}`
-// Jane Doe, or Jane Doe from Acme. A menu or feature can read the same, so this alone proves nothing.
-const NAME_ONLY = `${FULL_NAME}[*_]*(?:\\s*[,(]${DETAILS}|\\s+(?:from|at|of)\\s${DETAILS})?`
-const FIRST_PERSON = /\b(?:I|we|our|us)\b(?!-)/i
+const NAME = "\\p{Lu}[\\p{L}.'’-]*(?:\\s+\\p{Lu}[\\p{L}.'’-]*){0,3}"
+const ROLES = [
+  "founder",
+  "engineer",
+  "developer",
+  "designer",
+  "manager",
+  "director",
+  "head",
+  "owner",
+  "maker",
+  "freelancer",
+  "consultant",
+  "analyst",
+  "architect",
+  "marketer",
+  "president",
+  "student",
+  "teacher",
+]
+const ROLE = ROLES.map((role) => `[${role[0].toUpperCase()}${role[0]}]${role.slice(1)}`).join("|")
+const JOB = `(?:[\\p{L}-]+\\s+){0,2}(?:(?:CEO|CTO|COO|CFO|CMO|VP)(?:\\s+\\p{Lu}\\p{L}*)?|(?:[Cc]o-?)?(?:${ROLE}))`
+// "at Acme" or ", Acme", but not the "tools" of "Docs, developer tools".
+const EMPLOYER = "(?:\\s*[,)@&]|\\s+(?:at|of|for|from|in|and)\\b)[^.!?:\"“”\\n]{0,60}"
+// Jane Doe, CTO at Acme. A name alone reads like a feature ("Sales Analysis"), so without a job the
+// quotation stays and holds the story for review.
+const CREDIT = `${NAME}[*_]*\\s*[,(]\\s*(?!the\\b)${JOB}(?:${EMPLOYER})?[*_]*`
 
-interface CreditForms {
-  before: RegExp
-  after: RegExp
-  line: RegExp
-}
-
-const toCreditForms = (name: string): CreditForms => ({
-  // Jane Doe, CTO: "It works."
-  before: new RegExp(`(?:^|[.!?]\\s)[\\s*_+\\d.)-]*${name}[*_]*:[*_\\s]*$`, "u"),
-  // "It works," Jane Doe, CTO
-  after: new RegExp(`^[*_]*,\\s*[*_]*${name}[*_]*(?:[.!?]|$)`, "u"),
-  line: new RegExp(`^[\\s*_#]*${name}[*_]*:?[*_]*\\s*$`, "u"),
-})
-
-const JOB_CREDIT = toCreditForms(NAME_WITH_JOB)
-const NAME_CREDIT = toCreditForms(NAME_ONLY)
+// Jane Doe, CTO: "It works."
+const CREDIT_BEFORE_QUOTE = new RegExp(
+  `(?:^|[.!?]\\s)[\\s*_+\\d.)-]*${CREDIT}:[*_\\s]*$`,
+  "u"
+)
+// "It works," Jane Doe, CTO
+const CREDIT_AFTER_COMMA = new RegExp(`^[*_]*,\\s*[*_]*${CREDIT}(?:[.!?]|$)`, "u")
+const CREDIT_LINE = new RegExp(`^[\\s*_-]*${CREDIT}:?[*_]*\\s*$`, "u")
 
 const SPEECH_VERB =
   /\b(?:says?|said|saying|explains?|explained|told|tells|recalls?|recalled|states?|stated|noted|adds|added|commented|remarked|wrote|according to|in the words of)\b/i
@@ -73,30 +83,20 @@ const countQuotedWords = (quote: RegExpMatchArray): number =>
 const hasQuote = (text: string, minWords: number): boolean =>
   [...text.matchAll(QUOTED_TEXT)].some((quote) => countQuotedWords(quote) >= minWords)
 
-// Someone's name next to a quotation. A name without a job counts only when the quotation speaks
-// for a person: 'Command Palette: "Open a project from a template"' is not a testimonial.
-const isCredit = (form: keyof CreditForms, text: string, quoted: string): boolean =>
-  JOB_CREDIT[form].test(text) ||
-  (FIRST_PERSON.test(quoted) && NAME_CREDIT[form].test(text))
-
-// The quotation of a line that holds nothing else.
-const getLoneQuote = (line: string): string | null => {
+// True for a line that holds one quotation and nothing else.
+const isLoneQuote = (line: string): boolean => {
   const quotes = [...line.matchAll(QUOTED_TEXT)]
-  const isAlone =
+  return (
     quotes.length === 1 &&
     countQuotedWords(quotes[0]) >= MIN_SPOKEN_WORDS &&
     /^[\s*_.,+-]*$/.test(line.replace(quotes[0][0], ""))
-  return isAlone ? textOf(quotes[0]) : null
+  )
 }
 
-const isCreditedAcrossLines = (previous: string, line: string): boolean => {
-  const quoteAbove = getLoneQuote(previous)
-  if (quoteAbove) {
-    return CREDIT_ON_ITS_OWN_LINE.test(line) || isCredit("line", line, quoteAbove)
-  }
-  const quote = getLoneQuote(line)
-  return quote !== null && isCredit("line", previous, quote)
-}
+const isCreditedAcrossLines = (previous: string, line: string): boolean =>
+  isLoneQuote(previous)
+    ? CREDIT_ON_ITS_OWN_LINE.test(line) || CREDIT_LINE.test(line)
+    : isLoneQuote(line) && CREDIT_LINE.test(previous)
 
 const isSpokenQuote = (paragraph: string, quote: RegExpMatchArray): boolean => {
   if (countQuotedWords(quote) < MIN_SPOKEN_WORDS) return false
@@ -104,15 +104,14 @@ const isSpokenQuote = (paragraph: string, quote: RegExpMatchArray): boolean => {
   const end = start + quote[0].length
   const before = paragraph.slice(Math.max(0, start - SPEECH_CONTEXT_CHARS), start)
   const after = paragraph.slice(end, end + SPEECH_CONTEXT_CHARS)
-  const quoted = textOf(quote)
   // The comma sits inside the quotation marks in American style.
-  const comma = /,\s*$/.test(quoted) ? "," : ""
+  const comma = /,\s*$/.test(textOf(quote)) ? "," : ""
   return (
     SPEECH_VERB.test(before) ||
     SPEECH_VERB.test(after) ||
     CREDIT_AFTER_QUOTE.test(after) ||
-    isCredit("before", paragraph.slice(0, start), quoted) ||
-    isCredit("after", comma + paragraph.slice(end), quoted)
+    CREDIT_BEFORE_QUOTE.test(paragraph.slice(0, start)) ||
+    CREDIT_AFTER_COMMA.test(comma + paragraph.slice(end))
   )
 }
 
@@ -177,6 +176,7 @@ export const removeQuotations = (markdown: string): string => {
 
 interface StoryTexts {
   title: string
+  metaTitle: string
   metaDescription: string
   excerpt: string
   verdictSummary: string | null
@@ -194,13 +194,14 @@ const PARAGRAPH_BREAK = /\n(?=\s*(?:\n|[-*+#|>]|\d+\.))/
 export const hasLongQuotation = (story: StoryTexts): boolean =>
   [
     story.title,
+    story.metaTitle,
     story.metaDescription,
     story.excerpt,
     story.verdictSummary ?? "",
     ...story.pros,
     ...story.cons,
     ...(story.faqs ?? []).flatMap(({ question, answer }) => [question, answer]),
-    ...story.content.replace(CODE_FENCE, "").replace(CODE_SPAN, "").split(PARAGRAPH_BREAK),
+    ...story.content.replace(CODE_FENCE, "").replace(CODE_SPAN, "code").split(PARAGRAPH_BREAK),
   ].some(
     (text) =>
       BLOCKQUOTE.test(text) || hasQuote(text.replace(/\n/g, " "), MIN_SPOKEN_WORDS)

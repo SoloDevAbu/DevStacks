@@ -114,7 +114,7 @@ test("a testimonial credited with a dash and a name is removed", () => {
     "'It saved our team ten hours every week.' — Jane Doe",
     "&quot;It saved our team ten hours every week.&quot; — Jane Doe",
     '"It saved our team ten hours every week."\n— Jane Doe, CTO',
-    '"It saved our team ten hours every week."\n\n- Jane Doe',
+    '"It saved our team ten hours every week."\n\n-- Jane Doe',
     "It saved our team ten hours every week. — Jane Doe, CTO",
     "*It saved our team ten hours every week.* — Jane Doe",
   ]
@@ -134,19 +134,57 @@ test("a testimonial credited with a dash and a name is removed", () => {
 
 test("a testimonial with the name before, below or after a comma is removed", () => {
   const testimonials = [
-    'Jane Doe from Acme: "We cut support time by half"',
+    'Jane Doe, Head of Growth: "We cut support time by half"',
+    'Jane Doe (VP Engineering, Acme): "We cut support time by half"',
+    'Jane Doe, Senior Engineer at Acme: "We cut support time by half"',
     '**Jane Doe, CTO at Acme:** "It saves us hours every single week."',
     '**Jane Doe**, CTO: “It saves hours every single week.”',
     '- Jane Doe, founder of Acme: "It saves hours every single week."',
     '"We cut support time by half," Jane Doe, CTO at Acme',
-    '"We cut support time by half", Jane Doe, Acme.',
+    '"We cut support time by half", Jane Doe, Co-Founder of Acme.',
+    '"We cut support time by half."\n\n- Jane Doe, CTO',
     '"We cut support time by half."\n**Jane Doe**, CTO',
-    '"We cut support time by half."\n\nJane Doe',
     '**Jane Doe**, CTO at Acme\n\n"It saves hours every single week."',
   ]
   testimonials.forEach((text) => {
     assert.equal(removeQuotations(text), "", text)
     assert.equal(removeQuotations(`Before.\n\n${text}\n\nAfter.`), "Before.\n\nAfter.", text)
+  })
+})
+
+const TEXTS = {
+  title: "Acme",
+  metaTitle: "Acme",
+  metaDescription: "Acme deploys apps.",
+  excerpt: "Acme deploys apps.",
+  verdictSummary: null,
+  content: "Acme deploys apps.",
+  pros: [],
+  cons: [],
+  faqs: [],
+}
+
+test("a quotation next to a name without a job stays, and is noticed for review", () => {
+  const kept = [
+    '- **Sales Analysis:** "Which of our top customers churned last month?"',
+    '**Natural Language Search:** "Where did we store our signed contract?"',
+    'Error Messages: "We could not process your payment"',
+    'Free Plan, one user: "Three projects and basic export options"',
+    'Shared Inbox, every customer: "Where did our last order go?"',
+    'Sales Pipeline (new lead): "Which of our deals closed today?"',
+    'Public Docs, developer tools: "How do we rotate our keys?"',
+    '### Smart Search\n\n"Where did we put our contract?"\n\nThe search reads every document.',
+    '"See what our team is working on"\n\n### Shared Calendar\n\nIt syncs both ways.',
+    '"See what our team is working on"\n\n- Shared calendar\n- Team chat',
+    'Jane Doe from Acme: "We cut support time by half"',
+    '"We cut support time by half", Jane Doe, Acme.',
+    '"We cut support time by half."\n\nJane Doe',
+    '"We cut support time by half."\n\n- Jane Doe',
+    '"We cut `deploy` by half," Jane Doe',
+  ]
+  kept.forEach((text) => {
+    assert.equal(removeQuotations(text), text)
+    assert.equal(hasLongQuotation({ ...TEXTS, content: text }), true, text)
   })
 })
 
@@ -167,14 +205,8 @@ test("quoted product terms next to capitalised names stay", () => {
 test("a quotation left in any field is noticed", () => {
   const quote = 'It opens with "a sentence that someone may have said about the product".'
   const clean = {
-    title: "Acme",
-    metaDescription: "Acme deploys apps.",
-    excerpt: "Acme deploys apps.",
-    verdictSummary: null,
+    ...TEXTS,
     content: 'Click "Create new project".\n\n```json\n{"a": "one two three four five six seven eight"}\n```',
-    pros: [],
-    cons: [],
-    faqs: [],
   }
   assert.equal(hasLongQuotation(clean), false)
   const fields = [
@@ -182,6 +214,8 @@ test("a quotation left in any field is noticed", () => {
     { content: 'Someone wrote "it cut our work by half" once.' },
     { content: 'It opens with "a sentence that\nwraps over lines".' },
     { content: "> Loved it" },
+    { title: quote },
+    { metaTitle: quote },
     { excerpt: quote },
     { verdictSummary: quote },
     { metaDescription: quote },

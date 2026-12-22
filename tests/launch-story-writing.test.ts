@@ -268,6 +268,33 @@ test("launch stories are written, held and recovered", { skip: SKIP_WITHOUT_DATA
     assert.deepEqual([entry.reason, entry.hasQuotation], ["draft", true])
   })
 
+  await t.test("a quotation with only a name beside it is kept and holds the story, in every field", async () => {
+    const quote = 'Sales Analysis: "Which of our top customers churned?"'
+    const fields = [
+      { title: quote },
+      { metaTitle: quote },
+      { metaDescription: quote },
+      { excerpt: quote },
+      { verdictSummary: quote },
+      { pros: ["Fast", quote] },
+      { cons: [quote] },
+      { faqs: [{ question: "What can I ask?", answer: quote }] },
+      { faqs: [{ question: quote, answer: "Yes." }] },
+      { contentMarkdown: `## What it is\n\n${"word ".repeat(900)}\n\n- ${quote}` },
+    ]
+    for (const field of fields) {
+      const id = await productWith("premium", LAST_WEEK)
+      model.state.reply = () => modelStory(900, id, field)
+      await write(id)
+      const story = await storyFor(id)
+      const label = JSON.stringify(field).slice(0, 60)
+      assert.equal(story.status, "draft", label)
+      assert.ok(JSON.stringify(story).includes("Which of our top customers churned?"), label)
+      const entry = (await getStoriesToReview()).find(({ itemId }) => itemId === id)
+      assert.deepEqual([entry?.reason, entry?.hasQuotation], ["draft", true], label)
+    }
+  })
+
   await t.test("a listing rejected or deleted during writing gets a draft", async () => {
     for (const change of [{ status: "rejected" }, { is_deleted: true }]) {
       const id = await productWith("premium", LAST_WEEK)
