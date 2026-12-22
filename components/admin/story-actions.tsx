@@ -9,10 +9,15 @@ import {
   useRegenerateBlog,
 } from "@/hooks/admin/use-admin"
 import type { StorySummary } from "@/db/queries/admin/stories"
+import { EDGE_HTML_CACHE } from "@/constants/edge-cache"
 import { ROUTES } from "@/constants/routes"
 import { PLANS, isPaidTier } from "@/constants/plans"
 import { STORY_QUOTATION_HINT } from "@/constants/blog"
 import { formatAdminDateTime, toErrorMessage } from "@/utils/admin/format"
+
+// Visitors get stored copies that a take-down cannot clear: every Cloudflare location shows its copy
+// until it is FRESH_SECONDS old, then once more to the next visitor, and only then drops it.
+const COPIES_NOTE = `Visitors can still see a stored copy for about ${EDGE_HTML_CACHE.FRESH_SECONDS / 60} minutes, and in a few places once more within ${EDGE_HTML_CACHE.STALE_SECONDS / 86_400} days.`
 
 interface StoryActionsProps {
   story: Pick<
@@ -45,8 +50,8 @@ export const StoryActions = ({ story, minWords, alwaysReview }: StoryActionsProp
   const regenerateWarning = !isLive
     ? null
     : alwaysReview
-      ? "This story is public now. The new version needs your approval, so the page shows “not found” until you publish it."
-      : `This story is public now. The new version replaces it at once, unless it has fewer than ${minWords} words or contains a quotation. Then the page shows “not found” until you publish it.`
+      ? `This story is public now. The new version needs your approval, so the page will show “not found” until you publish it. ${COPIES_NOTE}`
+      : `This story is public now. The new version replaces it at once, unless it has fewer than ${minWords} words or contains a quotation. Then the page will show “not found” until you publish it. ${COPIES_NOTE}`
 
   const publishWarning =
     [
@@ -58,7 +63,7 @@ export const StoryActions = ({ story, minWords, alwaysReview }: StoryActionsProp
       .join(" ") || null
 
   const moveWarning = isLive
-    ? "This story is public now. Its page shows “not found” until you publish it again."
+    ? `This story is public now. Its page will show “not found” until you publish it again. ${COPIES_NOTE}`
     : null
 
   const runRegenerate = async () => {
@@ -90,7 +95,9 @@ export const StoryActions = ({ story, minWords, alwaysReview }: StoryActionsProp
     if (!version) return
     try {
       await moveToReview.mutateAsync({ itemType, itemId, version })
-      toast.success("Moved back to review. It is not public until you publish it.")
+      toast.success(
+        isLive ? `Taken down. ${COPIES_NOTE}` : "Moved back to review. It will not go live by itself."
+      )
     } catch (err) {
       toast.error(toErrorMessage(err))
     }

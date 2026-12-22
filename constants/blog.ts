@@ -38,7 +38,7 @@ export const STORY_REVIEW_REASON = {
 } as const
 
 export const STORY_QUOTATION_HINT =
-  "Contains a long quotation. We never interview makers, so check where it comes from before you publish it."
+  "Contains a quotation. We never interview makers, so check where it comes from before you publish it."
 
 export type StoryReviewReason =
   (typeof STORY_REVIEW_REASON)[keyof typeof STORY_REVIEW_REASON]

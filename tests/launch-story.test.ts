@@ -132,7 +132,39 @@ test("a testimonial credited with a dash and a name is removed", () => {
   untouched.forEach((text) => assert.equal(removeQuotations(text), text))
 })
 
-test("a long quotation left in any field is noticed", () => {
+test("a testimonial with the name before, below or after a comma is removed", () => {
+  const testimonials = [
+    'Jane Doe from Acme: "We cut support time by half"',
+    '**Jane Doe, CTO at Acme:** "It saves us hours every single week."',
+    '**Jane Doe**, CTO: “It saves hours every single week.”',
+    '- Jane Doe, founder of Acme: "It saves hours every single week."',
+    '"We cut support time by half," Jane Doe, CTO at Acme',
+    '"We cut support time by half", Jane Doe, Acme.',
+    '"We cut support time by half."\n**Jane Doe**, CTO',
+    '"We cut support time by half."\n\nJane Doe',
+    '**Jane Doe**, CTO at Acme\n\n"It saves hours every single week."',
+  ]
+  testimonials.forEach((text) => {
+    assert.equal(removeQuotations(text), "", text)
+    assert.equal(removeQuotations(`Before.\n\n${text}\n\nAfter.`), "Before.\n\nAfter.", text)
+  })
+})
+
+test("quoted product terms next to capitalised names stay", () => {
+  const untouched = [
+    'Command Palette: "Open a project from a template"',
+    'Press "Save", Settings, then "Deploy".',
+    'The "Quick Start" guide, GitHub Actions and Docker are covered.',
+    '**Slash Commands:** "/deploy" and "/status" run from chat.',
+    'Status Page: "All systems up"',
+    '## Project Templates\n\n"Blank project with a sample database"',
+    'It ships three presets: "Fast", "Balanced" and "Careful".',
+    'The import wizard shows "Choose a file from your computer", Google Drive or Dropbox.',
+  ]
+  untouched.forEach((text) => assert.equal(removeQuotations(text), text))
+})
+
+test("a quotation left in any field is noticed", () => {
   const quote = 'It opens with "a sentence that someone may have said about the product".'
   const clean = {
     title: "Acme",
@@ -147,6 +179,8 @@ test("a long quotation left in any field is noticed", () => {
   assert.equal(hasLongQuotation(clean), false)
   const fields = [
     { content: quote },
+    { content: 'Someone wrote "it cut our work by half" once.' },
+    { content: 'It opens with "a sentence that\nwraps over lines".' },
     { content: "> Loved it" },
     { excerpt: quote },
     { verdictSummary: quote },

@@ -10,8 +10,6 @@ const WORD = /[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*/gu
 
 const MIN_SPOKEN_WORDS = 5
 const SPEECH_CONTEXT_CHARS = 60
-// Below this a leftover quotation reads as a label or a button; from here on it holds a story back.
-const LONG_QUOTE_WORDS = 8
 const QUOTE_ENTITY = /&(?:quot|ldquo|rdquo|#34|#822[01]);/g
 // Double quotes of any style, or single quotes that are not apostrophes.
 const QUOTED_TEXT =
@@ -23,6 +21,35 @@ const CREDIT_AFTER_QUOTE =
 const CREDITED_LINE =
   /[.!?]["”’*_]*\s*(?:[—–―]|--)\s*[*_]*\p{Lu}[\p{L}.'’-]*(?:\s+\p{Lu}[\p{L}.'’-]*){1,3}(?:,[^.!?\n]*)?[*_]*\s*$/u
 const CREDIT_ON_ITS_OWN_LINE = /^\s*[*_]*(?:[—–―~]|--?)\s*[*_]*\p{Lu}/u
+
+const NAME_WORD = "\\p{Lu}[\\p{L}.'’-]*"
+const FULL_NAME = `${NAME_WORD}(?:\\s+${NAME_WORD}){1,3}`
+const JOB =
+  "(?:[\\p{L}-]+\\s+){0,2}(?:CEO|CTO|COO|CFO|CMO|VP|(?:co-?)?founder|engineer|developer|designer|manager|director|head|lead|owner|maker|freelancer|consultant|analyst|architect|marketer|president|student|teacher|customer|user)\\b"
+const DETAILS = "[^.!?:\"“”\\n]{0,60}"
+// Jane, CTO at Acme
+const NAME_WITH_JOB = `${NAME_WORD}(?:\\s+${NAME_WORD}){0,3}[*_]*\\s*[,(]\\s*(?!the\\b)${JOB}${DETAILS}`
+// Jane Doe, or Jane Doe from Acme. A menu or feature can read the same, so this alone proves nothing.
+const NAME_ONLY = `${FULL_NAME}[*_]*(?:\\s*[,(]${DETAILS}|\\s+(?:from|at|of)\\s${DETAILS})?`
+const FIRST_PERSON = /\b(?:I|we|our|us)\b(?!-)/i
+
+interface CreditForms {
+  before: RegExp
+  after: RegExp
+  line: RegExp
+}
+
+const toCreditForms = (name: string): CreditForms => ({
+  // Jane Doe, CTO: "It works."
+  before: new RegExp(`(?:^|[.!?]\\s)[\\s*_+\\d.)-]*${name}[*_]*:[*_\\s]*$`, "u"),
+  // "It works," Jane Doe, CTO
+  after: new RegExp(`^[*_]*,\\s*[*_]*${name}[*_]*(?:[.!?]|$)`, "u"),
+  line: new RegExp(`^[\\s*_#]*${name}[*_]*:?[*_]*\\s*$`, "u"),
+})
+
+const JOB_CREDIT = toCreditForms(NAME_WITH_JOB)
+const NAME_CREDIT = toCreditForms(NAME_ONLY)
+
 const SPEECH_VERB =
   /\b(?:says?|said|saying|explains?|explained|told|tells|recalls?|recalled|states?|stated|noted|adds|added|commented|remarked|wrote|according to|in the words of)\b/i
 
@@ -38,11 +65,38 @@ export const countWords = (markdown: string): number => {
 export const getReadingMinutes = (words: number): number =>
   Math.max(1, Math.round(words / WORDS_PER_MINUTE))
 
+const textOf = (quote: RegExpMatchArray): string => quote[1] ?? quote[2]
+
 const countQuotedWords = (quote: RegExpMatchArray): number =>
-  (quote[1] ?? quote[2]).match(WORD)?.length ?? 0
+  textOf(quote).match(WORD)?.length ?? 0
 
 const hasQuote = (text: string, minWords: number): boolean =>
   [...text.matchAll(QUOTED_TEXT)].some((quote) => countQuotedWords(quote) >= minWords)
+
+// Someone's name next to a quotation. A name without a job counts only when the quotation speaks
+// for a person: 'Command Palette: "Open a project from a template"' is not a testimonial.
+const isCredit = (form: keyof CreditForms, text: string, quoted: string): boolean =>
+  JOB_CREDIT[form].test(text) ||
+  (FIRST_PERSON.test(quoted) && NAME_CREDIT[form].test(text))
+
+// The quotation of a line that holds nothing else.
+const getLoneQuote = (line: string): string | null => {
+  const quotes = [...line.matchAll(QUOTED_TEXT)]
+  const isAlone =
+    quotes.length === 1 &&
+    countQuotedWords(quotes[0]) >= MIN_SPOKEN_WORDS &&
+    /^[\s*_.,+-]*$/.test(line.replace(quotes[0][0], ""))
+  return isAlone ? textOf(quotes[0]) : null
+}
+
+const isCreditedAcrossLines = (previous: string, line: string): boolean => {
+  const quoteAbove = getLoneQuote(previous)
+  if (quoteAbove) {
+    return CREDIT_ON_ITS_OWN_LINE.test(line) || isCredit("line", line, quoteAbove)
+  }
+  const quote = getLoneQuote(line)
+  return quote !== null && isCredit("line", previous, quote)
+}
 
 const isSpokenQuote = (paragraph: string, quote: RegExpMatchArray): boolean => {
   if (countQuotedWords(quote) < MIN_SPOKEN_WORDS) return false
@@ -50,8 +104,15 @@ const isSpokenQuote = (paragraph: string, quote: RegExpMatchArray): boolean => {
   const end = start + quote[0].length
   const before = paragraph.slice(Math.max(0, start - SPEECH_CONTEXT_CHARS), start)
   const after = paragraph.slice(end, end + SPEECH_CONTEXT_CHARS)
+  const quoted = textOf(quote)
+  // The comma sits inside the quotation marks in American style.
+  const comma = /,\s*$/.test(quoted) ? "," : ""
   return (
-    SPEECH_VERB.test(before) || SPEECH_VERB.test(after) || CREDIT_AFTER_QUOTE.test(after)
+    SPEECH_VERB.test(before) ||
+    SPEECH_VERB.test(after) ||
+    CREDIT_AFTER_QUOTE.test(after) ||
+    isCredit("before", paragraph.slice(0, start), quoted) ||
+    isCredit("after", comma + paragraph.slice(end), quoted)
   )
 }
 
@@ -95,11 +156,7 @@ export const removeQuotations = (markdown: string): string => {
       if (BLOCKQUOTE.test(line)) continue
 
       const previous = kept.findLastIndex((text) => text.trim() !== "")
-      if (
-        CREDIT_ON_ITS_OWN_LINE.test(line) &&
-        previous !== -1 &&
-        hasQuote(kept[previous], MIN_SPOKEN_WORDS)
-      ) {
+      if (previous !== -1 && isCreditedAcrossLines(kept[previous], line)) {
         kept.length = previous
         continue
       }
@@ -129,8 +186,11 @@ interface StoryTexts {
   faqs: Array<{ question: string; answer: string }> | null
 }
 
-// True when a long quotation is left in any text a reader or a search engine sees. The rules above
-// cannot tell who said it, so a person has to look.
+// Lines that read on belong together, so a quotation that wraps is seen whole.
+const PARAGRAPH_BREAK = /\n(?=\s*(?:\n|[-*+#|>]|\d+\.))/
+
+// True when a quotation longer than a label is left in any text a reader or a search engine sees.
+// The rules above cannot tell who said it, so a person has to look.
 export const hasLongQuotation = (story: StoryTexts): boolean =>
   [
     story.title,
@@ -140,8 +200,11 @@ export const hasLongQuotation = (story: StoryTexts): boolean =>
     ...story.pros,
     ...story.cons,
     ...(story.faqs ?? []).flatMap(({ question, answer }) => [question, answer]),
-    ...story.content.replace(CODE_FENCE, "").replace(CODE_SPAN, "").split("\n"),
-  ].some((text) => BLOCKQUOTE.test(text) || hasQuote(text, LONG_QUOTE_WORDS))
+    ...story.content.replace(CODE_FENCE, "").replace(CODE_SPAN, "").split(PARAGRAPH_BREAK),
+  ].some(
+    (text) =>
+      BLOCKQUOTE.test(text) || hasQuote(text.replace(/\n/g, " "), MIN_SPOKEN_WORDS)
+  )
 
 // Puts each addition at the end of the `##` section it names. One that names no section of the
 // story is dropped.

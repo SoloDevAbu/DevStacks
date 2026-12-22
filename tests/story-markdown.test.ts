@@ -149,6 +149,49 @@ test("raw HTML is stripped from a story, but code stays as it is", () => {
   )
 })
 
+test("a tag named in a sentence never takes later sections with it", () => {
+  const example = '```html\n<script src="https://acme.test/w.js"></script>\n```'
+  const tail = `More about it.\n\n## Setup\n\nPaste this:\n\n${example}\n\n## Limits\n\nNo dark mode.`
+  for (const tag of ["script", "style", "iframe", "template", "object", "svg", "noscript"]) {
+    const sample = tail.replaceAll("script", tag)
+    const expected = (start: string) => `${start}\n\n${sample}`
+    assert.equal(
+      cleanMarkdown(expected(`## What it is\n\nAdd one <${tag}> tag.`)),
+      expected("## What it is\n\nAdd one  tag."),
+      tag
+    )
+    // At the start of a line marked reads everything up to the closing tag as one block.
+    assert.equal(
+      cleanMarkdown(expected(`## What it is\n\n<${tag}> is all you add.`)),
+      expected("## What it is\n\n is all you add."),
+      tag
+    )
+    assert.equal(
+      cleanMarkdown(expected(`## The <${tag}> tag`)),
+      expected("## The  tag"),
+      tag
+    )
+    assert.equal(
+      cleanMarkdown(`- Add <${tag}> once\n- Works everywhere\n\n${sample}`),
+      `- Add  once\n- Works everywhere\n\n${sample}`,
+      tag
+    )
+  }
+})
+
+test("an address in an indented first line does not turn into a link", () => {
+  assert.equal(cleanMarkdown("    see https://evil.test now"), "see evil.test now")
+})
+
+test("a script inside one paragraph still goes with its content", () => {
+  assert.equal(cleanMarkdown("Before <script>alert(1)</script> after."), "Before  after.")
+  assert.equal(cleanMarkdown("Before <script>\nalert(1)\n</script> after."), "Before  after.")
+  assert.equal(cleanMarkdown("<script>\nalert(1)\n</script>\n\nAfter."), "After.")
+  const spread = cleanMarkdown("<script>\nlet a = 1\n\n<img src=x onerror=alert(1)>\n</script>\n\nAfter.")
+  assert.doesNotMatch(spread, /<|onerror/)
+  assert.match(spread, /After\.$/)
+})
+
 test("the guides still render their links, and hold no raw HTML", () => {
   GUIDES.flatMap(({ sections }) => sections).forEach(({ heading, body }) => {
     const html = renderMarkdown(`# ${heading}\n\n${body}`)

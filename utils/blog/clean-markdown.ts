@@ -1,7 +1,8 @@
 import { marked, type Token, type Tokens } from "marked"
 import { isOwnUrl } from "@/utils/own-links"
 
-// Removing a tag can join text into a new tag or link, so cleaning repeats until nothing changes.
+// Removing a tag can join text into a new tag or link, and trimming can turn indented code into
+// text, so cleaning repeats until nothing changes.
 const MAX_PASSES = 5
 
 const HTML_TAG = /<[^>]+>/g
@@ -12,6 +13,9 @@ const UNREADABLE_BLOCK = new RegExp(
   `<(${UNREADABLE_ELEMENT})\\b[^>]*>[\\s\\S]*?</\\1\\s*>`,
   "gi"
 )
+// A blank line, heading, code fence, list item or table row: where the text of a tag must end.
+const NEXT_BLOCK = /\n[ \t]*(?:\n|#{1,6}\s|```|~~~|[-*+]\s|\d+[.)]\s|\|)/
+const HEADING_START = /^\s*#{1,6}\s/
 const ADDRESS_PREFIX = /^(?:(?:https?|ftp):\/\/)?(?:www\.)?/i
 
 const childrenOf = (token: Token): Token[] => {
@@ -44,6 +48,19 @@ const cleanLink = (
   return label === text ? raw : `[${label}](${href})`
 }
 
+// How far raw HTML at `start` may reach. A tag named in a sentence ("add one <script> tag") often
+// has its only closing tag in a code sample further down, and marked itself reads such a tag at the
+// start of a line as one block up to there.
+const findBlockEnd = (source: string, start: number): number => {
+  const lineStart = source.lastIndexOf("\n", start - 1) + 1
+  const boundary = HEADING_START.test(source.slice(lineStart, start)) ? /\n/ : NEXT_BLOCK
+  const length = source.slice(start).search(boundary)
+  return length === -1 ? source.length : start + length
+}
+
+const cleanHtml = (html: string): string =>
+  html.replace(HTML_COMMENT, "").replace(UNREADABLE_BLOCK, "").replace(HTML_TAG, "")
+
 const cleanPass = (source: string, ownUrls: readonly string[]): string => {
   let cursor = 0
   let output = ""
@@ -72,16 +89,19 @@ const cleanPass = (source: string, ownUrls: readonly string[]): string => {
     } else if (token.type === "def") {
       replacement = isOwnUrl((token as Tokens.Def).href, ownUrls) ? token.raw : ""
     } else if (token.type === "html") {
-      const element = token.raw.match(UNREADABLE_START)?.[1]
-      const rest = source.slice(start)
-      const close = element ? rest.search(new RegExp(`</${element}\\s*>`, "i")) : -1
-      if (close >= token.raw.length) end = start + rest.indexOf(">", close) + 1
-      else {
-        replacement = token.raw
-          .replace(HTML_COMMENT, "")
-          .replace(UNREADABLE_BLOCK, "")
-          .replace(HTML_TAG, "")
+      const blockEnd = findBlockEnd(source, start)
+      const isWholeComment = token.raw.startsWith("<!--") && token.raw.includes("-->")
+      if (!isWholeComment && source.slice(blockEnd, end).trim()) {
+        const tagText = cleanHtml(source.slice(start, blockEnd))
+        const rest = cleanPass(source.slice(blockEnd), ownUrls)
+        return output + source.slice(cursor, start) + tagText + rest
       }
+
+      const element = token.raw.match(UNREADABLE_START)?.[1]
+      const block = source.slice(start, blockEnd)
+      const close = element ? block.search(new RegExp(`</${element}\\s*>`, "i")) : -1
+      if (close >= token.raw.length) end = start + block.indexOf(">", close) + 1
+      else replacement = cleanHtml(token.raw)
     }
 
     output += source.slice(cursor, start) + replacement
@@ -96,11 +116,11 @@ export const cleanMarkdown = (
   markdown: string,
   ownUrls: readonly string[] = []
 ): string => {
-  let current = markdown.replace(/\r\n?/g, "\n")
+  let current = markdown.replace(/\r\n?/g, "\n").trim()
   for (let pass = 0; pass < MAX_PASSES; pass++) {
-    const next = cleanPass(current, ownUrls)
+    const next = cleanPass(current, ownUrls).trim()
     if (next === current) break
     current = next
   }
-  return current.trim()
+  return current
 }
