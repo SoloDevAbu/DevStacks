@@ -23,6 +23,8 @@ import {
   usesPaidPlacement,
 } from "@/lib/rankings/placement"
 import type { RankedItem } from "@/lib/rankings/types"
+import { getCurrentWeek, shiftWeek } from "@/utils/iso-weeks"
+import { formatWeekRankingNote } from "@/utils/launches/ranking-note"
 
 const makeProduct = (
   id: string,
@@ -146,6 +148,19 @@ test("placement SQL binds dates as strings and ties the payment to the listing",
       `row_number() over (order by "${name}"."views_count" desc, "${name}"."id" asc)`
     )
   }
+})
+
+test("only an unfinished week's header mentions promoted listings", () => {
+  const { year, week } = getCurrentWeek()
+  const previous = shiftWeek(year, week, -1)
+  assert.equal(
+    formatWeekRankingNote(year, week),
+    ". Promoted listings first, then ranked by community votes."
+  )
+  assert.equal(
+    formatWeekRankingNote(previous.year, previous.week),
+    ", ranked by community votes."
+  )
 })
 
 test("ranking copy discloses paid placement and never claims votes alone decide the order", () => {

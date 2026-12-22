@@ -26,6 +26,7 @@ import {
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
 import { getProductCategoryStaticParams } from "@/lib/catalog/static-params"
+import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { ROUTES } from "@/constants/routes"
 import { Badge } from "@/components/ui/badge"
 import { LEGACY_CATEGORY_REDIRECTS } from "@/constants/categories"
@@ -68,7 +69,7 @@ export const generateMetadata = async (
 
   const baseTitle = getCategoryHeading(category.name)
   const title = baseTitle
-  const description = `Explore ${stats.productCount} ${category.name} products launched on ${SITE_CONFIG.name}, ranked by community likes, with the tech stack each one is built on.`
+  const description = `Explore ${stats.productCount} ${category.name} products on ${SITE_CONFIG.name}. ${PROMOTED_FIRST_RANKED_BY} community likes. See the tech stack behind each one.`
   const canonicalUrl = `${SITE_CONFIG.url}/products/category/${category.slug}`
 
   return {
@@ -231,8 +232,7 @@ const CategoryProductsPage = async (props: ProductCategoryPageProps) => {
               <strong className="font-semibold text-slate-800">
                 {category.name}
               </strong>{" "}
-              space. Ranked transparently by community upvotes, maker reviews,
-              and live tech stacks.
+              space. {PROMOTED_FIRST_RANKED_BY} community upvotes.
             </p>
 
             {/* Live Ecosystem Telemetry */}
