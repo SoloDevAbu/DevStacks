@@ -32,7 +32,14 @@ export const EXPRESS_ALTERNATIVES: CuratedAlternatives = {
     "A growing team needs modules, dependency injection and conventions (NestJS, AdonisJS).",
     "You deploy to Cloudflare Workers, Deno or Bun and want Web Standard APIs (Hono, Elysia).",
   ],
-  factsCheckedOn: "2026-11-30",
+  factsCheckedOn: "2026-12-09",
+  tableComparisonCallout: {
+    label: "Express vs Hono",
+    summary:
+      "Express is Node.js-only with the largest middleware ecosystem; Hono uses Web Standard Request/Response APIs to run on Cloudflare Workers, Deno, Bun, and Node.js.",
+    linkLabel: "Compare Express vs Hono →",
+    href: ROUTES.COMPARE("express-vs-hono"),
+  },
   alternatives: [
     {
       name: "Fastify",

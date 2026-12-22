@@ -4,6 +4,8 @@ import type { Guide } from "@/types/guides"
 
 const YEAR = 2026
 
+export const LAUNCH_DATA_TOTAL_LAUNCHES = 112
+
 export const LAUNCH_DATA_GUIDE: Guide = {
   slug: GUIDE_SLUGS.LAUNCH_DATA,
   title: "Startup Launch Data: What 112 Launches Tell Us (Fall 2026)",

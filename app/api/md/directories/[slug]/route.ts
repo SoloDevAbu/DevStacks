@@ -5,6 +5,7 @@ import {
 } from "@/constants/launch-directories"
 import { ROUTES } from "@/constants/routes"
 import { loadLatestDirectoryChecks } from "@/lib/directories/latest-checks"
+import { getDecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
 import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
 import {
   buildDirectoryMarkdown,
@@ -56,9 +57,14 @@ export const GET = async (_req: Request, props: RouteProps) => {
   const directory = getLaunchDirectory(slug)
   if (!directory) return new NextResponse("Directory Not Found", { status: 404 })
 
-  const latestChecks = await loadLatestDirectoryChecks()
+  const [latestChecks, callout] = await Promise.all([
+    loadLatestDirectoryChecks(),
+    directory.slug === "uneed"
+      ? getDecemberFreeSlotCallout()
+      : Promise.resolve(null),
+  ])
   return createMarkdownResponse(
-    buildDirectoryMarkdown(directory, latestChecks.get(directory.slug)),
+    buildDirectoryMarkdown(directory, latestChecks.get(directory.slug), callout),
     toAbsoluteUrl(ROUTES.DIRECTORY(directory.slug))
   )
 }

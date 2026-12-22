@@ -19,6 +19,8 @@ import {
 } from "@/components/directories/directory-fact-list"
 import { FactSources } from "@/components/shared/fact-sources"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
+import { UneedDecemberCallout } from "@/components/shared/uneed-december-callout"
+import { getDecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
 import {
   DIRECTORY_CHECK_OUTCOME_META,
   DIRECTORY_COPY,
@@ -37,7 +39,11 @@ import { getDirectoryCheckHistory } from "@/db/queries/directories"
 import { breadcrumbSchema, safeJsonLd } from "@/lib/seo/schema"
 import type { DirectoryCheck, LaunchDirectory } from "@/types/directory"
 import { formatLongDate } from "@/utils/date"
-import { buildDirectoryReviewTitle, canonicalWithMarkdown } from "@/utils/seo"
+import {
+  buildDirectoryReviewTitle,
+  canonicalWithMarkdown,
+  formatMetaDescription,
+} from "@/utils/seo"
 import {
   comparisonCategoryPill,
   comparisonH1,
@@ -87,7 +93,7 @@ export const generateMetadata = async ({
   if (!directory) return {}
 
   const title = buildDirectoryReviewTitle(directory.name)
-  const description = describeDirectory(directory)
+  const description = formatMetaDescription(describeDirectory(directory))
   const url = pageUrl(directory.slug)
 
   return {
@@ -217,7 +223,14 @@ const DirectoryPage = async ({ params }: DirectoryPageProps) => {
   const directory = getLaunchDirectory((await params).slug)
   if (!directory) notFound()
 
-  const history = await loadHistory(directory.slug)
+  const [history, decemberCallout] = await Promise.all([
+    loadHistory(directory.slug),
+    directory.slug === "uneed"
+      ? getDecemberFreeSlotCallout()
+      : Promise.resolve(null),
+  ])
+  const factsCheckedOn =
+    directory.factsCheckedOn ?? DIRECTORY_FACTS_CHECKED_ON
   const latest = history[0]
   const related = LAUNCH_DIRECTORIES.filter(
     ({ kind, slug }) => kind === directory.kind && slug !== directory.slug
@@ -260,6 +273,8 @@ const DirectoryPage = async ({ params }: DirectoryPageProps) => {
 
           <p className={comparisonLeadParagraph}>{directory.summary}</p>
 
+          {decemberCallout && <UneedDecemberCallout callout={decemberCallout} />}
+
           <div className="flex flex-wrap items-center justify-center gap-3">
             <CheckOutcomeBadge check={latest} />
             <Button
@@ -281,9 +296,7 @@ const DirectoryPage = async ({ params }: DirectoryPageProps) => {
           </div>
 
           <div className={comparisonTrustBar}>
-            <span>
-              Facts checked {formatLongDate(DIRECTORY_FACTS_CHECKED_ON)}
-            </span>
+            <span>Facts checked {formatLongDate(factsCheckedOn)}</span>
             {latest && (
               <>
                 <span>·</span>
@@ -341,7 +354,7 @@ const DirectoryPage = async ({ params }: DirectoryPageProps) => {
 
         <FactSources
           platformName={directory.name}
-          factsCheckedOn={DIRECTORY_FACTS_CHECKED_ON}
+          factsCheckedOn={factsCheckedOn}
           sources={directory.sources}
         />
 

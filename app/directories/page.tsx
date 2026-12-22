@@ -6,7 +6,6 @@ import { DirectoryStatGrid } from "@/components/directories/stat-grid"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
 import { RelatedResources } from "@/components/shared/related-resources"
 import {
-  DIRECTORY_FACTS_CHECKED_ON,
   DIRECTORY_KIND,
   DIRECTORY_KIND_PLURAL_LABELS,
 } from "@/constants/directories"
@@ -22,7 +21,11 @@ import {
 } from "@/lib/seo/schema"
 import { formatLongDate } from "@/utils/date"
 import { canonicalWithMarkdown } from "@/utils/seo"
-import { summarizeDirectoryChecks } from "@/utils/directories/summary"
+import {
+  formatDirectoryPricesCheckedLabel,
+  getLatestDirectoryFactsDate,
+  summarizeDirectoryChecks,
+} from "@/utils/directories/summary"
 import {
   compareLinkList,
   compareLinkPill,
@@ -100,6 +103,12 @@ const DirectoriesPage = async () => {
     { label: "Not measured", value: summary.unmeasured },
   ]
 
+  const factsDate = new Date(getLatestDirectoryFactsDate(LAUNCH_DIRECTORIES))
+  const dateModified =
+    summary.lastCheckedAt && summary.lastCheckedAt > factsDate
+      ? summary.lastCheckedAt
+      : factsDate
+
   const unifiedLd = buildEntityGraph([
     breadcrumbSchema([
       { name: "Home", url: SITE_CONFIG.url },
@@ -109,8 +118,7 @@ const DirectoriesPage = async () => {
       name: PAGE_TITLE,
       description: PAGE_DESCRIPTION,
       url: PAGE_URL,
-      dateModified:
-        summary.lastCheckedAt ?? new Date(DIRECTORY_FACTS_CHECKED_ON),
+      dateModified,
       items: LAUNCH_DIRECTORIES.map((directory) => ({
         name: directory.name,
         url: `${SITE_CONFIG.url}${ROUTES.DIRECTORY(directory.slug)}`,
@@ -150,7 +158,7 @@ const DirectoriesPage = async () => {
 
           <div className={comparisonTrustBar}>
             <span>
-              Prices checked {formatLongDate(DIRECTORY_FACTS_CHECKED_ON)}
+              {formatDirectoryPricesCheckedLabel(LAUNCH_DIRECTORIES)}
             </span>
             {summary.lastCheckedAt && (
               <>

@@ -1,4 +1,5 @@
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
+import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import { PLANS, TIER } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { CREATOR_SOCIALS, SITE_CONFIG } from "@/constants/site"
@@ -13,7 +14,7 @@ export const SOLO_FOUNDER_LAUNCH_PLAN_GUIDE: Guide = {
   description:
     "A 4-week product launch plan for solo founders: positioning, Google and AI search setup, launch channels, launch week execution, and post-launch SEO.",
   publishedOn: "2026-12-05",
-  updatedOn: "2026-12-05",
+  updatedOn: "2026-12-09",
   keywords: [
     "product launch",
     "what is product launch",
@@ -38,7 +39,7 @@ export const SOLO_FOUNDER_LAUNCH_PLAN_GUIDE: Guide = {
     },
     {
       heading: "Week -3: positioning and the page",
-      body: `- **One sentence that says what it does and for whom.** Of the 87 products launched on ${SITE_CONFIG.name} between September 28 and November 30, ${YEAR}, 35 were AI products ([launch data](${ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)})). "AI-powered" no longer sets you apart. "Turns support emails into Jira tickets for 5-person teams" does.
+      body: `- **One sentence that says what it does and for whom.** Of the ${LAUNCH_DATA_TOTAL_LAUNCHES} products launched on ${SITE_CONFIG.name} between September 28 and December 13, ${YEAR}, 40 were AI products ([launch data](${ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)})). "AI-powered" no longer sets you apart. "Turns support emails into Jira tickets for 5-person teams" does.
 - **A landing page that answers the first five questions:** what it is, who it's for, what it costs, how to start, and proof it works (screenshots or a 30-second demo).
 - **Pick your pricing before launch day.** Launch traffic is the most curious traffic you'll get. Don't send it to "pricing coming soon".`,
     },
@@ -63,7 +64,7 @@ Write your launch copy once: tagline, a 2 to 3 sentence description, 3 to 5 scre
       heading: "Launch week: stack it",
       body: `Put everything in the same week: your launch platform listings, a [Show HN](${ROUTES.GUIDE(GUIDE_SLUGS.SHOW_HN)}) if it's technical, and one post on your own X/LinkedIn telling the real story (what you built, why, one screenshot). Then spend the week answering every comment yourself. Concentrating the launch means the comments, upvotes, and mentions land together, and you only run "launch mode" once.
 
-Watch the size of the field. On ${SITE_CONFIG.name}, weekly launches ranged from 1 (week 40) to 19 (week 49) in fall ${YEAR} — swinging from 3 in week 47 to 19 in week 49 — so the week you pick changes how many products you share the page with.`,
+Watch the size of the field. On ${SITE_CONFIG.name}, weekly launches ranged from 1 (week 40) to 25 (week 50) in fall ${YEAR} — swinging from 3 in week 47 to 25 in week 50 — so the week you pick changes how many products you share the page with.`,
     },
     {
       heading: "Week +1: turn the spike into search traffic",

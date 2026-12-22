@@ -191,6 +191,8 @@ export const config = {
     "/directories/:path*",
     "/producthunt-alternative",
     "/producthunt-alternative.md",
+    "/producthunt-alternatives",
+    "/producthunt-alternatives.md",
     "/uneed-alternative",
     "/uneed-alternative.md",
     "/microlaunch-alternative",

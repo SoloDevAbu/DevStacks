@@ -2,6 +2,8 @@ import { NextResponse } from "next/server"
 import { getAlternativesPageData } from "@/lib/alternatives/page-data"
 import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
 import { toAbsoluteRowUrl } from "@/utils/alternatives"
+import { getPairSlugIfCompared } from "@/utils/tool-comparisons"
+import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 
 export const revalidate = 86400
@@ -34,20 +36,24 @@ export const GET = async (
 
   const comparisonTable =
     rows.length > 0
-      ? `| Tool | License | Pricing | Builds | Upvotes | Platforms |
-|---|:---:|:---:|:---:|:---:|:---:|
-| **[${tool.name}](${SITE_CONFIG.url}/tools/${tool.slug})** (target) | — | ${tool.pricing} | ${tool.buildsCount} | ${tool.upvotesCount} | ${(tool.platforms ?? []).join(", ") || "Web / Cloud"} |
+      ? `| Tool | License | Pricing | Builds | Upvotes | Platforms | Compare |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **[${tool.name}](${SITE_CONFIG.url}/tools/${tool.slug})** (target) | — | ${tool.pricing} | ${tool.buildsCount} | ${tool.upvotesCount} | ${(tool.platforms ?? []).join(", ") || "Web / Cloud"} | — |
 ${rows
-  .map(
-    (row) =>
-      `| [${row.name}](${toAbsoluteRowUrl(row)}) | ${row.licenseLabel} | ${row.pricing} | ${formatCount(row.buildsCount)} | ${formatCount(row.upvotesCount)} | ${row.platforms} |`
-  )
+  .map((row) => {
+    const compareSlug = getPairSlugIfCompared(tool.slug, row.toolSlug)
+    const compareCell = compareSlug
+      ? `[Compare →](${SITE_CONFIG.url}${ROUTES.COMPARE(compareSlug)})`
+      : "—"
+    return `| [${row.name}](${toAbsoluteRowUrl(row)}) | ${row.licenseLabel} | ${row.pricing} | ${formatCount(row.buildsCount)} | ${formatCount(row.upvotesCount)} | ${row.platforms} | ${compareCell} |`
+  })
   .join("\n")}`
       : "No verified alternatives currently cataloged in this category."
 
   const alternativeDetails = rows
-    .map(
-      (row, idx) => `### ${idx + 1}. [${row.name}](${toAbsoluteRowUrl(row)})
+    .map((row, idx) => {
+      const compareSlug = getPairSlugIfCompared(tool.slug, row.toolSlug)
+      return `### ${idx + 1}. [${row.name}](${toAbsoluteRowUrl(row)})
 - **Best for**: ${row.description}
 - **License**: ${row.licenseLabel}
 - **Pricing Model**: ${row.pricing}
@@ -57,8 +63,13 @@ ${rows
           : `
 - **Verified Production Builds**: ${row.buildsCount} projects
 - **Community Upvotes**: ${row.upvotesCount}`
+      }${
+        compareSlug
+          ? `
+- **Head-to-Head Comparison**: [${tool.name} vs ${row.name}](${SITE_CONFIG.url}${ROUTES.COMPARE(compareSlug)})`
+          : ""
       }`
-    )
+    })
     .join("\n\n")
 
   const quickPickSection = curated?.quickPick
@@ -156,7 +167,11 @@ ${tool.description ?? `${tool.name} is a developer tool and API listed on ${SITE
 
 ${quickPickSection}${pricingTableSection}## Comparative Matrix: ${tool.name} vs Competitors
 
-${comparisonTable}
+${comparisonTable}${
+    curated?.tableComparisonCallout
+      ? `\n\n**${curated.tableComparisonCallout.label}:** ${curated.tableComparisonCallout.summary} [${curated.tableComparisonCallout.linkLabel}](${SITE_CONFIG.url}${curated.tableComparisonCallout.href})`
+      : ""
+  }
 
 ---
 

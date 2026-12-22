@@ -68,6 +68,13 @@ export interface AlternativeRelatedNote {
   links: ReadonlyArray<{ label: string; href: string }>
 }
 
+export interface AlternativeTableCallout {
+  label: string
+  summary: string
+  linkLabel: string
+  href: string
+}
+
 export interface CuratedAlternatives {
   toolSlug: string
   toolName: string
@@ -85,6 +92,7 @@ export interface CuratedAlternatives {
   switchWhen: string[]
   factsCheckedOn: string
   alternatives: CuratedAlternative[]
+  tableComparisonCallout?: AlternativeTableCallout
   extraFaqs?: readonly FaqItem[]
   relatedNote?: AlternativeRelatedNote
 }
@@ -93,6 +101,21 @@ export interface ToolComparisonExtraRow {
   label: string
   toolValue: string
   alternativeValue: string
+}
+
+export interface ToolComparisonAlternativeItem {
+  name: string
+  summary: string
+  docsUrl: string
+  docsLabel: string
+  internalCompareSlug?: string
+  internalCompareLabel?: string
+}
+
+export interface ToolComparisonAlternativesSection {
+  heading: string
+  subtitle?: string
+  items: readonly ToolComparisonAlternativeItem[]
 }
 
 export interface ToolComparisonPricingSection {
@@ -112,6 +135,7 @@ export interface ToolPairNote {
   chooseTool: string[]
   chooseAlternative: string[]
   extraRows?: readonly ToolComparisonExtraRow[]
+  alternativesSection?: ToolComparisonAlternativesSection
   pricingSection?: ToolComparisonPricingSection
 }
 

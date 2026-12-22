@@ -8,6 +8,7 @@ import { LaunchWeekList } from "@/components/shared/launch-week-list"
 import { LaunchWeekNav } from "@/components/launches/launch-week-nav"
 import type { FeedItem } from "@/components/shared/feed-card"
 import { SITE_CONFIG } from "@/constants/site"
+import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { LAUNCH_WEEKS_PRERENDERED } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
@@ -23,6 +24,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { AI_PROMPTS } from "@/lib/prompts"
+import { isCompletedWeek } from "@/utils/iso-weeks"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 
 export const revalidate = 86400
@@ -101,6 +103,11 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
   )
   const heading = formatLaunchWeekHeading(snapshot)
   const items = snapshot.items as FeedItem[]
+  const showWinnerBadgeCta =
+    items.length > 0 && isCompletedWeek(snapshot.year, snapshot.week)
+  const topThree = items.slice(0, 3)
+  const hasTopProducts = topThree.some((item) => item.itemKind === "product")
+  const hasTopTools = topThree.some((item) => item.itemKind === "tool")
 
   const jsonLd = buildEntityGraph([
     breadcrumbSchema([
@@ -143,12 +150,45 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
           <span>
             Comparing launch weeks, categories, and pricing across Fall 2026?
           </span>
-          <Link
-            href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
-            className={inlineTextLink}
-          >
-            See what 87 launches tell us →
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            {showWinnerBadgeCta &&
+              (hasTopProducts && hasTopTools ? (
+                <span>
+                  Top-3 winners: embed ranked badge (
+                  <Link
+                    href={ROUTES.DASHBOARD_PRODUCTS}
+                    className={inlineTextLink}
+                  >
+                    products
+                  </Link>{" "}
+                  ·{" "}
+                  <Link
+                    href={ROUTES.DASHBOARD_TOOLS}
+                    className={inlineTextLink}
+                  >
+                    tools
+                  </Link>
+                  )
+                </span>
+              ) : (
+                <Link
+                  href={
+                    hasTopTools
+                      ? ROUTES.DASHBOARD_TOOLS
+                      : ROUTES.DASHBOARD_PRODUCTS
+                  }
+                  className={inlineTextLink}
+                >
+                  Top-3 winners: embed ranked badge →
+                </Link>
+              ))}
+            <Link
+              href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
+              className={inlineTextLink}
+            >
+              See what {LAUNCH_DATA_TOTAL_LAUNCHES} launches tell us →
+            </Link>
+          </div>
         </div>
         <LaunchWeekList items={items} />
       </div>

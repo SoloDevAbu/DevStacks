@@ -1,7 +1,7 @@
 import type { PlatformComparison } from "@/types/comparison"
+import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import {
-  COMPARISON_FACTS_CHECKED_ON,
   COMPARISON_YEAR,
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
@@ -14,23 +14,28 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
   slug: "producthunt",
   directorySlug: "product-hunt",
   routePath: "/producthunt-alternative",
-  targetKeyword: "Product Hunt alternative",
-  name: "Product Hunt Alternative",
+  targetKeyword: "Product Hunt vs LaunchNests",
+  name: "Product Hunt vs LaunchNests",
   comparedPlatformName: "Product Hunt",
-  metaTitle: `Product Hunt Alternative ${COMPARISON_YEAR}: Free & Weekly`,
+  metaTitle: `Product Hunt vs LaunchNests (${COMPARISON_YEAR}): Featured Picks, Free Launch & Links`,
   metaDescription:
-    "Product Hunt is free, but its team picks which launches get featured and the leaderboard resets daily. How that compares with a weekly launch on LaunchNests, with sources.",
+    "Product Hunt vs LaunchNests (2026): editorial featuring vs guaranteed weekly slots, one-day vs one-week windows, dofollow link rules, and when to use both.",
   keywords: [
-    "Product Hunt alternative",
-    "alternatives to Product Hunt",
     "Product Hunt vs LaunchNests",
-    "sites like Product Hunt",
+    "Product Hunt alternative",
+    "LaunchNests vs Product Hunt",
+    "Product Hunt featured picks",
     "product launch platforms",
     "launching developer tools",
     "where to launch software products",
   ],
   canonicalUrl: `${SITE_CONFIG.url}/producthunt-alternative`,
-  factsCheckedOn: COMPARISON_FACTS_CHECKED_ON,
+  factsCheckedOn: "2026-12-09",
+  topLink: {
+    prompt: "Looking for the full list?",
+    label: "13 Product Hunt alternatives →",
+    href: ROUTES.PRODUCTHUNT_ALTERNATIVES,
+  },
   sources: [
     {
       label: "Product Hunt: How Product Hunt works",
@@ -53,8 +58,8 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
       url: `${PH_HELP}/17734646-8-launch-faq-and-myths`,
     },
   ],
-  heroBadge: "Comparison guide",
-  heroTitle: "Product Hunt Alternative for Developer Tools and Software",
+  heroBadge: "Head-to-head comparison",
+  heroTitle: `Product Hunt vs LaunchNests (${COMPARISON_YEAR}): Featured Picks, Free Launch & Links`,
   heroDescription:
     "Product Hunt is the largest launch site in tech: launching is free, every launch lasts one Pacific-time day, and its team decides which launches are featured on the homepage. LaunchNests is a much smaller, developer-focused site where a launch runs for a week and the listing stays on category and tech-stack pages afterwards.",
   comparedPlatformProfile: {

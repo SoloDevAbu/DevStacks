@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/table"
 import {
   DIRECTORY_COPY,
-  DIRECTORY_FACTS_CHECKED_ON,
   DIRECTORY_KIND,
   DIRECTORY_KIND_PLURAL_LABELS,
 } from "@/constants/directories"
@@ -32,6 +31,8 @@ import type { LaunchDirectory } from "@/types/directory"
 import { formatLongDate } from "@/utils/date"
 import {
   FREE_DOFOLLOW_POLICY_LABELS,
+  formatDirectoryPricesCheckedLabel,
+  getLatestDirectoryFactsDate,
   summarizeDirectoryChecks,
 } from "@/utils/directories/summary"
 import {
@@ -93,6 +94,12 @@ export const FilteredDirectoriesPage = async ({
     { label: "Offer a free listing", value: matchingSummary.withFreeOption },
   ]
 
+  const factsDate = new Date(getLatestDirectoryFactsDate(matching))
+  const dateModified =
+    allSummary.lastCheckedAt && allSummary.lastCheckedAt > factsDate
+      ? allSummary.lastCheckedAt
+      : factsDate
+
   const pageUrl = `${SITE_CONFIG.url}${path}`
   const unifiedLd = buildEntityGraph([
     breadcrumbSchema([
@@ -107,8 +114,7 @@ export const FilteredDirectoriesPage = async ({
       name: title,
       description,
       url: pageUrl,
-      dateModified:
-        allSummary.lastCheckedAt ?? new Date(DIRECTORY_FACTS_CHECKED_ON),
+      dateModified,
       items: matching.map((directory) => ({
         name: directory.name,
         url: `${SITE_CONFIG.url}${ROUTES.DIRECTORY(directory.slug)}`,
@@ -156,9 +162,7 @@ export const FilteredDirectoriesPage = async ({
           <p className={comparisonLeadParagraph}>{description}</p>
 
           <div className={comparisonTrustBar}>
-            <span>
-              Prices checked {formatLongDate(DIRECTORY_FACTS_CHECKED_ON)}
-            </span>
+            <span>{formatDirectoryPricesCheckedLabel(matching)}</span>
             <span>·</span>
             <span>
               Links machine-checked{" "}

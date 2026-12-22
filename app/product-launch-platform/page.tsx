@@ -172,7 +172,7 @@ const PLATFORM_COMPARISON = [
     launchNests: "Next week with free slots",
     productHunt: "Tomorrow to 30 days ahead",
     devHunt: "Pick a launch week",
-    uneed: "Assigned, 50+ days out",
+    uneed: "Paused until Jan 1 (Pro excepted)",
   },
   {
     feature: "Free Dofollow Link",
@@ -186,7 +186,7 @@ const PLATFORM_COMPARISON = [
     launchNests: "$15 / $19 one-time",
     productHunt: "Ads only",
     devHunt: "$49 launch",
-    uneed: "$14.99 / $39.99",
+    uneed: "$19.99 / $39.99",
   },
   {
     feature: "Tech Stack Links",

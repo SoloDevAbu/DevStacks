@@ -25,6 +25,7 @@ export interface LaunchDirectory {
   freeDofollowPolicy?: FreeDofollowPolicy
   freeDofollowNote?: string
   reviewTime: string | null
+  factsCheckedOn?: string
   sources: readonly ComparisonSource[]
   sample: DirectorySample | null
   unmeasuredReason?: string

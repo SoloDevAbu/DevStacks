@@ -1259,3 +1259,9 @@ export const upcomingListingLink =
 
 export const upcomingScheduledBanner =
   "border-b border-dashed border-amber-300 bg-amber-50/60 px-6 py-3 text-xs text-amber-950 md:px-8 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between"
+
+export const comparisonCalloutBanner =
+  "relative w-full max-w-3xl border border-dashed border-border bg-slate-50/60 px-4 py-3 text-left text-xs leading-relaxed text-slate-700 sm:px-5 sm:text-sm"
+
+export const comparisonTopLinkBar =
+  "inline-flex flex-wrap items-center justify-center gap-2 border border-dashed border-border bg-slate-50/60 px-4 py-2 text-xs text-slate-600"

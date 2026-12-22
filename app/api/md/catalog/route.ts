@@ -55,6 +55,7 @@ Every markdown twin returns:
 - \`/directories\` — Launch directory database with weekly link checks (twin at /directories.md)
 - \`/directories/dofollow\` — Verified dofollow launch directories (twin at /directories/dofollow.md)
 - \`/directories/free-dofollow\` — Free dofollow launch directories (twin at /directories/free-dofollow.md)
+- \`/producthunt-alternatives\` — 13 Product Hunt alternatives with weekly machine link checks (twin at /producthunt-alternatives.md)
 - \`/producthunt-alternative\` — Product Hunt Alternative: LaunchNests vs Product Hunt
 - \`/uneed-alternative\` — Uneed Alternative: LaunchNests vs Uneed
 - \`/microlaunch-alternative\` — MicroLaunch Alternative: LaunchNests vs MicroLaunch

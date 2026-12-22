@@ -54,6 +54,7 @@ export const ROUTES = {
   ALTERNATIVES: (slug: string) => `/alternatives/${encodeURIComponent(slug)}`,
   PRODUCTHUNT_ALTERNATIVE: "/producthunt-alternative",
   PRODUCTHUNT_ALTERNATIVES: "/producthunt-alternatives",
+  PRODUCTHUNT_ALTERNATIVES_MARKDOWN: "/api/md/producthunt-alternatives",
   DEVHUNT_ALTERNATIVE: "/devhunt-alternative",
   CODEHYPE_ALTERNATIVE: "/codehype-alternative",
   SCROLLLAUNCH_ALTERNATIVE: "/scrolllaunch-alternative",

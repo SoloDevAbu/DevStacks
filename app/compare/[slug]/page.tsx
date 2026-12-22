@@ -56,9 +56,11 @@ export const generateMetadata = async ({
 
   const { comparison } = lookup
   const year = new Date().getFullYear()
-  const title = buildComparisonMetaTitle(comparison, year, SERP_TITLE_MAX_CHARS)
+  const title =
+    comparison.metaTitle ??
+    buildComparisonMetaTitle(comparison, year, SERP_TITLE_MAX_CHARS)
   const description = formatMetaDescription(
-    buildComparisonMetaDescription(comparison)
+    comparison.metaDescription ?? buildComparisonMetaDescription(comparison)
   )
   const canonicalUrl = toAbsoluteUrl(ROUTES.COMPARE(comparison.slug))
 
@@ -66,7 +68,12 @@ export const generateMetadata = async ({
     title: { absolute: title },
     description,
     alternates: canonicalWithMarkdown(canonicalUrl),
-    ...buildSocialMetadata({ title, description, url: canonicalUrl }),
+    ...buildSocialMetadata({
+      title,
+      description,
+      url: canonicalUrl,
+      absoluteTitle: true,
+    }),
   }
 }
 
