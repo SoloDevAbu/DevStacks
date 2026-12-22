@@ -1,6 +1,6 @@
 import { db } from "@/db"
 import { tools, products, categories, productTools } from "@/db/schema"
-import { and, desc, eq, inArray, type SQL } from "drizzle-orm"
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm"
 import { compareByCommunityVotes } from "@/lib/rankings/compare"
 import type { RankedItem, RankedProduct } from "@/lib/rankings/types"
 import type { ProductBuiltWith } from "@/types/entities"
@@ -49,8 +49,17 @@ const rankedProductColumns = {
   updatedAt: products.updatedAt,
 }
 
-// Tools and products are ranked together by their community votes (upvotes and likes), with
-// comment count as the tie-breaker. With a limit, each table is sorted and cut in SQL first: the
+// Must stay identical to compareByCommunityVotes. Postgres keeps microseconds and a JavaScript Date
+// only milliseconds, so the date is cut to what the comparator can see.
+export const communityOrder = (table: typeof tools | typeof products) => [
+  desc(table === tools ? tools.upvotesCount : products.likesCount),
+  desc(table.commentsCount),
+  asc(sql`date_trunc('milliseconds', ${table.createdAt})`),
+  asc(table.id),
+]
+
+// Tools and products are ranked together by their community votes (upvotes and likes), then by
+// comment count, submission date and id. With a limit, each table is sorted and cut in SQL first: the
 // top N of the merged list always comes from the top N of each side, so at most 2N rows are read.
 export const selectRankedLaunches = async ({
   toolFilter,
@@ -73,7 +82,7 @@ export const selectRankedLaunches = async ({
         toolFilter
       )
     )
-    .orderBy(desc(tools.upvotesCount), desc(tools.commentsCount))
+    .orderBy(...communityOrder(tools))
     .$dynamic()
   const productQuery = db
     .select(rankedProductColumns)
@@ -87,7 +96,7 @@ export const selectRankedLaunches = async ({
         productFilter
       )
     )
-    .orderBy(desc(products.likesCount), desc(products.commentsCount))
+    .orderBy(...communityOrder(products))
     .$dynamic()
 
   const [toolRows, productRows] = await Promise.all([

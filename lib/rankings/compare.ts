@@ -10,9 +10,19 @@ import type { RankedItem } from "@/lib/rankings/types"
 export const getCommunityScore = (item: RankedItem) =>
   item.itemKind === "tool" ? item.upvotesCount : item.likesCount
 
+const getCreatedTime = ({ createdAt }: RankedItem) =>
+  createdAt ? new Date(createdAt).getTime() : 0
+
+const compareIds = (a: RankedItem, b: RankedItem) =>
+  a.id === b.id ? 0 : a.id < b.id ? -1 : 1
+
+// Must stay identical to communityOrder in lib/launches/launch-queries.ts. On equal votes and
+// comments the listing submitted first leads, so a tie ranks the same in every list.
 export const compareByCommunityVotes = (a: RankedItem, b: RankedItem) =>
   getCommunityScore(b) - getCommunityScore(a) ||
-  b.commentsCount - a.commentsCount
+  b.commentsCount - a.commentsCount ||
+  getCreatedTime(a) - getCreatedTime(b) ||
+  compareIds(a, b)
 
 const getTierWeight = (tier: Tier) =>
   TIER_SORT_WEIGHT[tier] ?? TIER_SORT_WEIGHT[TIER.FREE]
@@ -43,9 +53,6 @@ export const calculatePopularScore = (
     viewsCount * POPULAR_BUILDING_BLOCKS_WEIGHTS.viewsWeight
   return Math.round(rawScore * 10) / 10
 }
-
-const getCreatedTime = ({ createdAt }: RankedItem) =>
-  createdAt ? new Date(createdAt).getTime() : 0
 
 export const compareByPopularScore = (a: RankedItem, b: RankedItem) =>
   (b.score ?? 0) - (a.score ?? 0) || getCreatedTime(b) - getCreatedTime(a)

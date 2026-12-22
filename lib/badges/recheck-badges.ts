@@ -33,8 +33,11 @@ const recheckBadge = async (listing: BadgeListing, checkedAt: Date) => {
   return { slug: listing.slug, outcome, wasRemoved }
 }
 
-export const recheckDueBadges = async (now = new Date()) => {
-  const due = await getListingsDueForBadgeCheck(now)
+export const recheckDueBadges = async (
+  now = new Date(),
+  limit: number = BADGE_CHECK.BATCH_SIZE
+) => {
+  const due = await getListingsDueForBadgeCheck(now, limit)
   const results: Awaited<ReturnType<typeof recheckBadge>>[] = []
 
   for (let i = 0; i < due.length; i += BADGE_CHECK.CONCURRENCY) {

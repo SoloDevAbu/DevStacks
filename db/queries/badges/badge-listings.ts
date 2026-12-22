@@ -59,7 +59,8 @@ export const getOwnedBadgeListing = async (
 }
 
 export const getListingsDueForBadgeCheck = async (
-  now: Date
+  now: Date,
+  limit: number
 ): Promise<BadgeListing[]> => {
   const cutoff = new Date(now.getTime() - BADGE_CHECK.INTERVAL_DAYS * DAY_MS)
   const isDue = (table: ListingTable) =>
@@ -69,8 +70,8 @@ export const getListingsDueForBadgeCheck = async (
     )
 
   const [dueTools, dueProducts] = await Promise.all([
-    selectBadgeListings("tool", isDue, BADGE_CHECK.BATCH_SIZE),
-    selectBadgeListings("product", isDue, BADGE_CHECK.BATCH_SIZE),
+    selectBadgeListings("tool", isDue, limit),
+    selectBadgeListings("product", isDue, limit),
   ])
 
   return [...dueTools, ...dueProducts]
@@ -78,7 +79,7 @@ export const getListingsDueForBadgeCheck = async (
       (a, b) =>
         (a.badgeCheckedAt?.getTime() ?? 0) - (b.badgeCheckedAt?.getTime() ?? 0)
     )
-    .slice(0, BADGE_CHECK.BATCH_SIZE)
+    .slice(0, limit)
 }
 
 // updatedAt stays untouched: a badge check is not a content change, and sitemap lastmod reads it.

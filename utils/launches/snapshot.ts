@@ -6,7 +6,7 @@ type SnapshotItem = Pick<FeedItem, "name"> | Pick<RankedItem, "name">
 export const getLaunchItemVotes = (item: FeedItem | RankedItem): number =>
   "upvotesCount" in item ? item.upvotesCount : item.likesCount
 
-const formatTopNames = (names: readonly string[]): string => {
+export const formatTopNames = (names: readonly string[]): string => {
   if (names.length === 0) return ""
   if (names.length === 1) return names[0]
   if (names.length === 2) return `${names[0]} and ${names[1]}`
