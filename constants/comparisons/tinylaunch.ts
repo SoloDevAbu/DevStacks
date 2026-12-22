@@ -7,6 +7,7 @@ import {
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
+  PROMOTED_PLACEMENT,
 } from "@/constants/comparisons/launchnests"
 
 const PREMIUM_PLAN = PLANS[TIER.PREMIUM]
@@ -105,7 +106,7 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
       key: "featured",
       label: "Featured / ad spots",
       competitorValue: "Top spot $30/week, mid-feed $15/week",
-      launchNestsValue: `Sidebar sponsorships, or top placement with ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price} one-time)`,
+      launchNestsValue: `Sidebar sponsorships, or ${PROMOTED_PLACEMENT} with either paid plan`,
     },
     {
       key: "reviews",

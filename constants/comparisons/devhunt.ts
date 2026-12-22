@@ -4,7 +4,6 @@ import {
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
-  PREMIUM_PLUS_PRICE,
   PREMIUM_PRICE,
 } from "@/constants/comparisons/launchnests"
 
@@ -89,7 +88,7 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
       key: "boosts",
       label: "Paid ranking boosts",
       competitorValue: "Five weekly super boosts, $69-$199, for opening spots",
-      launchNestsValue: `Premium+ (${PREMIUM_PLUS_PRICE}) gets top placement on directory pages`,
+      launchNestsValue: LAUNCHNESTS_FACTS.paidPlacement,
     },
     {
       key: "scope",
@@ -127,7 +126,7 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
       competitorAngle:
         "DevHunt shows a new batch of launches each week, and each launch costs $49. Super boosts ($69-$199) set the opening order and the order in the launch email; on the homepage the order then follows votes. The most-voted tools at the end of the week win and are featured in the Tuesday newsletter.",
       launchNestsAngle:
-        "LaunchNests also runs weekly launches, and a free launch gets a full week. Community votes decide the weekly winners. Premium+ listings are pinned at the top of directory pages; there's no newsletter.",
+        "LaunchNests also runs weekly launches, and a free launch gets a full week. Paid launches are shown first with a Promoted label, but only community votes decide the weekly winners. There's no newsletter.",
       practicalTakeaway:
         "The formats are similar, but only LaunchNests has a free launch week. DevHunt's audience and newsletter are the main reasons to prefer it.",
     },

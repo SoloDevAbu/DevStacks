@@ -152,7 +152,7 @@ export const SUBMISSION_FAQS: SubmissionFaq[] = [
   {
     question: "How do launch weeks and voting work?",
     answer:
-      "Your launch appears on the homepage during the week you pick, where people can vote and comment. Medals, weekly winners and badges are decided by community votes, and no plan can buy them. Your listing stays up after the week ends, however many votes it gets.",
+      "Your launch appears on the homepage during the week you pick, where people can vote and comment. During that week, paid launches are shown first with a Promoted label, then votes decide the order. Medals, weekly winners and badges are decided by community votes only, and no plan can buy them. Your listing stays up after the week ends, however many votes it gets.",
   },
   {
     question: "Can AI assistants find my listing?",

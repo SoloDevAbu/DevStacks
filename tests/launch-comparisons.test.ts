@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 import { getAllComparisons } from "@/constants/comparisons"
+import { LAUNCHNESTS_FACTS } from "@/constants/comparisons/launchnests"
 import {
   PRODUCT_HUNT_ALTERNATIVES_COUNT,
   PRODUCT_HUNT_ALTERNATIVES_DESCRIPTION,
@@ -9,6 +10,7 @@ import {
   PRODUCT_HUNT_ALTERNATIVES_TITLE,
   resolveProductHuntAlternatives,
 } from "@/constants/comparisons/roundup"
+import { SOLO_FOUNDER_LAUNCH_PLAN_GUIDE } from "@/constants/guides/solo-founder-launch-plan"
 import { LAUNCH_DIRECTORIES } from "@/constants/launch-directories"
 import {
   buildDecemberFreeSlotCallout,
@@ -118,5 +120,12 @@ test("Uneed December callout disappears once no December week can be booked", ()
 test("submit page copy leaves medals and winners to community votes", () => {
   const copy = JSON.stringify([SUBMISSION_STEPS, SUBMISSION_FAQS])
   assert.match(copy, /decided by community votes/)
+  assert.match(copy, /paid launches are shown first with a Promoted label/)
   assert.doesNotMatch(copy, /ranked (directly |fairly )?by/i)
+})
+
+test("LaunchNests paid placement is never described as open-ended", () => {
+  const copy = JSON.stringify([getAllComparisons(), SOLO_FOUNDER_LAUNCH_PLAN_GUIDE])
+  assert.doesNotMatch(copy, /sticky|top placement|priority placement/i)
+  assert.match(LAUNCHNESTS_FACTS.paidPlacement, /30 days from launch or upgrade/)
 })

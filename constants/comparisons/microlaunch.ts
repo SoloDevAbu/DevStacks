@@ -6,6 +6,7 @@ import {
   LAUNCHNESTS_PROFILE,
   PREMIUM_PLUS_PRICE,
   PREMIUM_PRICE,
+  PROMOTED_PLACEMENT,
 } from "@/constants/comparisons/launchnests"
 
 export const MICROLAUNCH_COMPARISON: PlatformComparison = {
@@ -98,8 +99,7 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
       key: "extras",
       label: "Extras",
       competitorValue: "Boosts, SEO pages, reviews, directory submissions",
-      launchNestsValue:
-        "AI-written launch profile and priority placement on Premium",
+      launchNestsValue: `Paid plans: AI-written launch profile and ${PROMOTED_PLACEMENT}`,
     },
     {
       key: "techstack",
@@ -132,7 +132,7 @@ export const MICROLAUNCH_COMPARISON: PlatformComparison = {
       subtitle: "What each plan includes",
       competitorAngle:
         "Launch Pro ($49 list price) includes choosing your date, featured spots with two boosts, extra SEO pages, a marketplace spot, verified reviews and dofollow links. Launch Plus ($99) adds more SEO pages, automated boosts and social mentions. Launch Everywhere ($199) adds submission to 50 launch and SaaS directories. MicroLaunch often shows discount codes on its pricing page. A Product Review & GTM Plan costs $299.",
-      launchNestsAngle: `LaunchNests is free to launch. Premium (${PREMIUM_PRICE} one-time) adds choosing any upcoming week, a permanent dofollow link, priority placement and an AI-written launch profile. Premium+ (${PREMIUM_PLUS_PRICE}) adds top placement across directory pages.`,
+      launchNestsAngle: `LaunchNests is free to launch. Premium (${PREMIUM_PRICE} one-time) adds choosing any upcoming week, a permanent dofollow link, an AI-written launch profile and ${PROMOTED_PLACEMENT}. Premium+ (${PREMIUM_PLUS_PRICE}) listings are shown before Premium ones.`,
       practicalTakeaway:
         "MicroLaunch bundles more marketing services at a higher price. LaunchNests is cheaper and does less.",
     },

@@ -7,6 +7,7 @@ import {
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
+  PROMOTED_PLACEMENT,
 } from "@/constants/comparisons/launchnests"
 
 const PREMIUM_PLAN = PLANS[TIER.PREMIUM]
@@ -103,7 +104,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       label: "Paid dofollow & extras",
       competitorValue:
         "Premium $39: always dofollow, ~1,800-word blog story, 4+ dofollow backlinks",
-      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick any week, AI-written launch profile; ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}): sticky top placement`,
+      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick any week, AI-written launch profile, ${PROMOTED_PLACEMENT}; ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}): the same, shown before ${PREMIUM_PLAN.name}`,
     },
     {
       key: "ads",
@@ -147,7 +148,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       subtitle: "What you get when you pay once",
       competitorAngle:
         "ScrollLaunch Premium costs $39 per product and adds an always-dofollow link, placement above standard listings, a blog story of about 1,800 words, and 4+ dofollow backlinks. Launch sooner ($19) only moves a free launch to an earlier week.",
-      launchNestsAngle: `LaunchNests ${PREMIUM_PLAN.name} costs ${PREMIUM_PLAN.price} one-time for a permanent dofollow link, your choice of launch week, a verified badge, and an AI-written launch profile (${PREMIUM_PLUS_PLAN.price} for ${PREMIUM_PLUS_PLAN.name} adds sticky top placement).`,
+      launchNestsAngle: `LaunchNests ${PREMIUM_PLAN.name} costs ${PREMIUM_PLAN.price} one-time for a permanent dofollow link, your choice of launch week, a verified badge, an AI-written launch profile, and ${PROMOTED_PLACEMENT}. ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}) listings are shown before ${PREMIUM_PLAN.name} ones.`,
       practicalTakeaway:
         "Pay ScrollLaunch if you specifically want its blog story and 4+ backlinks; pay LaunchNests if you want a lower-cost permanent dofollow link.",
     },

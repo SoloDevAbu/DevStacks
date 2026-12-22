@@ -6,6 +6,7 @@ import {
   LAUNCHNESTS_PROFILE,
   PREMIUM_PLUS_PRICE,
   PREMIUM_PRICE,
+  PROMOTED_PLACEMENT,
 } from "@/constants/comparisons/launchnests"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 
@@ -163,7 +164,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
       competitorAngle:
         "Uneed: free line; Fast-track $19.99; Skip the line $39.99; Relaunch $15; Uneed Pro $99/year or monthly (+3 vote multiplier and one free relaunch a month). Uneed also sells public reviews ($197), newsletter sponsoring ($249), and directory submission ($249).",
       launchNestsAngle:
-        `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose any upcoming week, permanent dofollow link, priority placement and an AI-written launch profile); Premium+ ${PREMIUM_PLUS_PRICE} one-time (top placement across directory pages). There is no subscription.`,
+        `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose any upcoming week, permanent dofollow link, an AI-written launch profile and ${PROMOTED_PLACEMENT}); Premium+ ${PREMIUM_PLUS_PRICE} one-time (the same, shown before Premium listings). There is no subscription.`,
       practicalTakeaway:
         "Uneed has more paid options and a larger audience to sell to. LaunchNests is cheaper and simpler, with a far smaller audience.",
     },

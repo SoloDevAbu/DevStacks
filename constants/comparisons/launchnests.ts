@@ -7,6 +7,10 @@ import { BADGE_CHECK } from "@/constants/badges"
 export const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
 export const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
 
+const PAID_PLACEMENT_DAYS = 30
+
+export const PROMOTED_PLACEMENT = `${PAID_PLACEMENT_DAYS} days of promoted placement from launch or upgrade`
+
 // The LaunchNests side of every comparison. Kept in one place so each page states the same,
 // current terms; change them here when plans or rules change.
 export const LAUNCHNESTS_FACTS = {
@@ -22,6 +26,7 @@ export const LAUNCHNESTS_FACTS = {
     "Weekly launch on the homepage, then permanent category and stack pages",
   techStack: "Products link to the tools they are built with, and back",
   aiAccess: "/llms.txt, Markdown copy of every page, MCP server and CLI",
+  paidPlacement: `Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}): shown first with a Promoted label for ${PAID_PLACEMENT_DAYS} days from launch or upgrade, Premium+ before Premium`,
   subscription: "None: paid plans are one-time",
   audience: "Small and new (launched 2026); no traffic figures published yet",
   focus: "Software: developer tools, APIs, SaaS and AI products",
