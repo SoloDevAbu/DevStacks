@@ -11,6 +11,7 @@ import type { LaunchWeekSummary } from "@/lib/launches/launch-archive"
 import type { UpcomingLaunchesSnapshot } from "@/db/queries/launches/upcoming"
 import type { DecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
 import { PLANS, TIER } from "@/constants/plans"
+import { decodeSlug } from "@/utils/slug"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 import { toIsoDate } from "@/utils/date"
 import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
@@ -682,7 +683,7 @@ export const createMarkdownResponse = (
     status: 200,
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Location": canonicalUrl,
+      "Content-Location": encodeURI(decodeSlug(canonicalUrl)),
       "X-Markdown-Tokens": tokens.toString(),
       "X-AEO-Version": "1.0.0",
       "X-Robots-Tag": "noindex, follow",

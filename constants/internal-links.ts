@@ -20,9 +20,9 @@ export const toGuideLink = ({ slug, title, description }: Guide): ResourceLink =
 export const STANDALONE_GUIDE_LINKS: readonly ResourceLink[] = [
   {
     href: ROUTES.GUIDE_LAUNCH_DEVTOOLS,
-    title: "Where to launch developer tools in 2026",
+    title: "Where to launch and submit a developer tool",
     description:
-      "Launch platforms for dev tools, with what each one is good for.",
+      "Places to submit a dev tool, with prices, free options and link checks.",
   },
   {
     href: ROUTES.GUIDE_SAAS_DIRECTORIES,

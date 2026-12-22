@@ -9,6 +9,7 @@ import {
   getProductCategories,
 } from "@/db/queries/categories/list"
 import { getAllComparisons } from "@/constants/comparisons"
+import { PRODUCT_HUNT_ALTERNATIVES_COUNT } from "@/constants/comparisons/roundup"
 import { CURATED_ALTERNATIVES } from "@/constants/alternatives"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -132,7 +133,7 @@ ${formatPreviousWeeksSection(launchWeeks, launchWeek, AI_SURFACE_ARCHIVE_WEEKS)}
 - [Launch Stories](${SITE_CONFIG.url}/blog): AI-assisted launch profiles of products and developer tools.
 
 ## Launch Platform Comparisons & Alternatives
-- [13 Product Hunt alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): 13 launch sites grouped by launch boards, pre-launch, communities, and evergreen listings, with weekly machine link checks (markdown twin at ${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md).
+- [${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): ${PRODUCT_HUNT_ALTERNATIVES_COUNT} launch sites grouped by launch boards, pre-launch, communities, and evergreen listings, with weekly machine link checks (markdown twin at ${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md).
 ${getAllComparisons()
   .map((c) => `- [${c.name}](${c.canonicalUrl}): ${c.heroDescription}`)
   .join("\n")}
@@ -211,16 +212,13 @@ ${GLOSSARY_TERMS.map(
 - [/directories](${SITE_CONFIG.url}/directories): Launch directory database with weekly dofollow link checks (markdown twin at /directories.md and /directories/{slug}.md)
 - [/trending](${SITE_CONFIG.url}/trending): Trending rankings leaderboard
 - [/discover/popular-building-blocks](${SITE_CONFIG.url}/discover/popular-building-blocks): Most-used developer APIs and infrastructure tools
-- [/producthunt-alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): 13 Product Hunt alternatives with weekly machine link checks (markdown twin at ${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md)
-- [/producthunt-alternative](${SITE_CONFIG.url}/producthunt-alternative): Product Hunt vs LaunchNests editorial comparison
-- [/uneed-alternative](${SITE_CONFIG.url}/uneed-alternative): Uneed vs LaunchNests editorial comparison
-- [/microlaunch-alternative](${SITE_CONFIG.url}/microlaunch-alternative): MicroLaunch vs LaunchNests editorial comparison
-- [/betalist-alternative](${SITE_CONFIG.url}/betalist-alternative): BetaList vs LaunchNests editorial comparison
-- [/devhunt-alternative](${SITE_CONFIG.url}/devhunt-alternative): DevHunt vs LaunchNests editorial comparison
-- [/codehype-alternative](${SITE_CONFIG.url}/codehype-alternative): CodeHype vs LaunchNests editorial comparison
-- [/scrolllaunch-alternative](${SITE_CONFIG.url}/scrolllaunch-alternative): ScrollLaunch vs LaunchNests editorial comparison
-- [/tinylaunch-alternative](${SITE_CONFIG.url}/tinylaunch-alternative): TinyLaunch vs LaunchNests editorial comparison
-- [/fazier-alternative](${SITE_CONFIG.url}/fazier-alternative): Fazier vs LaunchNests editorial comparison
+- [/producthunt-alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): ${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives with weekly machine link checks (markdown twin at ${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md)
+${getAllComparisons()
+  .map(
+    ({ routePath, canonicalUrl, comparedPlatformName }) =>
+      `- [${routePath}](${canonicalUrl}): ${comparedPlatformName} vs ${SITE_CONFIG.name} editorial comparison`
+  )
+  .join("\n")}
 - [/submit](${SITE_CONFIG.url}/submit): Submit and launch products or developer tools
 - [/pricing.md](${SITE_CONFIG.url}/pricing.md): Machine-readable pricing & sponsorship specification for AI agents
 - [/faq.md](${SITE_CONFIG.url}/faq.md): Frequently asked questions knowledge base

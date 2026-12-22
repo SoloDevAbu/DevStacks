@@ -31,7 +31,6 @@ interface GlossaryTermPageProps {
   params: Promise<{ slug: string }>
 }
 
-export const dynamicParams = false
 export const revalidate = 86400
 
 export const generateStaticParams = () =>

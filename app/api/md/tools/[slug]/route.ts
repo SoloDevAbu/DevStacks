@@ -45,11 +45,13 @@ export const GET = async (
   const alternativeNames = (
     getCuratedAlternatives(tool.slug)?.alternatives ?? relatedTools
   ).map(({ name }) => name)
+  const hasAlternativesPage = isAlternativesIndexable(tool.slug)
   const quickAnswer = buildToolQuickAnswer({
     slug: tool.slug,
     name: tool.name,
     pricing: tool.pricing,
     alternativeNames,
+    hasAlternativesPage,
   })
   const faqs = mergeToolFaqs({
     makerFaqs: customFaqs.map((f) => ({
@@ -64,7 +66,7 @@ export const GET = async (
       githubUrl: tool.githubUrl,
       slug: tool.slug,
       alternativeNames,
-      hasAlternativesPage: isAlternativesIndexable(tool.slug),
+      hasAlternativesPage,
       builtWithNames: builtWithProducts.map(({ name }) => name),
       hasBuiltWithPage: isBuiltWithIndexable(builtWithProducts.length),
     },

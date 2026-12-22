@@ -4,12 +4,15 @@ import { PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { BADGE_CHECK } from "@/constants/badges"
 
-export const COMPARISON_FACTS_CHECKED_ON = "2026-11-09"
+export const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
+export const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
 
-export const COMPARISON_YEAR = COMPARISON_FACTS_CHECKED_ON.slice(0, 4)
+// Temporary copy: import PAID_PLACEMENT_DAYS from constants/placement.ts once PR 56 is on main.
+const PAID_PLACEMENT_DAYS = 30
 
-const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
-const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
+const PLACEMENT_SCOPE = `on the homepage in launch week and on the Tools, Products and category pages for ${PAID_PLACEMENT_DAYS} days from launch or upgrade`
+
+export const PROMOTED_PLACEMENT = `promoted placement ${PLACEMENT_SCOPE}`
 
 // The LaunchNests side of every comparison. Kept in one place so each page states the same,
 // current terms; change them here when plans or rules change.
@@ -26,6 +29,7 @@ export const LAUNCHNESTS_FACTS = {
     "Weekly launch on the homepage, then permanent category and stack pages",
   techStack: "Products link to the tools they are built with, and back",
   aiAccess: "/llms.txt, Markdown copy of every page, MCP server and CLI",
+  paidPlacement: `Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}): shown first with a Promoted label ${PLACEMENT_SCOPE}, Premium+ before Premium`,
   subscription: "None: paid plans are one-time",
   audience: "Small and new (launched 2026); no traffic figures published yet",
   focus: "Software: developer tools, APIs, SaaS and AI products",
@@ -61,5 +65,5 @@ export const LAUNCHNESTS_ANGLES = {
   aiAccess:
     "Every LaunchNests listing is also published as plain Markdown, indexed in /llms.txt, and available through an MCP server and a CLI. AI assistants and coding agents can read a listing without parsing the HTML page. Whether a given assistant actually uses these is up to that assistant.",
   retention:
-    "On LaunchNests there is no vote threshold. Once a listing is approved it stays live, whatever happens during its launch week. Votes only decide where it ranks that week.",
+    "On LaunchNests there is no vote threshold. Once a listing is approved it stays live, whatever happens during its launch week. Community votes decide the weekly winners, not whether you stay listed.",
 } as const

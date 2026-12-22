@@ -1,6 +1,8 @@
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import { SubmitContent } from "@/components/submit/submit-content"
+import { SubmitGuide } from "@/components/submit/submit-guide"
+import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import {
   breadcrumbSchema,
@@ -17,10 +19,15 @@ import {
   SUBMISSION_STEPS,
 } from "@/constants/submit"
 import { Spinner } from "@/components/ui/spinner"
+import { buildSocialMetadata } from "@/utils/seo"
+
+const PAGE_URL = `${SITE_CONFIG.url}${ROUTES.SUBMIT}`
+const PAGE_TITLE = "Submit Your Product or Developer Tool for Free"
+const PAGE_DESCRIPTION = `Submit your SaaS, app or developer tool to ${SITE_CONFIG.name}. Free launches run for a week, and your link is dofollow while our badge is live on your site.`
 
 export const metadata: Metadata = {
-  title: "Submit a Product or Developer Tool",
-  description: `Launch your product, SaaS, developer tool, or API on ${SITE_CONFIG.name} in seconds with AI Autofill. Permanent indexing, verified dofollow backlinks, and structured discovery across Google, ChatGPT, Claude, and Perplexity.`,
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   keywords: [
     "submit product",
     "launch product",
@@ -37,29 +44,13 @@ export const metadata: Metadata = {
     "instant saas launch",
   ],
   alternates: {
-    canonical: `${SITE_CONFIG.url}/submit`,
+    canonical: PAGE_URL,
   },
-  openGraph: {
-    title: `New Launch — Submit a Product or Developer Tool | ${SITE_CONFIG.name}`,
-    description: `Launch your product, SaaS, developer tool, or API on ${SITE_CONFIG.name} in seconds with AI Autofill. Reach thousands of builders and AI search engines.`,
-    type: "website",
-    url: `${SITE_CONFIG.url}/submit`,
-    siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: SITE_CONFIG.ogImageUrl,
-        width: 1200,
-        height: 630,
-        alt: `Launch on ${SITE_CONFIG.name}`,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `New Launch — Submit a Product or Developer Tool | ${SITE_CONFIG.name}`,
-    description: `Launch your product, SaaS, developer tool, or API on ${SITE_CONFIG.name} in seconds with AI Autofill.`,
-    images: [SITE_CONFIG.ogImageUrl],
-  },
+  ...buildSocialMetadata({
+    title: PAGE_TITLE,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
+  }),
   robots: {
     index: true,
     follow: true,
@@ -98,18 +89,16 @@ const SubmitPage = async (props: SubmitPageProps) => {
     }
   }
 
-  const submitUrl = `${SITE_CONFIG.url}/submit`
-
   const breadcrumbs = breadcrumbSchema([
     { name: "Home", url: SITE_CONFIG.url },
-    { name: "New Launch", url: submitUrl },
+    { name: "New Launch", url: PAGE_URL },
   ])
 
   const faqs = faqSchema(SUBMISSION_FAQS)
 
   const howTo = howToSchema({
     name: `How to launch a product or developer tool on ${SITE_CONFIG.name}`,
-    url: submitUrl,
+    url: PAGE_URL,
     steps: SUBMISSION_STEPS.map((step) => ({
       name: step.title,
       text: step.description,
@@ -119,10 +108,10 @@ const SubmitPage = async (props: SubmitPageProps) => {
   const webPage = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "@id": `${submitUrl}#webpage`,
-    name: `Submit a Product or Developer Tool | ${SITE_CONFIG.name}`,
-    description: `Launch your product, SaaS, developer tool, or API on ${SITE_CONFIG.name} with AI Autofill.`,
-    url: submitUrl,
+    "@id": `${PAGE_URL}#webpage`,
+    name: `${PAGE_TITLE} | ${SITE_CONFIG.name}`,
+    description: PAGE_DESCRIPTION,
+    url: PAGE_URL,
     isPartOf: { "@id": `${SITE_CONFIG.url}/#website` },
     about: [
       {
@@ -157,22 +146,26 @@ const SubmitPage = async (props: SubmitPageProps) => {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(webPage) }}
       />
-      <Suspense
-        fallback={
-          <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-slate-50/50 p-12 text-center">
-            <Spinner className="size-8 text-slate-400" />
-            <p className="text-sm text-slate-500">
-              Loading submission studio...
-            </p>
-          </div>
-        }
-      >
-        <SubmitContent
-          initialType={initialType}
-          initialTool={initialTool}
-          initialUrl={initialUrl}
-        />
-      </Suspense>
+      {/* The form is min-h-full: without its own wrapper it fills the page and pushes the guide past the footer. */}
+      <div>
+        <Suspense
+          fallback={
+            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-slate-50/50 p-12 text-center">
+              <Spinner className="size-8 text-slate-400" />
+              <p className="text-sm text-slate-500">
+                Loading submission studio...
+              </p>
+            </div>
+          }
+        >
+          <SubmitContent
+            initialType={initialType}
+            initialTool={initialTool}
+            initialUrl={initialUrl}
+          />
+        </Suspense>
+      </div>
+      <SubmitGuide />
     </>
   )
 }

@@ -6,7 +6,7 @@ import { HoverOutline } from "@/components/shared/hover-outline"
 import { AI_PROVIDERS } from "@/constants/ai-providers"
 import { AI_PROMPTS } from "@/lib/prompts"
 import { ROUTES } from "@/constants/routes"
-import { FOOTER_COLUMNS } from "@/constants/navigation"
+import { FOOTER_COLUMNS } from "@/constants/footer-navigation"
 import { NOFOLLOW_LINK_REL } from "@/utils/urls"
 import { SITE_CONFIG } from "@/constants/site"
 import {

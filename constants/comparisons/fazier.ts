@@ -18,8 +18,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
   name: "Fazier Alternative",
   comparedPlatformName: "Fazier",
   metaTitle: "Fazier Alternative: LaunchNests vs Fazier",
-  metaDescription:
-    "Fazier lists free launches within 30 days and requires a backlink; LaunchNests launches weekly with $15 permanent dofollow. Compare timing, links and pricing.",
+  metaDescription: `Fazier lists free launches within 30 days and requires a backlink. LaunchNests launches weekly, with permanent dofollow from ${PREMIUM_PLAN.price}. Compare both.`,
   keywords: [
     "Fazier alternative",
     "alternatives to Fazier",
@@ -29,7 +28,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
     "where to launch software products",
   ],
   canonicalUrl: `${SITE_CONFIG.url}${ROUTES.FAZIER_ALTERNATIVE}`,
-  factsCheckedOn: "2026-12-05",
+  factsCheckedOn: "2026-12-22",
   sources: [
     { label: "Fazier: Submit", url: "https://fazier.com/submit" },
     { label: "Fazier: Advertise", url: "https://fazier.com/advertise" },
@@ -46,20 +45,20 @@ export const FAZIER_COMPARISON: PlatformComparison = {
     tagline: "Daily launch site for products and tools",
     websiteUrl: "https://fazier.com",
     primaryAudience:
-      "Fazier is a daily launch site where products compete on their launch day. Its stated link policy: Lite gives a backlink to the top 3 daily products, and Premium gives a dofollow link forever.",
+      "People looking for new startups and tools. Fazier describes its visitors as founders and marketers.",
     discoveryLifespan:
-      "Daily launches where products compete on their launch day; paid tiers include homepage sponsor placement (15 days pinned on the front page listed for a paid tier).",
+      "One launch day, with daily, weekly and monthly leaderboards; paid listings are permanent. Super is pinned on the front page for 15 days.",
     pricingModel:
-      "Free launch (reviewed and listed within 30 days, backlink to Fazier required). Paid one-time plans: Lite $29, Premium $49, Super $99.",
+      "Free launch (reviewed and listed within 30 days, backlink to Fazier required). Paid one-time plans: Lite $29, Premium $49, Super $99, shown as discounts from $39, $69 and $139.",
     keyStrengths: [
       "Daily format, so there's always a launch day open",
       "Free option if you can wait",
-      "Paid tiers include homepage sponsor placement (their submit page lists 15 days pinned on the front page for a paid tier)",
+      "Super ($99) is pinned at the top of the homepage for 15 days, and Premium ($49) is promoted across the site for 15 days",
     ],
     keyLimitations: [
       "Free launches can wait up to 30 days",
-      "Free launches need a backlink to Fazier",
-      "A permanent dofollow link starts at $49",
+      "Free launches need a backlink to Fazier, and appear on the homepage only if selected",
+      "A guaranteed permanent dofollow link starts at $49",
     ],
   },
   launchNestsProfile: LAUNCHNESTS_PROFILE,
@@ -80,7 +79,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
     {
       key: "freerequirement",
       label: "Free launch requirement",
-      competitorValue: "Backlink to Fazier",
+      competitorValue: "Backlink to Fazier on your homepage or footer",
       launchNestsValue:
         "None. Dofollow only while the LaunchNests badge is on your site",
     },
@@ -111,7 +110,8 @@ export const FAZIER_COMPARISON: PlatformComparison = {
     {
       key: "audience",
       label: "Audience",
-      competitorValue: "See Fazier's own advertise page",
+      competitorValue:
+        "11,000+ products launched and 2,500+ newsletter subscribers (self-reported)",
       launchNestsValue: LAUNCHNESTS_FACTS.audience,
     },
   ],
@@ -121,7 +121,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
       title: "How long you wait",
       subtitle: "30-day review window vs next open week",
       competitorAngle:
-        "On Fazier a free launch is listed within 30 days after review.",
+        "On Fazier a free launch is reviewed and listed within 30 days. Paid plans can publish right away or be scheduled.",
       launchNestsAngle: `On LaunchNests a free launch goes into the next week with free slots (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week), and ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) lets you pick any upcoming week.`,
       practicalTakeaway:
         "If your launch date matters, for example lining it up with Show HN or your own announcement, a fixed week helps.",
@@ -223,7 +223,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
     {
       question: "Does Fazier give dofollow links?",
       answer:
-        "Its stated policy is a dofollow link forever on Premium. The sample listing we checked on November 28, 2026 linked without nofollow, but we don't know that listing's plan.",
+        "On Premium ($49) and Super ($99), yes: Fazier states a permanent dofollow link. Lite ($29) gives a backlink only to the top three products of the day. No link is stated for the free plan. The sample listing we checked on November 28, 2026 linked without nofollow, but we don't know that listing's plan.",
     },
     {
       question: "Is LaunchNests a subscription?",

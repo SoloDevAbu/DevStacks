@@ -1,4 +1,3 @@
-import { revalidatePath } from "next/cache"
 import { BADGE_CHECK } from "@/constants/badges"
 import {
   getListingsDueForBadgeCheck,
@@ -7,11 +6,12 @@ import {
 } from "@/db/queries/badges/badge-listings"
 import { getNextBadgeState } from "@/lib/badges/badge-state"
 import { checkBadgeLink } from "@/lib/badges/check-link"
+import { revalidateEntityPath } from "@/lib/cache/revalidate"
 import { getListingPath } from "@/utils/urls"
 
 export const revalidateBadgeListing = (
   listing: Pick<BadgeListing, "itemKind" | "slug">
-) => revalidatePath(getListingPath(listing))
+) => revalidateEntityPath(getListingPath(listing))
 
 const recheckBadge = async (listing: BadgeListing, checkedAt: Date) => {
   const outcome = await checkBadgeLink({

@@ -1,8 +1,10 @@
 import { db } from "@/db"
 import { tools, categories, users } from "@/db/schema"
-import { and, desc, eq, ilike, ne, or, sql } from "drizzle-orm"
+import { and, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm"
 import type { DbTool } from "@/types/entities"
 import { launchedByNow } from "@/lib/catalog/visibility"
+import { rotateAfter } from "@/db/queries/rotation"
+import { getSlugLookupForms } from "@/utils/slug"
 
 export const getToolBySlugOrName = async (slugOrName: string) => {
   const [row] = await db
@@ -33,7 +35,12 @@ export const getToolLaunchTargetBySlug = async (slug: string) => {
       launchWeek: tools.launchWeek,
     })
     .from(tools)
-    .where(and(eq(tools.slug, slug), eq(tools.isDeleted, false)))
+    .where(
+      and(
+        inArray(tools.slug, getSlugLookupForms(slug)),
+        eq(tools.isDeleted, false)
+      )
+    )
     .limit(1)
 
   return tool ?? null
@@ -100,7 +107,12 @@ export const getToolBySlug = async (slug: string) => {
     .from(tools)
     .leftJoin(categories, eq(tools.categoryId, categories.id))
     .leftJoin(users, eq(tools.submitterId, users.id))
-    .where(and(eq(tools.slug, slug), eq(tools.isDeleted, false)))
+    .where(
+      and(
+        inArray(tools.slug, getSlugLookupForms(slug)),
+        eq(tools.isDeleted, false)
+      )
+    )
     .limit(1)
 
   return row ?? null
@@ -109,7 +121,8 @@ export const getToolBySlug = async (slug: string) => {
 export const getRelatedTools = async (
   categoryId: string | null | undefined,
   currentToolId: string,
-  limit = 4
+  limit = 4,
+  { byVotes = false }: { byVotes?: boolean } = {}
 ): Promise<DbTool[]> => {
   if (!categoryId) return []
   try {
@@ -145,7 +158,11 @@ export const getRelatedTools = async (
           ne(tools.id, currentToolId)
         )
       )
-      .orderBy(desc(tools.upvotesCount))
+      .orderBy(
+        ...(byVotes
+          ? [desc(tools.upvotesCount)]
+          : rotateAfter(tools.id, currentToolId))
+      )
       .limit(limit)
 
     return rows as unknown as DbTool[]
