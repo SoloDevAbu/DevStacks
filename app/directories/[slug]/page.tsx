@@ -59,7 +59,6 @@ import {
 } from "@/utils/styles"
 
 export const revalidate = 3600
-export const dynamicParams = false
 
 interface DirectoryPageProps {
   params: Promise<{ slug: string }>

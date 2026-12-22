@@ -19,8 +19,6 @@ interface FreeToolPageProps {
   params: Promise<{ slug: string }>
 }
 
-export const dynamicParams = false
-
 export const generateStaticParams = () =>
   FREE_TOOLS.map(({ slug }) => ({ slug }))
 
