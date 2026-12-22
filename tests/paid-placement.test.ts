@@ -184,16 +184,19 @@ test("ranking copy discloses paid placement and never claims votes alone decide 
   }
 })
 
-test("plan features and the pricing table state how long paid placement lasts", async () => {
-  const features = Object.values(PLANS).flatMap((plan) => plan.features)
+test("plan taglines, features and the pricing table state how long paid placement lasts", async () => {
+  const planCopy = Object.values(PLANS).flatMap((plan) => [
+    plan.tagline,
+    ...plan.features,
+  ])
   const tableRow = (await getPricingMarkdown().text())
     .split("\n")
     .find((line) => line.includes("Page Placement**"))
-  const promises = [...features, tableRow ?? ""].filter((text) =>
-    /(top|priority) placement/i.test(text)
+  const promises = [...planCopy, tableRow ?? ""].filter((text) =>
+    /(top|priority) placement|top priority/i.test(text)
   )
 
-  assert.equal(promises.length, 3)
+  assert.equal(promises.length, 5)
   for (const text of promises) {
     assert.ok(text.includes(`${PAID_PLACEMENT_DAYS} days`), text)
   }
