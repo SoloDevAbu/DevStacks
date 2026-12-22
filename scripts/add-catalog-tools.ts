@@ -36,6 +36,7 @@ const NEW_CATALOG_TOOL_SLUGS = [
   "express",
   "fastify",
   "nginx",
+  "traefik",
   "kubernetes",
   "mysql",
 ] as const

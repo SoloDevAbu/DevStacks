@@ -39,6 +39,7 @@ import { SENTRY_ALTERNATIVES } from "@/constants/alternatives/sentry"
 import { STRIPE_ALTERNATIVES } from "@/constants/alternatives/stripe"
 import { SUPABASE_ALTERNATIVES } from "@/constants/alternatives/supabase"
 import { TERRAFORM_ALTERNATIVES } from "@/constants/alternatives/terraform"
+import { TRAEFIK_ALTERNATIVES } from "@/constants/alternatives/traefik"
 import { TURBOREPO_ALTERNATIVES } from "@/constants/alternatives/turborepo"
 import { VERCEL_ALTERNATIVES } from "@/constants/alternatives/vercel"
 import { VITE_ALTERNATIVES } from "@/constants/alternatives/vite"
@@ -94,6 +95,7 @@ export const CURATED_ALTERNATIVES: Readonly<
     EXPRESS_ALTERNATIVES,
     FASTIFY_ALTERNATIVES,
     NGINX_ALTERNATIVES,
+    TRAEFIK_ALTERNATIVES,
     KUBERNETES_ALTERNATIVES,
     MYSQL_ALTERNATIVES,
   ].map((entry) => [entry.toolSlug, entry])
