@@ -43,7 +43,7 @@ import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
-import { ROUTES, type SubmitWeek } from "@/constants/routes"
+import { ROUTES } from "@/constants/routes"
 import {
   DASHBOARD_STATUS_FILTER,
   type DashboardStatusFilter,
@@ -66,6 +66,7 @@ import {
 } from "@/utils/dashboard/styles"
 import { pricingBadgeColor, submissionStatusBadge } from "@/utils/styles"
 import { cn } from "@/lib/utils"
+import type { SubmitWeek } from "@/constants/routes"
 import type { UserDashboardProduct } from "@/db/queries/users/get-user-products"
 
 interface ProductsListProps {

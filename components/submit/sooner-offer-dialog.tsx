@@ -52,8 +52,9 @@ export const SoonerOfferDialog = ({
     >
       <DialogContent className={scheduleModalContainer}>
         <DialogHeader className="p-0 pr-8 text-left">
-          <DialogTitle className="text-xl font-bold text-slate-900">
-            {name} is booked for {bookedDates}
+          <DialogTitle className="text-xl font-bold break-words text-slate-900">
+            {name} is booked for{" "}
+            <span className="whitespace-nowrap">{bookedDates}</span>
           </DialogTitle>
           <DialogDescription className="text-xs leading-relaxed text-slate-600">
             {describeGoLive(booked, status)}
@@ -66,10 +67,10 @@ export const SoonerOfferDialog = ({
           </h3>
           <p className={launchOfferText}>
             The free spots for that week are full, but {offerPlan.name} can
-            still book it for {offerPlan.price}, paid once. It also adds a
-            verified badge and a permanent Do-Follow link.{" "}
-            {describeGoLive(offered, status)}
+            still book it for {offerPlan.price}, paid once. You also get a
+            verified badge and a permanent Do-Follow link.
           </p>
+          <p className={launchOfferText}>{describeGoLive(offered, status)}</p>
           <p className={launchChoiceNote}>
             If you don&apos;t finish paying, you keep {bookedDates} for free.
           </p>

@@ -239,7 +239,7 @@ export const LaunchResultDialog = ({
           ? ` and your launch moves to ${formatWeekDates(payment.week)}`
           : ""
       return {
-        title: `Finishing your ${plan.name} launch for ${name}`,
+        title: `Finishing your ${plan.name} launch`,
         description: `Your payment was sent. Once we confirm it, ${plan.name} switches on${move}.`,
         note: getSuccessNote(),
       }
