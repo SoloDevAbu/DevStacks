@@ -11,6 +11,7 @@ import {
 } from "@/db/queries/tools/get"
 import { revalidateBadgeListing } from "@/lib/badges/recheck-badges"
 import { revalidateCatalog, revalidateVote } from "@/lib/cache/revalidate"
+import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
 import { encodePath } from "@/utils/urls"
 import { ROUTES } from "@/constants/routes"
 import { installFakeDb } from "./helpers/fake-db"
@@ -78,4 +79,16 @@ test("listing changes expire the encoded path that Next tags the page with", asy
 test("listing routes stay unencoded for badge checks and emails", () => {
   assert.equal(ROUTES.TOOL(RAW_SLUG), `/tools/${RAW_SLUG}`)
   assert.equal(ROUTES.PRODUCT(RAW_SLUG), `/products/${RAW_SLUG}`)
+})
+
+test("markdown versions of non-English listings carry an encoded location header", () => {
+  const encoded = `https://www.launchnests.com/tools/${ENCODED_SLUG}`
+  const raw = `https://www.launchnests.com/tools/${RAW_SLUG}`
+
+  ;[raw, encoded].forEach((url) =>
+    assert.equal(
+      createMarkdownResponse("# Tool", url).headers.get("content-location"),
+      encoded
+    )
+  )
 })
