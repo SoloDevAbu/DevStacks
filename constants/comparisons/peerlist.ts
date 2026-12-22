@@ -128,7 +128,7 @@ export const PEERLIST_COMPARISON: PlatformComparison = {
       label: "Paid promotion",
       competitorValue:
         "Featured Launch ad from $29; Launchpad Feed ad $129/week",
-      launchNestsValue: `${PROMOTED_PLACEMENT} with either paid plan`,
+      launchNestsValue: `Either paid plan: ${PROMOTED_PLACEMENT}`,
     },
     {
       key: "focus",

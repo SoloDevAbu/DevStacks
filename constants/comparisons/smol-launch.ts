@@ -134,7 +134,7 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
       label: "Paid placement",
       competitorValue:
         "Featured Spot $29/week, or one week included in Premium+ ($49)",
-      launchNestsValue: `${PROMOTED_PLACEMENT} with either paid plan`,
+      launchNestsValue: `Either paid plan: ${PROMOTED_PLACEMENT}`,
     },
     {
       key: "focus",
