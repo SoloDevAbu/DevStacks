@@ -5,9 +5,14 @@ import { auth } from "@/lib/auth"
 import { getUserTools } from "@/db/queries/users/get-user-tools"
 import { getCurrentUserProfile } from "@/db/queries/users/get-profile"
 import { DashboardNav } from "@/components/dashboard/dashboard-nav"
+import { DashboardSignInPrompt } from "@/components/dashboard/dashboard-sign-in-prompt"
 import { ToolsList } from "@/components/dashboard/tools-list"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
+import {
+  getListingLinkReturnPath,
+  type ListingLinkParams,
+} from "@/utils/dashboard/return-path"
 import { dashboardPageContainer } from "@/utils/dashboard/styles"
 
 export const metadata: Metadata = {
@@ -20,14 +25,24 @@ export const metadata: Metadata = {
   },
 }
 
-const DashboardToolsPage = async () => {
+const DashboardToolsPage = async ({
+  searchParams,
+}: {
+  searchParams: Promise<ListingLinkParams>
+}) => {
   const reqHeaders = await headers()
   const session = await auth.api.getSession({
     headers: reqHeaders,
   })
 
   if (!session?.user?.id) {
-    redirect(ROUTES.HOME)
+    const returnPath = getListingLinkReturnPath(
+      ROUTES.DASHBOARD_TOOLS,
+      await searchParams
+    )
+    if (!returnPath) redirect(ROUTES.HOME)
+
+    return <DashboardSignInPrompt returnPath={returnPath} />
   }
 
   const [tools, profile] = await Promise.all([
