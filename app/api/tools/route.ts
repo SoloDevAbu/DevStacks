@@ -88,6 +88,7 @@ export const POST = async (req: NextRequest) => {
     const tool = await createTool({
       ...data,
       requireExplicitSlot: true,
+      fallbackToOpenWeek: checkoutPending === true,
       submitterId: session.user.id,
       submitterEmail: session.user.email,
       tags: data.tags ?? [],

@@ -1,11 +1,11 @@
 import { applyFreeTierGuardrails } from "@/lib/listings/tier-guardrails"
 import { db } from "@/db"
-import { products, productTools, tools, productFaqs, payments } from "@/db/schema"
+import { products, productTools, tools, productFaqs } from "@/db/schema"
 import type { NewProduct } from "@/db/schema"
 import { getOrCreateCategory } from "@/db/queries/categories/list"
 import { getFaviconUrl, normalizeCanonicalUrl } from "@/utils/urls"
 import { slugify } from "@/utils/slug"
-import { and, eq, ilike, isNull, sql } from "drizzle-orm"
+import { and, eq, ilike, sql } from "drizzle-orm"
 import {
   resolveAndValidateLaunchSlot,
   recordLaunchEntry,
@@ -14,7 +14,10 @@ import {
   DuplicateListingUrlError,
   findActiveListingByUrl,
 } from "@/db/queries/listings/check-url"
-import type { Tier } from "@/constants/plans"
+import {
+  attachListingCredit,
+  lockListingCredit,
+} from "@/db/queries/payments/listing-credit"
 import { randomBytes } from "crypto"
 
 const nanoid = (len = 6) =>
@@ -36,6 +39,7 @@ export type CreateProductInput = Omit<
   category?: string
   paymentId?: string
   requireExplicitSlot?: boolean
+  fallbackToOpenWeek?: boolean
   submitterEmail?: string | null
   builtWithTools?: Array<
     | string
@@ -55,37 +59,10 @@ export const createProduct = async (data: CreateProductInput) => {
     faqs,
     paymentId,
     requireExplicitSlot,
+    fallbackToOpenWeek,
     submitterEmail,
     ...input
   } = data
-
-  let resolvedTier = input.tier
-  let validPaymentId: string | null = null
-
-  if (paymentId && input.submitterId) {
-    const [payment] = await db
-      .select({
-        id: payments.id,
-        tier: payments.tier,
-      })
-      .from(payments)
-      .where(
-        and(
-          eq(payments.id, paymentId),
-          eq(payments.userId, input.submitterId),
-          eq(payments.status, "succeeded"),
-          eq(payments.paymentType, "listing"),
-          isNull(payments.toolId),
-          isNull(payments.productId)
-        )
-      )
-      .limit(1)
-
-    if (payment?.tier) {
-      resolvedTier = payment.tier as Tier
-      validPaymentId = payment.id
-    }
-  }
 
   let categoryId = input.categoryId
   if (!categoryId && category && category.trim()) {
@@ -110,11 +87,18 @@ export const createProduct = async (data: CreateProductInput) => {
       throw new DuplicateListingUrlError(existing.listing)
     }
 
+    const credit = await lockListingCredit({
+      paymentId,
+      userId: input.submitterId,
+      client: tx,
+    })
+
     const resolvedSlot = await resolveAndValidateLaunchSlot({
       launchYear: input.launchYear ?? undefined,
       launchWeek: input.launchWeek ?? undefined,
-      tier: resolvedTier ?? undefined,
+      tier: credit?.tier ?? input.tier ?? undefined,
       requireExplicitSlot,
+      fallbackToOpenWeek,
       client: tx,
     })
 
@@ -146,14 +130,13 @@ export const createProduct = async (data: CreateProductInput) => {
         client: tx,
       })
 
-      if (validPaymentId) {
-        await tx
-          .update(payments)
-          .set({
-            productId: created.id,
-            updatedAt: new Date(),
-          })
-          .where(eq(payments.id, validPaymentId))
+      if (credit) {
+        await attachListingCredit({
+          creditId: credit.id,
+          itemType: "product",
+          itemId: created.id,
+          client: tx,
+        })
       }
     }
 

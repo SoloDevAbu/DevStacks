@@ -1,7 +1,10 @@
 import { countFreeLaunchesBooked } from "@/db/queries/launches/availability"
 import { db } from "@/db"
 import { launches } from "@/db/schema"
-import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import {
+  CHECKOUT_FALLBACK_HORIZON_WEEKS,
+  MAX_FREE_LAUNCHES_PER_WEEK,
+} from "@/constants/launches"
 import { getISOWeekRange, getUpcomingLaunchWeeks } from "@/utils/iso-weeks"
 import { TIER, type Tier } from "@/constants/plans"
 import { sql } from "drizzle-orm"
@@ -12,6 +15,11 @@ export interface LaunchSlotResolution {
   startDate: Date
   endDate: Date
   tier: Tier
+}
+
+interface TargetWeek {
+  launchYear: number
+  launchWeek: number
 }
 
 export class LaunchSlotError extends Error {
@@ -34,7 +42,7 @@ export const resolveTargetLaunchWeek = ({
   launchWeek?: number
   requireExplicitSlot?: boolean
   now?: Date
-}): { launchYear: number; launchWeek: number } => {
+}): TargetWeek => {
   const upcomingWeeks = getUpcomingLaunchWeeks(now)
 
   if (!launchYear || !launchWeek) {
@@ -58,54 +66,93 @@ export const resolveTargetLaunchWeek = ({
   return { launchYear, launchWeek }
 }
 
+type SlotClient = Pick<typeof db, "select" | "execute">
+
+// The lock is held until the surrounding transaction ends, so the count stays true for the insert.
+const lockWeekAndCheckFreeSpot = async (
+  { launchYear, launchWeek }: TargetWeek,
+  client: SlotClient
+): Promise<boolean> => {
+  await client.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext(${`launch_slot:${launchYear}:${launchWeek}`}))`
+  )
+  const bookedCount = await countFreeLaunchesBooked(
+    launchYear,
+    launchWeek,
+    client
+  )
+  return bookedCount < MAX_FREE_LAUNCHES_PER_WEEK
+}
+
+const getWeeksAfter = (
+  { launchYear, launchWeek }: TargetWeek,
+  now?: Date
+): TargetWeek[] => {
+  const { startDate } = getISOWeekRange(launchYear, launchWeek)
+  return getUpcomingLaunchWeeks(now, CHECKOUT_FALLBACK_HORIZON_WEEKS)
+    .filter((week) => week.startDate > startDate)
+    .map(({ isoYear, isoWeek }) => ({
+      launchYear: isoYear,
+      launchWeek: isoWeek,
+    }))
+}
+
+// Weeks are locked in date order, so two requests walking forward cannot deadlock.
+const findOpenFreeWeek = async (
+  weeks: readonly TargetWeek[],
+  client: SlotClient
+): Promise<TargetWeek | null> => {
+  for (const week of weeks) {
+    if (await lockWeekAndCheckFreeSpot(week, client)) return week
+  }
+  return null
+}
+
 export const resolveAndValidateLaunchSlot = async ({
   launchYear,
   launchWeek,
   tier,
   requireExplicitSlot = false,
+  fallbackToOpenWeek = false,
+  now,
   client = db,
 }: {
   launchYear?: number
   launchWeek?: number
   tier?: Tier
   requireExplicitSlot?: boolean
-  client?: Pick<typeof db, "select" | "execute">
+  fallbackToOpenWeek?: boolean
+  now?: Date
+  client?: SlotClient
 }): Promise<LaunchSlotResolution> => {
   const target = resolveTargetLaunchWeek({
     launchYear,
     launchWeek,
     requireExplicitSlot,
+    now,
   })
-  const targetYear = target.launchYear
-  const targetWeek = target.launchWeek
-
-  const { startDate, endDate } = getISOWeekRange(targetYear, targetWeek)
 
   // Paid tiers come only from a verified payment; everything else launches free.
   const assignedTier: Tier = tier ?? TIER.FREE
 
-  if (assignedTier === TIER.FREE) {
-    await client.execute(
-      sql`SELECT pg_advisory_xact_lock(hashtext(${`launch_slot:${targetYear}:${targetWeek}`}))`
+  const candidates = fallbackToOpenWeek
+    ? [target, ...getWeeksAfter(target, now)]
+    : [target]
+  const booked =
+    assignedTier === TIER.FREE
+      ? await findOpenFreeWeek(candidates, client)
+      : target
+
+  if (!booked) {
+    throw new LaunchSlotError(
+      `Free launch slots for Week ${target.launchWeek} are full (${MAX_FREE_LAUNCHES_PER_WEEK}/${MAX_FREE_LAUNCHES_PER_WEEK} taken). Please select a later week or upgrade to Premium.`,
+      409
     )
-    const bookedCount = await countFreeLaunchesBooked(
-      targetYear,
-      targetWeek,
-      client
-    )
-    if (bookedCount >= MAX_FREE_LAUNCHES_PER_WEEK) {
-      throw new LaunchSlotError(
-        `Free launch slots for Week ${targetWeek} are full (${MAX_FREE_LAUNCHES_PER_WEEK}/${MAX_FREE_LAUNCHES_PER_WEEK} taken). Please select a later week or upgrade to Premium.`,
-        409
-      )
-    }
   }
 
   return {
-    launchYear: targetYear,
-    launchWeek: targetWeek,
-    startDate,
-    endDate,
+    ...booked,
+    ...getISOWeekRange(booked.launchYear, booked.launchWeek),
     tier: assignedTier,
   }
 }

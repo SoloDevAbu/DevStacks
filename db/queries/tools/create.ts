@@ -1,11 +1,11 @@
 import { applyFreeTierGuardrails } from "@/lib/listings/tier-guardrails"
 import { db } from "@/db"
-import { tools, toolFaqs, payments } from "@/db/schema"
+import { tools, toolFaqs } from "@/db/schema"
 import type { NewTool } from "@/db/schema"
 import { getOrCreateCategory } from "@/db/queries/categories/list"
 import { getFaviconUrl, normalizeCanonicalUrl } from "@/utils/urls"
 import { slugify } from "@/utils/slug"
-import { and, eq, isNull, sql } from "drizzle-orm"
+import { sql } from "drizzle-orm"
 import {
   resolveAndValidateLaunchSlot,
   recordLaunchEntry,
@@ -14,7 +14,10 @@ import {
   DuplicateListingUrlError,
   findActiveListingByUrl,
 } from "@/db/queries/listings/check-url"
-import type { Tier } from "@/constants/plans"
+import {
+  attachListingCredit,
+  lockListingCredit,
+} from "@/db/queries/payments/listing-credit"
 import { randomBytes } from "crypto"
 
 const nanoid = (len = 6) =>
@@ -39,6 +42,7 @@ export type CreateToolInput = Omit<
   submitterEmail?: string | null
   paymentId?: string
   requireExplicitSlot?: boolean
+  fallbackToOpenWeek?: boolean
   category?: string
   faqs?: Array<{ question: string; answer: string }>
 }
@@ -49,37 +53,10 @@ export const createTool = async (data: CreateToolInput) => {
     faqs,
     paymentId,
     requireExplicitSlot,
+    fallbackToOpenWeek,
     submitterEmail,
     ...input
   } = data
-
-  let resolvedTier = input.tier
-  let validPaymentId: string | null = null
-
-  if (paymentId && input.submitterId) {
-    const [payment] = await db
-      .select({
-        id: payments.id,
-        tier: payments.tier,
-      })
-      .from(payments)
-      .where(
-        and(
-          eq(payments.id, paymentId),
-          eq(payments.userId, input.submitterId),
-          eq(payments.status, "succeeded"),
-          eq(payments.paymentType, "listing"),
-          isNull(payments.toolId),
-          isNull(payments.productId)
-        )
-      )
-      .limit(1)
-
-    if (payment?.tier) {
-      resolvedTier = payment.tier as Tier
-      validPaymentId = payment.id
-    }
-  }
 
   let categoryId = input.categoryId
   if (!categoryId && category && category.trim()) {
@@ -104,11 +81,18 @@ export const createTool = async (data: CreateToolInput) => {
       throw new DuplicateListingUrlError(existing.listing)
     }
 
+    const credit = await lockListingCredit({
+      paymentId,
+      userId: input.submitterId,
+      client: tx,
+    })
+
     const resolvedSlot = await resolveAndValidateLaunchSlot({
       launchYear: input.launchYear ?? undefined,
       launchWeek: input.launchWeek ?? undefined,
-      tier: resolvedTier ?? undefined,
+      tier: credit?.tier ?? input.tier ?? undefined,
       requireExplicitSlot,
+      fallbackToOpenWeek,
       client: tx,
     })
 
@@ -140,14 +124,13 @@ export const createTool = async (data: CreateToolInput) => {
         client: tx,
       })
 
-      if (validPaymentId) {
-        await tx
-          .update(payments)
-          .set({
-            toolId: created.id,
-            updatedAt: new Date(),
-          })
-          .where(eq(payments.id, validPaymentId))
+      if (credit) {
+        await attachListingCredit({
+          creditId: credit.id,
+          itemType: "tool",
+          itemId: created.id,
+          client: tx,
+        })
       }
     }
 
