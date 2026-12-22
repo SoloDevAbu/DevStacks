@@ -87,8 +87,8 @@ export const UpgradeTierDialog = ({
           </DialogTitle>
           <DialogDescription className="text-xs leading-relaxed text-slate-600">
             Now on {PLANS[item.tier].name}. Paid plans add a permanent Do-Follow
-            link, a verified badge and priority {PAID_PLACEMENT_SCOPE}. You pay
-            once, and an upgrade can&apos;t be reversed.
+            link, a verified badge, an AI-written launch story and promoted{" "}
+            {PAID_PLACEMENT_SCOPE}. You pay the full price of the plan once.
           </DialogDescription>
         </DialogHeader>
 

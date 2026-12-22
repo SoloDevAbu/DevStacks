@@ -3,12 +3,10 @@ import { SITE_CONFIG } from "@/constants/site"
 import { PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { BADGE_CHECK } from "@/constants/badges"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
 
 export const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
 export const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
-
-// Temporary copy: import PAID_PLACEMENT_DAYS from constants/placement.ts once PR 56 is on main.
-const PAID_PLACEMENT_DAYS = 30
 
 const PLACEMENT_SCOPE = `on the homepage in launch week and on the Tools, Products and category pages for ${PAID_PLACEMENT_DAYS} days from launch or upgrade`
 

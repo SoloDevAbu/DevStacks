@@ -4,6 +4,7 @@ import { STORY_TIME_BUDGET_MS } from "@/constants/blog"
 import type { LaunchItemType } from "@/constants/launches"
 import type {
   AdStatusUpdateInput,
+  RefundMarkCloseInput,
   RevisionReviewInput,
   StoryRegenerateInput,
   StoryVersionInput,
@@ -45,6 +46,14 @@ export const updateAdminAdStatus = async ({
   const { data } = await apiClient.patch<{ success: boolean }>(`/admin/ads/${id}`, {
     status,
   })
+  return data
+}
+
+export const closeAdminRefundMark = async (payload: RefundMarkCloseInput) => {
+  const { data } = await apiClient.post<{ success: boolean; closed: boolean }>(
+    "/admin/payments/refund-marks/close",
+    payload
+  )
   return data
 }
 

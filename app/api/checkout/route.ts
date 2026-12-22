@@ -6,7 +6,7 @@ import {
   AD_SLOTS_PER_WEEK,
   AD_MAX_WEEKS_PER_PRODUCT,
   AD_TIER_BONUS,
-  AD_EXISTING_TIER_DISCOUNT,
+  AD_BOOKING_DISCOUNT_IN_CENTS,
   AD_TRACKING_RATE_LIMIT,
   type AdPlacement,
   getAdDodoProductId,
@@ -243,14 +243,14 @@ export const POST = async (req: NextRequest) => {
             if (itemTier === TIER.PREMIUM_PLUS) {
               discountInCents =
                 weekCount >= AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD
-                  ? AD_EXISTING_TIER_DISCOUNT.PREMIUM_PLUS
+                  ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM_PLUS
                   : weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD
-                    ? AD_EXISTING_TIER_DISCOUNT.PREMIUM
+                    ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
                     : 0
             } else if (itemTier === TIER.PREMIUM) {
               discountInCents =
                 weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD
-                  ? AD_EXISTING_TIER_DISCOUNT.PREMIUM
+                  ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
                   : 0
             }
           }
@@ -460,6 +460,17 @@ export const POST = async (req: NextRequest) => {
       )
     }
 
+    const listingProductId = getPlanDodoProductId(plan.id)
+    if (!listingProductId) {
+      console.error(`Missing Dodo Product ID for plan tier: ${plan.id}`)
+      return NextResponse.json(
+        {
+          error: `${plan.name} can't be bought right now. You have not been charged. Please try again later or contact ${SITE_CONFIG.supportEmail}.`,
+        },
+        { status: 503 }
+      )
+    }
+
     let requestedWeek: RequestedWeek | null = null
 
     // Verify ownership and eligibility of the item being upgraded (if itemId provided)
@@ -560,7 +571,7 @@ export const POST = async (req: NextRequest) => {
               itemId: itemId ?? null,
               tier,
               isPreSubmit: !itemId,
-              dodoProductId: getPlanDodoProductId(tier as Tier),
+              dodoProductId: listingProductId,
               ...(requestedWeek && { requestedWeek }),
             }),
           },
@@ -582,20 +593,6 @@ export const POST = async (req: NextRequest) => {
         }
       }
       throw txError
-    }
-
-    const listingProductId = getPlanDodoProductId(tier as Tier)
-
-    if (!listingProductId) {
-      console.error(`Missing Dodo Product ID for plan tier: ${tier}`)
-      await updatePaymentStatus({ id: payment.id, status: "failed" })
-      return NextResponse.json(
-        {
-          error:
-            "Listing plan configuration is missing. Please contact support.",
-        },
-        { status: 500 }
-      )
     }
 
     try {

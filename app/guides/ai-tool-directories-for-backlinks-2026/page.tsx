@@ -19,6 +19,7 @@ import {
   faqSchema,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { PLANS, TIER } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { NOFOLLOW_LINK_REL } from "@/utils/urls"
@@ -43,6 +44,7 @@ import {
 
 export const revalidate = 86400
 
+const PREMIUM_PLAN = PLANS[TIER.PREMIUM]
 const PAGE_PATH = ROUTES.GUIDE_AI_DIRECTORIES
 const PAGE_URL = `${SITE_CONFIG.url}${PAGE_PATH}`
 const PAGE_TITLE =
@@ -572,7 +574,7 @@ const AiToolDirectoriesGuidePage = () => {
 
         <ReadyToShowcaseCta
           title={`List your AI tool on ${SITE_CONFIG.name}`}
-          description="Get a permanent product or developer tool page, weekly launch visibility, and a dofollow backlink with the LaunchNests badge or Premium ($15 one-time)."
+          description={`Get a permanent product or developer tool page, weekly launch visibility, and a dofollow backlink with the LaunchNests badge or ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} ${PREMIUM_PLAN.period}).`}
           primaryActionLabel="Submit Your AI Tool"
           primaryActionHref={ROUTES.SUBMIT_TOOL}
           secondaryActionLabel="See Free Dofollow Directories"

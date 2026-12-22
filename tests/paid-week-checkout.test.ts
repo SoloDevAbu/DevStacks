@@ -18,7 +18,7 @@ import { getCurrentWeek, getUpcomingLaunchWeeks, shiftWeek } from "@/utils/iso-w
 interface ProviderCall {
   url: string
   headers: Record<string, string>
-  body: { return_url?: string }
+  body: { return_url?: string; product_cart?: unknown }
 }
 
 describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABASE }, () => {
@@ -39,7 +39,8 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
       DODO_PAYMENTS_API_KEY: "test-only",
       DODO_PAYMENTS_ENVIRONMENT: "test_mode",
       DODO_PRODUCT_PREMIUM_LISTING: "prod_premium",
-      DODO_PRODUCT_PREMIUM_PLUS_LISTING: "prod_plus",
+      DODO_PRODUCT_PREMIUM_PLUS_LISTING: "prod_plus_old",
+      DODO_PRODUCT_PREMIUM_PLUS_LISTING_29: "prod_plus_29",
     })
     // No request leaves this machine: Dodo and Resend are both answered here.
     mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
@@ -84,6 +85,31 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
     assert.deepEqual(parseRequestedWeek(payment.metadata), { year: target.isoYear, week: target.isoWeek })
     assert.equal(returnParams().get("launchedTier"), "premium+")
     assert.equal(returnParams().get("launchedWeek"), `${target.isoYear}-${target.isoWeek}`)
+  })
+
+  test("Premium+ is sold at $29 with the new product, also when upgrading from Premium", async () => {
+    for (const from of ["free", "premium"] as const) {
+      const itemId = await insertListing(database.sql, { userId, ...shiftWeek(current.year, current.week, 1), tier: from })
+      calls.length = 0
+      assert.equal((await post({ itemId, tier: "premium+" })).status, 200)
+      const [payment] = await database.sql`SELECT amount, metadata FROM payments WHERE product_id = ${itemId}`
+      assert.equal(payment.amount, 2900)
+      assert.equal(JSON.parse(payment.metadata).dodoProductId, "prod_plus_29")
+      assert.deepEqual(calls[0].body.product_cart, [{ product_id: "prod_plus_29", quantity: 1, amount: 2900 }])
+    }
+  })
+
+  test("a missing $29 product stops Premium+ before a payment is stored, and Premium still sells", async () => {
+    delete process.env.DODO_PRODUCT_PREMIUM_PLUS_LISTING_29
+    try {
+      const itemId = await insertListing(database.sql, { userId, ...shiftWeek(current.year, current.week, 1) })
+      assert.equal((await post({ itemId, tier: "premium+" })).status, 503)
+      assert.equal((await readPayments()).length, 0)
+      assert.equal(calls.length, 0)
+      assert.equal((await post({ itemId, tier: "premium" })).status, 200)
+    } finally {
+      process.env.DODO_PRODUCT_PREMIUM_PLUS_LISTING_29 = "prod_plus_29"
+    }
   })
 
   test("the form's checkout request moves a parked listing to the week the buyer wanted", async () => {

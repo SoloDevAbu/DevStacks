@@ -30,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ROUTES } from "@/constants/routes"
-import { PRICING, type Pricing } from "@/constants/plans"
+import { PLANS, PRICING, TIER, type Pricing } from "@/constants/plans"
 import { OFFICIAL_CATEGORIES, getCanonicalCategory } from "@/constants/categories"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { useUpdateTool } from "@/hooks/tools/use-update-tool"
@@ -542,7 +542,7 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
           {isFree ? (
             <div className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-6 text-center">
               <p className="text-xs font-semibold text-amber-900">
-                Interactive FAQs are exclusive to Premium (Premium) and Premium+ tiers.
+                FAQs are included with {PLANS[TIER.PREMIUM].name} and {PLANS[TIER.PREMIUM_PLUS].name}.
               </p>
               <Button
                 type="button"
@@ -550,7 +550,7 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
                 onClick={() => setIsUpgradeOpen(true)}
                 className="h-8 bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white shadow-xs cursor-pointer"
               >
-                Upgrade to Premium ($15)
+                Upgrade to {PLANS[TIER.PREMIUM].name} ({PLANS[TIER.PREMIUM].price})
               </Button>
             </div>
           ) : faqs.length === 0 ? (

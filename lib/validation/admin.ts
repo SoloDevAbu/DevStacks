@@ -55,6 +55,12 @@ export const adStatusUpdateSchema = z.object({
   status: z.enum(ADMIN_AD_TARGET_STATUSES),
 })
 
+export const refundMarkCloseSchema = z.object({
+  paymentId: z.uuid("Invalid payment ID"),
+  chargeId: z.string().min(1).max(200),
+})
+
+export type RefundMarkCloseInput = z.infer<typeof refundMarkCloseSchema>
 export type StoryRegenerateInput = z.input<typeof storyRegenerateSchema>
 export type StoryVersionInput = z.infer<typeof storyVersionSchema>
 export type SubmissionReviewInput = z.infer<typeof submissionReviewSchema>

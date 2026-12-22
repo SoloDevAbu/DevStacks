@@ -1,8 +1,18 @@
 import { db } from "@/db"
 import { payments, products, tools, users } from "@/db/schema"
-import { hasRefundDue } from "@/db/queries/payments/refunds-due"
+import { recordAdminAction } from "@/db/queries/admin/audit"
+import {
+  closeRefundDue,
+  hasRefundDue,
+  lockPayment,
+} from "@/db/queries/payments/refunds-due"
 import { parseRefundsDue } from "@/utils/payments/refunds-due"
 import { and, count, desc, eq, gte, sum, type SQL } from "drizzle-orm"
+import {
+  ADMIN_AUDIT_ACTION,
+  ADMIN_AUDIT_TARGET,
+  REFUND_DUE_LABEL,
+} from "@/constants/admin"
 import { ADMIN_PAGE_SIZE } from "@/constants/moderation"
 
 type PaymentStatus = (typeof payments.$inferSelect)["status"]
@@ -70,6 +80,43 @@ export const getAdminPayments = async ({
 export type AdminPaymentRow = Awaited<
   ReturnType<typeof getAdminPayments>
 >["rows"][number]
+
+// Takes the mark off and logs who did it. No money moves and Dodo is not called. Returns false when
+// the mark is already gone, so a repeated click changes and logs nothing.
+export const closeRefundMark = ({
+  paymentId,
+  chargeId,
+  adminId,
+}: {
+  paymentId: string
+  chargeId: string
+  adminId: string
+}): Promise<boolean> =>
+  db.transaction(async (tx) => {
+    const payment = await lockPayment(tx, paymentId)
+    const due = parseRefundsDue(payment.metadata).find(
+      (refund) => refund.chargeId === chargeId
+    )
+    if (!due) return false
+
+    await closeRefundDue(tx, payment, chargeId)
+    await recordAdminAction(
+      {
+        adminId,
+        action: ADMIN_AUDIT_ACTION.REFUND_MARK_CLOSED,
+        targetType: ADMIN_AUDIT_TARGET.PAYMENT,
+        targetId: paymentId,
+        metadata: {
+          name: `Charge ${chargeId}`,
+          from: REFUND_DUE_LABEL[due.kind],
+          to: "Closed",
+          reviewNote: due.reason,
+        },
+      },
+      tx
+    )
+    return true
+  })
 
 export const sumSucceededPaymentsSince = async (since: Date) => {
   const [row] = await db

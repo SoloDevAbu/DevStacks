@@ -209,7 +209,7 @@ export const DEVHUNT_COMPARISON: PlatformComparison = {
       },
     ],
     summary:
-      "DevHunt for audience; LaunchNests for cheaper links and stack-based discovery.",
+      `DevHunt for audience; LaunchNests for a cheaper permanent dofollow link (Premium, ${PREMIUM_PRICE} against $49) and stack-based discovery.`,
   },
   faqs: [
     {

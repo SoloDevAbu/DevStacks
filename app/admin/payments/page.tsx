@@ -3,6 +3,7 @@ import Link from "next/link"
 import { requireAdmin } from "@/lib/auth/admin"
 import { getAdminPayments } from "@/db/queries/admin/payments"
 import { AdminPageHeader } from "@/components/admin/admin-page-header"
+import { CloseRefundMarkButton } from "@/components/admin/close-refund-mark-button"
 import { AdminFilterLinks } from "@/components/admin/admin-filter-links"
 import { StatusBadge } from "@/components/admin/status-badge"
 import { CrawlablePagination } from "@/components/shared/crawlable-pagination"
@@ -74,7 +75,7 @@ export default async function AdminPaymentsPage({
     <>
       <AdminPageHeader
         title="Payments"
-        description="Read-only ledger from Dodo Payments. Refunds are issued in the Dodo dashboard."
+        description="Ledger from Dodo Payments. Refunds are issued in the Dodo dashboard, never from here."
       />
       <div className={adminFilterBar}>
         <AdminFilterLinks
@@ -106,8 +107,9 @@ export default async function AdminPaymentsPage({
       {refundDueTotal > 0 && (
         <p role="status" className={adminNotice}>
           {refundDueTotal === 1 ? "1 payment needs" : `${refundDueTotal} payments need`} a refund or
-          a check. Refund the charge shown on the row in Dodo, and the mark goes away when the refund
-          arrives.{" "}
+          a check. Refund the charge shown on the row in Dodo, and the mark goes away when the full
+          refund arrives. After a partial refund, or when no refund is needed, close the mark
+          here.{" "}
           <Link
             href={buildPageHref(ROUTES.ADMIN_PAYMENTS, 1, { refund: ADMIN_REFUND_DUE_VALUE })}
             className={inlineTextLink}
@@ -150,6 +152,7 @@ export default async function AdminPaymentsPage({
                       <StatusBadge label={REFUND_DUE_LABEL[kind]} className={refundDueBadge[kind]} />
                       <span className="first-letter:uppercase">{reason}</span>
                       <span className={refundDueCharge}>Charge {chargeId}</span>
+                      <CloseRefundMarkButton paymentId={row.id} chargeId={chargeId} />
                     </div>
                   ))}
                 </TableCell>

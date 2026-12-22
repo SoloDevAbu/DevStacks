@@ -91,7 +91,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
     onUpgrade: setUpgradingProduct,
     onBadge: setBadgeProduct,
     upgradedMessage:
-      "Your product has been upgraded. Premium features, AI launch review, and verified status are now active.",
+      "Your product has been upgraded. Its verified badge and promoted placement show once it is live, and we write its launch story after it is approved.",
   })
 
   const activeProducts = useMemo(() => {

@@ -19,10 +19,12 @@ const UNKNOWN_CHARGE = "unknown"
 export const hasRefundDue = () =>
   sql`strpos(coalesce(${payments.metadata}, ''), '"refundsDue":') > 0`
 
+// updatedAt stays as it is: for a paid row it marks the start of the listing's paid placement, which
+// a note about a refund must not start again.
 const setMetadata = (client: DbClient, id: string, metadata: string) =>
   client
     .update(payments)
-    .set({ metadata, updatedAt: new Date() })
+    .set({ metadata })
     .where(eq(payments.id, id))
 
 export const lockPayment = async (

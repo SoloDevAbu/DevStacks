@@ -25,6 +25,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
+import { LAUNCHNESTS_FACTS } from "@/constants/comparisons/launchnests"
 import { ROUTES } from "@/constants/routes"
 import {
   comparisonPageContainer,
@@ -91,9 +92,9 @@ export const metadata: Metadata = {
 const DIRECTORY_COMPARISONS = [
   {
     platform: "LaunchNests SaaS Directory",
-    cost: "Free or $15 one-time",
+    cost: LAUNCHNESTS_FACTS.cost,
     lifespan: "Perpetual static catalog",
-    linkType: "Permanent Do-Follow",
+    linkType: LAUNCHNESTS_FACTS.linkPolicy,
     techStack: "Two-way 'Built With' graph",
     aiReadiness: "/llms.txt + MCP server",
     highlight: true,

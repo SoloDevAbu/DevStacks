@@ -1,5 +1,9 @@
 import { Label } from "@/components/ui/label"
 import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
+import {
+  LISTING_REFUND_RULE,
+  LIVE_LISTING_REFUND_RULE,
+} from "@/constants/listing-refund"
 import type { PaidTier } from "@/constants/plans"
 import type { LaunchFunnelPlace, LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
@@ -73,6 +77,9 @@ export const UpgradeWeekField = ({
     )}
     <p role="status" className={launchChoiceNote}>
       {describeWeek(getSavedWeek(listing), week)}
+    </p>
+    <p className={launchChoiceNote}>
+      {week ? LISTING_REFUND_RULE : LIVE_LISTING_REFUND_RULE}
     </p>
   </div>
 )

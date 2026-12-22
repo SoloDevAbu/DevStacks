@@ -1,6 +1,6 @@
 import type { Payment } from "@/db/schema"
 import { AD_PLACEMENT, getAdDodoProductId } from "@/constants/ads"
-import { getPlanDodoProductId } from "@/constants/plans"
+import { PLANS, getPlanDodoProductId } from "@/constants/plans"
 import { z } from "zod"
 
 export interface PaidEventData {
@@ -43,6 +43,7 @@ const readMetadata = (metadata: string | null) => {
 const getExpectedProductId = ({
   paymentType,
   tier,
+  amount,
   metadata,
 }: ExpectedPayment): string | undefined => {
   const { dodoProductId, placement } = readMetadata(metadata)
@@ -50,7 +51,10 @@ const getExpectedProductId = ({
   if (paymentType === "ad") {
     return placement ? getAdDodoProductId(placement) : undefined
   }
-  return tier ? getPlanDodoProductId(tier) : undefined
+  // A checkout opened at an older price sold an older product that this row doesn't name. Only our
+  // own session, which is checked against the stored amount, may settle it.
+  if (!tier || amount !== PLANS[tier].priceInCents) return undefined
+  return getPlanDodoProductId(tier)
 }
 
 // metadata.paymentId alone proves nothing: Dodo's public payment links let a buyer set it. Only

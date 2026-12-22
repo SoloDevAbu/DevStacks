@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronRight } from "lucide-react"
 import { PageHeader } from "@/components/shared/page-header"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
-import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
+import { PLANS, TIER } from "@/constants/plans"
 import {
   pricingPageWrapper,
   pricingPageContainer,
@@ -17,9 +17,11 @@ import { PricingSponsorshipSection } from "@/components/pricing/pricing-sponsors
 
 export const revalidate = 86400
 
-const PRICING_META_TITLE =
-  "LaunchNests Pricing: Free Launch or $15 One-Time Dofollow"
-const PRICING_META_DESCRIPTION = `Launch free, or pay once: $15 gets a permanent dofollow link, a verified badge and your pick of launch week. $19 adds top placement for ${PAID_PLACEMENT_DAYS} days.`
+const PREMIUM = PLANS[TIER.PREMIUM]
+const PREMIUM_PLUS = PLANS[TIER.PREMIUM_PLUS]
+
+const PRICING_META_TITLE = `LaunchNests Pricing: Free Launch or ${PREMIUM.price} One-Time Dofollow`
+const PRICING_META_DESCRIPTION = `Launch free, or pay once: ${PREMIUM.price} for a permanent dofollow link and your pick of week, ${PREMIUM_PLUS.price} to be shown first with a longer launch story.`
 
 export const metadata: Metadata = {
   title: { absolute: PRICING_META_TITLE },
@@ -106,7 +108,7 @@ const PricingPage = () => {
 
           <PageHeader
             heading="Pricing: Free Launches, Premium Listings & Sponsorship"
-            description="Directory submissions are completely free. Grow your developer mindshare with verified builder tiers and high-visibility sidebar sponsorships seen across all pages."
+            description={`Launching is free. ${PREMIUM.name} and ${PREMIUM_PLUS.name} are one-time upgrades for a single listing, and sidebar and feed sponsorships are booked by the week.`}
             aiPrompt={AI_PROMPTS.pricing}
             variant="pricing"
           />

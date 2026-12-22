@@ -166,7 +166,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
       launchNestsAngle:
         `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose any upcoming week, permanent dofollow link, an AI-written launch profile and ${PROMOTED_PLACEMENT}); Premium+ ${PREMIUM_PLUS_PRICE} one-time (the same, shown before Premium listings). There is no subscription.`,
       practicalTakeaway:
-        "Uneed has more paid options and a larger audience to sell to. LaunchNests is cheaper and simpler, with a far smaller audience.",
+        `Uneed has more paid options and a much larger audience to sell to. LaunchNests is simpler. Premium (${PREMIUM_PRICE}) costs less than Fast-track ($19.99); Premium+ (${PREMIUM_PLUS_PRICE}) costs more than Fast-track but less than Skip the line ($39.99).`,
     },
   ],
   scenarios: [

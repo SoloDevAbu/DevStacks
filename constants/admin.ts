@@ -16,6 +16,7 @@ export const ADMIN_AUDIT_ACTION = {
   BLOG_HELD: "blog.moved_to_review",
   INDEXNOW_SUBMITTED: "indexnow.submitted",
   AD_STATUS_CHANGED: "ad.status_changed",
+  REFUND_MARK_CLOSED: "payment.refund_mark_closed",
 } as const
 
 export type AdminAuditAction =
@@ -28,6 +29,7 @@ export const ADMIN_AUDIT_TARGET = {
   CLAIM: "claim",
   BLOG: "blog",
   AD: "ad",
+  PAYMENT: "payment",
   PATHS: "paths",
 } as const
 

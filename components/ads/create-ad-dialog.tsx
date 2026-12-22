@@ -20,7 +20,7 @@ import {
   AD_PRICING,
   AD_MAX_WEEKS_PER_PRODUCT,
   AD_TIER_BONUS,
-  AD_EXISTING_TIER_DISCOUNT,
+  AD_BOOKING_DISCOUNT_IN_CENTS,
   type AdPlacement,
 } from "@/constants/ads"
 import { TIER, type Tier } from "@/constants/plans"
@@ -115,14 +115,14 @@ export const CreateAdDialog = ({
 
     if (currentTier === TIER.PREMIUM_PLUS) {
       return weekCount >= AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD
-        ? AD_EXISTING_TIER_DISCOUNT.PREMIUM_PLUS
+        ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM_PLUS
         : weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD
-          ? AD_EXISTING_TIER_DISCOUNT.PREMIUM
+          ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
           : 0
     }
     if (currentTier === TIER.PREMIUM) {
       return weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD
-        ? AD_EXISTING_TIER_DISCOUNT.PREMIUM
+        ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
         : 0
     }
     return 0

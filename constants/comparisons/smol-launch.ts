@@ -170,7 +170,7 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
         "Smol Launch Premium is $19 per launch. You pick any open week, skip the badge and votes, and keep a verified listing. It adds no ranking points. The $99 Maker Pass covers every launch for a year.",
       launchNestsAngle: `LaunchNests Premium is ${PREMIUM_PRICE} once per product. You pick any upcoming week and get a permanent dofollow link, plus ${PROMOTED_PLACEMENT}. Votes still decide the weekly winners.`,
       practicalTakeaway:
-        "The prices are close. Choose by audience, and by whether you prefer a board with no paid placement in the ranking or a permanent dofollow link in writing.",
+        "These two plans are close in price. Choose by audience, and by whether you prefer a board with no paid placement in the ranking or a permanent dofollow link in writing.",
     },
     {
       id: "tech-stack",

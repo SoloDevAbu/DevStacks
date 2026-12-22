@@ -15,6 +15,7 @@ import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
 import { PLANS, TIER, isPaidTier, type Tier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE, type LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
+import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
 import { isTierUpgrade } from "@/utils/launches/paid-week"
 import { formatWeekDates } from "@/utils/launches/week-choice"
 import { launchChoiceNote, scheduleModalContainer } from "@/utils/styles"
@@ -170,6 +171,10 @@ export const ScheduleLaunchDialog = ({
               Your credit launches this with {PLANS[creditTier].name}. You can
               upgrade to {PLANS[tier].name} from your dashboard after that.
             </p>
+          )}
+
+          {primaryChoice === "pay" && (
+            <p className={launchChoiceNote}>{LISTING_REFUND_RULE}</p>
           )}
 
           {hasPremiumOnlyFields && (

@@ -45,7 +45,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
   heroBadge: "Comparison guide",
   heroTitle: "CodeHype Alternative for Developer Tools and Software",
   heroDescription:
-    "CodeHype is a launch site and directory for AI tools, SaaS and startups, with weekly winners and a large social following. Its pricing is close to LaunchNests': free listings get a dofollow link while your badge stays live, and paid plans are one-time. The differences are focus, queue and audience.",
+    `CodeHype is a launch site and directory for AI tools, SaaS and startups, with weekly winners and a large social following. On both sites free listings get a dofollow link while your badge stays live, and paid plans are one-time: CodeHype charges $15 or $25, LaunchNests ${PREMIUM_PRICE} or ${PREMIUM_PLUS_PRICE}. The differences are focus, queue and audience.`,
   comparedPlatformProfile: {
     name: "CodeHype",
     tagline: "Launch site for AI tools, SaaS and startups",
@@ -135,7 +135,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
         "CodeHype's free launch links to your site as dofollow while its badge stays verified on your site, and it re-checks every 3 days. Plus ($15) gives a permanent dofollow link, date selection, and no badge; Pro ($25) adds 7 days on the homepage, 2 extra backlinks, and a 1,500-word dedicated blog post.",
       launchNestsAngle: `LaunchNests works the same way: free listings are dofollow while the LaunchNests badge is live, and Premium (${PREMIUM_PRICE}) or Premium+ (${PREMIUM_PLUS_PRICE}) give a permanent dofollow link.`,
       practicalTakeaway:
-        "On links and price the two are close. Choose on audience and focus.",
+        `LaunchNests Premium (${PREMIUM_PRICE}) and CodeHype Plus ($15) are close on links and price. Above them, CodeHype Pro ($25) costs less than LaunchNests Premium+ (${PREMIUM_PLUS_PRICE}). Choose on audience and focus.`,
     },
     {
       id: "queue",
@@ -239,7 +239,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
     {
       question: "How is LaunchNests different from CodeHype?",
       answer:
-        "The pricing and link models are similar. LaunchNests focuses on developer tools and the products built with them, and links products to a page for each tool in their stack. CodeHype focuses on AI tools and SaaS and has a much larger social audience. Both publish an /llms.txt file and an MCP server for AI assistants.",
+        `The link models are similar, and so are the entry prices: LaunchNests Premium is ${PREMIUM_PRICE} and CodeHype Plus is $15. LaunchNests Premium+ (${PREMIUM_PLUS_PRICE}) costs more than CodeHype Pro ($25). LaunchNests focuses on developer tools and the products built with them, and links products to a page for each tool in their stack. CodeHype focuses on AI tools and SaaS and has a much larger social audience. Both publish an /llms.txt file and an MCP server for AI assistants.`,
     },
   ],
 }

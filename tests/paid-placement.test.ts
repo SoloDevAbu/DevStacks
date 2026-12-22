@@ -193,7 +193,7 @@ test("plan taglines, features and the pricing table state how long paid placemen
     .split("\n")
     .find((line) => line.includes("Page Placement**"))
   const promises = [...planCopy, tableRow ?? ""].filter((text) =>
-    /(top|priority) placement|top priority/i.test(text)
+    /placement|shown before/i.test(text)
   )
 
   assert.equal(promises.length, 5)

@@ -118,7 +118,7 @@ export const TERMS_CATEGORIES: TermCategory[] = [
           "Paid placements are clearly labeled as sponsored across the Service.",
           "Sponsorships include a verified sponsor badge and a direct Do-Follow backlink to the advertiser's landing page for the duration of the paid period.",
           "Sponsorship slots are time-bound (weekly or monthly) and non-transferable unless agreed in writing.",
-          `Refunds and cancellations for paid placements are governed exclusively by our Refund Policy (${ROUTES.REFUND}).`,
+          `Refunds and cancellations for sponsorships and for the paid listing plans follow our Refund Policy (${ROUTES.REFUND}).`,
         ],
       },
       {
