@@ -28,6 +28,11 @@ export default async function AdminOverviewPage() {
       value: overview.pending.submissions,
       href: ROUTES.ADMIN_SUBMISSIONS,
     },
+    {
+      label: "Stories to review",
+      value: overview.pending.stories,
+      href: ROUTES.ADMIN_STORIES,
+    },
     { label: "Pending edits", value: overview.pending.edits, href: ROUTES.ADMIN_EDITS },
     { label: "Pending claims", value: overview.pending.claims, href: ROUTES.ADMIN_CLAIMS },
     {

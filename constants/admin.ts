@@ -12,6 +12,8 @@ export const ADMIN_AUDIT_ACTION = {
   CLAIM_DISMISSED: "claim.dismissed",
   OWNERSHIP_TRANSFERRED: "claim.ownership_transferred",
   BLOG_REGENERATED: "blog.regenerated",
+  BLOG_PUBLISHED: "blog.published",
+  BLOG_HELD: "blog.moved_to_review",
   INDEXNOW_SUBMITTED: "indexnow.submitted",
   AD_STATUS_CHANGED: "ad.status_changed",
 } as const
@@ -34,6 +36,7 @@ export type AdminAuditTarget =
 
 export const ADMIN_NAV_COUNT_KEY = {
   SUBMISSIONS: "submissions",
+  STORIES: "stories",
   EDITS: "edits",
   CLAIMS: "claims",
 } as const
@@ -61,6 +64,11 @@ export const ADMIN_NAV: readonly AdminNavSection[] = [
         label: "Submissions",
         href: ROUTES.ADMIN_SUBMISSIONS,
         countKey: ADMIN_NAV_COUNT_KEY.SUBMISSIONS,
+      },
+      {
+        label: "Launch stories",
+        href: ROUTES.ADMIN_STORIES,
+        countKey: ADMIN_NAV_COUNT_KEY.STORIES,
       },
       { label: "Edit requests", href: ROUTES.ADMIN_EDITS, countKey: ADMIN_NAV_COUNT_KEY.EDITS },
       { label: "Claims", href: ROUTES.ADMIN_CLAIMS, countKey: ADMIN_NAV_COUNT_KEY.CLAIMS },

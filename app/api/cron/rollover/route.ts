@@ -45,6 +45,8 @@ export const POST = async (req: NextRequest) => {
   CATALOG_CACHE_TAGS.forEach((tag) =>
     revalidateTag(tag, ROLLOVER_HARD_EXPIRE_TAGS.includes(tag) ? { expire: 0 } : "max")
   )
+  // A launch's story page may be cached as 404 from before today. One call covers every story.
+  revalidatePath(ROUTES.BLOG_POST_PATTERN, "page")
   revalidateHubs()
   ROLLOVER_WARM_EXTRA_PATHS.forEach((path) => revalidatePath(path))
   // A launch going live adds a listing to its maker's profile, which no mutation signals either.

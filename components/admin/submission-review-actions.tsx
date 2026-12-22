@@ -7,34 +7,37 @@ import { useRegenerateBlog, useReviewSubmission } from "@/hooks/admin/use-admin"
 import { SUBMISSION_STATUS, type SubmissionStatus } from "@/constants/moderation"
 import type { LaunchItemType } from "@/constants/launches"
 import { toErrorMessage } from "@/utils/admin/format"
+import { mutedText } from "@/utils/styles"
 
 export const SubmissionReviewActions = ({
   itemType,
   id,
   status,
-  canRegenerateBlog,
 }: {
   itemType: LaunchItemType
   id: string
   status: SubmissionStatus
-  canRegenerateBlog: boolean
 }) => {
   const review = useReviewSubmission()
-  const regenerate = useRegenerateBlog()
+  const story = useRegenerateBlog()
+
+  const writeStory = async () => {
+    try {
+      const blog = await story.mutateAsync({ itemType, itemId: id, force: false })
+      toast.success(
+        blog.status === "draft"
+          ? "Launch story written. It is waiting for review."
+          : "Launch story written"
+      )
+    } catch (err) {
+      toast.error(`Launch story failed: ${toErrorMessage(err)}`)
+    }
+  }
 
   const resetToPending = async () => {
     try {
       await review.mutateAsync({ type: itemType, id, status: SUBMISSION_STATUS.PENDING })
       toast.success("Moved back to pending")
-    } catch (err) {
-      toast.error(toErrorMessage(err))
-    }
-  }
-
-  const regenerateBlog = async () => {
-    try {
-      await regenerate.mutateAsync({ itemType, itemId: id })
-      toast.success("Launch blog regenerated")
     } catch (err) {
       toast.error(toErrorMessage(err))
     }
@@ -52,7 +55,8 @@ export const SubmissionReviewActions = ({
             id,
             status: SUBMISSION_STATUS.APPROVED,
           })
-          if (result.blogError) toast.error(`Blog generation failed: ${result.blogError}`)
+          // Not awaited: the approval is done, and the story can take over a minute.
+          if (result.needsStory) void writeStory()
         }}
         onReject={(reviewNote) =>
           review.mutateAsync({
@@ -68,10 +72,8 @@ export const SubmissionReviewActions = ({
           Move to pending
         </Button>
       )}
-      {canRegenerateBlog && (
-        <Button variant="outline" disabled={regenerate.isPending} onClick={regenerateBlog}>
-          {regenerate.isPending ? "Generating…" : "Regenerate blog"}
-        </Button>
+      {story.isPending && (
+        <p className={mutedText}>Writing the launch story. Keep this page open.</p>
       )}
     </div>
   )

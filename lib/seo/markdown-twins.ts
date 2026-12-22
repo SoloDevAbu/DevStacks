@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { BLOG_ARTICLE_LABEL } from "@/constants/blog"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import type { MakerProfile } from "@/types/entities"
@@ -505,7 +506,6 @@ export interface BlogTwinInput {
   publishedAt?: Date | string | null
   updatedAt?: Date | string | null
   faqs?: Array<{ question: string; answer: string }> | null
-  authorName?: string | null
   item?: {
     name: string
     tagline?: string | null
@@ -515,6 +515,11 @@ export interface BlogTwinInput {
     tier?: string | null
   } | null
 }
+
+const formatTwinList = (heading: string, items?: string[] | null): string =>
+  items?.length
+    ? `\n### ${heading}\n${items.map((item) => `- ${item}`).join("\n")}\n`
+    : ""
 
 export const generateBlogMarkdown = (data: BlogTwinInput): string => {
   const canonical = `${SITE_CONFIG.url}/blog/${data.slug}`
@@ -529,7 +534,8 @@ export const generateBlogMarkdown = (data: BlogTwinInput): string => {
 \`\`\`yaml
 url: "${canonical}"
 published: "${publishedDate}"
-author: "${data.authorName ?? SITE_CONFIG.creator}"
+author: "${SITE_CONFIG.name}"
+label: "${BLOG_ARTICLE_LABEL}"
 reading_time: "${data.readingTimeMinutes ?? 5} min"
 target_item: "${data.item?.name ?? ""}"
 website: "${data.item?.websiteUrl ?? ""}"
@@ -537,13 +543,7 @@ website: "${data.item?.websiteUrl ?? ""}"
 
 ## Quick Verdict
 ${data.verdictSummary ?? data.excerpt ?? ""}
-
-### Key Strengths
-${(data.pros ?? []).map((p) => `- ${p}`).join("\n")}
-
-### Tradeoffs & Limitations
-${(data.cons ?? []).map((c) => `- ${c}`).join("\n")}
-
+${formatTwinList("Key Strengths", data.pros)}${formatTwinList("Tradeoffs & Limitations", data.cons)}
 ---
 
 ${data.content}

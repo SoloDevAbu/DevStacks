@@ -17,6 +17,7 @@ import { getProductBuiltWithTools } from "@/db/queries/products/get"
 import { getCategoryById } from "@/db/queries/categories/list"
 import { BlogContextLinks } from "@/components/blog/blog-context-links"
 import { loadBlogPost } from "@/lib/blog/load-blog"
+import { getBlogPreviewState } from "@/lib/blog/preview-state"
 import { BlogRowItem } from "@/components/blog/blog-row-item"
 import { BLOG_ARTICLE_LABEL } from "@/constants/blog"
 import { SITE_CONFIG } from "@/constants/site"
@@ -53,6 +54,7 @@ import {
   productSchema,
   toolSchema,
 } from "@/lib/seo/schema"
+import { getOwnUrls } from "@/utils/own-links"
 import { getLinkRel, getOutboundUrl } from "@/utils/urls"
 import { formatColonTitle, formatMetaDescription } from "@/utils/seo"
 
@@ -85,13 +87,10 @@ export const generateMetadata = async ({
   const item = tool || product
   const canonicalUrl = `${SITE_CONFIG.url}/blog/${blog.slug}`
 
-  const now = new Date()
-  const isScheduledPreview = Boolean(blog.publishedAt && blog.publishedAt > now)
-
   return {
     title: formatColonTitle(blog.metaTitle),
     description: formatMetaDescription(blog.metaDescription),
-    robots: isScheduledPreview
+    robots: getBlogPreviewState(blog)
       ? { index: false, follow: false }
       : { index: true, follow: true },
     alternates: {
@@ -139,8 +138,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound()
   }
 
-  const now = new Date()
-  const isScheduledPreview = Boolean(blog.publishedAt && blog.publishedAt > now)
+  const previewState = getBlogPreviewState(blog)
 
   const formattedDate = (blog.publishedAt || blog.createdAt).toLocaleDateString(
     "en-US",
@@ -375,10 +373,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <BlogMobileToc items={allTocItems} />
             </div>
 
-            {/* Scheduled Preview Banner if not live yet */}
-            {isScheduledPreview && (
+            {previewState && (
               <div className="bg-amber-50/40 p-4 sm:p-6">
-                <BlogPreviewBanner launchDate={blog.publishedAt} />
+                <BlogPreviewBanner
+                  state={previewState}
+                  launchDate={blog.publishedAt}
+                />
               </div>
             )}
 
@@ -392,7 +392,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             {/* Main Markdown Body */}
             <div className="p-6 sm:p-8 md:p-10">
-              <MarkdownContent markdown={blog.content} />
+              <MarkdownContent
+                markdown={blog.content}
+                ownLinks={{
+                  urls: getOwnUrls(item),
+                  rel: getLinkRel(item.tier, item.badgeVerified),
+                }}
+              />
             </div>
 
             {/* Technical FAQs (matches producthunt-alternative) */}

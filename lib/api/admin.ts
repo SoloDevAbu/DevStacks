@@ -1,19 +1,26 @@
 import { apiClient } from "@/lib/api/axios-instance"
 import type { Blog } from "@/db/schema"
+import { STORY_TIME_BUDGET_MS } from "@/constants/blog"
 import type { LaunchItemType } from "@/constants/launches"
 import type {
   AdStatusUpdateInput,
   RevisionReviewInput,
+  StoryRegenerateInput,
+  StoryVersionInput,
   SubmissionReviewInput,
 } from "@/lib/validation/admin"
 import type { ResolveListingClaimInput } from "@/lib/validation/claim"
+
+// This request waits for the AI model. The client's default timeout would drop the connection
+// first, and Cloudflare then cancels the story halfway.
+const STORY_REQUEST = { timeout: STORY_TIME_BUDGET_MS.ADMIN + 15_000 }
 
 export const reviewAdminSubmission = async ({
   type,
   id,
   ...review
 }: SubmissionReviewInput & { type: LaunchItemType; id: string }) => {
-  const { data } = await apiClient.patch<{ success: boolean; blogError?: string }>(
+  const { data } = await apiClient.patch<{ success: boolean; needsStory: boolean }>(
     `/admin/submissions/${type}/${id}`,
     review
   )
@@ -41,16 +48,33 @@ export const updateAdminAdStatus = async ({
   return data
 }
 
-export const regenerateAdminBlog = async ({
-  itemType,
-  itemId,
-}: {
-  itemType: LaunchItemType
-  itemId: string
-}): Promise<Blog> => {
+export const regenerateAdminBlog = async (
+  payload: StoryRegenerateInput
+): Promise<Blog> => {
   const { data } = await apiClient.post<{ success: boolean; blog: Blog }>(
     "/admin/blogs/regenerate",
-    { itemType, itemId }
+    payload,
+    STORY_REQUEST
+  )
+  return data.blog
+}
+
+export const publishAdminBlog = async (
+  payload: StoryVersionInput
+): Promise<Blog> => {
+  const { data } = await apiClient.post<{ success: boolean; blog: Blog }>(
+    "/admin/blogs/publish",
+    payload
+  )
+  return data.blog
+}
+
+export const moveAdminBlogToReview = async (
+  payload: StoryVersionInput
+): Promise<Blog> => {
+  const { data } = await apiClient.post<{ success: boolean; blog: Blog }>(
+    "/admin/blogs/review",
+    payload
   )
   return data.blog
 }

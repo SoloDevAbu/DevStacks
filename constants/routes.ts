@@ -144,12 +144,14 @@ export const ROUTES = {
   GUIDE: (slug: string) => `/guides/${encodeURIComponent(slug)}`,
   BLOG: "/blog",
   BLOG_POST: (slug: string) => `/blog/${encodeURIComponent(slug)}`,
+  BLOG_POST_PATTERN: "/blog/[slug]",
   BLOG_PREVIEW: (slug: string) =>
     `/api/blog-preview?slug=${encodeURIComponent(slug)}`,
   ADMIN: "/admin",
   ADMIN_SUBMISSIONS: "/admin/submissions",
   ADMIN_SUBMISSION: (type: string, id: string) =>
     `/admin/submissions/${encodeURIComponent(type)}/${encodeURIComponent(id)}`,
+  ADMIN_STORIES: "/admin/stories",
   ADMIN_EDITS: "/admin/edits",
   ADMIN_EDIT: (id: string) => `/admin/edits/${encodeURIComponent(id)}`,
   ADMIN_CLAIMS: "/admin/claims",
