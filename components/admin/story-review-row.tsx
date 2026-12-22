@@ -4,8 +4,8 @@ import { StoryActions } from "@/components/admin/story-actions"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
 import type { StorySummary } from "@/db/queries/admin/stories"
 import { STORY_SPEC } from "@/lib/ai/story-spec"
-import { STORY_REVIEW_LABEL } from "@/constants/blog"
-import { PLANS } from "@/constants/plans"
+import { STORY_QUOTATION_HINT, STORY_REVIEW_LABEL } from "@/constants/blog"
+import { PLANS, isPaidTier } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { formatAdminDateTime } from "@/utils/admin/format"
 import { adminCellTitle, adminStoryBadge, adminStoryRow } from "@/utils/admin/styles"
@@ -18,17 +18,17 @@ const getStateBadge = ({ isWriting, isLive, slug }: StorySummary) => {
 }
 
 const describeWords = (words: number, minWords: number) => {
-  const count = words.toLocaleString("en-US")
-  const minimum = minWords.toLocaleString("en-US")
-  return `${count} words, minimum ${minimum}`
+  const count = `${words.toLocaleString("en-US")} words`
+  return minWords > 0 ? `${count}, minimum ${minWords.toLocaleString("en-US")}` : count
 }
 
 export const StoryReviewRow = ({ story }: { story: StorySummary }) => {
-  const { alwaysReview, minWords } = STORY_SPEC[story.tier]
+  const { itemType, itemId, tier, words, isLive, isWriting, slug, version } = story
+  const { alwaysReview, minWords } = isPaidTier(tier)
+    ? STORY_SPEC[tier]
+    : { alwaysReview: false, minWords: 0 }
   const review = story.reason ? STORY_REVIEW_LABEL[story.reason] : null
   const state = getStateBadge(story)
-  const { itemType, itemId, tier, words, isLive, isWriting, slug, version, canPublish } =
-    story
 
   return (
     <div className={adminStoryRow}>
@@ -49,10 +49,23 @@ export const StoryReviewRow = ({ story }: { story: StorySummary }) => {
           Launch {formatAdminDateTime(story.launchDate)}
         </p>
         {review && <p className={mutedText}>{review.hint}</p>}
+        {story.hasQuotation && <p className={mutedText}>{STORY_QUOTATION_HINT}</p>}
         {story.error && <p className="text-xs break-words text-red-700">{story.error}</p>}
       </div>
       <StoryActions
-        story={{ itemType, itemId, tier, words, isLive, isWriting, slug, version, canPublish }}
+        story={{
+          itemType,
+          itemId,
+          tier,
+          words,
+          isLive,
+          isWriting,
+          slug,
+          version,
+          hasQuotation: story.hasQuotation,
+          canPublish: story.canPublish,
+          canMoveToReview: story.canMoveToReview,
+        }}
         minWords={minWords}
         alwaysReview={alwaysReview}
       />

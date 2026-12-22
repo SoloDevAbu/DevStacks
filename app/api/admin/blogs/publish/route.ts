@@ -4,11 +4,11 @@ import { publishStory } from "@/db/queries/admin/stories"
 import { revalidateStory } from "@/lib/cache/story"
 import { isBlogLive } from "@/lib/catalog/visibility"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
-import { storyPublishSchema } from "@/lib/validation/admin"
+import { storyVersionSchema } from "@/lib/validation/admin"
 import { ROUTES } from "@/constants/routes"
 
 export const POST = withAdmin(async (req, { admin }) => {
-  const parsed = storyPublishSchema.safeParse(await req.json().catch(() => null))
+  const parsed = storyVersionSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Invalid payload.", details: parsed.error.flatten() },

@@ -5,7 +5,7 @@ import { notFound } from "next/navigation"
 import { requireAdmin } from "@/lib/auth/admin"
 import { getAdminSubmissionDetail } from "@/db/queries/admin/submissions"
 import { summarizeStory } from "@/db/queries/admin/stories"
-import { getApprovedStoryItemIds } from "@/db/queries/blogs/story-state"
+import { getStoryApprovals } from "@/db/queries/blogs/story-state"
 import { AdminPageHeader } from "@/components/admin/admin-page-header"
 import { StoryReviewRow } from "@/components/admin/story-review-row"
 import { AdminFieldList } from "@/components/admin/admin-field-list"
@@ -73,14 +73,14 @@ export default async function AdminSubmissionDetailPage({
   if (!detail) notFound()
   const { item, submitter, blog, launch, payments } = detail
   const listing = item as typeof item & Record<string, unknown>
-  const { tier } = item
+  // A refunded listing keeps the block for as long as it has a story to take down.
   const story =
-    item.status === SUBMISSION_STATUS.APPROVED && isPaidTier(tier)
+    item.status === SUBMISSION_STATUS.APPROVED && (isPaidTier(item.tier) || blog)
       ? summarizeStory(
           itemType.data,
-          { ...item, tier },
+          item,
           blog,
-          (await getApprovedStoryItemIds([item.id])).has(item.id)
+          (await getStoryApprovals([item.id])).get(item.id)
         )
       : null
   const publicPath = getListingPath({ itemKind: itemType.data, slug: item.slug })

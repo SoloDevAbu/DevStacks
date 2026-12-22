@@ -5,13 +5,13 @@ import type { LaunchItemType } from "@/constants/launches"
 import type {
   AdStatusUpdateInput,
   RevisionReviewInput,
-  StoryPublishInput,
   StoryRegenerateInput,
+  StoryVersionInput,
   SubmissionReviewInput,
 } from "@/lib/validation/admin"
 import type { ResolveListingClaimInput } from "@/lib/validation/claim"
 
-// These requests wait for the AI model. The client's default timeout would drop the connection
+// This request waits for the AI model. The client's default timeout would drop the connection
 // first, and Cloudflare then cancels the story halfway.
 const STORY_REQUEST = { timeout: STORY_TIME_BUDGET_MS.ADMIN + 15_000 }
 
@@ -20,10 +20,9 @@ export const reviewAdminSubmission = async ({
   id,
   ...review
 }: SubmissionReviewInput & { type: LaunchItemType; id: string }) => {
-  const { data } = await apiClient.patch<{ success: boolean; blogError?: string }>(
+  const { data } = await apiClient.patch<{ success: boolean; needsStory: boolean }>(
     `/admin/submissions/${type}/${id}`,
-    review,
-    STORY_REQUEST
+    review
   )
   return data
 }
@@ -61,10 +60,20 @@ export const regenerateAdminBlog = async (
 }
 
 export const publishAdminBlog = async (
-  payload: StoryPublishInput
+  payload: StoryVersionInput
 ): Promise<Blog> => {
   const { data } = await apiClient.post<{ success: boolean; blog: Blog }>(
     "/admin/blogs/publish",
+    payload
+  )
+  return data.blog
+}
+
+export const moveAdminBlogToReview = async (
+  payload: StoryVersionInput
+): Promise<Blog> => {
+  const { data } = await apiClient.post<{ success: boolean; blog: Blog }>(
+    "/admin/blogs/review",
     payload
   )
   return data.blog

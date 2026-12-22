@@ -1,11 +1,12 @@
 import { NextResponse, after } from "next/server"
 import { withAdmin } from "@/lib/auth/with-admin"
-import { updateSubmissionStatusAndTriggerBlog } from "@/db/queries/admin/submissions"
+import { updateSubmissionStatus } from "@/db/queries/admin/submissions"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { recordAdminAction } from "@/db/queries/admin/audit"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { revalidateCatalog } from "@/lib/cache/revalidate"
-import { hasLaunched, isApprovedListing, isBlogLive } from "@/lib/catalog/visibility"
+import { getStoryAddress } from "@/db/queries/blogs/story-state"
+import { hasLaunched, isApprovedListing } from "@/lib/catalog/visibility"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
 import { sendModerationEmail } from "@/lib/email/moderation"
 import { listingItemTypeSchema, submissionReviewSchema } from "@/lib/validation/admin"
@@ -15,6 +16,7 @@ import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
 import { LISTING_URL_CONFLICT_CODE } from "@/constants/claims"
 import { MODERATION_EMAIL_KIND } from "@/constants/email"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { isPaidTier } from "@/constants/plans"
 
 const AUDIT_ACTION_BY_STATUS = {
   [SUBMISSION_STATUS.APPROVED]: ADMIN_AUDIT_ACTION.SUBMISSION_APPROVED,
@@ -44,9 +46,9 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
     }
     const { status, reviewNote } = parsed.data
 
-    let result
+    let item
     try {
-      result = await updateSubmissionStatusAndTriggerBlog({
+      item = await updateSubmissionStatus({
         itemType: itemType.data,
         id,
         status,
@@ -66,7 +68,6 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
       }
       throw err
     }
-    const { item } = result
 
     await recordAdminAction({
       adminId: admin.id,
@@ -76,20 +77,23 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
       metadata: { name: item.name, slug: item.slug, reviewNote: reviewNote ?? null },
     })
 
-    const maker = item.submitterId ? await getUserContact(item.submitterId) : null
+    const [maker, story] = await Promise.all([
+      item.submitterId ? getUserContact(item.submitterId) : null,
+      getStoryAddress({ itemType: itemType.data, itemId: id }),
+    ])
+    // The story page follows its listing: a rejection hides it and an approval brings it back.
     revalidateCatalog({
       [itemType.data === "tool" ? "toolSlug" : "productSlug"]: item.slug,
-      blogSlug: result.blogResult?.blog?.slug,
+      blogSlug: story?.slug,
       makerUsername: maker?.username ?? undefined,
     })
 
     after(async () => {
       if (isApprovedListing(item)) {
-        const blog = result.blogResult?.blog
         await submitToIndexNow([
           ...(hasLaunched(item) ? [] : [ROUTES.UPCOMING]),
           getListingPath({ itemKind: itemType.data, slug: item.slug }),
-          ...(blog && isBlogLive(blog) ? [ROUTES.BLOG_POST(blog.slug)] : []),
+          ...(story?.isLive && hasLaunched(item) ? [ROUTES.BLOG_POST(story.slug)] : []),
         ])
       }
       if (maker?.email && status !== SUBMISSION_STATUS.PENDING) {
@@ -112,7 +116,9 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
     return NextResponse.json({
       success: true,
       data: { id: item.id, status: item.status },
-      blogError: result.blogResult?.error,
+      // Writing the story takes up to 90 seconds, and Next.js refreshes caches and sends the email
+      // only once this response is out. The admin page asks for the story in a second request.
+      needsStory: isApprovedListing(item) && isPaidTier(item.tier),
     })
   }
 )

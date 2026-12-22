@@ -1,17 +1,19 @@
 import { cache } from "react"
 import { db } from "@/db"
 import { blogs, products, tools, type Blog } from "@/db/schema"
-import { and, eq, inArray, isNull, ne, or } from "drizzle-orm"
+import { and, eq, inArray, isNull, ne, notInArray, or } from "drizzle-orm"
 import { recordAdminAction } from "@/db/queries/admin/audit"
 import {
-  getApprovedStoryItemIds,
+  getStoryApprovals,
   storyOf,
 } from "@/db/queries/blogs/story-state"
 import type { StoryListingRef } from "@/db/queries/blogs/story-source"
 import {
   getStoryReviewReason,
   hasStoryText,
+  isApprovedForPlan,
   isBeingWritten,
+  isReleased,
   resolvePublicStatus,
 } from "@/lib/ai/story-spec"
 import { isApprovedListing, isBlogLive } from "@/lib/catalog/visibility"
@@ -19,13 +21,13 @@ import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
 import { STORY_REVIEW_REASON, type StoryReviewReason } from "@/constants/blog"
 import type { LaunchItemType } from "@/constants/launches"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
-import { PAID_TIERS, TIER, isPaidTier, type PaidTier } from "@/constants/plans"
-import { countWords } from "@/utils/blog/story-text"
+import { PAID_TIERS, TIER, isPaidTier, type Tier } from "@/constants/plans"
+import { countWords, hasLongQuotation } from "@/utils/blog/story-text"
 
 interface StoryListingRow {
   id: string
   name: string
-  tier: string
+  tier: Tier
   launchDate: Date | null
 }
 
@@ -33,29 +35,40 @@ export interface StorySummary {
   itemType: LaunchItemType
   itemId: string
   name: string
-  tier: PaidTier
+  tier: Tier
   launchDate: Date | null
   reason: StoryReviewReason | null
   words: number
+  hasQuotation: boolean
   isLive: boolean
   isWriting: boolean
   slug: string | null
-  // The updatedAt of this text, so publishing can refuse a story that changed since.
+  // The updatedAt of this text, so an action can refuse a story that changed since.
   version: string | null
   canPublish: boolean
+  canMoveToReview: boolean
   error: string | null
 }
 
 const REASON_ORDER = Object.values(STORY_REVIEW_REASON)
 
+const describeFailure = (blog: Blog, isWriting: boolean): string | null => {
+  if (isWriting || blog.generationStatus === "completed") return null
+  if (!hasStoryText(blog)) return blog.generationError
+  const problem = blog.generationError ?? "It was cut off."
+  return `The last rewrite failed. ${problem} The earlier text is kept.`
+}
+
 export const summarizeStory = (
   itemType: LaunchItemType,
-  listing: StoryListingRow & { tier: PaidTier },
+  listing: StoryListingRow,
   blog: Blog | null,
-  isApproved: boolean,
+  approvedTier: string | undefined,
   now: Date = new Date()
 ): StorySummary => {
   const story = blog && hasStoryText(blog) ? blog : null
+  const isWriting = Boolean(blog && isBeingWritten(blog, now))
+  const isApproved = isApprovedForPlan(approvedTier, listing.tier)
   return {
     itemType,
     itemId: listing.id,
@@ -64,12 +77,15 @@ export const summarizeStory = (
     launchDate: listing.launchDate,
     reason: getStoryReviewReason(blog, listing.tier, isApproved, now),
     words: story ? countWords(story.content) : 0,
+    hasQuotation: Boolean(story && hasLongQuotation(story)),
     isLive: Boolean(story && isBlogLive(story, now)),
-    isWriting: Boolean(blog && isBeingWritten(blog, now)),
+    isWriting,
     slug: story?.slug ?? null,
     version: story?.updatedAt.toISOString() ?? null,
-    canPublish: story?.status === "draft" && story.generationStatus === "completed",
-    error: blog?.generationStatus === "failed" ? blog.generationError : null,
+    // A failed or cut-off rewrite leaves the earlier text whole, so it can still be published.
+    canPublish: story?.status === "draft" && !isWriting && isPaidTier(listing.tier),
+    canMoveToReview: Boolean(story && isReleased(story) && !isWriting),
+    error: blog ? describeFailure(blog, isWriting) : null,
   }
 }
 
@@ -91,12 +107,21 @@ const selectCandidates = (itemType: LaunchItemType) => {
       and(
         eq(table.status, SUBMISSION_STATUS.APPROVED),
         eq(table.isDeleted, false),
-        inArray(table.tier, [...PAID_TIERS]),
         or(
-          isNull(blogs.id),
-          eq(blogs.status, "draft"),
-          ne(blogs.generationStatus, "completed"),
-          eq(table.tier, TIER.PREMIUM_PLUS)
+          and(
+            inArray(table.tier, [...PAID_TIERS]),
+            or(
+              isNull(blogs.id),
+              inArray(blogs.status, ["draft", "scheduled"]),
+              ne(blogs.generationStatus, "completed"),
+              eq(table.tier, TIER.PREMIUM_PLUS)
+            )
+          ),
+          // After a refund the listing is free but its story stays where it was.
+          and(
+            notInArray(table.tier, [...PAID_TIERS]),
+            inArray(blogs.status, ["scheduled", "published"])
+          )
         )
       )
     )
@@ -112,18 +137,16 @@ export const getStoriesToReview = cache(async (): Promise<StorySummary[]> => {
     ...toolRows.map((row) => ({ ...row, itemType: "tool" as const })),
     ...productRows.map((row) => ({ ...row, itemType: "product" as const })),
   ]
-  const approved = await getApprovedStoryItemIds(rows.map(({ listing }) => listing.id))
+  const approvals = await getStoryApprovals(rows.map(({ listing }) => listing.id))
   const now = new Date()
 
   return rows
     .flatMap(({ itemType, listing, blog }) => {
-      const { tier } = listing
-      if (!isPaidTier(tier)) return []
       const summary = summarizeStory(
         itemType,
-        { ...listing, tier },
+        listing,
         blog,
-        approved.has(listing.id),
+        approvals.get(listing.id),
         now
       )
       return summary.reason ? [{ ...summary, reason: summary.reason }] : []
@@ -135,11 +158,13 @@ export const getStoriesToReview = cache(async (): Promise<StorySummary[]> => {
     )
 })
 
-type PublishResult =
+type StoryActionResult =
   | { success: true; blog: Blog; listingSlug: string }
   | { success: false; status: 404 | 409; error: string }
 
-const refuse = (status: 404 | 409, error: string): PublishResult => ({
+const STORY_CHANGED = "The story changed since you opened it. Read it again first."
+
+const refuse = (status: 404 | 409, error: string): StoryActionResult => ({
   success: false,
   status,
   error,
@@ -148,7 +173,7 @@ const refuse = (status: 404 | 409, error: string): PublishResult => ({
 export const publishStory = async (
   { itemType, itemId }: StoryListingRef,
   { adminId, version }: { adminId: string; version: string }
-): Promise<PublishResult> => {
+): Promise<StoryActionResult> => {
   const table = itemType === "tool" ? tools : products
 
   return db.transaction(async (tx) => {
@@ -181,18 +206,21 @@ export const publishStory = async (
     if (!blog || !hasStoryText(blog)) {
       return refuse(409, "This listing has no story to publish yet.")
     }
-    if (blog.status !== "draft" || blog.generationStatus !== "completed") {
+    const now = new Date()
+    if (blog.status !== "draft" || isBeingWritten(blog, now)) {
       return refuse(409, "Only a finished draft can be published.")
     }
     if (blog.updatedAt.getTime() !== new Date(version).getTime()) {
-      return refuse(409, "The story changed since you opened it. Read it again first.")
+      return refuse(409, STORY_CHANGED)
     }
 
-    const now = new Date()
     const [published] = await tx
       .update(blogs)
       .set({
         status: resolvePublicStatus(listing.launchDate, now),
+        // Settles a failed or cut-off rewrite: the text that was read is the one that counts.
+        generationStatus: "completed",
+        generationError: null,
         // The listing's date, not the draft's: a paid week change never touches drafts.
         publishedAt: listing.launchDate ?? blog.publishedAt ?? now,
         updatedAt: now,
@@ -215,5 +243,63 @@ export const publishStory = async (
       tx
     )
     return { success: true, blog: published, listingSlug: listing.slug }
+  })
+}
+
+// Takes a story off the site, or out of the queue for its launch date, until someone publishes it
+// again. It works whatever became of the listing, so a refunded one can be taken down too.
+export const moveStoryToReview = async (
+  { itemType, itemId }: StoryListingRef,
+  { adminId, version }: { adminId: string; version: string }
+): Promise<StoryActionResult> => {
+  const table = itemType === "tool" ? tools : products
+
+  return db.transaction(async (tx) => {
+    const [listing] = await tx
+      .select({ slug: table.slug, tier: table.tier })
+      .from(table)
+      .where(eq(table.id, itemId))
+      .limit(1)
+      .for("share")
+    if (!listing) return refuse(404, "Listing not found.")
+
+    const [blog] = await tx
+      .select()
+      .from(blogs)
+      .where(storyOf({ itemType, itemId }))
+      .limit(1)
+      .for("update")
+    const now = new Date()
+    if (!blog || !isReleased(blog)) {
+      return refuse(409, "Only a live or scheduled story can go back to review.")
+    }
+    if (isBeingWritten(blog, now)) {
+      return refuse(409, "This story is being written. Try again in a few minutes.")
+    }
+    if (blog.updatedAt.getTime() !== new Date(version).getTime()) {
+      return refuse(409, STORY_CHANGED)
+    }
+
+    const [held] = await tx
+      .update(blogs)
+      .set({ status: "draft", updatedAt: now })
+      .where(eq(blogs.id, blog.id))
+      .returning()
+
+    await recordAdminAction(
+      {
+        adminId,
+        action: ADMIN_AUDIT_ACTION.BLOG_HELD,
+        targetType: itemType,
+        targetId: itemId,
+        metadata: {
+          tier: listing.tier,
+          blogSlug: blog.slug,
+          wasLive: isBlogLive(blog, now),
+        },
+      },
+      tx
+    )
+    return { success: true, blog: held, listingSlug: listing.slug }
   })
 }

@@ -137,7 +137,11 @@ const modelReply = (json: unknown): Reply => ({
 
 const textOf = (words: number) => Array(words).fill("word").join(" ")
 
-export const modelStory = (words: number, slug = "acme-deploys-apps"): Reply =>
+export const modelStory = (
+  words: number,
+  slug = "acme-deploys-apps",
+  fields: Record<string, unknown> = {}
+): Reply =>
   modelReply({
     title: "Acme: Deploys Apps",
     slug,
@@ -148,8 +152,9 @@ export const modelStory = (words: number, slug = "acme-deploys-apps"): Reply =>
     pros: [],
     cons: [],
     faqs: [],
-    contentMarkdown: `## Summary\n\n${textOf(words - 1)}`,
+    contentMarkdown: `## What it is\n\n${textOf(words - 3)}`,
+    ...fields,
   })
 
 export const modelAdditions = (words: number): Reply =>
-  modelReply({ additions: [{ heading: "Summary", markdown: textOf(words) }] })
+  modelReply({ additions: [{ heading: "What it is", markdown: textOf(words) }] })

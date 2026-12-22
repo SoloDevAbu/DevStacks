@@ -1,15 +1,10 @@
 import { RESEND_API_URL, type EmailTemplate } from "@/constants/email"
 import { SITE_CONFIG } from "@/constants/site"
+import { escapeHtml } from "@/utils/html"
+
+export { escapeHtml }
 
 export type TemplateVariables = Record<string, string>
-
-export const escapeHtml =(value: string) =>
-  value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;")
 
 // Resend inserts {{{VAR}}} unescaped, so user-written text goes in twice: raw for the subject and
 // plain-text body, escaped as KEY_HTML for the HTML body.

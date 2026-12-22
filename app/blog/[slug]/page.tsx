@@ -54,6 +54,7 @@ import {
   productSchema,
   toolSchema,
 } from "@/lib/seo/schema"
+import { getOwnUrls } from "@/utils/own-links"
 import { getLinkRel, getOutboundUrl } from "@/utils/urls"
 import { formatColonTitle, formatMetaDescription } from "@/utils/seo"
 
@@ -391,7 +392,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             {/* Main Markdown Body */}
             <div className="p-6 sm:p-8 md:p-10">
-              <MarkdownContent markdown={blog.content} />
+              <MarkdownContent
+                markdown={blog.content}
+                ownLinks={{
+                  urls: getOwnUrls(item),
+                  rel: getLinkRel(item.tier, item.badgeVerified),
+                }}
+              />
             </div>
 
             {/* Technical FAQs (matches producthunt-alternative) */}

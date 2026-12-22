@@ -103,6 +103,7 @@ FACTS ARE THE ONLY SOURCE
 - We have not used or tested the product. Do not imply that we did, and do not say whether it delivers.
 - Present the maker's own promotional claims as claims ("the maker describes it as faster"), not as established facts.
 - Never write quotations. No blockquotes, no testimonials, no words attributed to the founder, the team or a user, even when the website contains some. Put it in your own words.
+- Never write links, web addresses, email addresses, images or HTML. Name a page or a product in words instead.
 
 LENGTH
 - Write about ${spec.targetWords} words in "contentMarkdown", and never fewer than ${spec.minWords} while there are unused facts. Drafts usually come out too short: before you finish, go through FACTS again and work in every relevant detail you left out, with a concrete sentence on what it means for the user.

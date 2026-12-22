@@ -1,9 +1,6 @@
-import { STORY_TIME_BUDGET_MS } from "@/constants/blog"
-import { isPaidTier } from "@/constants/plans"
 import { db } from "@/db"
 import { tools, products, users, launches, blogs, payments } from "@/db/schema"
 import { eq, or, ilike, and, desc, count, sql, type SQL } from "drizzle-orm"
-import { generateAndSaveLaunchBlog } from "@/lib/ai/launch-blog-service"
 import {
   DuplicateListingUrlError,
   findActiveListingByUrl,
@@ -177,7 +174,7 @@ export const countPendingSubmissions = async () => {
   return toolCount + productCount
 }
 
-export const updateSubmissionStatusAndTriggerBlog = async ({
+export const updateSubmissionStatus = async ({
   itemType,
   id,
   status,
@@ -194,7 +191,7 @@ export const updateSubmissionStatusAndTriggerBlog = async ({
   const now = new Date()
   const isReset = status === SUBMISSION_STATUS.PENDING
 
-  const updated = await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const [current] = await tx
       .select({
         id: table.id,
@@ -253,16 +250,4 @@ export const updateSubmissionStatusAndTriggerBlog = async ({
 
     return row
   })
-
-  const blogResult =
-    status === SUBMISSION_STATUS.APPROVED && isPaidTier(updated.tier)
-      ? await generateAndSaveLaunchBlog({
-          itemType,
-          itemId: id,
-          forceRegenerate: false,
-          timeBudgetMs: STORY_TIME_BUDGET_MS.ADMIN,
-        })
-      : null
-
-  return { item: updated, blogResult }
 }

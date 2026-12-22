@@ -14,13 +14,19 @@ const DAY = 86_400_000
 const NEXT_WEEK = new Date(Date.now() + 7 * DAY)
 const LAST_WEEK = new Date(Date.now() - 7 * DAY)
 const SECRET = "unapproved sentence"
+const LONG = `## What it is\n\n${Array(1300).fill("word").join(" ")}`
 
 test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }, async (t) => {
   const database = await createStoryDatabase()
   const { sql } = database
-  const { getStoriesToReview, publishStory } = await import("@/db/queries/admin/stories")
-  const { getBlogBySlug, getLiveBlogForItem, getLiveBlogPathsForItems, getSimilarBlogs } =
-    await import("@/db/queries/blogs")
+  const { getStoriesToReview, moveStoryToReview, publishStory } = await import("@/db/queries/admin/stories")
+  const {
+    getBlogBySlug,
+    getLiveBlogForItem,
+    getLiveBlogPathsForItems,
+    getSimilarBlogs,
+    listPublishedBlogs,
+  } = await import("@/db/queries/blogs")
   let userId = ""
 
   const insertStory = async (
@@ -51,6 +57,12 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
   }
   const publish = ({ itemId, version }: { itemId: string; version: string }) =>
     publishStory({ itemType: "product", itemId }, { adminId: userId, version })
+  const moveBack = ({ itemId, version }: { itemId: string; version: string }) =>
+    moveStoryToReview({ itemType: "product", itemId }, { adminId: userId, version })
+  const versionOf = async (itemId: string) => {
+    const [row] = await sql`SELECT updated_at FROM blogs WHERE product_id = ${itemId}`
+    return (row.updated_at as Date).toISOString()
+  }
   const statusOf = async (itemId: string) => {
     const [row] = await sql`SELECT status, published_at FROM blogs WHERE product_id = ${itemId}`
     return row
@@ -92,7 +104,6 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
       await draftFor({ isDeleted: true }),
       await draftFor({ tier: "free" }),
       await draftFor({}, { generationStatus: "generating" }),
-      await draftFor({}, { generationStatus: "failed" }),
       await draftFor({}, { status: "published" }),
       await draftFor({}, { status: "archived" }),
       { ...(await draftFor()), version: LAST_WEEK.toISOString() },
@@ -118,12 +129,111 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
     assert.deepEqual(entries.map(({ itemId, reason }) => [itemId, reason]), [[short.itemId, "short"]])
   })
 
-  await t.test("only admins can publish or regenerate, and only from our own pages", async () => {
+  await t.test("a scheduled or live story goes back to review, and its approval ends", async () => {
+    const scheduled = await draftFor(
+      { launchDate: NEXT_WEEK },
+      { status: "scheduled", publishedAt: NEXT_WEEK, content: LONG }
+    )
+    const live = await draftFor({}, { status: "published", content: LONG })
+    const failed = await draftFor({}, { status: "published", generationStatus: "failed" })
+    assert.ok(await getBlogBySlug(live.slug))
+
+    for (const story of [scheduled, live, failed]) {
+      assert.equal((await moveBack(story)).success, true)
+      assert.equal((await statusOf(story.itemId)).status, "draft")
+      assert.equal(await getBlogBySlug(story.slug), null)
+    }
+    const log = await sql`SELECT action, metadata FROM admin_audit_log ORDER BY created_at`
+    assert.deepEqual(
+      log.map(({ action, metadata }) => [action, metadata.wasLive]),
+      [["blog.moved_to_review", false], ["blog.moved_to_review", true], ["blog.moved_to_review", true]]
+    )
+
+    // Approved, taken back, then scheduled by something other than an approval.
+    await publish({ ...scheduled, version: await versionOf(scheduled.itemId) })
+    const reasonFor = async () =>
+      (await getStoriesToReview()).find(({ itemId }) => itemId === scheduled.itemId)?.reason
+    assert.equal(await reasonFor(), undefined)
+    await moveBack({ ...scheduled, version: await versionOf(scheduled.itemId) })
+    assert.equal(await reasonFor(), "draft")
+    await sql`UPDATE blogs SET status = 'scheduled' WHERE product_id = ${scheduled.itemId}`
+    assert.equal(await reasonFor(), "unapproved")
+  })
+
+  await t.test("only a released, settled and unchanged story can go back to review", async () => {
+    const refused = [
+      await draftFor(),
+      await draftFor({}, { status: "archived" }),
+      await draftFor({}, { status: "published", generationStatus: "generating" }),
+      { ...(await draftFor({}, { status: "published" })), version: LAST_WEEK.toISOString() },
+    ]
+    for (const story of refused) {
+      const before = await statusOf(story.itemId)
+      const result = await moveBack(story)
+      assert.equal(result.success ? "moved" : result.status, 409)
+      assert.deepEqual(await statusOf(story.itemId), before)
+    }
+    const missing = await moveBack({ itemId: randomUUID(), version: LAST_WEEK.toISOString() })
+    assert.equal(missing.success ? "moved" : missing.status, 404)
+  })
+
+  await t.test("the list puts what goes live unapproved first, with old text and refunds", async () => {
+    const scheduled = { status: "scheduled", publishedAt: NEXT_WEEK }
+    const upcoming = { launchDate: NEXT_WEEK }
+    const draft = await draftFor()
+    const refundedDraft = await draftFor({ tier: "free" })
+    const refunded = await draftFor({ tier: "free" }, { status: "published" })
+    const old = await draftFor(
+      { ...upcoming, tier: "premium" },
+      { ...scheduled, content: "## Executive Summary & Quick Verdict\n\nOld" }
+    )
+    await draftFor({ ...upcoming, tier: "premium" }, { ...scheduled, content: LONG })
+    const unapproved = await draftFor(upcoming, { ...scheduled, generationStatus: "failed" })
+
+    const entries = await getStoriesToReview()
+    assert.deepEqual(
+      entries.map(({ itemId, reason, canMoveToReview }) => [itemId, reason, canMoveToReview]),
+      [
+        [unapproved.itemId, "unapproved", true],
+        [old.itemId, "old_text", true],
+        [refunded.itemId, "plan_ended", true],
+        [draft.itemId, "draft", false],
+      ]
+    )
+
+    await moveBack(refunded)
+    const after = await getStoriesToReview()
+    assert.ok(!after.some(({ itemId }) => itemId === refunded.itemId))
+    assert.equal((await publish(refundedDraft)).success, false)
+  })
+
+  await t.test("a story is not public without an approved, launched listing", async () => {
+    const published = { status: "published", content: LONG }
+    const live = await draftFor({}, published)
+    const hidden = [
+      await draftFor({ status: "rejected" }, published),
+      await draftFor({ status: "pending" }, published),
+      await draftFor({ isDeleted: true }, published),
+      await draftFor({}, published),
+    ]
+    await sql`UPDATE products SET launch_year = ${new Date().getUTCFullYear() + 2}, launch_week = 1
+      WHERE id = ${hidden[3].itemId}`
+
+    const list = await listPublishedBlogs()
+    assert.deepEqual([list.items.map(({ blog }) => blog.slug), list.totalCount], [[live.slug], 1])
+    const similar = await getSimilarBlogs({ currentBlogId: randomUUID(), limit: 10 })
+    assert.deepEqual(similar.map(({ blog }) => blog.slug), [live.slug])
+    const productIds = [...hidden, live].map(({ itemId }) => itemId)
+    assert.deepEqual(await getLiveBlogPathsForItems({ toolIds: [], productIds }), [`/blog/${live.slug}`])
+  })
+
+  await t.test("only admins can publish, hold or regenerate, and only from our own pages", async () => {
     const draft = await draftFor()
     const context = { params: Promise.resolve({}) }
     const routes = [
       await import("@/app/api/admin/blogs/publish/route"),
       await import("@/app/api/admin/blogs/regenerate/route"),
+      await import("@/app/api/admin/blogs/review/route"),
     ]
     for (const { POST } of routes) {
       const post = (origin?: string) =>

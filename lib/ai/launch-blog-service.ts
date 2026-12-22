@@ -58,6 +58,9 @@ export const generateAndSaveLaunchBlog = async ({
         error: "This story is already being written. Try again in a few minutes.",
       }
     }
+    if (start.outcome === "archived") {
+      return { success: false, error: "This story was archived with its listing." }
+    }
     if (start.outcome === "keep") {
       return { success: true, blog: start.blog, listingSlug }
     }
@@ -69,7 +72,7 @@ export const generateAndSaveLaunchBlog = async ({
       return { success: true, blog, listingSlug }
     } catch (error) {
       console.error(`[Launch story] ${itemType} ${itemId} failed:`, error)
-      await failStory(start.blog.id, toMessage(error))
+      await failStory(ref, start.blog.id, toMessage(error))
       return { success: false, error: toMessage(error) }
     }
   } catch (error) {

@@ -1,13 +1,15 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import {
+  BLOG_ARTICLE_LABEL,
   BLOG_PLACEHOLDER_CONTENT,
   STORY_REVIEW_REASON,
   STORY_STUCK_AFTER_MS,
   STORY_TIME_BUDGET_MS,
   STORY_WORDS,
 } from "@/constants/blog"
-import { PAID_TIERS, TIER, type PaidTier } from "@/constants/plans"
+import { PAID_TIERS, TIER, type PaidTier, type Tier } from "@/constants/plans"
+import { SITE_CONFIG } from "@/constants/site"
 import { parseStoryResponse } from "@/lib/ai/blog-generator"
 import {
   buildStoryFacts,
@@ -16,6 +18,8 @@ import {
 } from "@/lib/ai/story-prompt"
 import {
   getStoryReviewReason,
+  isApprovedForPlan,
+  isOldText,
   resolveAutomaticStep,
   resolveStoryStatus,
   STORY_SPEC,
@@ -28,6 +32,7 @@ import {
   addToSections,
   countWords,
   getReadingMinutes,
+  hasLongQuotation,
   removeQuotations,
 } from "@/utils/blog/story-text"
 
@@ -37,10 +42,13 @@ const LAST_WEEK = new Date("2026-12-14T00:00:00Z")
 
 const words = (count: number) => Array(count).fill("word").join(" ")
 
+// "What it is" is a heading of the current writer and counts as three words.
+const written = (count: number) => `## What it is\n\n${words(count - 3)}`
+
 const story = (overrides: Partial<StoryState> = {}): StoryState => ({
   status: "scheduled",
   generationStatus: "completed",
-  content: words(800),
+  content: written(800),
   publishedAt: NEXT_WEEK,
   updatedAt: LAST_WEEK,
   ...overrides,
@@ -97,6 +105,61 @@ test("invented quotations are removed and ordinary quote marks stay", () => {
   untouched.forEach((text) => assert.equal(removeQuotations(text), text))
 })
 
+test("a testimonial credited with a dash and a name is removed", () => {
+  const testimonials = [
+    '"It saved our team ten hours every week." — Jane Doe',
+    '"It saved our team ten hours every week" - Jane Doe, CTO at Foo',
+    "“It saved our team ten hours every week.” – *Jane*",
+    "«It saved our team ten hours every week» (Jane Doe)",
+    "'It saved our team ten hours every week.' — Jane Doe",
+    "&quot;It saved our team ten hours every week.&quot; — Jane Doe",
+    '"It saved our team ten hours every week."\n— Jane Doe, CTO',
+    '"It saved our team ten hours every week."\n\n- Jane Doe',
+    "It saved our team ten hours every week. — Jane Doe, CTO",
+    "*It saved our team ten hours every week.* — Jane Doe",
+  ]
+  testimonials.forEach((text) => {
+    assert.equal(removeQuotations(text), "", text)
+    assert.equal(removeQuotations(`Before.\n\n${text}\n\nAfter.`), "Before.\n\nAfter.", text)
+  })
+
+  const untouched = [
+    "It runs locally — Docker is optional.",
+    "- Fast\n- Free",
+    "The users' data stays on the team's own server.",
+    "Plans: Free, Pro — Enterprise on request.",
+  ]
+  untouched.forEach((text) => assert.equal(removeQuotations(text), text))
+})
+
+test("a long quotation left in any field is noticed", () => {
+  const quote = 'It opens with "a sentence that someone may have said about the product".'
+  const clean = {
+    title: "Acme",
+    metaDescription: "Acme deploys apps.",
+    excerpt: "Acme deploys apps.",
+    verdictSummary: null,
+    content: 'Click "Create new project".\n\n```json\n{"a": "one two three four five six seven eight"}\n```',
+    pros: [],
+    cons: [],
+    faqs: [],
+  }
+  assert.equal(hasLongQuotation(clean), false)
+  const fields = [
+    { content: quote },
+    { content: "> Loved it" },
+    { excerpt: quote },
+    { verdictSummary: quote },
+    { metaDescription: quote },
+    { pros: ["Fast", quote] },
+    { cons: [quote] },
+    { faqs: [{ question: "Is it good?", answer: quote }] },
+  ]
+  fields.forEach((field) =>
+    assert.equal(hasLongQuotation({ ...clean, ...field }), true, JSON.stringify(field))
+  )
+})
+
 test("additions land at the end of the section they name", () => {
   const draft = "## What it is\n\nA tool.\n\n## Features\n\n### One\n\nFirst."
   assert.equal(
@@ -124,8 +187,21 @@ test("each paid plan has a length that matches what is promised", () => {
 })
 
 test("draft rule: Premium+ always, Premium only when short", () => {
-  const status = (tier: string, count: number, launchDate: Date | null) =>
-    resolveStoryStatus({ tier, words: count, launchDate, now: NOW })
+  const status = (
+    tier: string,
+    count: number,
+    launchDate: Date | null,
+    problem: { hasQuotation?: boolean; isListingRemoved?: boolean } = {}
+  ) =>
+    resolveStoryStatus({
+      tier,
+      words: count,
+      launchDate,
+      hasQuotation: false,
+      isListingRemoved: false,
+      now: NOW,
+      ...problem,
+    })
   const { minWords } = STORY_SPEC[TIER.PREMIUM]
 
   assert.equal(status(TIER.PREMIUM, minWords, NEXT_WEEK), "scheduled")
@@ -136,6 +212,8 @@ test("draft rule: Premium+ always, Premium only when short", () => {
   assert.equal(status(TIER.PREMIUM_PLUS, 5000, NEXT_WEEK), "draft")
   assert.equal(status(TIER.PREMIUM_PLUS, 5000, LAST_WEEK), "draft")
   assert.equal(status(TIER.FREE, 5000, LAST_WEEK), "draft")
+  assert.equal(status(TIER.PREMIUM, 5000, LAST_WEEK, { hasQuotation: true }), "draft")
+  assert.equal(status(TIER.PREMIUM, 5000, LAST_WEEK, { isListingRemoved: true }), "draft")
 })
 
 test("an automatic trigger never touches a public story", () => {
@@ -154,7 +232,7 @@ test("an automatic trigger never touches a public story", () => {
 test("an automatic trigger after an upgrade", () => {
   const step = (state: StoryState, tier: PaidTier, isApproved = false) =>
     resolveAutomaticStep(state, tier, isApproved, NOW)
-  const long = words(STORY_WORDS.IN_DEPTH)
+  const long = written(STORY_WORDS.IN_DEPTH)
 
   assert.equal(step(story(), TIER.PREMIUM), "keep")
   assert.equal(step(story(), TIER.PREMIUM_PLUS), "write")
@@ -164,6 +242,14 @@ test("an automatic trigger after an upgrade", () => {
   assert.equal(step(story(), TIER.PREMIUM_PLUS, true), "keep")
   assert.equal(step(story({ generationStatus: "failed" }), TIER.PREMIUM), "write")
   assert.equal(step(story({ status: "archived" }), TIER.PREMIUM_PLUS), "keep")
+
+  const heldFailure = story({ status: "draft", generationStatus: "failed" })
+  assert.equal(step(heldFailure, TIER.PREMIUM), "keep")
+  assert.equal(step(heldFailure, TIER.PREMIUM_PLUS), "write")
+  assert.equal(
+    step({ ...heldFailure, content: BLOG_PLACEHOLDER_CONTENT }, TIER.PREMIUM),
+    "write"
+  )
 })
 
 test("review reasons cover drafts, failures, cut-off runs and short Premium+ stories", () => {
@@ -192,9 +278,56 @@ test("review reasons cover drafts, failures, cut-off runs and short Premium+ sto
     STORY_REVIEW_REASON.SHORT
   )
   assert.equal(
-    reason(story({ content: words(STORY_WORDS.IN_DEPTH) }), PREMIUM_PLUS, true),
+    reason(story({ content: written(STORY_WORDS.IN_DEPTH) }), PREMIUM_PLUS, true),
     null
   )
+})
+
+test("a story that goes live unapproved is named first, whatever its last run did", () => {
+  const reason = (state: StoryState, tier: Tier, isApproved = false) =>
+    getStoryReviewReason(state, tier, isApproved, NOW)
+  const old = `## Executive Summary & Quick Verdict\n\n${words(800)}`
+  const { UNAPPROVED, OLD_TEXT, PLAN_ENDED, DRAFT, FAILED } = STORY_REVIEW_REASON
+
+  const unsettled: Partial<StoryState>[] = [
+    { generationStatus: "failed" },
+    { generationStatus: "generating" },
+  ]
+  unsettled.forEach((state) => {
+    assert.equal(reason(story(state), TIER.PREMIUM_PLUS), UNAPPROVED)
+    assert.equal(reason(story({ ...state, content: old }), TIER.PREMIUM), OLD_TEXT)
+    assert.equal(reason(story({ ...state, status: "draft" }), TIER.PREMIUM_PLUS), DRAFT)
+  })
+  assert.equal(
+    reason(
+      story({ generationStatus: "failed", content: BLOG_PLACEHOLDER_CONTENT }),
+      TIER.PREMIUM_PLUS
+    ),
+    FAILED
+  )
+
+  assert.equal(reason(story({ content: old }), TIER.PREMIUM), OLD_TEXT)
+  assert.equal(reason(story({ content: old }), TIER.PREMIUM, true), null)
+  assert.equal(reason(story({ content: old, status: "published" }), TIER.PREMIUM), null)
+
+  assert.equal(reason(story(), TIER.FREE), PLAN_ENDED)
+  assert.equal(reason(story({ status: "published" }), TIER.FREE), PLAN_ENDED)
+  assert.equal(reason(story({ status: "draft" }), TIER.FREE), null)
+  assert.deepEqual(Object.values(STORY_REVIEW_REASON).slice(0, 2), [UNAPPROVED, OLD_TEXT])
+})
+
+test("the current writer's stories are told apart from the previous one's", () => {
+  const { sections } = STORY_SPEC[TIER.PREMIUM]
+  sections.forEach(({ heading }) => assert.equal(isOldText(`Intro\n\n## ${heading}\n\nText`), false))
+  assert.equal(isOldText("## The Core Problem: Why Modern Workflows Break\n\nText"), true)
+  assert.equal(isOldText("Text without headings"), true)
+})
+
+test("an approval counts for its own plan and below", () => {
+  assert.equal(isApprovedForPlan(TIER.PREMIUM, TIER.PREMIUM), true)
+  assert.equal(isApprovedForPlan(TIER.PREMIUM_PLUS, TIER.PREMIUM), true)
+  assert.equal(isApprovedForPlan(TIER.PREMIUM, TIER.PREMIUM_PLUS), false)
+  assert.equal(isApprovedForPlan(undefined, TIER.PREMIUM), false)
 })
 
 test("time limits leave room to record a failure and outlast every run", () => {
@@ -273,6 +406,7 @@ test("a draft is private and shown as in review, even after its launch date", ()
 test("the Markdown copy leaves out empty strengths and limits", () => {
   const base = { title: "T", slug: "t", content: "Body" }
   const none = generateBlogMarkdown({ ...base, pros: [], cons: [] })
+  assert.match(none, new RegExp(`author: "${SITE_CONFIG.name}"\\nlabel: "${BLOG_ARTICLE_LABEL}"`))
   assert.ok(!none.includes("Key Strengths") && !none.includes("Tradeoffs"))
   const some = generateBlogMarkdown({ ...base, pros: ["Fast"], cons: [] })
   assert.ok(some.includes("### Key Strengths\n- Fast") && !some.includes("Tradeoffs"))

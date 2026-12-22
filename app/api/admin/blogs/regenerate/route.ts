@@ -19,11 +19,11 @@ export const POST = withAdmin(async (req, { admin }) => {
     )
   }
 
-  const { itemType, itemId } = parsed.data
+  const { itemType, itemId, force } = parsed.data
   const { success, blog, listingSlug, error } = await generateAndSaveLaunchBlog({
     itemType,
     itemId,
-    forceRegenerate: true,
+    forceRegenerate: force,
     timeBudgetMs: STORY_TIME_BUDGET_MS.ADMIN,
   })
 
@@ -34,13 +34,16 @@ export const POST = withAdmin(async (req, { admin }) => {
     )
   }
 
-  await recordAdminAction({
-    adminId: admin.id,
-    action: ADMIN_AUDIT_ACTION.BLOG_REGENERATED,
-    targetType: itemType,
-    targetId: itemId,
-    metadata: { blogSlug: blog.slug, status: blog.status },
-  })
+  // The first story after an approval belongs to that approval, which is logged already.
+  if (force) {
+    await recordAdminAction({
+      adminId: admin.id,
+      action: ADMIN_AUDIT_ACTION.BLOG_REGENERATED,
+      targetType: itemType,
+      targetId: itemId,
+      metadata: { blogSlug: blog.slug, status: blog.status },
+    })
+  }
   revalidateStory({ itemType, listingSlug, blogSlug: blog.slug })
 
   if (isBlogLive(blog)) {

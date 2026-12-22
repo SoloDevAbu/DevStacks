@@ -77,6 +77,7 @@ export const ROUTES = {
   GUIDE: (slug: string) => `/guides/${encodeURIComponent(slug)}`,
   BLOG: "/blog",
   BLOG_POST: (slug: string) => `/blog/${encodeURIComponent(slug)}`,
+  BLOG_POST_PATTERN: "/blog/[slug]",
   BLOG_PREVIEW: (slug: string) =>
     `/api/blog-preview?slug=${encodeURIComponent(slug)}`,
   ADMIN: "/admin",

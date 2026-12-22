@@ -24,14 +24,21 @@ export const STORY_TIME_BUDGET_MS = {
 // started again.
 export const STORY_STUCK_AFTER_MS = 3 * 60_000
 
+// Most urgent first: this is the order of the admin list. What goes live by itself on Monday comes
+// before anything that can wait.
 export const STORY_REVIEW_REASON = {
+  UNAPPROVED: "unapproved",
+  OLD_TEXT: "old_text",
+  PLAN_ENDED: "plan_ended",
   NOT_STARTED: "not_started",
   STUCK: "stuck",
   FAILED: "failed",
   DRAFT: "draft",
-  UNAPPROVED: "unapproved",
   SHORT: "short",
 } as const
+
+export const STORY_QUOTATION_HINT =
+  "Contains a long quotation. We never interview makers, so check where it comes from before you publish it."
 
 export type StoryReviewReason =
   (typeof STORY_REVIEW_REASON)[keyof typeof STORY_REVIEW_REASON]
@@ -40,6 +47,18 @@ export const STORY_REVIEW_LABEL: Record<
   StoryReviewReason,
   { label: string; hint: string }
 > = {
+  [STORY_REVIEW_REASON.UNAPPROVED]: {
+    label: "Not approved and will go live",
+    hint: "Goes live on its launch date although nobody approved it. Move it back to review to stop that.",
+  },
+  [STORY_REVIEW_REASON.OLD_TEXT]: {
+    label: "Old text and will go live",
+    hint: "The previous writer made this text and filled gaps with invented facts. Move it back to review, then regenerate it.",
+  },
+  [STORY_REVIEW_REASON.PLAN_ENDED]: {
+    label: "No paid plan",
+    hint: "This listing's plan no longer includes a story, for example after a refund. Move it back to review to take it down.",
+  },
   [STORY_REVIEW_REASON.NOT_STARTED]: {
     label: "Not written",
     hint: "This paid listing has no story yet.",
@@ -55,10 +74,6 @@ export const STORY_REVIEW_LABEL: Record<
   [STORY_REVIEW_REASON.DRAFT]: {
     label: "In review",
     hint: "Not public. Read the preview, then publish or regenerate it.",
-  },
-  [STORY_REVIEW_REASON.UNAPPROVED]: {
-    label: "Not approved",
-    hint: "Goes live on its launch date although nobody approved it. Regenerate it to hold it for review.",
   },
   [STORY_REVIEW_REASON.SHORT]: {
     label: "Under minimum",

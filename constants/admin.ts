@@ -12,6 +12,7 @@ export const ADMIN_AUDIT_ACTION = {
   OWNERSHIP_TRANSFERRED: "claim.ownership_transferred",
   BLOG_REGENERATED: "blog.regenerated",
   BLOG_PUBLISHED: "blog.published",
+  BLOG_HELD: "blog.moved_to_review",
   INDEXNOW_SUBMITTED: "indexnow.submitted",
   AD_STATUS_CHANGED: "ad.status_changed",
 } as const

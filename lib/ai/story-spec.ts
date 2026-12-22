@@ -5,7 +5,7 @@ import {
   STORY_WORDS,
   type StoryReviewReason,
 } from "@/constants/blog"
-import { TIER, isPaidTier, type PaidTier } from "@/constants/plans"
+import { TIER, isPaidTier, type PaidTier, type Tier } from "@/constants/plans"
 import type { Blog } from "@/db/schema"
 import { isBlogLive } from "@/lib/catalog/visibility"
 import { countWords } from "@/utils/blog/story-text"
@@ -130,18 +130,22 @@ export const resolvePublicStatus = (
 export const resolveStoryStatus = ({
   tier,
   words,
+  hasQuotation,
+  isListingRemoved,
   launchDate,
   now,
 }: {
   tier: string
   words: number
+  hasQuotation: boolean
+  isListingRemoved: boolean
   launchDate: Date | null
   now?: Date
 }): "draft" | "scheduled" | "published" => {
-  // The plan can be refunded while the story is being written; nobody is owed that story.
-  if (!isPaidTier(tier)) return "draft"
+  // While the story is being written the plan can be refunded and the listing rejected or deleted.
+  if (!isPaidTier(tier) || isListingRemoved) return "draft"
   const { alwaysReview, minWords } = STORY_SPEC[tier]
-  return alwaysReview || words < minWords
+  return alwaysReview || hasQuotation || words < minWords
     ? "draft"
     : resolvePublicStatus(launchDate, now)
 }
@@ -161,6 +165,29 @@ export const isBeingWritten = (
   generationStatus === "generating" &&
   now.getTime() - updatedAt.getTime() < STORY_STUCK_AFTER_MS
 
+const STORY_HEADINGS = new Set(
+  Object.values(STORY_SPEC).flatMap(({ sections }) =>
+    sections.map(({ heading }) => heading.toLowerCase())
+  )
+)
+
+// The writer is told to use the headings above word for word. The previous one had an outline of
+// its own, so a text with none of them is one of its stories.
+export const isOldText = (content: string): boolean =>
+  ![...content.matchAll(/^## +(.+?) *$/gm)].some(([, heading]) =>
+    STORY_HEADINGS.has(heading.toLowerCase())
+  )
+
+// Public already, or public by itself once the launch date passes.
+export const isReleased = (story: StoryState): boolean =>
+  hasStoryText(story) && (story.status === "scheduled" || story.status === "published")
+
+// An approval counts for the plan it was given under: Premium text is not approved for Premium+.
+export const isApprovedForPlan = (
+  approvedTier: string | undefined,
+  tier: string
+): boolean => approvedTier === TIER.PREMIUM_PLUS || approvedTier === tier
+
 // What an automatic trigger (approval, payment, upgrade) does with the story that already exists.
 // `hold` keeps the text but takes it back to draft, because the plan now needs an approval.
 export const resolveAutomaticStep = (
@@ -170,9 +197,12 @@ export const resolveAutomaticStep = (
   now: Date = new Date()
 ): "keep" | "write" | "hold" => {
   if (isBlogLive(story, now) || story.status === "archived") return "keep"
-  if (story.generationStatus !== "completed") return "write"
-
   const { alwaysReview, minWords } = STORY_SPEC[tier]
+  if (story.generationStatus !== "completed") {
+    // A new Premium text would publish itself, over a draft that a person is holding back.
+    const isHeld = !alwaysReview && story.status === "draft" && hasStoryText(story)
+    return isHeld ? "keep" : "write"
+  }
   if (!alwaysReview || (isApproved && story.status !== "draft")) return "keep"
   if (countWords(story.content) < minWords) return "write"
   return story.status === "draft" ? "keep" : "hold"
@@ -180,18 +210,25 @@ export const resolveAutomaticStep = (
 
 export const getStoryReviewReason = (
   story: StoryState | null,
-  tier: PaidTier,
+  tier: Tier,
   isApproved: boolean,
   now: Date = new Date()
 ): StoryReviewReason | null => {
+  if (!isPaidTier(tier)) {
+    return story && isReleased(story) ? STORY_REVIEW_REASON.PLAN_ENDED : null
+  }
   if (!story) return STORY_REVIEW_REASON.NOT_STARTED
-  if (isBeingWritten(story, now)) return null
+  if (isBeingWritten(story, now) || story.status === "archived") return null
+
+  // Before the checks on the last run: a failed rewrite does not stop the earlier text.
+  const { alwaysReview, minWords } = STORY_SPEC[tier]
+  if (!isApproved && isReleased(story) && !isBlogLive(story, now)) {
+    if (alwaysReview) return STORY_REVIEW_REASON.UNAPPROVED
+    if (isOldText(story.content)) return STORY_REVIEW_REASON.OLD_TEXT
+  }
+  if (story.status === "draft" && hasStoryText(story)) return STORY_REVIEW_REASON.DRAFT
   if (story.generationStatus === "failed") return STORY_REVIEW_REASON.FAILED
   if (story.generationStatus !== "completed") return STORY_REVIEW_REASON.STUCK
-  if (story.status === "draft") return STORY_REVIEW_REASON.DRAFT
-
-  const { alwaysReview, minWords } = STORY_SPEC[tier]
-  if (!alwaysReview || story.status === "archived") return null
-  if (!isApproved && !isBlogLive(story, now)) return STORY_REVIEW_REASON.UNAPPROVED
+  if (!alwaysReview) return null
   return countWords(story.content) < minWords ? STORY_REVIEW_REASON.SHORT : null
 }

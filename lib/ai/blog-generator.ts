@@ -12,12 +12,15 @@ import {
 import type { StorySpec } from "@/lib/ai/story-spec"
 import { SITE_CONFIG } from "@/constants/site"
 import { slugify } from "@/utils/slug"
+import { cleanMarkdown } from "@/utils/blog/clean-markdown"
 import {
   addToSections,
   countWords,
   getReadingMinutes,
+  hasLongQuotation,
   removeQuotations,
 } from "@/utils/blog/story-text"
+import { getOwnUrls } from "@/utils/own-links"
 
 try {
   dns.setDefaultResultOrder("ipv4first")
@@ -39,6 +42,8 @@ export interface GeneratedBlogData {
   verdictSummary: string
   pros: string[]
   cons: string[]
+  // Holds a story that would otherwise go live by itself.
+  hasQuotation: boolean
   wordCount: number
   readingTimeMinutes: number
   contentMarkdown: string
@@ -184,11 +189,37 @@ const callModel = async (
   }
 }
 
-const tidyStory = (story: ReturnType<typeof parseStoryResponse>) => {
+const tidyText = (text: string) => removeQuotations(cleanMarkdown(text))
+const tidyList = (items: string[]) => items.map(tidyText).filter(Boolean)
+
+// The model reads the maker's website, so every field can carry HTML, links or testimonials from
+// it. A required field that held nothing else falls back to the maker's own tagline.
+const tidyStory = (
+  story: ReturnType<typeof parseStoryResponse>,
+  item: LaunchItemData
+) => {
   const contentMarkdown = removeQuotations(
-    story.contentMarkdown.replace(/^#\s+.+\n+/, "")
+    cleanMarkdown(story.contentMarkdown, getOwnUrls(item)).replace(/^#\s+.+\n+/, "")
   )
-  return { ...story, contentMarkdown, wordCount: countWords(contentMarkdown) }
+  const excerpt = tidyText(story.excerpt) || item.tagline
+  return {
+    ...story,
+    title: tidyText(story.title) || `${item.name}: ${item.tagline}`,
+    metaTitle: tidyText(story.metaTitle),
+    metaDescription: tidyText(story.metaDescription) || excerpt,
+    excerpt,
+    verdictSummary: tidyText(story.verdictSummary) || excerpt,
+    pros: tidyList(story.pros),
+    cons: tidyList(story.cons),
+    faqs: story.faqs
+      .map(({ question, answer }) => ({
+        question: tidyText(question),
+        answer: tidyText(answer),
+      }))
+      .filter(({ question, answer }) => question && answer),
+    contentMarkdown,
+    wordCount: countWords(contentMarkdown),
+  }
 }
 
 type TidyStory = ReturnType<typeof tidyStory>
@@ -203,7 +234,7 @@ type AskModel = (
 const completeStory = async (
   draft: TidyStory,
   ask: AskModel,
-  { prompt, spec }: { prompt: string; spec: StorySpec },
+  { prompt, spec, item }: { prompt: string; spec: StorySpec; item: LaunchItemData },
   passesLeft = MAX_ADDITION_PASSES
 ): Promise<TidyStory> => {
   if (passesLeft === 0 || draft.wordCount >= spec.promisedWords) return draft
@@ -215,16 +246,16 @@ const completeStory = async (
       ADDITIONS_RESPONSE
     )
     const { additions } = additionsSchema.parse(JSON.parse(response ?? ""))
-    longer = tidyStory({
-      ...draft,
-      contentMarkdown: addToSections(draft.contentMarkdown, additions),
-    })
+    longer = tidyStory(
+      { ...draft, contentMarkdown: addToSections(draft.contentMarkdown, additions) },
+      item
+    )
   } catch (error) {
     console.warn("[Launch story] Kept the short draft:", error)
     return draft
   }
   return longer.wordCount > draft.wordCount
-    ? completeStory(longer, ask, { prompt, spec }, passesLeft - 1)
+    ? completeStory(longer, ask, { prompt, spec, item }, passesLeft - 1)
     : draft
 }
 
@@ -243,8 +274,8 @@ export const generateLaunchBlog = async (
     withSignal(callModel(contents, { apiKey, signal, responseSchema }), signal)
 
   const prompt = buildStoryPrompt({ item, spec, page })
-  const draft = tidyStory(parseStoryResponse(await ask(prompt)))
-  const story = await completeStory(draft, ask, { prompt, spec })
+  const draft = tidyStory(parseStoryResponse(await ask(prompt)), item)
+  const story = await completeStory(draft, ask, { prompt, spec, item })
 
   return {
     title: cleanTitle(story.title),
@@ -259,6 +290,7 @@ export const generateLaunchBlog = async (
     cons: story.cons,
     faqs: story.faqs,
     contentMarkdown: story.contentMarkdown,
+    hasQuotation: hasLongQuotation({ ...story, content: story.contentMarkdown }),
     wordCount: story.wordCount,
     readingTimeMinutes: getReadingMinutes(story.wordCount),
   }

@@ -21,7 +21,7 @@ test("launch stories are written, held and recovered", { skip: SKIP_WITHOUT_DATA
   const model = await startFakeModel()
   const { sql } = database
   const { generateAndSaveLaunchBlog } = await import("@/lib/ai/launch-blog-service")
-  const { getStoriesToReview } = await import("@/db/queries/admin/stories")
+  const { getStoriesToReview, publishStory } = await import("@/db/queries/admin/stories")
   let userId = ""
 
   const productWith = (tier: Tier, launchDate: Date | null = NEXT_WEEK) =>
@@ -200,7 +200,9 @@ test("launch stories are written, held and recovered", { skip: SKIP_WITHOUT_DATA
     assert.deepEqual(await getStoriesToReview(), [])
 
     await sql`UPDATE blogs SET updated_at = now() - interval '4 minutes'`
-    assert.equal((await getStoriesToReview())[0].reason, "stuck")
+    const [entry] = await getStoriesToReview()
+    assert.deepEqual([entry.reason, entry.canPublish], ["draft", true])
+    assert.match(entry.error ?? "", /cut off/)
     assert.equal((await write(id)).success, true)
     assert.equal((await storyFor(id)).generation_status, "completed")
   })
@@ -220,6 +222,113 @@ test("launch stories are written, held and recovered", { skip: SKIP_WITHOUT_DATA
     assert.equal(results.filter(({ success }) => success).length, 1)
     const [{ count }] = await sql`SELECT count(*)::int AS count FROM blogs`
     assert.equal(count, 1)
+  })
+
+  await t.test("hostile text from a maker's page is saved without HTML, links or testimonials", async () => {
+    const id = await productWith("premium")
+    const bad = '<img src=x onerror=alert(1)>Acme deploys [apps](https://evil.test). "It saved us ten hours every week." — Jane Doe'
+    model.state.reply = () =>
+      modelStory(900, undefined, {
+        metaDescription: bad,
+        excerpt: bad,
+        verdictSummary: '"It saved us ten hours every week." — Jane Doe',
+        pros: [bad, "<b>Fast</b>"],
+        cons: ['"It saved us ten hours every week." — Jane Doe'],
+        faqs: [{ question: "Is it <i>free</i>?", answer: bad }],
+        contentMarkdown: `# Acme\n\n## What it is\n\n<script>alert(1)</script>\n\n${bad}\n\nSee [the site](http://acme.test/docs) and https://evil.test/x.\n\n${Array(900).fill("word").join(" ")}`,
+      })
+    await write(id)
+
+    const row = await storyFor(id)
+    assert.equal(row.status, "scheduled")
+    assert.doesNotMatch(JSON.stringify(row), /<|onerror|alert|https:|Jane|ten hours/)
+    assert.deepEqual(
+      [row.excerpt, row.meta_description, row.verdict_summary, row.pros, row.cons, row.faqs],
+      [
+        "Acme deploys apps.",
+        "Acme deploys apps.",
+        "Acme deploys apps.",
+        ["Acme deploys apps.", "Fast"],
+        [],
+        [{ question: "Is it free?", answer: "Acme deploys apps." }],
+      ]
+    )
+    assert.match(row.content, /See \[the site\]\(http:\/\/acme\.test\/docs\) and evil\.test\/x\./)
+  })
+
+  await t.test("a Premium story with a long quotation left in any field waits as a draft", async () => {
+    const id = await productWith("premium", LAST_WEEK)
+    model.state.reply = () =>
+      modelStory(900, undefined, {
+        excerpt: 'Known for "the tool that made our whole team faster than ever".',
+      })
+    await write(id)
+    assert.equal((await storyFor(id)).status, "draft")
+    const [entry] = await getStoriesToReview()
+    assert.deepEqual([entry.reason, entry.hasQuotation], ["draft", true])
+  })
+
+  await t.test("a listing rejected or deleted during writing gets a draft", async () => {
+    for (const change of [{ status: "rejected" }, { is_deleted: true }]) {
+      const id = await productWith("premium", LAST_WEEK)
+      model.state.reply = async () => {
+        await sql`UPDATE products SET ${sql(change)} WHERE id = ${id}`
+        return modelStory(900, id)
+      }
+      await write(id)
+      assert.equal((await storyFor(id)).status, "draft")
+    }
+  })
+
+  await t.test("an archived story is never overwritten", async () => {
+    const id = await productWith("premium", LAST_WEEK)
+    model.state.reply = async () => {
+      await sql`UPDATE blogs SET status = 'archived' WHERE product_id = ${id}`
+      return modelStory(900)
+    }
+    assert.match((await write(id)).error ?? "", /changed while it was written/)
+    const row = await storyFor(id)
+    assert.deepEqual([row.status, wordsIn(row) < 100], ["archived", true])
+
+    model.state.calls = 0
+    assert.match((await write(id, { forceRegenerate: true })).error ?? "", /archived/)
+    assert.deepEqual([model.state.calls, await storyFor(id)], [0, row])
+  })
+
+  await t.test("a failed rewrite leaves a finished draft publishable", async () => {
+    const id = await productWith("premium+", LAST_WEEK)
+    replyWith(1300)
+    await write(id)
+    model.state.reply = () => ({ status: 400, body: {} })
+    await write(id, { forceRegenerate: true })
+
+    const [entry] = await getStoriesToReview()
+    assert.deepEqual([entry.reason, entry.canPublish, entry.words], ["draft", true, 1300])
+    assert.match(entry.error ?? "", /last rewrite failed.*unavailable \(error 400\).*kept/i)
+
+    await sql`UPDATE blogs SET generation_status = 'generating', updated_at = now() - interval '4 minutes'`
+    const [cutOff] = await getStoriesToReview()
+    assert.deepEqual([cutOff.reason, cutOff.canPublish], ["draft", true])
+    const result = await publishStory(
+      { itemType: "product", itemId: id },
+      { adminId: userId, version: cutOff.version! }
+    )
+    assert.equal(result.success, true)
+    const row = await storyFor(id)
+    assert.deepEqual([row.status, row.generation_status, row.generation_error], ["published", "completed", null])
+    assert.deepEqual(await getStoriesToReview(), [])
+  })
+
+  await t.test("an upgrade during a rewrite that fails still holds the earlier text", async () => {
+    const id = await productWith("premium")
+    await write(id)
+    model.state.reply = async () => {
+      await sql`UPDATE products SET tier = 'premium+' WHERE id = ${id}`
+      return { status: 400, body: {} }
+    }
+    await write(id, { forceRegenerate: true })
+    const row = await storyFor(id)
+    assert.deepEqual([row.status, row.generation_status, wordsIn(row)], ["draft", "failed", 900])
   })
 
   await t.test("a tool's story follows the same rules", async () => {

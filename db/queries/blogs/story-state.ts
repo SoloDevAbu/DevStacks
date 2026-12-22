@@ -1,11 +1,12 @@
 import { db } from "@/db"
 import { adminAuditLog, blogs, products, tools, type Blog } from "@/db/schema"
-import { and, eq, inArray, sql } from "drizzle-orm"
+import { and, asc, eq, inArray, ne, sql } from "drizzle-orm"
 import type { DbClient } from "@/db/queries/listings/check-url"
 import type { StoryListingRef } from "@/db/queries/blogs/story-source"
 import type { GeneratedBlogData } from "@/lib/ai/blog-generator"
 import {
   hasStoryText,
+  isApprovedForPlan,
   isBeingWritten,
   resolveAutomaticStep,
   resolveStoryStatus,
@@ -15,37 +16,61 @@ import { isBlogLive } from "@/lib/catalog/visibility"
 import { resolveUniqueBlogSlug } from "@/db/queries/blogs"
 import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
 import { BLOG_PLACEHOLDER_CONTENT } from "@/constants/blog"
-import { TIER, type PaidTier } from "@/constants/plans"
+import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { isPaidTier, type PaidTier } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { slugify } from "@/utils/slug"
 
 export const storyOf = ({ itemType, itemId }: StoryListingRef) =>
   itemType === "tool" ? eq(blogs.toolId, itemId) : eq(blogs.productId, itemId)
 
-// The blogs table has no approval column, so the action log is the record of who approved a
-// Premium+ story. It separates one from a story that was scheduled before the listing's upgrade.
-export const getApprovedStoryItemIds = async (
+export const getStoryAddress = async (ref: StoryListingRef) => {
+  const [story] = await db.select().from(blogs).where(storyOf(ref)).limit(1)
+  return story && hasStoryText(story)
+    ? { slug: story.slug, isLive: isBlogLive(story) }
+    : null
+}
+
+// The blogs table has no approval column, so the action log is the record of who approved a story
+// and under which plan. It separates one from a story that was scheduled without a review. Moving
+// a story back to review ends its approval.
+export const getStoryApprovals = async (
   itemIds: string[],
   client: DbClient = db
-): Promise<Set<string>> => {
-  if (itemIds.length === 0) return new Set()
+): Promise<Map<string, string>> => {
+  if (itemIds.length === 0) return new Map()
   const rows = await client
-    .select({ itemId: adminAuditLog.targetId })
+    .select({
+      itemId: adminAuditLog.targetId,
+      action: adminAuditLog.action,
+      tier: sql<string>`${adminAuditLog.metadata}->>'tier'`,
+    })
     .from(adminAuditLog)
     .where(
       and(
-        eq(adminAuditLog.action, ADMIN_AUDIT_ACTION.BLOG_PUBLISHED),
-        inArray(adminAuditLog.targetId, itemIds),
-        sql`${adminAuditLog.metadata}->>'tier' = ${TIER.PREMIUM_PLUS}`
+        inArray(adminAuditLog.action, [
+          ADMIN_AUDIT_ACTION.BLOG_PUBLISHED,
+          ADMIN_AUDIT_ACTION.BLOG_HELD,
+        ]),
+        inArray(adminAuditLog.targetId, itemIds)
       )
     )
-  return new Set(rows.map(({ itemId }) => itemId))
+    .orderBy(asc(adminAuditLog.createdAt))
+
+  const approvals = new Map<string, string>()
+  rows.forEach(({ itemId, action, tier }) =>
+    action === ADMIN_AUDIT_ACTION.BLOG_PUBLISHED
+      ? approvals.set(itemId, tier)
+      : approvals.delete(itemId)
+  )
+  return approvals
 }
 
 type StoryStart =
   | { outcome: "write"; blog: Blog }
   | { outcome: "keep"; blog: Blog }
   | { outcome: "busy" }
+  | { outcome: "archived" }
 
 interface StoryListing {
   name: string
@@ -97,14 +122,15 @@ export const startStory = async (
       return { outcome: "write", blog }
     }
 
+    if (existing.status === "archived") return { outcome: "archived" }
     if (isBeingWritten(existing, now)) return { outcome: "busy" }
 
     if (!force) {
-      const approved = await getApprovedStoryItemIds([ref.itemId], tx)
+      const approvals = await getStoryApprovals([ref.itemId], tx)
       const step = resolveAutomaticStep(
         existing,
         listing.tier,
-        approved.has(ref.itemId),
+        isApprovedForPlan(approvals.get(ref.itemId), listing.tier),
         now
       )
       if (step === "keep") return { outcome: "keep", blog: existing }
@@ -136,7 +162,11 @@ export const startStory = async (
 }
 
 const stillWriting = (blogId: string) =>
-  and(eq(blogs.id, blogId), eq(blogs.generationStatus, "generating"))
+  and(
+    eq(blogs.id, blogId),
+    eq(blogs.generationStatus, "generating"),
+    ne(blogs.status, "archived")
+  )
 
 export const saveStory = async (
   { itemType, itemId }: StoryListingRef,
@@ -150,11 +180,14 @@ export const saveStory = async (
     : await resolveUniqueBlogSlug(story.slug, blog.id)
 
   return db.transaction(async (tx) => {
-    // The plan or week can change while the model writes. The lock makes a payment in progress
-    // finish first, so a story is never published under the plan it had when writing began.
+    // The plan, the week or the review can change while the model writes. The lock makes a payment
+    // or rejection in progress finish first, so a story is never published on what was true when
+    // writing began.
     const [listing] = await tx
       .select({
         tier: table.tier,
+        status: table.status,
+        isDeleted: table.isDeleted,
         launchDate: table.launchDate,
         images: table.images,
       })
@@ -182,7 +215,15 @@ export const saveStory = async (
         faqs: story.faqs,
         readingTimeMinutes: story.readingTimeMinutes,
         coverImageUrl: images[0] ?? null,
-        status: resolveStoryStatus({ tier, words: story.wordCount, launchDate, now }),
+        status: resolveStoryStatus({
+          tier,
+          words: story.wordCount,
+          hasQuotation: story.hasQuotation,
+          isListingRemoved:
+            listing.isDeleted || listing.status === SUBMISSION_STATUS.REJECTED,
+          launchDate,
+          now,
+        }),
         generationStatus: "completed",
         generationError: null,
         publishedAt: launchDate ?? blog.publishedAt ?? now,
@@ -194,9 +235,37 @@ export const saveStory = async (
   })
 }
 
-export const failStory = async (blogId: string, error: string) => {
-  await db
-    .update(blogs)
-    .set({ generationStatus: "failed", generationError: error, updatedAt: new Date() })
-    .where(stillWriting(blogId))
+export const failStory = async (
+  { itemType, itemId }: StoryListingRef,
+  blogId: string,
+  error: string
+) => {
+  const table = itemType === "tool" ? tools : products
+
+  await db.transaction(async (tx) => {
+    const [listing] = await tx
+      .select({ tier: table.tier })
+      .from(table)
+      .where(eq(table.id, itemId))
+      .limit(1)
+      .for("share")
+    const [failed] = await tx
+      .update(blogs)
+      .set({ generationStatus: "failed", generationError: error, updatedAt: new Date() })
+      .where(stillWriting(blogId))
+      .returning()
+    if (!failed || !listing || !isPaidTier(listing.tier)) return
+
+    // An upgrade paid for during the run was turned away as busy, so the earlier text would still
+    // go live by itself under a plan that promises a review.
+    const approvals = await getStoryApprovals([itemId], tx)
+    const mustWait =
+      STORY_SPEC[listing.tier].alwaysReview &&
+      failed.status === "scheduled" &&
+      !isBlogLive(failed) &&
+      !isApprovedForPlan(approvals.get(itemId), listing.tier)
+    if (mustWait) {
+      await tx.update(blogs).set({ status: "draft" }).where(eq(blogs.id, blogId))
+    }
+  })
 }

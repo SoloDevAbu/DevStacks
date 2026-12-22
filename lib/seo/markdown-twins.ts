@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { BLOG_ARTICLE_LABEL } from "@/constants/blog"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import type { MakerProfile } from "@/types/entities"
@@ -505,7 +506,6 @@ export interface BlogTwinInput {
   publishedAt?: Date | string | null
   updatedAt?: Date | string | null
   faqs?: Array<{ question: string; answer: string }> | null
-  authorName?: string | null
   item?: {
     name: string
     tagline?: string | null
@@ -534,7 +534,8 @@ export const generateBlogMarkdown = (data: BlogTwinInput): string => {
 \`\`\`yaml
 url: "${canonical}"
 published: "${publishedDate}"
-author: "${data.authorName ?? SITE_CONFIG.creator}"
+author: "${SITE_CONFIG.name}"
+label: "${BLOG_ARTICLE_LABEL}"
 reading_time: "${data.readingTimeMinutes ?? 5} min"
 target_item: "${data.item?.name ?? ""}"
 website: "${data.item?.websiteUrl ?? ""}"
