@@ -1,6 +1,7 @@
 import { db } from "@/db"
 import { payments } from "@/db/schema"
 import type { Payment, NewPayment } from "@/db/schema"
+import type { DbClient } from "@/db/queries/listings/check-url"
 import type { LaunchItemType } from "@/constants/launches"
 import {
   parseRequestedWeek,
@@ -155,14 +156,17 @@ export const updatePaymentStatus = async ({
 
 // Events can arrive late or out of order, so a failure never overwrites a settled payment.
 // Returns null when the payment was no longer pending.
-export const failPendingPayment = async ({
-  id,
-  dodoPaymentId,
-}: {
-  id: string
-  dodoPaymentId?: string
-}): Promise<Payment | null> => {
-  const [updated] = await db
+export const failPendingPayment = async (
+  {
+    id,
+    dodoPaymentId,
+  }: {
+    id: string
+    dodoPaymentId?: string
+  },
+  client: DbClient = db
+): Promise<Payment | null> => {
+  const [updated] = await client
     .update(payments)
     .set({
       status: "failed",

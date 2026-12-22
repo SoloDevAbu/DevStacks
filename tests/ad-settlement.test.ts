@@ -10,6 +10,7 @@ import {
   readAd,
   readListing,
   readPaymentStatus,
+  readRefundsDue,
   withFailingLaunchUpdate,
 } from "./helpers/test-database"
 import { AD_HOLD_DURATION_MINUTES, AD_SLOTS_PER_WEEK } from "@/constants/ads"
@@ -59,7 +60,9 @@ describe("ad settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
     for (const [weeks, now, reason] of cases) {
       const { adId, paymentId } = await setup(weeks)
       const result = await run(paymentId, now)
-      assert.match(result.outcome === "unavailable" ? result.reason : result.outcome, reason)
+      assert.equal(result.outcome, "unavailable")
+      assert.match(result.refundDue!.reason, reason)
+      assert.deepEqual(await readRefundsDue(database.sql, paymentId), [result.refundDue])
       assert.deepEqual(await readAd(database.sql, adId), { status: "paused", weeks: ["expired"] })
       assert.equal(await readPaymentStatus(database.sql, paymentId), "succeeded")
     }
@@ -99,7 +102,29 @@ describe("ad settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
     )
     const repeated = results.find((result) => result.outcome === "not-open")
     assert.equal(results.filter((result) => result.outcome === "applied").length, 1)
-    assert.match(repeated?.outcome === "not-open" ? repeated.payment.dodoPaymentId! : "", /^dodo_[ab]$/)
+    assert.match(repeated!.refundDue!.reason, /already succeeded by dodo_[ab]$/)
+    assert.deepEqual(await readRefundsDue(database.sql, paymentId), [repeated!.refundDue])
+  })
+
+  test("an ad for a deleted or transferred listing stays off and is owed a refund", async () => {
+    const otherId = await insertUser(database.sql)
+    const cases: Array<[() => Promise<unknown>, RegExp]> = [
+      [() => database.sql`UPDATE products SET submitter_id = ${otherId} WHERE id = ${productId}`, /no longer belongs to the buyer/],
+      [() => database.sql`UPDATE products SET is_deleted = true, submitter_id = ${userId} WHERE id = ${productId}`, /listing was deleted/],
+      [() => database.sql`DELETE FROM products WHERE id = ${productId}`, /deleted|no longer exists/],
+    ]
+    const orders = [await setup([20]), await setup([21]), await setup([22])]
+    for (const [index, [change, reason]] of cases.entries()) {
+      const { adId, paymentId } = orders[index]
+      await change()
+      assert.equal((await run(paymentId)).outcome, "unavailable")
+      assert.match((await readRefundsDue(database.sql, paymentId))[0].reason, reason)
+      const active = await database.sql`SELECT 1 FROM ad_weeks WHERE ad_id = ${adId} AND status = 'active'`
+      assert.equal(active.length, 0)
+    }
+    if ((await database.sql`SELECT 1 FROM products WHERE id = ${productId}`).length > 0) {
+      assert.equal((await readListing(database.sql, productId)).tier, "free")
+    }
   })
 
   test("an error halfway rolls everything back, and the next delivery repairs it", async () => {

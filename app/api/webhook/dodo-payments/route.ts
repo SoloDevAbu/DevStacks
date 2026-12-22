@@ -10,6 +10,11 @@ import {
 } from "@/db/queries/payments"
 import { failAdPayment, settleAdPayment } from "@/db/queries/payments/settle-ad"
 import {
+  closeRefund,
+  getPaymentByRefundDue,
+  refuseCharge,
+} from "@/db/queries/payments/refunds-due"
+import {
   refundPayment,
   settleListingPayment,
   type SettledListing,
@@ -24,7 +29,9 @@ import { revalidateCatalog, revalidateUpcoming } from "@/lib/cache/revalidate"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { REFUND_DUE_KIND } from "@/constants/payments"
 import { ROUTES } from "@/constants/routes"
+import type { RefundDue } from "@/utils/payments/refunds-due"
 import type { LaunchItemType } from "@/constants/launches"
 
 interface DodoWebhookData extends PaidEventData {
@@ -77,7 +84,8 @@ const findPayment = async (
 
 // Only the refund of the charge that settled a payment may touch its plan. A payment can also be
 // named by a second charge or by one that was rejected, so the charge id decides, and the metadata
-// is used only for a settled payment whose charge id was never recorded.
+// is used only for a settled payment whose charge id was never recorded. The refund of a charge that
+// was noted as owed closes that note and changes nothing else.
 const findRefundedPayment = async (
   data: DodoWebhookData
 ): Promise<Payment | null> => {
@@ -85,6 +93,14 @@ const findRefundedPayment = async (
     ? await getPaymentByDodoPaymentId(data.payment_id)
     : null
   if (charged) return charged
+
+  const owed = data.payment_id
+    ? await getPaymentByRefundDue(data.payment_id)
+    : null
+  if (owed && data.payment_id) {
+    if (!data.is_partial) await closeRefund(owed.id, data.payment_id)
+    return null
+  }
 
   const payment = await findPayment("refund.succeeded", data)
   if (payment && (payment.dodoPaymentId || payment.status !== "succeeded")) {
@@ -179,95 +195,51 @@ const finishPaidListing = async (
   )
 }
 
-// The same charge arriving again is a harmless redelivery; another charge is the buyer's money.
-const logRepeatedCharge = (
-  payment: Pick<Payment, "id" | "status" | "dodoPaymentId">,
-  chargeId?: string
+const logSettlement = (
+  paymentId: string,
+  { outcome, refundDue }: { outcome: string; refundDue: RefundDue | null }
 ) => {
-  if (chargeId && payment.dodoPaymentId && chargeId !== payment.dodoPaymentId) {
+  if (refundDue) {
+    const { chargeId, kind, reason } = refundDue
+    const action =
+      kind === REFUND_DUE_KIND.CHECK ? "Check whether to refund" : "Refund"
     console.error(
-      `[Dodo Webhook] Duplicate charge ${chargeId} for payment ${payment.id}, already ${payment.status} by ${payment.dodoPaymentId}. Refund it in Dodo.`
+      `[Dodo Webhook] ${action} charge ${chargeId} of payment ${paymentId} in Dodo: ${reason}`
     )
-    return
+  } else if (outcome === "not-open") {
+    console.warn(
+      `[Dodo Webhook] Skipped: payment ${paymentId} was already settled`
+    )
   }
-  console.warn(
-    `[Dodo Webhook] Skipped: payment ${payment.id} was already settled`
-  )
 }
 
 const settleListing = async (payment: Payment, data: DodoWebhookData) => {
-  const dodoPaymentId = data.payment_id
   const settlement = await settleListingPayment({
     paymentId: payment.id,
-    dodoPaymentId,
+    dodoPaymentId: data.payment_id,
     dodoCustomerId: data.customer?.customer_id,
   })
+  logSettlement(payment.id, settlement)
+  if (settlement.outcome !== "applied") return
 
-  switch (settlement.outcome) {
-    case "already-settled":
-      logRepeatedCharge(payment, dodoPaymentId)
-      return
-    case "credit":
-      return
-    case "listing-unavailable":
-      console.error(
-        `[Dodo Webhook] Payment ${payment.id} succeeded but its listing was deleted. Refund it in Dodo.`
-      )
-      return
-    case "applied": {
-      const { itemType, listing, blogSlug, isDuplicate } = settlement
-      if (isDuplicate) {
-        console.error(
-          `[Dodo Webhook] Duplicate payment ${payment.id}: ${itemType} ${listing.id} already had the ${listing.tier} plan. Check whether to refund it.`
-        )
-      }
-      if (listing.status === SUBMISSION_STATUS.REJECTED) {
-        console.error(
-          `[Dodo Webhook] Payment ${payment.id} succeeded for rejected ${itemType} ${listing.id}. Check whether to refund it.`
-        )
-      }
-      await finishPaidListing(payment.userId, itemType, listing, blogSlug)
-    }
-  }
+  const { itemType, listing, blogSlug } = settlement
+  await finishPaidListing(payment.userId, itemType, listing, blogSlug)
 }
 
 const settleAd = async (payment: Payment, data: DodoWebhookData) => {
-  const dodoPaymentId = data.payment_id
   const settlement = await settleAdPayment({
     paymentId: payment.id,
-    dodoPaymentId,
+    dodoPaymentId: data.payment_id,
     dodoCustomerId: data.customer?.customer_id,
   })
+  logSettlement(payment.id, settlement)
+  if (settlement.outcome !== "applied") return
 
-  switch (settlement.outcome) {
-    case "not-open": {
-      const { status } = settlement.payment
-      if (status === "succeeded" || status === "refunded") {
-        logRepeatedCharge(settlement.payment, dodoPaymentId)
-      } else {
-        console.error(
-          `[Dodo Webhook] Ad payment ${payment.id} succeeded as ${dodoPaymentId} after it was ${status}. The ad was not activated; refund it in Dodo.`
-        )
-      }
-      return
-    }
-    case "unavailable":
-      console.error(
-        `[Dodo Webhook] Ad payment ${payment.id} succeeded as ${dodoPaymentId}, but ${settlement.reason}. The ad was not activated; refund it in Dodo.`
-      )
-      return
-    case "applied": {
-      const { upgrade } = settlement
-      if (upgrade) {
-        await finishPaidListing(
-          payment.userId,
-          upgrade.itemType,
-          upgrade.listing
-        )
-      }
-      await runAfterCommit("Cache refresh", () => revalidateCatalog())
-    }
+  const { upgrade } = settlement
+  if (upgrade) {
+    await finishPaidListing(payment.userId, upgrade.itemType, upgrade.listing)
   }
+  await runAfterCommit("Cache refresh", () => revalidateCatalog())
 }
 
 const pauseAd = async (adId: string) => {
@@ -288,16 +260,13 @@ const createWebhookHandler = () =>
 
       const problem = getPaymentProblem(data, payment)
       if (problem) {
-        console.error(
-          `[Dodo Webhook] Charge ${data.payment_id} from checkout session ${data.checkout_session_id ?? "none"} does not cover payment ${payment.id}: ${problem}. Nothing was applied; refund it in Dodo.`
-        )
-        // A charge from another session leaves the payment open for the checkout we opened.
-        if (isFromOwnSession(data, payment)) {
-          await failPendingPayment({
-            id: payment.id,
-            dodoPaymentId: data.payment_id,
-          })
-        }
+        const refundDue = await refuseCharge({
+          paymentId: payment.id,
+          chargeId: data.payment_id,
+          reason: `the charge does not cover the payment, ${problem}`,
+          isOwnSession: isFromOwnSession(data, payment),
+        })
+        logSettlement(payment.id, { outcome: "not-open", refundDue })
         return
       }
 
@@ -348,6 +317,7 @@ const createWebhookHandler = () =>
       const refund = await refundPayment({
         paymentId: payment.id,
         dodoPaymentId: data.payment_id,
+        isPartial: data.is_partial,
       })
       if (payment.adId) await pauseAd(payment.adId)
       if (refund) {
