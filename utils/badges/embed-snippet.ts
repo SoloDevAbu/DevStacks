@@ -2,6 +2,7 @@ import {
   BADGE_ALT_TEXT,
   BADGE_DIMENSIONS,
   BADGE_STYLE,
+  RANKED_BADGE_ALT_TEXT,
   type BadgeStyle,
 } from "@/constants/badges"
 import { isPaidTier } from "@/constants/plans"
@@ -35,7 +36,7 @@ const getListingUrl = ({ slug, type }: BadgeEmbed) =>
 
 export const getBadgeAltText = ({ style, placement }: BadgeEmbed) =>
   style === BADGE_STYLE.RANKED && placement
-    ? `#${placement.rank} of Week ${placement.week}, ${placement.year} on LaunchNests`
+    ? RANKED_BADGE_ALT_TEXT
     : BADGE_ALT_TEXT
 
 export const getBadgeImageUrl = ({ slug, type, style, placement }: BadgeEmbed) =>

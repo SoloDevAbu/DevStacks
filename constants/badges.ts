@@ -17,6 +17,8 @@ export const BADGE_STYLE_OPTIONS: ReadonlyArray<{
   { value: BADGE_STYLE.SHIELD, label: "GitHub Shield" },
 ]
 
+export const BADGE_TOP_PLACEMENTS = 3
+
 // Must match the SVG sizes drawn in app/api/badge/[slug]/route.ts.
 export const BADGE_DIMENSIONS: Record<
   BadgeStyle,
@@ -29,6 +31,9 @@ export const BADGE_DIMENSIONS: Record<
 }
 
 export const BADGE_ALT_TEXT = "Featured on LaunchNests"
+
+// Late votes can change the rank after the code is pasted, so only the image names the number.
+export const RANKED_BADGE_ALT_TEXT = `Weekly top ${BADGE_TOP_PLACEMENTS} launch on LaunchNests`
 
 const HOUR_SECONDS = 60 * 60
 
@@ -51,8 +56,6 @@ export const BADGE_CHECK = {
   USER_AGENT:
     "Mozilla/5.0 (compatible; LaunchNests-BadgeBot/1.0; +https://www.launchnests.com)",
 } as const
-
-export const BADGE_TOP_PLACEMENTS = 3
 
 export const BADGE_CHECK_OUTCOME = {
   ACTIVE: "active",

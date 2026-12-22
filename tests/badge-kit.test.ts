@@ -21,6 +21,7 @@ import {
   getBadgeImageCacheKey,
   withBadgeImageCache,
 } from "@/utils/badges/image-cache"
+import { getSameSitePath } from "@/utils/auth/return-path"
 import { getListingLinkReturnPath } from "@/utils/dashboard/return-path"
 
 // SITE_CONFIG reads this once on import, so the modules that build addresses load after it is set.
@@ -51,7 +52,7 @@ for (const { type, path } of KINDS) {
     const badge = { slug: "acme", type, style, placement: PLACEMENT }
     const alt =
       style === BADGE_STYLE.RANKED
-        ? "#2 of Week 50, 2026 on LaunchNests"
+        ? "Weekly top 3 launch on LaunchNests"
         : "Featured on LaunchNests"
     const image = `${SITE}/api/badge/acme?style=${style}&type=${type}`
 
@@ -224,6 +225,56 @@ test("unsafe return addresses are refused", () => {
     getListingLinkReturnPath(ROUTES.DASHBOARD_TOOLS, { badge: ["a", "b"] }),
     null
   )
+})
+
+test("the sign-in modal keeps same-site addresses", () => {
+  const kept = [
+    ["/submit?type=tool&resume=schedule", "/submit?type=tool&resume=schedule"],
+    ["/dashboard/tools?badge=acme#top", "/dashboard/tools?badge=acme#top"],
+    [`${SITE}/pricing?plan=premium`, "/pricing?plan=premium"],
+    ["submit", "/submit"],
+  ]
+  for (const [address, expected] of kept) {
+    assert.equal(getSameSitePath(address, SITE), expected)
+  }
+  assert.equal(getSameSitePath(undefined, SITE), undefined)
+})
+
+test("the sign-in modal refuses outside addresses from ?redirect=", () => {
+  const refused = [
+    "https://evil.example",
+    "https://evil.example/dashboard/tools?badge=acme",
+    "https://www.launchnests.com@evil.example",
+    "https://www.launchnests.com.evil.example",
+    "http://www.launchnests.com/",
+    "//evil.example",
+    "///evil.example",
+    "/\\evil.example",
+    "\\\\evil.example",
+    "/\t/evil.example",
+    " //evil.example",
+    "/.//evil.example",
+    "/a/..//evil.example",
+    "/%2e//evil.example",
+    `${SITE}//evil.example`,
+    "javascript:alert(1)",
+    "JaVaScRiPt:alert(1)",
+    "data:text/html,hi",
+    `blob:${SITE}/id`,
+  ]
+  for (const address of refused) {
+    assert.equal(getSameSitePath(address, SITE), undefined, address)
+    const fromLink = new URLSearchParams(
+      `redirect=${encodeURIComponent(address)}`
+    ).get("redirect")!
+    assert.equal(getSameSitePath(fromLink, SITE), undefined, address)
+  }
+
+  // Encoded twice, these stay ordinary characters in a path on this site.
+  for (const address of ["/%2Fevil.example", "/%5Cevil.example", "%2F%2Fevil.example"]) {
+    const path = getSameSitePath(address, SITE)!
+    assert.equal(new URL(path, SITE).origin, SITE)
+  }
 })
 
 const createFakeCache = () => {
