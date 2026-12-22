@@ -38,7 +38,7 @@ export const revalidate = 86400
 
 const PAGE_TITLE = "Free SaaS Directories for Backlinks"
 const PAGE_DESCRIPTION =
-  "SaaS directories for backlinks and early users, compared by domain authority, price, link type and review time, with free and paid options for each."
+  "SaaS directories for backlinks and early users, compared by domain authority, price, link type and review time."
 
 export const metadata: Metadata = {
   title: `${PAGE_TITLE} (${new Date().getFullYear()})`,
