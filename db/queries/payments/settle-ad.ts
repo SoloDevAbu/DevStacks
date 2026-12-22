@@ -12,17 +12,20 @@ import { lockAndCountAdSlots } from "@/db/queries/ads/slots"
 import {
   closeRefundDue,
   lockPayment,
+  recordPlanGrant,
   recordRefundDue,
   recordUnexpectedCharge,
 } from "@/db/queries/payments/refunds-due"
 import {
   applyListingBonusTier,
   getListingRef,
+  getUnpaidTier,
   isOpenPayment,
   lockListing,
   type ListingUpgrade,
 } from "@/db/queries/payments/settle-listing"
 import { AD_SLOTS_PER_WEEK, AD_STATUS } from "@/constants/ads"
+import { NO_PLAN_GRANTED } from "@/utils/payments/plan-grant"
 import type { RefundDue } from "@/utils/payments/refunds-due"
 import { asc, eq } from "drizzle-orm"
 
@@ -171,24 +174,27 @@ export const settleAdPayment = ({
       if (ad && ad.status !== AD_STATUS.REJECTED) {
         await setAdState(tx, ad.id, false)
       }
-      return {
-        outcome: "unavailable",
-        upgrade: null,
-        refundDue: await recordRefundDue(tx, payment, {
-          chargeId: dodoPaymentId,
-          reason: `the ad was not activated because ${reason}`,
-        }),
-      }
+      const refundDue = await recordRefundDue(tx, payment, {
+        chargeId: dodoPaymentId,
+        reason: `the ad was not activated because ${reason}`,
+      })
+      await recordPlanGrant(tx, payment.id, NO_PLAN_GRANTED)
+      return { outcome: "unavailable", upgrade: null, refundDue }
     }
 
     await setAdState(tx, ad.id, true)
     await closeRefundDue(tx, payment, dodoPaymentId)
     const tier = payment.tier ?? ad.tierBonusApplied
     const ref = getListingRef(payment) ?? getListingRef(ad)
+    if (!tier || !ref) {
+      return { outcome: "applied", upgrade: null, refundDue: null }
+    }
+
+    const unpaidTier = await getUnpaidTier(tx, payment.id, ref)
+    await recordPlanGrant(tx, payment.id, { granted: true, unpaidTier })
     return {
       outcome: "applied",
-      upgrade:
-        tier && ref ? await applyListingBonusTier(tx, { ...ref, tier }) : null,
+      upgrade: await applyListingBonusTier(tx, { ...ref, tier }),
       refundDue: null,
     }
   })

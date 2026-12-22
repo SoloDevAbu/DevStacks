@@ -11,6 +11,7 @@ import type { DbClient } from "@/db/queries/listings/check-url"
 import {
   closeRefundDue,
   lockPayment,
+  recordPlanGrant,
   recordRefundDue,
   recordUnexpectedCharge,
 } from "@/db/queries/payments/refunds-due"
@@ -30,6 +31,12 @@ import type { LaunchItemType } from "@/constants/launches"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { REFUND_DUE_KIND } from "@/constants/payments"
 import { TIER, type Tier } from "@/constants/plans"
+import {
+  NO_PLAN_GRANTED,
+  findTierAfterRefund,
+  findUnpaidTier,
+  parsePlanGrant,
+} from "@/utils/payments/plan-grant"
 import type { RefundDue } from "@/utils/payments/refunds-due"
 import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm"
 
@@ -270,13 +277,12 @@ export const settleListingPayment = ({
 
     const current = await lockListing(tx, ref)
     if (!current || current.isDeleted) {
-      return {
-        outcome: "listing-unavailable",
-        refundDue: await recordRefundDue(tx, payment, {
-          chargeId: dodoPaymentId,
-          reason: "the listing was deleted",
-        }),
-      }
+      const refundDue = await recordRefundDue(tx, payment, {
+        chargeId: dodoPaymentId,
+        reason: "the listing was deleted",
+      })
+      await recordPlanGrant(tx, payment.id, NO_PLAN_GRANTED)
+      return { outcome: "listing-unavailable", refundDue }
     }
 
     const others = await getOtherSucceededPayments(tx, payment.id, ref)
@@ -313,22 +319,41 @@ export const settleListingPayment = ({
     }
 
     const doubt = findPurchaseDoubt(current, payment)
+    const refundDue = doubt
+      ? await recordRefundDue(tx, payment, {
+          chargeId: dodoPaymentId,
+          kind: REFUND_DUE_KIND.CHECK,
+          reason: doubt,
+        })
+      : null
     if (!doubt) await closeRefundDue(tx, payment, dodoPaymentId)
+    await recordPlanGrant(tx, payment.id, {
+      granted: true,
+      unpaidTier: findUnpaidTier(current.tier, others),
+    })
 
     return {
       outcome: "applied",
       itemType: ref.itemType,
       listing,
       blogSlug,
-      refundDue: doubt
-        ? await recordRefundDue(tx, payment, {
-            chargeId: dodoPaymentId,
-            kind: REFUND_DUE_KIND.CHECK,
-            reason: doubt,
-          })
-        : null,
+      refundDue,
     }
   })
+
+// The plan the listing holds without any payment, read before the payment being settled adds its own.
+export const getUnpaidTier = async (
+  client: DbClient,
+  paymentId: string,
+  ref: ListingRef
+): Promise<Tier> => {
+  const current = await lockListing(client, ref)
+  if (!current) return TIER.FREE
+  return findUnpaidTier(
+    current.tier,
+    await getOtherSucceededPayments(client, paymentId, ref)
+  )
+}
 
 // Gives a listing the plan bonus that comes with an ad. Returns null when the listing is missing
 // or already has that plan or a higher one.
@@ -346,7 +371,8 @@ export const applyListingBonusTier = async (
   return { itemType: ref.itemType, listing }
 }
 
-// The listing keeps its week and falls back to the best plan another payment still covers.
+// The listing keeps its week and falls back to the best plan it has from another payment or without
+// one.
 // Returns null when no plan changed hands: a replay, or a payment that never granted one.
 export const refundPayment = ({
   paymentId,
@@ -373,10 +399,12 @@ export const refundPayment = ({
 
     const ref = getListingRef(payment)
     if (!ref || !payment.tier || payment.status !== "succeeded") return null
-    if (!(await lockListing(tx, ref))) return null
+    if (parsePlanGrant(payment.metadata)?.granted === false) return null
+    const current = await lockListing(tx, ref)
+    if (!current) return null
 
     const others = await getOtherSucceededPayments(tx, payment.id, ref)
-    const tier = highestTier(...others.map((other) => other.tier))
+    const tier = findTierAfterRefund(current.tier, payment, others)
     return {
       itemType: ref.itemType,
       listing: await updateListing(tx, ref, tier),

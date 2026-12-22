@@ -584,6 +584,69 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       assert.equal(await readPaymentStatus(database.sql, paymentId), "refunded")
     })
 
+    // A claimed catalog listing has its plan without a payment.
+    test("refunding an ad that was never activated leaves the listing's plan alone", async () => {
+      const { productId, paymentId } = await setupAd("premium", "premium")
+      for (let i = 0; i < AD_SLOTS_PER_WEEK; i++) {
+        await insertAd(database.sql, { userId, productId, status: "active" })
+      }
+      await sendPayment("succeeded", paymentId, adEvent)
+      await sendRefund(paymentId)
+
+      assert.equal(await readPaymentStatus(database.sql, paymentId), "refunded")
+      const row = await readListing(database.sql, productId)
+      assert.deepEqual([row.tier, row.launchTier], ["premium", "premium"])
+    })
+
+    test("a refund takes back only the plan its own payment added", async () => {
+      const { productId, paymentId } = await setupAd("premium", "premium+")
+      await sendPayment("succeeded", paymentId, adEvent)
+      assert.equal((await readListing(database.sql, productId)).tier, "premium+")
+      await sendRefund(paymentId)
+      assert.equal((await readListing(database.sql, productId)).tier, "premium")
+    })
+
+    test("an ad that was never activated can't keep a plan another refund takes back", async () => {
+      const { itemId, paymentId } = await setup()
+      await sendPayment("succeeded", paymentId)
+      for (let i = 0; i < AD_SLOTS_PER_WEEK; i++) {
+        await insertAd(database.sql, { userId, productId: itemId, status: "active" })
+      }
+      const adId = await insertAd(database.sql, { userId, productId: itemId, tierBonus: "premium" })
+      const adPayment = await insertPayment(database.sql, { userId, itemId, adId, tier: "premium" })
+      await sendPayment("succeeded", adPayment, adEvent)
+
+      await sendRefund(paymentId)
+      assert.equal((await readListing(database.sql, itemId)).tier, "free")
+    })
+
+    test("a $19 Premium+ checkout from before the price change still gives the plan", async () => {
+      process.env.DODO_PRODUCT_PREMIUM_PLUS_LISTING_29 = "prod_plus_29"
+      const charge = { total_amount: 1900, product_cart: [{ product_id: "prod_plus_19", quantity: 1 }] }
+      for (const metadata of [{ tier: "premium+", dodoProductId: "prod_plus_19" }, { tier: "premium+" }]) {
+        const itemId = await insertListing(database.sql, { userId, ...future(4) })
+        const paymentId = await insertPayment(database.sql, { userId, itemId, tier: "premium+", amount: 1900 })
+        await database.sql`UPDATE payments SET metadata = ${JSON.stringify(metadata)} WHERE id = ${paymentId}`
+        await sendPayment("succeeded", paymentId, charge)
+        assert.equal((await readListing(database.sql, itemId)).tier, "premium+")
+        assert.deepEqual(await readRefundsDue(database.sql, paymentId), [])
+      }
+    })
+
+    test("a Premium+ credit bought at $19 still launches a listing on Premium+", async () => {
+      const { createProduct } = await import("@/db/queries/products/create")
+      const credit = await insertPayment(database.sql, { userId, tier: "premium+", amount: 1900, status: "succeeded" })
+      const { tier } = await createProduct({
+        name: "Prepaid",
+        tagline: "A useful tagline",
+        description: "A useful description",
+        websiteUrl: "https://prepaid.example.test",
+        submitterId: userId,
+        paymentId: credit,
+      })
+      assert.equal(tier, "premium+")
+    })
+
     test("a replaced ad checkout that is paid anyway is logged for a refund", async () => {
       const { adId, paymentId } = await setupAd("free", "premium")
       await database.sql`UPDATE payments SET status = 'cancelled' WHERE id = ${paymentId}`

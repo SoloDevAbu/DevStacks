@@ -3,6 +3,7 @@ import { payments, type Payment } from "@/db/schema"
 import type { DbClient } from "@/db/queries/listings/check-url"
 import { failPendingPayment } from "@/db/queries/payments"
 import { REFUND_DUE_KIND } from "@/constants/payments"
+import { withPlanGrant, type PlanGrant } from "@/utils/payments/plan-grant"
 import {
   withRefundClosed,
   withRefundDue,
@@ -38,6 +39,16 @@ export const lockPayment = async (
     .for("update")
   if (!payment) throw new Error(`Payment ${paymentId} not found`)
   return payment
+}
+
+// Reads the metadata again because a refund note may have changed it in the same transaction.
+export const recordPlanGrant = async (
+  client: DbClient,
+  paymentId: string,
+  grant: PlanGrant
+): Promise<void> => {
+  const { metadata } = await lockPayment(client, paymentId)
+  await setMetadata(client, paymentId, withPlanGrant(metadata, grant))
 }
 
 // Keeps the reason and the charge on the payment until the refund arrives, because logs are sampled.

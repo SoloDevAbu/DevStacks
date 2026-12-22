@@ -77,7 +77,7 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
           "A refund ends the plan that the payment bought. It does not delete your listing.",
         bulletPoints: [
           "The listing keeps its page, its votes and its launch week.",
-          "If another payment still covers a paid plan for the same listing, it keeps that plan. Otherwise it becomes a free listing.",
+          "The listing keeps any paid plan it has from another payment or had without one. Otherwise it becomes a free listing.",
           `As a free listing it no longer has the verified badge, the Promoted label or the placement before free listings. Its link is nofollow unless the ${SITE_CONFIG.name} badge is active on your site.`,
           "Our team can take down the launch story that came with the plan.",
         ],

@@ -1,4 +1,5 @@
 import { REFUND_DUE_KIND } from "@/constants/payments"
+import { parseMetadata } from "@/utils/payments/metadata"
 import { z } from "zod"
 
 const refundDueSchema = z.object({
@@ -8,18 +9,6 @@ const refundDueSchema = z.object({
 })
 
 export type RefundDue = z.infer<typeof refundDueSchema>
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-
-const parseMetadata = (metadata: string | null): Record<string, unknown> => {
-  try {
-    const parsed: unknown = JSON.parse(metadata ?? "")
-    return isObject(parsed) ? parsed : {}
-  } catch {
-    return {}
-  }
-}
 
 const readDue = ({ refundsDue }: Record<string, unknown>): RefundDue[] =>
   z.array(refundDueSchema).safeParse(refundsDue).data ?? []
