@@ -43,7 +43,7 @@ import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
-import { ROUTES } from "@/constants/routes"
+import { ROUTES, type SubmitWeek } from "@/constants/routes"
 import {
   DASHBOARD_STATUS_FILTER,
   type DashboardStatusFilter,
@@ -52,6 +52,7 @@ import { ListingStatusLine } from "@/components/dashboard/listing-status-line"
 import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
 import { ListingStatusFilter } from "@/components/dashboard/listing-status-filter"
 import { useListingDialogParams } from "@/hooks/dashboard/use-listing-dialog-params"
+import { useTrackSoonerOffers } from "@/hooks/dashboard/use-track-sooner-offers"
 import { TIER, type Pricing, type Tier } from "@/constants/plans"
 import {
   dashboardRow,
@@ -80,15 +81,22 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
   const [upgradingTool, setUpgradingTool] = useState<UserDashboardTool | null>(
     null
   )
+  const [offeredWeek, setOfferedWeek] = useState<SubmitWeek | null>(null)
   const [badgeTool, setBadgeTool] = useState<UserDashboardTool | null>(null)
   const [deletingTool, setDeletingTool] = useState<DeleteItemTarget | null>(
     null
   )
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set())
 
+  const openUpgrade = (tool: UserDashboardTool, week: SubmitWeek | null) => {
+    setUpgradingTool(tool)
+    setOfferedWeek(week)
+  }
+
+  useTrackSoonerOffers(tools, "tool")
   useListingDialogParams({
     listings: tools,
-    onUpgrade: setUpgradingTool,
+    onUpgrade: (tool) => openUpgrade(tool, tool.soonerWeek),
     onBadge: setBadgeTool,
     upgradedMessage:
       "Your developer tool has been upgraded. Premium features and priority placement are now active.",
@@ -310,7 +318,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                               <Button
                                 size="icon"
                                 variant="outline"
-                                onClick={() => setUpgradingTool(tool)}
+                                onClick={() => openUpgrade(tool, null)}
                                 className={dashboardIconUpgradeButton}
                                 aria-label="Upgrade tier"
                               />
@@ -374,6 +382,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                 <ListingStatusLine
                   listing={tool}
                   editHref={ROUTES.DASHBOARD_TOOL_EDIT(tool.slug)}
+                  onLaunchSooner={() => openUpgrade(tool, tool.soonerWeek)}
                 />
 
                 <StoredFieldsNotice
@@ -456,6 +465,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
             launchWeek: upgradingTool.launchWeek,
             itemType: "tool",
           }}
+          offeredWeek={offeredWeek}
         />
       )}
 

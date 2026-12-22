@@ -114,6 +114,8 @@ export const listingStatusLine = (tone: "rejected" | "pending" | "scheduled") =>
     tone === "scheduled" && "border-sky-300 bg-sky-50/60 text-sky-900"
   )
 
+export const listingStatusLineButton = "self-start text-xs"
+
 export const dashboardStatusFilterBar =
   "flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-2xs"
 

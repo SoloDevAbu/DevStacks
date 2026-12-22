@@ -5,6 +5,7 @@ import { createProduct } from "@/db/queries/products/create"
 import type { NewProduct } from "@/db/schema"
 import { submitProductLaunchSchema } from "@/lib/validation/product"
 import { LaunchSlotError } from "@/db/queries/launches/book"
+import { findSoonerOffer } from "@/db/queries/launches/sooner-offers"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
@@ -109,10 +110,11 @@ export const POST = async (req: NextRequest) => {
     revalidateUpcoming()
 
     if (product && !checkoutPending) {
-      after(() =>
+      after(async () =>
         sendSubmissionReceivedEmail({
           to: session.user.email,
           listing: { ...product, itemType: "product" },
+          soonerWeek: await findSoonerOffer(product),
         })
       )
     }

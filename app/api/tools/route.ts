@@ -5,6 +5,7 @@ import { createTool } from "@/db/queries/tools/create"
 import type { NewTool } from "@/db/schema"
 import { submitToolLaunchSchema } from "@/lib/validation/tool"
 import { LaunchSlotError } from "@/db/queries/launches/book"
+import { findSoonerOffer } from "@/db/queries/launches/sooner-offers"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
@@ -98,10 +99,11 @@ export const POST = async (req: NextRequest) => {
     revalidateUpcoming()
 
     if (tool && !checkoutPending) {
-      after(() =>
+      after(async () =>
         sendSubmissionReceivedEmail({
           to: session.user.email,
           listing: { ...tool, itemType: "tool" },
+          soonerWeek: await findSoonerOffer(tool),
         })
       )
     }

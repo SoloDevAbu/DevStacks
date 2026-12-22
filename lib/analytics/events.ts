@@ -252,6 +252,9 @@ export type LaunchFunnelEvent =
   | "launch_free"
   | "launch_paid_click"
   | "launch_payment_retry"
+  | "sooner_offer_shown"
+  | "sooner_offer_accepted"
+  | "sooner_offer_declined"
 
 export interface LaunchFunnelParams {
   itemType?: LaunchItemType

@@ -37,7 +37,14 @@ import { usePrepaidCredit } from "@/hooks/submit/use-prepaid-credit"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { TierSelector } from "./tier-selector"
 import { LockedSectionBanner } from "./locked-section-banner"
-import { PLANS, PRICING, TIER, isPaidTier, type Tier } from "@/constants/plans"
+import {
+  PLANS,
+  PRICING,
+  TIER,
+  isPaidTier,
+  type PaidTier,
+  type Tier,
+} from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import {
   ROUTES,
@@ -80,6 +87,7 @@ import { toast } from "@/components/ui/toast"
 import { getFaviconUrl } from "@/utils/urls"
 import type { BadgeListing } from "./launch-result-dialog"
 import type { LaunchChoice } from "./schedule-launch-dialog"
+import type { PremiumFields } from "@/utils/submit/premium-fields"
 import { SubmitAuthBar } from "./submit-auth-bar"
 import { SubmitTypeTabs } from "./submit-type-tabs"
 import { TurnstileWidget } from "./turnstile-widget"
@@ -92,7 +100,10 @@ import {
   getSubmitTier,
   parseTierParam,
 } from "@/utils/submit/entry"
+import { getSoonerOffer } from "@/utils/launches/sooner-offer"
 import {
+  describeGoLive,
+  formatWeekDates,
   getSavedWeek,
   getTierForWeek,
   isBookableWeek,
@@ -115,7 +126,11 @@ import {
 import { LogoUploader } from "@/components/shared/logo-uploader"
 import { ScreenshotsUploader } from "@/components/shared/screenshots-uploader"
 import type { DbProduct, DbTool } from "@/types/entities"
-import { trackLaunchFunnel, trackSubmitProduct } from "@/lib/analytics/events"
+import {
+  trackLaunchFunnel,
+  trackSubmitProduct,
+  type LaunchFunnelEvent,
+} from "@/lib/analytics/events"
 
 // None of these is on screen when the form loads, so they stay out of the first download.
 const loadScheduleDialog = () =>
@@ -123,6 +138,10 @@ const loadScheduleDialog = () =>
 const ScheduleLaunchDialog = dynamic(loadScheduleDialog, { ssr: false })
 const LaunchResultDialog = dynamic(
   () => import("./launch-result-dialog").then((mod) => mod.LaunchResultDialog),
+  { ssr: false }
+)
+const SoonerOfferDialog = dynamic(
+  () => import("./sooner-offer-dialog").then((mod) => mod.SoonerOfferDialog),
   { ssr: false }
 )
 const ListingClaimDialog = dynamic(
@@ -143,6 +162,16 @@ const FaqBuilder = dynamic(() =>
 type SubmittedListing = (DbProduct | DbTool) & {
   launchYear?: number | null
   launchWeek?: number | null
+}
+
+// A free launch that is already saved, with an earlier week its maker could pay for.
+interface SavedFreeLaunch {
+  id: string
+  listing: BadgeListing
+  status?: string | null
+  booked: SubmitWeek
+  offered: SubmitWeek
+  premiumFields: PremiumFields
 }
 
 const emptyForm: SubmitFormDraftState = {
@@ -221,6 +250,7 @@ export const SubmitForm = ({
   const [pendingChoice, setPendingChoice] = useState<LaunchChoice | null>(null)
   const [pickedTier, setPickedTier] = useState<Tier | null>(null)
   const [releasedWeek, setReleasedWeek] = useState<SubmitWeek | null>(null)
+  const [soonerOffer, setSoonerOffer] = useState<SavedFreeLaunch | null>(null)
   const [isBadgeDialogOpen, setIsBadgeDialogOpen] = useState(false)
   const [scheduledEntity, setScheduledEntity] = useState<BadgeListing | null>(
     null
@@ -1013,6 +1043,7 @@ export const SubmitForm = ({
   const resetAfterLaunch = () => {
     setIsScheduleDialogOpen(false)
     setPendingChoice(null)
+    setSoonerOffer(null)
     setPickedTier(null)
     setForm(emptyForm)
     setAutofillUrl("")
@@ -1032,6 +1063,56 @@ export const SubmitForm = ({
     const params = new URLSearchParams(window.location.search)
     if (params.has(SUBMIT_LAUNCH_PARAMS.ID)) resetAfterLaunch()
   })
+
+  const showBadgeFor = (listing: BadgeListing) => {
+    setScheduledEntity(listing)
+    setIsBadgeDialogOpen(true)
+  }
+
+  const trackSoonerOffer = (
+    event: LaunchFunnelEvent,
+    itemType: BadgeListing["type"],
+    week: SubmitWeek
+  ) =>
+    trackLaunchFunnel(event, {
+      itemType,
+      tier: TIER.PREMIUM,
+      week,
+      place: LAUNCH_FUNNEL_PLACE.AFTER_SUBMIT,
+    })
+
+  // The listing is saved by now, so Back from the payment page must open its result.
+  const openListingCheckout = ({
+    id,
+    listing: { slug, type },
+    tier,
+    week,
+    premiumFields,
+  }: {
+    id: string
+    listing: Pick<BadgeListing, "slug" | "type">
+    tier: PaidTier
+    week: SubmitWeek
+    premiumFields: PremiumFields
+  }) => {
+    const droppedFields = getDroppedFields(premiumFields)
+    if (droppedFields) {
+      savePendingLaunch({ id, slug, type, premiumFields: droppedFields })
+    }
+    window.history.replaceState(
+      null,
+      "",
+      ROUTES.SUBMIT_LAUNCH_RESULT(id, type, tier, week)
+    )
+    return checkoutMutation.mutateAsync(
+      buildListingCheckout({
+        tier,
+        itemType: type,
+        itemId: id,
+        wantedWeek: week,
+      })
+    )
+  }
 
   const handleLaunch = async (choice: LaunchChoice) => {
     if (!user?.id || pendingChoice !== null) return
@@ -1101,38 +1182,17 @@ export const SubmitForm = ({
     }
 
     if (paidTier) {
-      const droppedFields = getDroppedFields(valid.premiumFields)
-      if (droppedFields) {
-        savePendingLaunch({
-          id: created.id,
-          slug: created.slug,
-          type: valid.type,
-          premiumFields: droppedFields,
-        })
-      }
-      // The listing is saved now, so Back from checkout must open its result, not the old draft.
       setPickedTier(paidTier)
       clearSubmitDraft()
       clearAllPendingMedia().catch(() => {})
-      window.history.replaceState(
-        null,
-        "",
-        ROUTES.SUBMIT_LAUNCH_RESULT(
-          created.id,
-          valid.type,
-          paidTier,
-          selectedWeek
-        )
-      )
       try {
-        await checkoutMutation.mutateAsync(
-          buildListingCheckout({
-            tier: paidTier,
-            itemType: valid.type,
-            itemId: created.id,
-            wantedWeek: selectedWeek,
-          })
-        )
+        await openListingCheckout({
+          id: created.id,
+          listing: entity,
+          tier: paidTier,
+          week: selectedWeek,
+          premiumFields: valid.premiumFields,
+        })
       } catch {
         // The result dialog, already in the address, offers to retry the payment.
         resetAfterLaunch()
@@ -1146,11 +1206,28 @@ export const SubmitForm = ({
         itemType: valid.type,
         week: selectedWeek,
       })
-      setScheduledEntity(entity)
-      setIsBadgeDialogOpen(true)
+      const booked = getSavedWeek(created) ?? selectedWeek
+      // Someone who has paid already, or may have, is never asked to pay again here.
+      const offered =
+        choice === "free" && !creditTier && !isAwaitingCredit
+          ? getSoonerOffer({ listing: created, weeks: availability?.weeks })
+          : null
+      if (offered) {
+        setSoonerOffer({
+          id: created.id,
+          listing: entity,
+          status: created.status,
+          booked,
+          offered,
+          premiumFields: valid.premiumFields,
+        })
+        trackSoonerOffer("sooner_offer_shown", valid.type, offered)
+        return
+      }
+      showBadgeFor(entity)
       toast.success(
         "Launch Scheduled!",
-        entity.name + " is scheduled for launch."
+        `${entity.name} is booked for ${formatWeekDates(booked)}. ${describeGoLive(booked, created.status)}`
       )
     } else {
       toast.success(
@@ -1160,9 +1237,41 @@ export const SubmitForm = ({
     }
   }
 
-  const showBadgeFor = (listing: BadgeListing) => {
-    setScheduledEntity(listing)
-    setIsBadgeDialogOpen(true)
+  const acceptSoonerOffer = async () => {
+    if (!soonerOffer || pendingChoice !== null) return
+    const { id, listing, booked, offered, premiumFields } = soonerOffer
+    if (!isBookableWeek(offered)) {
+      setSoonerOffer(null)
+      showBadgeFor(listing)
+      toast.info(
+        `${formatWeekDates(offered)} has already started`,
+        `You keep your free launch, ${formatWeekDates(booked)}.`
+      )
+      return
+    }
+    trackSoonerOffer("sooner_offer_accepted", listing.type, offered)
+    trackSoonerOffer("launch_paid_click", listing.type, offered)
+    setPendingChoice("pay")
+    try {
+      await openListingCheckout({
+        id,
+        listing,
+        tier: TIER.PREMIUM,
+        week: offered,
+        premiumFields,
+      })
+    } catch {
+      // The result dialog, already in the address, offers to retry the payment.
+      resetAfterLaunch()
+    }
+  }
+
+  const declineSoonerOffer = () => {
+    if (!soonerOffer) return
+    const { listing, offered } = soonerOffer
+    trackSoonerOffer("sooner_offer_declined", listing.type, offered)
+    setSoonerOffer(null)
+    showBadgeFor(listing)
   }
 
   const typeLabel = activeType === "product" ? "Product" : "Tool"
@@ -2239,6 +2348,18 @@ export const SubmitForm = ({
 
       {pendingChoice === null && launchedId && (
         <LaunchResultDialog key={launchedId} onShowBadge={showBadgeFor} />
+      )}
+
+      {soonerOffer && (
+        <SoonerOfferDialog
+          name={soonerOffer.listing.name}
+          status={soonerOffer.status}
+          booked={soonerOffer.booked}
+          offered={soonerOffer.offered}
+          isOpeningCheckout={pendingChoice !== null}
+          onAccept={acceptSoonerOffer}
+          onDecline={declineSoonerOffer}
+        />
       )}
 
       {scheduledEntity && (

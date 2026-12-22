@@ -27,7 +27,9 @@ const activeFreeLaunchConditions = () => [
   or(isNull(products.id), eq(products.isDeleted, false)),
 ]
 
-export const getLaunchWeekAvailability = async (): Promise<{
+export const getLaunchWeekAvailability = async (
+  client: Pick<typeof db, "select"> = db
+): Promise<{
   weeks: LaunchWeekAvailability[]
 }> => {
   const upcomingWeeks = getUpcomingLaunchWeeks()
@@ -37,7 +39,7 @@ export const getLaunchWeekAvailability = async (): Promise<{
   }
 
   // Count free listings booked in launches table where status is not rejected and listing is active
-  const bookedCounts = await db
+  const bookedCounts = await client
     .select({
       isoYear: launches.isoYear,
       isoWeek: launches.isoWeek,

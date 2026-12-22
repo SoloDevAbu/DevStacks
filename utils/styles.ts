@@ -837,6 +837,10 @@ export const weekPickerError =
 export const launchChoiceNote =
   "border-l border-dashed border-slate-400 pl-3 text-xs leading-relaxed text-slate-600"
 
+export const launchOfferTitle = "text-sm font-bold text-slate-900"
+
+export const launchOfferText = "text-xs leading-relaxed text-slate-600"
+
 export const embedModalContainer =
   "w-[94vw] max-w-[560px] sm:max-w-[560px] p-0 overflow-hidden border border-slate-200/90 shadow-2xl rounded-2xl bg-white font-sans flex flex-col max-h-[88vh]"
 

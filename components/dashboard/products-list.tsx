@@ -43,7 +43,7 @@ import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
-import { ROUTES } from "@/constants/routes"
+import { ROUTES, type SubmitWeek } from "@/constants/routes"
 import {
   DASHBOARD_STATUS_FILTER,
   type DashboardStatusFilter,
@@ -52,6 +52,7 @@ import { ListingStatusLine } from "@/components/dashboard/listing-status-line"
 import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
 import { ListingStatusFilter } from "@/components/dashboard/listing-status-filter"
 import { useListingDialogParams } from "@/hooks/dashboard/use-listing-dialog-params"
+import { useTrackSoonerOffers } from "@/hooks/dashboard/use-track-sooner-offers"
 import { TIER, type Pricing, type Tier } from "@/constants/plans"
 import {
   dashboardRow,
@@ -79,6 +80,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
   )
   const [upgradingProduct, setUpgradingProduct] =
     useState<UserDashboardProduct | null>(null)
+  const [offeredWeek, setOfferedWeek] = useState<SubmitWeek | null>(null)
   const [badgeProduct, setBadgeProduct] = useState<UserDashboardProduct | null>(
     null
   )
@@ -86,9 +88,15 @@ export const ProductsList = ({ products }: ProductsListProps) => {
     useState<DeleteItemTarget | null>(null)
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set())
 
+  const openUpgrade = (product: UserDashboardProduct, week: SubmitWeek | null) => {
+    setUpgradingProduct(product)
+    setOfferedWeek(week)
+  }
+
+  useTrackSoonerOffers(products, "product")
   useListingDialogParams({
     listings: products,
-    onUpgrade: setUpgradingProduct,
+    onUpgrade: (product) => openUpgrade(product, product.soonerWeek),
     onBadge: setBadgeProduct,
     upgradedMessage:
       "Your product has been upgraded. Premium features, AI launch review, and verified status are now active.",
@@ -312,7 +320,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                               <Button
                                 size="icon"
                                 variant="outline"
-                                onClick={() => setUpgradingProduct(product)}
+                                onClick={() => openUpgrade(product, null)}
                                 className={dashboardIconUpgradeButton}
                                 aria-label="Upgrade tier"
                               />
@@ -376,6 +384,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                 <ListingStatusLine
                   listing={product}
                   editHref={ROUTES.DASHBOARD_PRODUCT_EDIT(product.slug)}
+                  onLaunchSooner={() => openUpgrade(product, product.soonerWeek)}
                 />
 
                 <StoredFieldsNotice
@@ -458,6 +467,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
             launchWeek: upgradingProduct.launchWeek,
             itemType: "product",
           }}
+          offeredWeek={offeredWeek}
         />
       )}
 

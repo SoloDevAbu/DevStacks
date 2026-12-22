@@ -515,6 +515,34 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       assert.deepEqual(errors, [])
     })
 
+    test("paying for an approved listing that is still waiting sends one confirmation", async () => {
+      const templates: string[] = []
+      Object.assign(process.env, { RESEND_API_KEY: "test", EMAIL_FROM: "test@example.test" })
+      const fetched = mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+        templates.push(JSON.parse(String(init.body)).template.id)
+        return new Response("{}")
+      })
+      try {
+        const { year, week: thisWeek } = getCurrentWeek()
+        for (const [status, week, expected] of [
+          ["approved", shiftWeek(year, thisWeek, 6), ["paid-launch-confirmed"]],
+          ["pending", shiftWeek(year, thisWeek, 6), ["submission-received"]],
+          ["approved", shiftWeek(year, thisWeek, -1), []],
+          ["rejected", shiftWeek(year, thisWeek, 6), []],
+        ] as const) {
+          const itemId = await insertListing(database.sql, { userId, year: week.year, week: week.week, status })
+          const paymentId = await insertPayment(database.sql, { userId, itemId })
+          await sendPayment("succeeded", paymentId)
+          await sendPayment("succeeded", paymentId)
+          await runQueuedWork()
+          assert.deepEqual(templates.splice(0), expected, `${status}, week ${week.week}`)
+        }
+      } finally {
+        fetched.mock.restore()
+        Object.assign(process.env, { RESEND_API_KEY: "", EMAIL_FROM: "" })
+      }
+    })
+
     test("refunding a second charge keeps the plan the first one paid for", async () => {
       const { itemId, paymentId } = await setup()
       await sendPayment("succeeded", paymentId)
