@@ -40,6 +40,8 @@ interface ScheduleLaunchDialogProps {
   isAwaitingCredit: boolean
   isCheckingCredit: boolean
   onCheckCredit: () => void
+  // Set once waiting any longer is unlikely to help, and brings the pay button back.
+  onStopAwaitingCredit?: () => void
   hasPremiumOnlyFields: boolean
   pendingChoice: LaunchChoice | null
   onLaunch: (choice: LaunchChoice) => void
@@ -60,6 +62,7 @@ export const ScheduleLaunchDialog = ({
   isAwaitingCredit,
   isCheckingCredit,
   onCheckCredit,
+  onStopAwaitingCredit,
   hasPremiumOnlyFields,
   pendingChoice,
   onLaunch,
@@ -177,10 +180,25 @@ export const ScheduleLaunchDialog = ({
           )}
 
           {isAwaitingCredit && (
-            <p role="status" className={launchChoiceNote}>
-              We haven&apos;t received confirmation of your payment yet. Your
-              draft is saved, so check again before you pay a second time.
-            </p>
+            <div
+              role="status"
+              className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p className={launchChoiceNote}>
+                We haven&apos;t received confirmation of your payment yet. Your
+                draft is saved, so check again before you pay a second time.
+              </p>
+              {onStopAwaitingCredit && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isBusy}
+                  onClick={onStopAwaitingCredit}
+                >
+                  My payment didn&apos;t go through
+                </Button>
+              )}
+            </div>
           )}
         </div>
 

@@ -3,10 +3,8 @@
 import { LISTING_EDIT_MESSAGE, SUBMISSION_STATUS } from "@/constants/moderation"
 import { ListingReviewNotice, type ListingReviewSummary } from "@/components/dashboard/listing-review-notice"
 import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
-import {
-  getFieldsToRestore,
-  type PremiumFields,
-} from "@/utils/submit/premium-fields"
+import { useListingMedia } from "@/hooks/dashboard/use-listing-media"
+import { toEditedText } from "@/utils/dashboard/listing-edit"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -70,7 +68,16 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
   const [logoUrl, setLogoUrl] = useState(tool.logoUrl || "")
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false)
   const isFree = tool.tier === "free"
-  const [images, setImages] = useState<string[]>(tool.images || [])
+  const {
+    images,
+    faqs,
+    setImages,
+    addFaq,
+    removeFaq,
+    updateFaq,
+    showRestored,
+    getChanges,
+  } = useListingMedia(tool)
   const [category, setCategory] = useState(
     getCanonicalCategory(tool.category || tool.categoryName || "")?.name ||
       tool.category ||
@@ -100,43 +107,8 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
     tool.chromeExtensionUrl || ""
   )
 
-  // FAQs
-  const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>(
-    tool.faqs?.map((f) => ({ question: f.question, answer: f.answer })) || []
-  )
-
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
-
-  // Unsaved changes in the form win over the restored values, like saved ones do.
-  const showRestoredFields = (restored: PremiumFields) => {
-    setImages(
-      (current) =>
-        getFieldsToRestore(restored, { images: current }).images ?? current
-    )
-    setFaqs(
-      (current) =>
-        getFieldsToRestore(restored, { faqs: current }).faqs ?? current
-    )
-  }
-
-  const addFaq = () => {
-    setFaqs((prev) => [...prev, { question: "", answer: "" }])
-  }
-
-  const removeFaq = (index: number) => {
-    setFaqs((prev) => prev.filter((_, i) => i !== index))
-  }
-
-  const updateFaq = (
-    index: number,
-    field: "question" | "answer",
-    value: string
-  ) => {
-    setFaqs((prev) =>
-      prev.map((f, i) => (i === index ? { ...f, [field]: value } : f))
-    )
-  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -160,27 +132,26 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
       tagline: tagline.trim(),
       description: description.trim(),
       websiteUrl: websiteUrl.trim(),
-      logoUrl: logoUrl.trim() || undefined,
-      images,
+      logoUrl: toEditedText(logoUrl, tool.logoUrl),
+      ...getChanges(),
       category: category.trim() || undefined,
       pricing,
       tags: tags
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean),
-      problemStatement: problemStatement.trim() || undefined,
-      solution: solution.trim() || undefined,
-      uniqueValue: uniqueValue.trim() || undefined,
-      useCases: useCases.trim() || undefined,
-      githubUrl: githubUrl.trim() || undefined,
-      twitterUrl: twitterUrl.trim() || undefined,
-      linkedinUrl: linkedinUrl.trim() || undefined,
-      discordUrl: discordUrl.trim() || undefined,
-      demoVideoUrl: demoVideoUrl.trim() || undefined,
-      appStoreUrl: appStoreUrl.trim() || undefined,
-      playStoreUrl: playStoreUrl.trim() || undefined,
-      chromeExtensionUrl: chromeExtensionUrl.trim() || undefined,
-      faqs: faqs.filter((f) => f.question.trim() && f.answer.trim()),
+      problemStatement: toEditedText(problemStatement, tool.problemStatement),
+      solution: toEditedText(solution, tool.solution),
+      uniqueValue: toEditedText(uniqueValue, tool.uniqueValue),
+      useCases: toEditedText(useCases, tool.useCases),
+      githubUrl: toEditedText(githubUrl, tool.githubUrl),
+      twitterUrl: toEditedText(twitterUrl, tool.twitterUrl),
+      linkedinUrl: toEditedText(linkedinUrl, tool.linkedinUrl),
+      discordUrl: toEditedText(discordUrl, tool.discordUrl),
+      demoVideoUrl: toEditedText(demoVideoUrl, tool.demoVideoUrl),
+      appStoreUrl: toEditedText(appStoreUrl, tool.appStoreUrl),
+      playStoreUrl: toEditedText(playStoreUrl, tool.playStoreUrl),
+      chromeExtensionUrl: toEditedText(chromeExtensionUrl, tool.chromeExtensionUrl),
     }
 
     updateMutation.mutate(payload, {
@@ -279,7 +250,7 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
         <ListingReviewNotice review={review} />
         <StoredFieldsNotice
           listing={tool}
-          onApplied={showRestoredFields}
+          onApplied={showRestored}
         />
 
         {successMessage && (

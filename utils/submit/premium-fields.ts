@@ -28,7 +28,7 @@ const hasText = (value?: string | null): value is string =>
 
 const hasAnyField = (fields: PremiumFields) => Object.keys(fields).length > 0
 
-const isSameList = (a: string[], b: string[]) =>
+export const isSameList = (a: string[], b: string[]) =>
   a.length === b.length && a.every((item, index) => item === b[index])
 
 // What a free save leaves out of the listing: only fields that were filled in, or null if none were.

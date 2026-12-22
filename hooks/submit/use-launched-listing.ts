@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { fetchUserSubmissions, type UserSubmissionDto } from "@/lib/api/ads"
 import { userSubmissionsKey } from "@/hooks/ads/use-user-submissions"
 import type { PaidTier } from "@/constants/plans"
+import { canKeepPolling } from "@/utils/polling"
 import { isTierUpgrade } from "@/utils/launches/paid-week"
 
 const PLAN_POLL_MS = 3_000
@@ -29,7 +30,7 @@ export const useLaunchedListing = ({
     select: (listings) => listings.find((listing) => listing.id === itemId),
     staleTime: 0,
     refetchInterval: ({ state }) => {
-      if (!awaitTier || state.dataUpdateCount >= PLAN_POLL_LIMIT) return false
+      if (!awaitTier || !canKeepPolling(state, PLAN_POLL_LIMIT)) return false
       const listing = state.data?.find(({ id }) => id === itemId)
       return hasReachedTier(listing, awaitTier) ? false : PLAN_POLL_MS
     },

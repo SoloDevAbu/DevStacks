@@ -5,9 +5,11 @@ import {
   fetchUserListingCredit,
   type UserListingCreditDto,
 } from "@/lib/api/users"
+import { canKeepPolling } from "@/utils/polling"
 
 const CREDIT_POLL_MS = 4_000
 const CREDIT_POLL_LIMIT = 15
+export const CREDIT_POLL_PERIOD_MS = CREDIT_POLL_MS * CREDIT_POLL_LIMIT
 
 export const useUserListingCredit = (
   enabled = true,
@@ -22,7 +24,7 @@ export const useUserListingCredit = (
     refetchInterval: ({ state }) =>
       pollUntilFound &&
       !state.data?.id &&
-      state.dataUpdateCount < CREDIT_POLL_LIMIT
+      canKeepPolling(state, CREDIT_POLL_LIMIT)
         ? CREDIT_POLL_MS
         : false,
   })

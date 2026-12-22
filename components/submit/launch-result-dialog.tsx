@@ -21,6 +21,8 @@ import {
   type SubmitWeek,
 } from "@/constants/routes"
 import { useCheckout } from "@/hooks/payments/use-checkout"
+import { usePageRestored } from "@/hooks/shared/use-page-restored"
+import { useWaitPeriod } from "@/hooks/shared/use-wait-period"
 import { useApplyPremiumFields } from "@/hooks/submit/use-apply-premium-fields"
 import {
   hasReachedTier,
@@ -29,9 +31,11 @@ import {
 import { trackLaunchFunnel } from "@/lib/analytics/events"
 import type { UserSubmissionDto } from "@/lib/api/ads"
 import {
+  CHECKOUT_RETURN_PARAMS,
   getCheckoutReturnStatus,
   isPaymentUnconfirmed,
 } from "@/utils/checkout-status"
+import { dropUrlParams } from "@/utils/submit/entry"
 import { readPendingLaunch } from "@/utils/submit/pending-launch"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import {
@@ -83,6 +87,8 @@ const describePaymentWeek = ({
   return `Paying switches it to ${planName} and you launch ${dates}.`
 }
 
+const UNKNOWN_RETURN_WAIT_MS = 10_000
+
 // Shown on /submit when an in-flow listing checkout returns or is abandoned. The listing already
 // exists, usually as a Free launch; a successful payment upgrades it through the webhook.
 export const LaunchResultDialog = ({
@@ -94,8 +100,15 @@ export const LaunchResultDialog = ({
   const itemType = searchParams.get(SUBMIT_LAUNCH_PARAMS.TYPE)
   const tierParam = searchParams.get(SUBMIT_LAUNCH_PARAMS.TIER)
   const tier = isPaidTier(tierParam) ? tierParam : undefined
-  const hasPaid = getCheckoutReturnStatus(searchParams) === "succeeded"
+  const returnStatus = getCheckoutReturnStatus(searchParams)
+  const hasPaid = returnStatus === "succeeded"
   const isUnconfirmed = isPaymentUnconfirmed(searchParams)
+  // Browser Back from the payment page brings no status at all, even after paying.
+  const isStatusUnknown = returnStatus === null && !isUnconfirmed
+  const { isWaiting, restart: restartWait } = useWaitPeriod(
+    UNKNOWN_RETURN_WAIT_MS
+  )
+  const isSettling = isStatusUnknown && isWaiting
 
   const [pending] = useState(() => readPendingLaunch(itemId))
   const checkout = useCheckout()
@@ -111,14 +124,24 @@ export const LaunchResultDialog = ({
     refetch: refreshListing,
     isFetching,
     isFetchedAfterMount,
+    isError: hasReadError,
   } = useLaunchedListing({
     itemId,
-    awaitTier: hasPaid || isUnconfirmed ? tier : undefined,
+    awaitTier: hasPaid || isUnconfirmed || isSettling ? tier : undefined,
   })
   const isPlanActive = tier !== undefined && hasReachedTier(listing, tier)
   const isSucceeded = hasPaid || isPlanActive
+  const isUnreadable = isFetchedAfterMount && (hasReadError || !listing)
   // Until the listing has been read, an earlier payment may already have gone through.
-  const isChecking = !isSucceeded && !isUnconfirmed && !isFetchedAfterMount
+  const isChecking = !isFetchedAfterMount || isSettling
+  const canPay = !isSucceeded && !isUnconfirmed
+  const isReadyToPay = canPay && !isChecking && !isUnreadable
+
+  usePageRestored(() => {
+    checkout.reset()
+    restartWait()
+    void refreshListing()
+  })
 
   useEffect(() => {
     if (!isSucceeded || !pending || hasApplied.current) return
@@ -153,6 +176,8 @@ export const LaunchResultDialog = ({
       week: payment.week,
       place: LAUNCH_FUNNEL_PLACE.LAUNCH_RESULT,
     })
+    // This return is over: coming back from the new checkout must not repeat its status.
+    dropUrlParams(CHECKOUT_RETURN_PARAMS)
     checkout.mutate(
       buildListingCheckout({ tier, itemType, itemId, wantedWeek: payment.week })
     )
@@ -162,6 +187,11 @@ export const LaunchResultDialog = ({
     if (!listing) return
     onShowBadge(listing)
     close()
+  }
+
+  const checkAgain = {
+    label: "Check again",
+    run: () => void refreshListing(),
   }
 
   const getSuccessNote = () => {
@@ -181,13 +211,14 @@ export const LaunchResultDialog = ({
     return {
       isBusy: isFetching,
       text: `${plan.name} isn't active on your listing yet. It usually takes less than a minute.`,
-      retry: { label: "Check again", run: () => void refreshListing() },
+      retry: checkAgain,
     }
   }
+
   const waitingNote = {
     isBusy: isFetching,
     text: `${plan.name} switches on by itself once the payment is confirmed. If you didn't finish paying, you can upgrade from your dashboard.`,
-    retry: { label: "Check again", run: () => void refreshListing() },
+    retry: checkAgain,
   }
 
   const getView = () => {
@@ -206,28 +237,51 @@ export const LaunchResultDialog = ({
         note: waitingNote,
       }
     }
+    if (isUnreadable) {
+      return {
+        title: "We couldn't read your listing",
+        description:
+          "So we can't tell whether a payment went through. If you're signed out, sign in first.",
+        note: {
+          isBusy: isFetching,
+          text: "Check again before you pay.",
+          retry: checkAgain,
+        },
+      }
+    }
     if (isChecking) {
       return {
         title: "Checking your launch",
-        description: "Reading your listing's current plan and week.",
+        description: isSettling
+          ? "If you already paid, please wait. We're checking whether your payment has arrived."
+          : "Reading your listing's current plan and week.",
         note: null,
       }
     }
+    const outcome = isStatusUnknown
+      ? "We haven't received a payment"
+      : "The payment wasn't completed"
+    const note = isStatusUnknown
+      ? {
+          isBusy: isFetching,
+          text: "If you already paid, wait and check again.",
+          retry: checkAgain,
+        }
+      : null
     const savedWeek = saved ? ` Launch week: ${formatWeekDates(saved)}.` : ""
     return isFree
       ? {
           title: `${name} is saved as a free launch`,
-          description: `The payment wasn't completed.${savedWeek} You can still upgrade, or earn a Do-Follow link with our badge.`,
-          note: null,
+          description: `${outcome}.${savedWeek} You can still upgrade, or earn a Do-Follow link with our badge.`,
+          note,
         }
       : {
           title: `${name} is still on ${currentPlan.name}`,
-          description: `The payment wasn't completed, so your plan hasn't changed.${savedWeek}`,
-          note: null,
+          description: `${outcome}, so your plan hasn't changed.${savedWeek}`,
+          note,
         }
   }
   const { title, description, note } = getView()
-  const canPay = !isSucceeded && !isUnconfirmed
 
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
@@ -241,7 +295,7 @@ export const LaunchResultDialog = ({
           </DialogDescription>
         </DialogHeader>
 
-        {canPay && !isChecking && (
+        {isReadyToPay && (
           <p className={launchChoiceNote}>
             {describePaymentWeek({
               ...payment,
@@ -290,14 +344,14 @@ export const LaunchResultDialog = ({
             </>
           ) : (
             <>
-              {listing && isFree && (
+              {isReadyToPay && isFree && (
                 <Button size="lg" variant="outline" onClick={showBadge}>
                   Get the badge instead
                 </Button>
               )}
               <Button
                 size="lg"
-                disabled={checkout.isPending || isChecking}
+                disabled={checkout.isPending || !isReadyToPay}
                 onClick={retryPayment}
               >
                 {(checkout.isPending || isChecking) && (

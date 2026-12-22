@@ -1,7 +1,4 @@
 import { PENDING_PREMIUM_STORAGE_PREFIX } from "@/constants/submit"
-import { SUBMISSION_STATUS } from "@/constants/moderation"
-import { isPaidTier } from "@/constants/plans"
-import type { EditedListing } from "@/lib/api/listing-update"
 import type { LaunchItemType } from "@/constants/launches"
 import type { PremiumFields } from "@/utils/submit/premium-fields"
 
@@ -63,15 +60,22 @@ export const clearPendingLaunch = (itemId: string) => {
   } catch {}
 }
 
-// Once a maker edits a paid listing, their edit is the latest word on these fields. A Free listing
-// can't hold them yet, so its copy is still the only one and stays until the plan is paid for.
-// Neither does a rejected listing's copy go: it is offered again after the listing is resubmitted.
-export const clearPendingLaunchAfterEdit = ({
-  id,
-  tier,
-  status,
-}: EditedListing) => {
-  if (isPaidTier(tier) && status !== SUBMISSION_STATUS.REJECTED) {
-    clearPendingLaunch(id)
-  }
+// Once a maker has edited a field on the listing, that edit is the latest word on it. The other
+// fields stay on offer: the dashboard has no inputs for the SEO text, so this copy is the only one.
+export const dropStoredFields = (itemId: string, editedFields: string[]) => {
+  try {
+    const key = storageKey(itemId)
+    const launch = readStored(key, Date.now())
+    if (!launch) return
+    const premiumFields: PremiumFields = Object.fromEntries(
+      Object.entries(launch.premiumFields).filter(
+        ([field]) => !editedFields.includes(field)
+      )
+    )
+    if (Object.keys(premiumFields).length === 0) {
+      localStorage.removeItem(key)
+    } else {
+      localStorage.setItem(key, JSON.stringify({ ...launch, premiumFields }))
+    }
+  } catch {}
 }

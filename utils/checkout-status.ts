@@ -16,6 +16,8 @@ export const getCheckoutReturnStatus = (
   return null
 }
 
+export const CHECKOUT_RETURN_PARAMS = ["status", "payment_id", "error"] as const
+
 // Some payment methods settle after the buyer is back, and return a status like "processing" or
 // none at all. The money may still arrive, so the buyer must not be asked to pay again.
 export const isPaymentUnconfirmed = (params: ReadableParams): boolean =>

@@ -4,7 +4,6 @@ import {
   startTransition,
   useState,
   useEffect,
-  useEffectEvent,
   useRef,
   useCallback,
 } from "react"
@@ -33,6 +32,7 @@ import {
 } from "@/components/ui/select"
 import { useSearchParams } from "next/navigation"
 import { useLaunchAvailability } from "@/hooks/launches/use-launch-availability"
+import { usePageRestored } from "@/hooks/shared/use-page-restored"
 import { usePrepaidCredit } from "@/hooks/submit/use-prepaid-credit"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { TierSelector } from "./tier-selector"
@@ -43,7 +43,6 @@ import {
   ROUTES,
   SUBMIT_ENTRY_PARAMS,
   SUBMIT_LAUNCH_PARAMS,
-  SUBMIT_PREPAID_PARAMS,
   SUBMIT_RESUME_SCHEDULE,
   parseWeekParam,
   type SubmitWeek,
@@ -260,6 +259,7 @@ export const SubmitForm = ({
     isAwaitingCredit,
     isCheckingCredit,
     checkCredit,
+    canStopAwaitingCredit,
     stopAwaitingCredit,
   } = usePrepaidCredit(Boolean(currentUserId))
   const linkedTier = parseTierParam(
@@ -1023,24 +1023,15 @@ export const SubmitForm = ({
     clearSubmitDraft()
     clearAllPendingMedia().catch(() => {})
     stopAwaitingCredit()
-    dropUrlParams([
-      SUBMIT_ENTRY_PARAMS.TIER,
-      SUBMIT_ENTRY_PARAMS.WEEK,
-      ...Object.values(SUBMIT_PREPAID_PARAMS),
-    ])
+    dropUrlParams([SUBMIT_ENTRY_PARAMS.TIER, SUBMIT_ENTRY_PARAMS.WEEK])
   }
 
   // Browser Back from checkout can restore this page exactly as it was, still busy. The listing is
   // already saved by then, so show its result instead.
-  const handlePageShow = useEffectEvent(({ persisted }: PageTransitionEvent) => {
+  usePageRestored(() => {
     const params = new URLSearchParams(window.location.search)
-    if (persisted && params.has(SUBMIT_LAUNCH_PARAMS.ID)) resetAfterLaunch()
+    if (params.has(SUBMIT_LAUNCH_PARAMS.ID)) resetAfterLaunch()
   })
-  useEffect(() => {
-    const onPageShow = (event: PageTransitionEvent) => handlePageShow(event)
-    window.addEventListener("pageshow", onPageShow)
-    return () => window.removeEventListener("pageshow", onPageShow)
-  }, [])
 
   const handleLaunch = async (choice: LaunchChoice) => {
     if (!user?.id || pendingChoice !== null) return
@@ -2237,6 +2228,9 @@ export const SubmitForm = ({
           isAwaitingCredit={isAwaitingCredit}
           isCheckingCredit={isCheckingCredit}
           onCheckCredit={checkCredit}
+          onStopAwaitingCredit={
+            canStopAwaitingCredit ? stopAwaitingCredit : undefined
+          }
           hasPremiumOnlyFields={hasPremiumOnlyFields}
           pendingChoice={pendingChoice}
           onLaunch={handleLaunch}

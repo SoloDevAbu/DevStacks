@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { redirect, notFound } from "next/navigation"
 import { auth } from "@/lib/auth"
+import { getProductFaqs } from "@/db/queries/faqs/get-faqs"
 import { getProductBySlug } from "@/db/queries/products/get"
 import { ProductEditForm } from "@/components/dashboard/product-edit-form"
 import { ROUTES } from "@/constants/routes"
@@ -41,7 +42,10 @@ const ProductEditPage = async ({ params }: ProductEditPageProps) => {
     redirect(ROUTES.DASHBOARD_PRODUCTS)
   }
 
-  const { listing, review } = await loadListingForEdit("product", product)
+  const { listing, review } = await loadListingForEdit("product", {
+    ...product,
+    faqs: await getProductFaqs(product.id),
+  })
   return <ProductEditForm product={listing as any} review={review} />
 }
 

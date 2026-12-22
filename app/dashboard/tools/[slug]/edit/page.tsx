@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { headers } from "next/headers"
 import { redirect, notFound } from "next/navigation"
 import { auth } from "@/lib/auth"
+import { getToolFaqs } from "@/db/queries/faqs/get-faqs"
 import { getToolBySlug } from "@/db/queries/tools/get"
 import { ToolEditForm } from "@/components/dashboard/tool-edit-form"
 import { ROUTES } from "@/constants/routes"
@@ -41,7 +42,10 @@ const ToolEditPage = async ({ params }: ToolEditPageProps) => {
     redirect(ROUTES.DASHBOARD_TOOLS)
   }
 
-  const { listing, review } = await loadListingForEdit("tool", tool)
+  const { listing, review } = await loadListingForEdit("tool", {
+    ...tool,
+    faqs: await getToolFaqs(tool.id),
+  })
   return <ToolEditForm tool={listing as any} review={review} />
 }
 

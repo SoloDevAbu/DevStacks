@@ -11,7 +11,7 @@ import {
 } from "@/utils/submit/premium-fields"
 import {
   clearPendingLaunch,
-  clearPendingLaunchAfterEdit,
+  dropStoredFields,
   readPendingLaunch,
   savePendingLaunch,
   type PendingLaunch,
@@ -158,13 +158,17 @@ test("nothing is sent when the listing already has every stored field", async ()
   })
 })
 
-test("an edit clears the copy once the listing can hold its fields", () => {
-  const edit = (listing: { tier: string; status: string }) => {
-    savePendingLaunch(launch)
-    clearPendingLaunchAfterEdit({ id: launch.id, ...listing })
-    return readPendingLaunch(launch.id) !== null
-  }
-  assert.equal(edit({ tier: "premium", status: "pending" }), false)
-  assert.equal(edit({ tier: "free", status: "pending" }), true)
-  assert.equal(edit({ tier: "premium", status: "rejected" }), true)
+test("an edit drops only the fields it changed from the copy", () => {
+  savePendingLaunch({
+    ...launch,
+    premiumFields: { metaTitle: "Title", faqs: [FAQ], images: ["a", "b"] },
+  })
+  const fields = () => readPendingLaunch(launch.id)?.premiumFields
+
+  dropStoredFields(launch.id, ["tagline"])
+  assert.deepEqual(Object.keys(fields() ?? {}).length, 3)
+  dropStoredFields(launch.id, ["tagline", "faqs", "images"])
+  assert.deepEqual(fields(), { metaTitle: "Title" })
+  dropStoredFields(launch.id, ["metaTitle"])
+  assert.equal(readPendingLaunch(launch.id), null)
 })
