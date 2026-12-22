@@ -17,6 +17,7 @@ import {
   PRODUCT_HUNT_ALTERNATIVES_TITLE,
   PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE,
 } from "@/constants/comparisons/roundup"
+import { DIRECTORY_COPY } from "@/constants/directories"
 import { FOOTER_COLUMNS } from "@/constants/footer-navigation"
 import {
   getLaunchDirectory,
@@ -25,6 +26,10 @@ import {
 import { ROUTES } from "@/constants/routes"
 import { config, middleware } from "@/middleware"
 import { describeDirectory } from "@/utils/directories/description"
+import {
+  buildDirectoriesHubMarkdown,
+  buildFilteredDirectoriesMarkdown,
+} from "@/utils/directories/markdown"
 import { installFakeDb } from "./helpers/fake-db"
 
 // ScrollLaunch has a comparison page but no /directories entry yet.
@@ -135,6 +140,31 @@ test("only measured directories promise a weekly link check", () => {
     readFileSync("app/directories/[slug]/page.tsx", "utf8"),
     /check=\{latest\}\s+isMeasured=\{Boolean\(directory\.sample\)\}/
   )
+})
+
+test("markdown directory tables say which links are never measured", () => {
+  const latestChecks = new Map()
+  const tables = [
+    buildDirectoriesHubMarkdown(latestChecks),
+    buildFilteredDirectoriesMarkdown({
+      title: "All",
+      description: "All directories",
+      path: ROUTES.DIRECTORIES,
+      directories: LAUNCH_DIRECTORIES,
+      latestChecks,
+    }),
+  ]
+  for (const table of tables) {
+    for (const { name, slug, sample } of LAUNCH_DIRECTORIES) {
+      const row = table
+        .split("\n")
+        .find((line) => line.includes(`${ROUTES.DIRECTORY(slug)})`))
+      const label = sample
+        ? DIRECTORY_COPY.NOT_CHECKED
+        : DIRECTORY_COPY.NOT_MEASURED
+      assert.ok(row?.endsWith(`| ${label} |`), name)
+    }
+  }
 })
 
 test("every Smol Launch section says its pages differ on the badge", () => {

@@ -10,28 +10,17 @@ import {
   PRODUCT_HUNT_COMMUNITIES,
   resolveProductHuntAlternatives,
 } from "@/constants/comparisons/roundup"
-import {
-  DIRECTORY_CHECK_OUTCOME_META,
-  DIRECTORY_COPY,
-} from "@/constants/directories"
+import { DIRECTORY_COPY } from "@/constants/directories"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import { loadLatestDirectoryChecks } from "@/lib/directories/latest-checks"
 import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
-import type { DirectoryCheck, LaunchDirectory } from "@/types/directory"
 import { formatLongDate } from "@/utils/date"
+import { getCheckLabel } from "@/utils/directories/check-label"
 import { summarizeDirectoryChecks } from "@/utils/directories/summary"
 import { toAbsoluteUrl } from "@/utils/urls"
 
 export const revalidate = 3600
-
-const getCheckLabel = (
-  { sample }: LaunchDirectory,
-  check: DirectoryCheck | undefined
-) => {
-  if (check) return DIRECTORY_CHECK_OUTCOME_META[check.outcome].label
-  return sample ? DIRECTORY_COPY.NOT_CHECKED : DIRECTORY_COPY.NOT_MEASURED
-}
 
 const escapeCell = (value: string) => value.replace(/\|/g, "/")
 
