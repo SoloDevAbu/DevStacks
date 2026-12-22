@@ -12,9 +12,12 @@ const pageFiles = readdirSync(APP_DIR, { recursive: true, encoding: "utf8" })
     source: readFileSync(path.join(APP_DIR, file), "utf8"),
   }))
 
-const STATIC_SLUG_PAGES = ["directories", "glossary", "guides", "free-tools"].map(
-  (section) => `${section}/[slug]/page.tsx`
-)
+const STATIC_SLUG_PAGES = [
+  "directories",
+  "glossary",
+  "guides",
+  "free-tools",
+].map((section) => `${section}/[slug]/page.tsx`)
 
 // With dynamicParams = false, revalidatePath drops the prerendered entry and Next has no fallback
 // to rebuild it, so the page answers 404 until the next deploy.
