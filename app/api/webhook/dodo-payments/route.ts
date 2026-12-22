@@ -1,13 +1,19 @@
+import { after } from "next/server"
 import { Webhooks } from "@dodopayments/nextjs"
 import { db } from "@/db"
-import { tools, products, launches } from "@/db/schema"
+import { tools, products, launches, type Payment } from "@/db/schema"
 import { generateAndSaveLaunchBlog } from "@/lib/ai/launch-blog-service"
 import { eq } from "drizzle-orm"
 import {
+  failPendingPayment,
   getPaymentById,
   getPaymentByDodoPaymentId,
   updatePaymentStatus,
 } from "@/db/queries/payments"
+import {
+  refundPayment,
+  settleListingPayment,
+} from "@/db/queries/payments/settle-listing"
 import {
   getAdById,
   updateAdStatus,
@@ -15,7 +21,7 @@ import {
   deactivateAdWeeks,
 } from "@/db/queries/ads"
 import type { Tier } from "@/constants/plans"
-import { revalidateCatalog } from "@/lib/cache/revalidate"
+import { revalidateCatalog, revalidateUpcoming } from "@/lib/cache/revalidate"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
@@ -41,23 +47,13 @@ type PaidListing = {
   launchWeek: number | null
 }
 
-// A paid launch is created as a free listing before checkout, so its "we got your submission"
-// email waits for the payment to land. Upgrades of already-reviewed listings send nothing.
-const confirmPaidSubmission = async (
-  userId: string | null,
-  itemType: LaunchItemType,
-  listing: PaidListing
-) => {
-  if (!userId || listing.status !== SUBMISSION_STATUS.PENDING) return
-  const contact = await getUserContact(userId)
-  if (!contact?.email) return
-  await sendSubmissionReceivedEmail({ to: contact.email, listing: { ...listing, itemType } })
-}
-
 interface DodoWebhookData {
   payment_id?: string
   total_amount?: number
   currency?: string
+  discount_id?: string | null
+  discounts?: unknown[] | null
+  is_partial?: boolean
   customer?: {
     customer_id?: string
     email?: string
@@ -81,241 +77,294 @@ const getWebhookKey = () => {
   return key
 }
 
+const getEventData = (rawPayload: unknown) =>
+  (rawPayload as DodoWebhookPayload | undefined)?.data
+
+const findPayment = async (
+  event: string,
+  { payment_id: dodoPaymentId, metadata }: DodoWebhookData
+): Promise<Payment | null> => {
+  const paymentId = metadata?.paymentId
+  const payment =
+    (paymentId ? await getPaymentById(paymentId) : null) ??
+    (dodoPaymentId ? await getPaymentByDodoPaymentId(dodoPaymentId) : null)
+
+  if (!payment) {
+    console.error(
+      `[Dodo Webhook] ${event} for an unknown payment: Dodo payment ${dodoPaymentId ?? "none"}, payment ${paymentId ?? "none"}`
+    )
+  }
+  return payment
+}
+
+// Everything after the payment is committed goes through here. A thrown error would make Dodo
+// retry an event that is already settled, so the retry could not repair it anyway.
+const runAfterCommit = async (label: string, step: () => unknown) => {
+  try {
+    await step()
+  } catch (error) {
+    console.error(`[Dodo Webhook] ${label} failed:`, error)
+  }
+}
+
+// A paid launch is created as a free listing before checkout, so its "we got your submission"
+// email waits for the payment to land. Upgrades of already-reviewed listings send nothing.
+const confirmPaidSubmission = async (
+  userId: string | null,
+  itemType: LaunchItemType,
+  listing: PaidListing
+) => {
+  if (!userId || listing.status !== SUBMISSION_STATUS.PENDING) return
+  const contact = await getUserContact(userId)
+  if (!contact?.email) return
+  await sendSubmissionReceivedEmail({
+    to: contact.email,
+    listing: { ...listing, itemType },
+  })
+}
+
+const refreshListingCaches = (
+  itemType: LaunchItemType,
+  slug: string,
+  blogSlug?: string
+) => {
+  revalidateCatalog({
+    ...(itemType === "tool" ? { toolSlug: slug } : { productSlug: slug }),
+    blogSlug,
+  })
+  revalidateUpcoming()
+}
+
+// Dodo abandons a delivery after 30 seconds and Cloudflare allows about 30 seconds of work after
+// the response, so answering first gives the single AI call its full budget. A post that is cut
+// off keeps its placeholder, stays private and can be regenerated from the admin panel.
+const finishPaidListing = async (
+  userId: string | null,
+  itemType: LaunchItemType,
+  listing: PaidListing,
+  blogSlug?: string
+) => {
+  await runAfterCommit("Cache refresh", () =>
+    refreshListingCaches(itemType, listing.slug, blogSlug)
+  )
+  await runAfterCommit("Scheduling follow-up work", () =>
+    after(() =>
+      Promise.all([
+        runAfterCommit("Confirmation email", () =>
+          confirmPaidSubmission(userId, itemType, listing)
+        ),
+        // Pending listings get their launch profile when an admin approves them.
+        listing.status === SUBMISSION_STATUS.APPROVED &&
+          runAfterCommit("Launch profile", () =>
+            generateAndSaveLaunchBlog({ itemType, itemId: listing.id })
+          ),
+      ])
+    )
+  )
+}
+
+const isUnderpaid = (
+  { total_amount: paid, currency }: DodoWebhookData,
+  payment: Payment
+): boolean => {
+  const paidCurrency = currency?.toUpperCase()
+  const expectedCurrency = payment.currency.toUpperCase()
+  if (paid === undefined || !paidCurrency) return false
+  if (paidCurrency !== expectedCurrency) {
+    console.warn(
+      `Skipping amount comparison for payment ${payment.id} due to currency mismatch: expected ${expectedCurrency}, got ${paidCurrency}`
+    )
+    return false
+  }
+  return paid < payment.amount
+}
+
+// Buyers can enter a discount code on Dodo's checkout page. Codes are created only by the store
+// owner, so a lower total that names one is a valid sale.
+const hasDiscount = ({ discount_id, discounts }: DodoWebhookData): boolean =>
+  Boolean(discount_id || discounts?.length)
+
+const settleListing = async (payment: Payment, data: DodoWebhookData) => {
+  const dodoPaymentId = data.payment_id
+  const settlement = await settleListingPayment({
+    paymentId: payment.id,
+    dodoPaymentId,
+    dodoCustomerId: data.customer?.customer_id,
+  })
+
+  switch (settlement.outcome) {
+    case "already-settled": {
+      const isSecondCharge =
+        dodoPaymentId &&
+        payment.dodoPaymentId &&
+        dodoPaymentId !== payment.dodoPaymentId
+      if (isSecondCharge) {
+        console.error(
+          `[Dodo Webhook] Duplicate charge ${dodoPaymentId} for payment ${payment.id}, already ${payment.status} by ${payment.dodoPaymentId}. Refund it in Dodo.`
+        )
+      } else {
+        console.warn(
+          `[Dodo Webhook] Skipped: payment ${payment.id} was already settled`
+        )
+      }
+      return
+    }
+    case "credit":
+      return
+    case "listing-unavailable":
+      console.error(
+        `[Dodo Webhook] Payment ${payment.id} succeeded but its listing was deleted. Refund it in Dodo.`
+      )
+      return
+    case "applied": {
+      const { itemType, listing, blogSlug, isDuplicate } = settlement
+      if (isDuplicate) {
+        console.error(
+          `[Dodo Webhook] Duplicate payment ${payment.id}: ${itemType} ${listing.id} already had the ${listing.tier} plan. Check whether to refund it.`
+        )
+      }
+      if (listing.status === SUBMISSION_STATUS.REJECTED) {
+        console.error(
+          `[Dodo Webhook] Payment ${payment.id} succeeded for rejected ${itemType} ${listing.id}. Check whether to refund it.`
+        )
+      }
+      await finishPaidListing(payment.userId, itemType, listing, blogSlug)
+    }
+  }
+}
+
+const applyAdTierBonus = async (
+  payment: Payment,
+  itemType: LaunchItemType,
+  itemId: string,
+  tier: Tier
+) => {
+  const table = itemType === "tool" ? tools : products
+  const [listing] = await db
+    .update(table)
+    .set({ tier, updatedAt: new Date() })
+    .where(eq(table.id, itemId))
+    .returning(listingEmailColumns(table))
+
+  await db
+    .update(launches)
+    .set({ tier, updatedAt: new Date() })
+    .where(
+      itemType === "tool"
+        ? eq(launches.toolId, itemId)
+        : eq(launches.productId, itemId)
+    )
+
+  if (listing) await finishPaidListing(payment.userId, itemType, listing)
+}
+
+const settleAd = async (payment: Payment, data: DodoWebhookData) => {
+  if (payment.status !== "pending") {
+    console.warn(
+      `Webhook skipped: payment ${payment.id} already has status "${payment.status}"`
+    )
+    return
+  }
+
+  await updatePaymentStatus({
+    id: payment.id,
+    status: "succeeded",
+    dodoPaymentId: data.payment_id,
+    dodoCustomerId: data.customer?.customer_id,
+  })
+
+  const adId = payment.adId || data.metadata?.adId
+  const ad = adId ? await getAdById(adId) : null
+  if (ad) {
+    await activateAdWeeks(ad.id)
+    await updateAdStatus(ad.id, "active")
+  }
+
+  const tier = (payment.tier ?? ad?.tierBonusApplied) as Tier | null | undefined
+  const toolId = payment.toolId ?? ad?.toolId
+  const productId = payment.productId ?? ad?.productId
+  if (tier && toolId) await applyAdTierBonus(payment, "tool", toolId, tier)
+  if (tier && productId) {
+    await applyAdTierBonus(payment, "product", productId, tier)
+  }
+
+  await runAfterCommit("Cache refresh", () => revalidateCatalog())
+}
+
+const pauseAd = async (adId: string) => {
+  await deactivateAdWeeks(adId)
+  await updateAdStatus(adId, "paused")
+}
+
 export const POST = Webhooks({
   webhookKey: getWebhookKey(),
 
   onPaymentSucceeded: async (rawPayload: unknown) => {
-    const payload = rawPayload as DodoWebhookPayload
-    const data = payload?.data
+    const data = getEventData(rawPayload)
     if (!data) return
 
-    const dodoPaymentId = data.payment_id
-    const dodoCustomerId = data.customer?.customer_id
-    const metadata = data.metadata || {}
-    const paymentId = metadata.paymentId
+    const payment = await findPayment("payment.succeeded", data)
+    if (!payment) return
 
-    let payment = paymentId ? await getPaymentById(paymentId) : null
-    if (!payment && dodoPaymentId) {
-      payment = await getPaymentByDodoPaymentId(dodoPaymentId)
-    }
-
-    if (payment) {
-      // Guard: only process if still pending (prevents replayed webhooks)
-      if (payment.status !== "pending") {
-        console.warn(
-          `Webhook skipped: payment ${payment.id} already has status "${payment.status}"`
-        )
-        return
-      }
-
-      // Guard: verify the paid amount matches expected amount only when currencies align
-      const paidCurrency = data.currency?.toUpperCase?.()
-      const expectedCurrency = payment.currency?.toUpperCase?.()
-      if (
-        data.total_amount !== undefined &&
-        paidCurrency &&
-        expectedCurrency &&
-        paidCurrency === expectedCurrency &&
-        data.total_amount < payment.amount
-      ) {
+    if (isUnderpaid(data, payment)) {
+      const amounts = `expected ${payment.amount}, got ${data.total_amount} ${payment.currency}`
+      if (!hasDiscount(data)) {
         console.error(
-          `Amount mismatch for payment ${payment.id}: expected ${payment.amount} ${expectedCurrency}, got ${data.total_amount} ${paidCurrency}`
+          `[Dodo Webhook] Amount mismatch for payment ${payment.id}: ${amounts}. Nothing was applied; refund it in Dodo.`
         )
-        await updatePaymentStatus({
+        await failPendingPayment({
           id: payment.id,
-          status: "failed",
-          dodoPaymentId,
+          dodoPaymentId: data.payment_id,
         })
         return
-      } else if (
-        data.total_amount !== undefined &&
-        paidCurrency &&
-        expectedCurrency &&
-        paidCurrency !== expectedCurrency
-      ) {
-        console.warn(
-          `Skipping amount comparison for payment ${payment.id} due to currency mismatch: expected ${expectedCurrency}, got ${paidCurrency}`
-        )
       }
-
-      await updatePaymentStatus({
-        id: payment.id,
-        status: "succeeded",
-        dodoPaymentId,
-        dodoCustomerId,
-      })
-
-      // Activate ad weeks if this is an ad payment
-      const adId = payment.adId || metadata.adId
-      if (adId) {
-        const ad = await getAdById(adId)
-        if (ad) {
-          await activateAdWeeks(adId)
-          await updateAdStatus(adId, "active")
-
-          // Apply tier bonus if applicable
-          if (ad.tierBonusApplied) {
-            const tierToApply = ad.tierBonusApplied as Tier
-
-            if (ad.toolId) {
-              await db
-                .update(tools)
-                .set({ tier: tierToApply, updatedAt: new Date() })
-                .where(eq(tools.id, ad.toolId))
-            }
-
-            if (ad.productId) {
-              await db
-                .update(products)
-                .set({ tier: tierToApply, updatedAt: new Date() })
-                .where(eq(products.id, ad.productId))
-            }
-          }
-        }
-      }
-
-      const upgradedSlugs: { toolSlug?: string; productSlug?: string } = {}
-
-      // Upgrade tool or product tier for listing payments
-      if (payment.tier) {
-        if (payment.toolId) {
-          const [updatedTool] = await db
-            .update(tools)
-            .set({ tier: payment.tier, updatedAt: new Date() })
-            .where(eq(tools.id, payment.toolId))
-            .returning(listingEmailColumns(tools))
-
-          await db
-            .update(launches)
-            .set({ tier: payment.tier, updatedAt: new Date() })
-            .where(eq(launches.toolId, payment.toolId))
-
-          upgradedSlugs.toolSlug = updatedTool?.slug
-          if (updatedTool) await confirmPaidSubmission(payment.userId, "tool", updatedTool)
-
-          // Auto-generate AI blog immediately ONLY if already approved by admin
-          if (updatedTool?.status === "approved") {
-            try {
-              await generateAndSaveLaunchBlog({
-                itemType: "tool",
-                itemId: payment.toolId,
-              })
-            } catch (blogErr) {
-              console.error("[Dodo Webhook] Error generating blog for tool:", blogErr)
-            }
-          }
-        }
-
-        if (payment.productId) {
-          const [updatedProduct] = await db
-            .update(products)
-            .set({ tier: payment.tier, updatedAt: new Date() })
-            .where(eq(products.id, payment.productId))
-            .returning(listingEmailColumns(products))
-
-          await db
-            .update(launches)
-            .set({ tier: payment.tier, updatedAt: new Date() })
-            .where(eq(launches.productId, payment.productId))
-
-          upgradedSlugs.productSlug = updatedProduct?.slug
-          if (updatedProduct) {
-            await confirmPaidSubmission(payment.userId, "product", updatedProduct)
-          }
-
-          // Auto-generate AI blog immediately ONLY if already approved by admin
-          if (updatedProduct?.status === "approved") {
-            try {
-              await generateAndSaveLaunchBlog({
-                itemType: "product",
-                itemId: payment.productId,
-              })
-            } catch (blogErr) {
-              console.error("[Dodo Webhook] Error generating blog for product:", blogErr)
-            }
-          }
-        }
-      }
-
-      revalidateCatalog(upgradedSlugs)
+      console.warn(
+        `[Dodo Webhook] Payment ${payment.id} used a discount: ${amounts}`
+      )
     }
+
+    if (payment.paymentType === "listing") await settleListing(payment, data)
+    else await settleAd(payment, data)
   },
 
   onPaymentFailed: async (rawPayload: unknown) => {
-    const payload = rawPayload as DodoWebhookPayload
-    const data = payload?.data
+    const data = getEventData(rawPayload)
     if (!data) return
 
-    const dodoPaymentId = data.payment_id
-    const paymentId = data.metadata?.paymentId
+    const payment = await findPayment("payment.failed", data)
+    if (!payment) return
 
-    let payment = paymentId ? await getPaymentById(paymentId) : null
-    if (!payment && dodoPaymentId) {
-      payment = await getPaymentByDodoPaymentId(dodoPaymentId)
-    }
-
-    if (payment) {
-      await updatePaymentStatus({
-        id: payment.id,
-        status: "failed",
-        dodoPaymentId,
-      })
-
-      if (payment.adId) {
-        await deactivateAdWeeks(payment.adId)
-        await updateAdStatus(payment.adId, "paused")
-      }
-    }
+    const failed = await failPendingPayment({
+      id: payment.id,
+      dodoPaymentId: data.payment_id,
+    })
+    if (failed?.adId) await pauseAd(failed.adId)
   },
 
   onRefundSucceeded: async (rawPayload: unknown) => {
-    const payload = rawPayload as DodoWebhookPayload
-    const data = payload?.data
+    const data = getEventData(rawPayload)
     if (!data) return
 
-    const dodoPaymentId = data.payment_id
-    const paymentId = data.metadata?.paymentId
+    const payment = await findPayment("refund.succeeded", data)
+    if (!payment) return
 
-    let payment = paymentId ? await getPaymentById(paymentId) : null
-    if (!payment && dodoPaymentId) {
-      payment = await getPaymentByDodoPaymentId(dodoPaymentId)
+    // A partial refund is a goodwill gesture or a price correction; the sale itself stands.
+    if (data.is_partial && payment.paymentType === "listing") {
+      console.warn(
+        `[Dodo Webhook] Partial refund for payment ${payment.id}: the plan was kept`
+      )
+      return
     }
 
-    if (payment) {
-      await updatePaymentStatus({
-        id: payment.id,
-        status: "refunded",
-        dodoPaymentId,
-      })
-
-      if (payment.adId) {
-        await deactivateAdWeeks(payment.adId)
-        await updateAdStatus(payment.adId, "paused")
-      }
-
-      if (payment.toolId) {
-        await db
-          .update(tools)
-          .set({ tier: "free", updatedAt: new Date() })
-          .where(eq(tools.id, payment.toolId))
-
-        await db
-          .update(launches)
-          .set({ tier: "free", updatedAt: new Date() })
-          .where(eq(launches.toolId, payment.toolId))
-      }
-
-      if (payment.productId) {
-        await db
-          .update(products)
-          .set({ tier: "free", updatedAt: new Date() })
-          .where(eq(products.id, payment.productId))
-
-        await db
-          .update(launches)
-          .set({ tier: "free", updatedAt: new Date() })
-          .where(eq(launches.productId, payment.productId))
-      }
+    const refund = await refundPayment({
+      paymentId: payment.id,
+      dodoPaymentId: data.payment_id,
+    })
+    if (payment.adId) await pauseAd(payment.adId)
+    if (refund) {
+      await runAfterCommit("Cache refresh", () =>
+        refreshListingCaches(refund.itemType, refund.listing.slug)
+      )
     }
   },
 })

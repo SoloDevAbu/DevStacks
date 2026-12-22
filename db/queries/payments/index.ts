@@ -121,6 +121,28 @@ export const updatePaymentStatus = async ({
   return updated ?? null
 }
 
+// Events can arrive late or out of order, so a failure never overwrites a settled payment.
+// Returns null when the payment was no longer pending.
+export const failPendingPayment = async ({
+  id,
+  dodoPaymentId,
+}: {
+  id: string
+  dodoPaymentId?: string
+}): Promise<Payment | null> => {
+  const [updated] = await db
+    .update(payments)
+    .set({
+      status: "failed",
+      updatedAt: new Date(),
+      ...(dodoPaymentId && { dodoPaymentId }),
+    })
+    .where(and(eq(payments.id, id), eq(payments.status, "pending")))
+    .returning()
+
+  return updated ?? null
+}
+
 export const getUserPayments = async (userId: string): Promise<Payment[]> => {
   return db
     .select()
