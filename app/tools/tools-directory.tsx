@@ -7,6 +7,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
+import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { ROUTES } from "@/constants/routes"
 import { AI_PROMPTS } from "@/lib/prompts"
 import {
@@ -19,6 +20,7 @@ import type { DbTool } from "@/types/entities"
 import { ToolsDirectoryContent } from "./tools-content"
 import type { SortOption } from "@/components/tools/tools-filter-bar"
 import { resolveCategoryHubPath } from "@/lib/catalog/category-url"
+import { usesPaidPlacement } from "@/lib/rankings/placement"
 import { indexingRobots, isListViewIndexable } from "@/utils/indexing"
 import { getCategoryPath, toAbsoluteUrl } from "@/utils/urls"
 import { notFound, permanentRedirect } from "next/navigation"
@@ -64,7 +66,7 @@ export const getToolsMetadata = async (
 
   const description = category
     ? `Browse verified developer tools, infrastructure, and APIs in the ${category} category on ${SITE_CONFIG.name}. Explore upvotes and products built with them.`
-    : `Browse developer tools, APIs, SDKs and infrastructure listed on ${SITE_CONFIG.name}, ranked by community upvotes, with the products built on each one.`
+    : `Browse developer tools, APIs, SDKs and infrastructure on ${SITE_CONFIG.name}. ${PROMOTED_FIRST_RANKED_BY} community upvotes. See what each one powers.`
 
   const cleanCategory = category?.trim()
 
@@ -157,6 +159,7 @@ export const ToolsDirectory = async ({
       sortBy,
       limit: pageSize,
       page: currentPage,
+      promotedFirst: usesPaidPlacement({ q, sortBy }),
     }).catch(() => []),
     getCachedToolsStats().catch(() => ({ totalCount: 0, totalBuilds: 0 })),
     getCachedToolCategories().catch(() => []),

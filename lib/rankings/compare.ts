@@ -1,4 +1,8 @@
-import { POPULAR_BUILDING_BLOCKS_WEIGHTS } from "@/constants/rankings"
+import { TIER, isPaidTier, type Tier } from "@/constants/plans"
+import {
+  POPULAR_BUILDING_BLOCKS_WEIGHTS,
+  TIER_SORT_WEIGHT,
+} from "@/constants/rankings"
 import type { RankedItem } from "@/lib/rankings/types"
 
 // Shared by the database queries and the client list, so a re-rank after a vote gives the same
@@ -9,6 +13,24 @@ export const getCommunityScore = (item: RankedItem) =>
 export const compareByCommunityVotes = (a: RankedItem, b: RankedItem) =>
   getCommunityScore(b) - getCommunityScore(a) ||
   b.commentsCount - a.commentsCount
+
+const getTierWeight = (tier: Tier) =>
+  TIER_SORT_WEIGHT[tier] ?? TIER_SORT_WEIGHT[TIER.FREE]
+
+export const compareByTier = (a: { tier: Tier }, b: { tier: Tier }) =>
+  getTierWeight(a.tier) - getTierWeight(b.tier)
+
+// Display order only: winners, medals and badges must keep reading the vote-ordered list.
+export const applyPaidPlacement = <T extends { tier: Tier }>(
+  voteOrderedItems: readonly T[]
+) =>
+  voteOrderedItems
+    .map((item, index) => ({
+      ...item,
+      organicRank: index + 1,
+      isPromoted: isPaidTier(item.tier),
+    }))
+    .sort(compareByTier)
 
 export const calculatePopularScore = (
   buildsCount: number,

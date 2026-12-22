@@ -9,6 +9,7 @@ import {
   selectRankedLaunches,
   selectRankedLaunchPage,
 } from "@/lib/launches/launch-queries"
+import { compareByTier } from "@/lib/rankings/compare"
 import type { RankedItem } from "@/lib/rankings/types"
 
 const PREMIUM_TIERS = [TIER.PREMIUM, TIER.PREMIUM_PLUS]
@@ -48,14 +49,14 @@ export const getWeeklyLaunches = ({
     limit
   )
 
-export const getWeeklyPremiumLaunches = ({
+export const getWeeklyPremiumLaunches = async ({
   year,
   week,
 }: {
   year: number
   week: number
-}): Promise<RankedItem[]> =>
-  selectRankedLaunches({
+}): Promise<RankedItem[]> => {
+  const launches = await selectRankedLaunches({
     toolFilter: and(
       inArray(tools.tier, PREMIUM_TIERS),
       launchedInWeek(tools, year, week)
@@ -65,6 +66,8 @@ export const getWeeklyPremiumLaunches = ({
       launchedInWeek(products, year, week)
     ),
   })
+  return launches.sort(compareByTier)
+}
 
 export const getCachedWeeklyPremiumLaunches = unstable_cache(
   async (year: number, week: number) => getWeeklyPremiumLaunches({ year, week }),

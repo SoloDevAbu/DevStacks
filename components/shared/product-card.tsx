@@ -18,6 +18,7 @@ import { HoverOutline } from "@/components/shared/hover-outline"
 import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { ProductLogo } from "@/components/shared/product-logo"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
+import { PromotedBadge } from "@/components/shared/promoted-badge"
 import { ITEM_KIND } from "@/constants/items"
 import { TIER, type Tier, type Pricing } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
@@ -29,6 +30,7 @@ import {
   directoryCard,
   directoryCardContent,
   medalBadge,
+  promotedRowTypeBadge,
   cardCommentIcon,
   cardCommentGroup,
   cardTagBadge,
@@ -73,6 +75,7 @@ export const ProductCard = ({
   const tier: Tier = (product.tier ?? "free") as Tier
   const pricing: Pricing = (product.pricing ?? "Free") as Pricing
   const isTrending = index < 2
+  const rank = product.organicRank ?? index + 1
   const likeCount = getProductLikes(product.slug, product.likesCount ?? 0)
   const builtWithTools = product.builtWithTools ?? []
 
@@ -143,10 +146,10 @@ export const ProductCard = ({
         {/* Index or Medal */}
         <div className="hidden w-6 shrink-0 sm:flex sm:items-center sm:justify-center">
           {showMedals ? (
-            <div className={medalBadge(index + 1)}>{index + 1}</div>
+            <div className={medalBadge(rank)}>{rank}</div>
           ) : (
             <div className="w-4 text-center text-sm font-bold text-slate-400">
-              {index + 1}
+              {rank}
             </div>
           )}
         </div>
@@ -195,7 +198,7 @@ export const ProductCard = ({
             <h3 className="min-w-0 truncate text-sm font-bold text-slate-900 sm:text-base">
               <Link
                 href={ROUTES.PRODUCT(product.slug)}
-                className="inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-indigo-600"
+                className="inline-flex max-w-full min-w-0 items-center gap-1.5 transition-colors hover:text-indigo-600"
                 title={`View ${product.name}`}
               >
                 <span className="truncate">{product.name}</span>
@@ -218,10 +221,14 @@ export const ProductCard = ({
                 </a>
               )}
             </h3>
+            {product.isPromoted ? <PromotedBadge /> : null}
             {showTypeBadge && (
               <ItemTypeBadge
                 kind={ITEM_KIND.PRODUCT}
-                className="shrink-0 text-[10px]"
+                className={cn(
+                  "shrink-0 text-[10px]",
+                  product.isPromoted && promotedRowTypeBadge
+                )}
               />
             )}
             {showTrendingBadge && isTrending && (

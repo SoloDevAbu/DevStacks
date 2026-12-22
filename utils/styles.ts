@@ -781,6 +781,12 @@ export const itemTypeBadge = (kind: ItemKind) =>
       : "border-violet-200/80 bg-violet-50/80 text-violet-700 hover:bg-violet-100/80"
   )
 
+export const promotedBadge =
+  "flex shrink-0 items-center rounded-none border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-slate-600 uppercase"
+
+// On a phone the Promoted label and the type badge together leave no room for the name.
+export const promotedRowTypeBadge = "hidden sm:flex"
+
 export const commentSectionContainer =
   "border-b border-dashed border-border bg-white"
 

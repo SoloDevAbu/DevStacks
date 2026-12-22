@@ -43,6 +43,7 @@ import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
 import { ROUTES } from "@/constants/routes"
 import {
   DASHBOARD_STATUS_FILTER,
@@ -90,8 +91,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
     listings: tools,
     onUpgrade: setUpgradingTool,
     onBadge: setBadgeTool,
-    upgradedMessage:
-      "Your developer tool has been upgraded. Premium features and priority placement are now active.",
+    upgradedMessage: `Your developer tool has been upgraded. Premium features are now active, with priority placement for ${PAID_PLACEMENT_DAYS} days.`,
   })
 
   const activeTools = useMemo(() => {

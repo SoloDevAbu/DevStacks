@@ -51,7 +51,7 @@ export const WeeklyLaunchesSection = ({
         </Link>
       </div>
       <div className="-mt-px flex flex-col">
-        <LaunchWeekList items={items} />
+        <LaunchWeekList items={items} promotedFirst />
       </div>
     </section>
   )
