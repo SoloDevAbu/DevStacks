@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { SITE_CONFIG } from "@/constants/site"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
 import { PLANS, TIER } from "@/constants/plans"
 
 export const revalidate = 86400
@@ -55,7 +56,7 @@ ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 | **Directory Presence** | Permanent | Permanent | Permanent |
 | **SEO Backlink** | Nofollow, or Do-Follow with active badge | Permanent Do-Follow | Permanent Do-Follow |
 | **Verification Badge** | Community | Verified Blue Check badge | Exclusive Gold Shimmer badge |
-| **Category Search Placement** | Standard | Priority placement | Top sticky placement (shown first) |
+| **Tools, Products and Category Page Placement** | Standard | Priority placement for ${PAID_PLACEMENT_DAYS} days | Top placement for ${PAID_PLACEMENT_DAYS} days (shown first) |
 | **Featured Story / Blog** | — | Featured in blog section | Featured story at top of blog section |
 | **AI Indexing Priority** | Standard | Priority | Highest / Spotlight |
 | **Support** | Standard | Standard | Priority Support |

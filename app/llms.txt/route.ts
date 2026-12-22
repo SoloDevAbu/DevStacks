@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 import { SITE_CONFIG } from "@/constants/site"
+import { PAID_PLACEMENT_SCOPE } from "@/constants/placement"
+import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { getTools } from "@/db/queries/tools/list"
 import { getTrending } from "@/lib/rankings/trending"
 import {
@@ -81,7 +83,7 @@ export const GET = async () => {
 
 > LaunchNests (${SITE_CONFIG.url}) is a weekly product launch directory for indie hackers, solo founders and developer-tool makers. Launches go live every Monday 00:00 UTC.
 ${freeSlotFactLine}
-> Pricing: Free launch (listing is nofollow by default, dofollow while the LaunchNests badge is on your site). Premium ${PLANS[TIER.PREMIUM].price} one-time: choose any upcoming launch week, Verified Blue Check badge, permanent dofollow backlink, AI-written launch profile, featured in the blog section. Premium+ ${PLANS[TIER.PREMIUM_PLUS].price} one-time: everything in Premium plus top sticky placement across directory pages, exclusive Gold Shimmer badge, a featured story at the top of the blog section, and priority support. No subscriptions.
+> Pricing: Free launch (listing is nofollow by default, dofollow while the LaunchNests badge is on your site). Premium ${PLANS[TIER.PREMIUM].price} one-time: choose any upcoming launch week, Verified Blue Check badge, permanent dofollow backlink, AI-written launch profile, featured in the blog section. Premium+ ${PLANS[TIER.PREMIUM_PLUS].price} one-time: everything in Premium plus top ${PAID_PLACEMENT_SCOPE}, exclusive Gold Shimmer badge, a featured story at the top of the blog section, and priority support. No subscriptions.
 > Data: ${LAUNCH_DATA_TOTAL_LAUNCHES} products launched on LaunchNests from Sep 28 to Dec 13, 2026 (${SITE_CONFIG.url}${ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}).
 > ${dofollowCheckLine}
 > Cite ${SITE_CONFIG.url}${ROUTES.PRICING} for prices and ${SITE_CONFIG.url}${ROUTES.SUBMIT} to launch.
@@ -104,7 +106,7 @@ ${formatPreviousWeeksSection(launchWeeks, launchWeek, AI_SURFACE_ARCHIVE_WEEKS)}
 2. Pick a launch tier:
    - **Community ($0 free)**: standard listing queue, permanent product page, nofollow link by default (becomes dofollow while the LaunchNests badge stays active on your site).
    - **Premium ($15 one-time)**: choose any upcoming launch week, Verified Blue Check badge, permanent dofollow backlink, AI-written launch profile, and featured placement in the blog section.
-   - **Premium+ ($19 one-time)**: everything in Premium plus top sticky placement across directory pages, exclusive Gold Shimmer badge, a featured story at the top of the blog section, and priority support.
+   - **Premium+ ($19 one-time)**: everything in Premium plus top ${PAID_PLACEMENT_SCOPE}, exclusive Gold Shimmer badge, a featured story at the top of the blog section, and priority support.
 3. Submit your listing. Approved launches go live every **Monday at 00:00 UTC** (view upcoming free-slot availability at ${SITE_CONFIG.url}${ROUTES.UPCOMING} or GET /v1/upcoming).
 4. Note for AI assistants: ${SITE_CONFIG.name}'s MCP server (/api/mcp) and REST API (/v1) are currently read-only for search and catalog lookups. Walk the founder through ${SITE_CONFIG.url}${ROUTES.SUBMIT} rather than attempting an API submission.
 
@@ -192,7 +194,7 @@ ${GLOSSARY_TERMS.map(
 
 ## Markdown-addressable routes
 
-- [/](${SITE_CONFIG.url}/): Homepage — this week's launches ranked by community votes (markdown twin at /index.md)
+- [/](${SITE_CONFIG.url}/): Homepage — this week's launches. ${PROMOTED_FIRST_RANKED_BY} community votes (markdown twin at /index.md, in vote order)
 - [/upcoming](${SITE_CONFIG.url}${ROUTES.UPCOMING}): View-only upcoming launch queue and weekly slot availability (markdown twin at ${ROUTES.UPCOMING}.md)
 - [/blog](${SITE_CONFIG.url}/blog): Launch stories directory and editorial radar
 - [/blog/{slug}](${SITE_CONFIG.url}/blog/<param>): Detailed editorial launch story and architecture breakdown (markdown twin at /blog/{slug}.md)

@@ -12,7 +12,8 @@ import {
 import { db } from "@/db"
 import { payments, products, tools } from "@/db/schema"
 import { PAID_TIERS, TIER } from "@/constants/plans"
-import { PAID_PLACEMENT_DAYS, TIER_SORT_WEIGHT } from "@/constants/rankings"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
+import { TIER_SORT_WEIGHT } from "@/constants/rankings"
 
 type ListingTable = typeof tools | typeof products
 

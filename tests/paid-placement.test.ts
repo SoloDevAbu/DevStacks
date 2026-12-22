@@ -4,11 +4,10 @@ import { PgDialect } from "drizzle-orm/pg-core"
 import { asc, desc } from "drizzle-orm"
 import { products, tools } from "@/db/schema"
 import { PAID_TIERS, TIER, TIER_ORDER, type Tier } from "@/constants/plans"
-import {
-  PAID_PLACEMENT_DAYS,
-  PROMOTED_LABEL,
-  TIER_SORT_WEIGHT,
-} from "@/constants/rankings"
+import { PROMOTED_LABEL, TIER_SORT_WEIGHT } from "@/constants/rankings"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
+import { PLANS } from "@/constants/plans"
+import { GET as getPricingMarkdown } from "@/app/pricing.md/route"
 import { ABOUT_PAGE } from "@/constants/about"
 import { TERMS_CATEGORIES } from "@/constants/terms"
 import { FAQ_CATEGORIES, PRODUCT_CATEGORY_FAQS } from "@/constants/faqs"
@@ -182,5 +181,20 @@ test("ranking copy discloses paid placement and never claims votes alone decide 
     assert.ok(text.includes(PROMOTED_LABEL))
     assert.ok(text.includes(`${PAID_PLACEMENT_DAYS} days`))
     assert.doesNotMatch(text, /ranked strictly by|purely on genuine/)
+  }
+})
+
+test("plan features and the pricing table state how long paid placement lasts", async () => {
+  const features = Object.values(PLANS).flatMap((plan) => plan.features)
+  const tableRow = (await getPricingMarkdown().text())
+    .split("\n")
+    .find((line) => line.includes("Page Placement**"))
+  const promises = [...features, tableRow ?? ""].filter((text) =>
+    /(top|priority) placement/i.test(text)
+  )
+
+  assert.equal(promises.length, 3)
+  for (const text of promises) {
+    assert.ok(text.includes(`${PAID_PLACEMENT_DAYS} days`), text)
   }
 })

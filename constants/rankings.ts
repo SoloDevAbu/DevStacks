@@ -1,3 +1,4 @@
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
 import { TIER, type Tier } from "@/constants/plans"
 
 export const RANKING_MODE = {
@@ -8,8 +9,6 @@ export const RANKING_MODE = {
 export type RankingMode = (typeof RANKING_MODE)[keyof typeof RANKING_MODE]
 
 export const DISCOVERY_WINDOW_DAYS = 7
-
-export const PAID_PLACEMENT_DAYS = 30
 
 export const PROMOTED_LABEL = "Promoted"
 

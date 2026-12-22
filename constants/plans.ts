@@ -1,3 +1,4 @@
+import { PAID_PLACEMENT_SCOPE } from "@/constants/placement"
 import { ROUTES } from "@/constants/routes"
 
 export const TIER = {
@@ -118,7 +119,7 @@ export const PLANS: Record<Tier, PlanConfig> = {
       "Choose any upcoming launch week",
       "Verified Blue Check badge",
       PERMANENT_DOFOLLOW_FEATURE,
-      "Priority placement across launch pages",
+      `Priority ${PAID_PLACEMENT_SCOPE}`,
       "Dedicated AI-written launch profile",
       "Featured placement in the blog section",
     ],
@@ -138,7 +139,7 @@ export const PLANS: Record<Tier, PlanConfig> = {
     dodoProductId: process.env.DODO_PRODUCT_PREMIUM_PLUS_LISTING,
     features: [
       "Everything in Premium",
-      "Top sticky placement across all directory pages (shown first)",
+      `Top ${PAID_PLACEMENT_SCOPE} (shown first)`,
       "Exclusive Gold Shimmer badge",
       "Featured at the top of the blog section",
       "Priority Support",

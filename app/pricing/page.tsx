@@ -4,6 +4,7 @@ import { ArrowLeft, ChevronRight } from "lucide-react"
 import { PageHeader } from "@/components/shared/page-header"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
 import {
   pricingPageWrapper,
   pricingPageContainer,
@@ -18,8 +19,7 @@ export const revalidate = 86400
 
 const PRICING_META_TITLE =
   "LaunchNests Pricing: Free Launch or $15 One-Time Dofollow"
-const PRICING_META_DESCRIPTION =
-  "Launch free, or pay once: $15 gets a permanent dofollow link, a verified badge and your pick of launch week. $19 adds top placement. No subscription."
+const PRICING_META_DESCRIPTION = `Launch free, or pay once: $15 gets a permanent dofollow link, a verified badge and your pick of launch week. $19 adds top placement for ${PAID_PLACEMENT_DAYS} days.`
 
 export const metadata: Metadata = {
   title: { absolute: PRICING_META_TITLE },
