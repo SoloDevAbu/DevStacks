@@ -1,0 +1,81 @@
+import { collectRevalidatedTags } from "./helpers/revalidation"
+import test from "node:test"
+import assert from "node:assert/strict"
+import {
+  getProductBySlug,
+  getProductLaunchTargetBySlug,
+} from "@/db/queries/products/get"
+import {
+  getToolBySlug,
+  getToolLaunchTargetBySlug,
+} from "@/db/queries/tools/get"
+import { revalidateBadgeListing } from "@/lib/badges/recheck-badges"
+import { revalidateCatalog, revalidateVote } from "@/lib/cache/revalidate"
+import { encodePath } from "@/utils/urls"
+import { ROUTES } from "@/constants/routes"
+import { installFakeDb } from "./helpers/fake-db"
+
+const RAW_SLUG = "超稳api-stable-api-a79f59"
+const ENCODED_SLUG = "%E8%B6%85%E7%A8%B3api-stable-api-a79f59"
+
+test("listing lookups find the stored slug from a percent-encoded one", async () => {
+  const lookups = [
+    getToolBySlug,
+    getToolLaunchTargetBySlug,
+    getProductBySlug,
+    getProductLaunchTargetBySlug,
+  ]
+
+  for (const lookup of lookups) {
+    const queries = installFakeDb()
+    await lookup(ENCODED_SLUG)
+    assert.ok(queries[0].params.includes(RAW_SLUG))
+  }
+})
+
+test("listing lookups accept composed and decomposed Hangul", async () => {
+  const composed = "한글-tool".normalize("NFC")
+  const queries = installFakeDb()
+  await getToolBySlug(encodeURIComponent(composed))
+
+  assert.ok(queries[0].params.includes(composed))
+  assert.ok(queries[0].params.includes(composed.normalize("NFD")))
+})
+
+test("encodePath encodes once and leaves ASCII paths alone", () => {
+  const encoded = `/tools/${ENCODED_SLUG}`
+
+  assert.equal(encodePath(`/tools/${RAW_SLUG}`), encoded)
+  assert.equal(encodePath(encoded), encoded)
+  assert.equal(encodePath("/tools/docker"), "/tools/docker")
+  assert.equal(encodePath("/tools/100%"), "/tools/100%25")
+})
+
+test("listing changes expire the encoded path that Next tags the page with", async () => {
+  for (const slug of [RAW_SLUG, ENCODED_SLUG]) {
+    const tags = await collectRevalidatedTags(() => {
+      revalidateCatalog({ toolSlug: slug, productSlug: slug })
+    })
+    ;["tools", "products", "built-with", "alternatives"].forEach((section) =>
+      assert.ok(tags.includes(`_N_T_/${section}/${ENCODED_SLUG}`), section)
+    )
+  }
+
+  const voteTags = await collectRevalidatedTags(() =>
+    revalidateVote({ toolSlug: RAW_SLUG, productSlug: "plain" })
+  )
+  assert.deepEqual(voteTags, [
+    "_N_T_/products/plain",
+    `_N_T_/tools/${ENCODED_SLUG}`,
+  ])
+
+  const badgeTags = await collectRevalidatedTags(() =>
+    revalidateBadgeListing({ itemKind: "product", slug: RAW_SLUG })
+  )
+  assert.deepEqual(badgeTags, [`_N_T_/products/${ENCODED_SLUG}`])
+})
+
+test("listing routes stay unencoded for badge checks and emails", () => {
+  assert.equal(ROUTES.TOOL(RAW_SLUG), `/tools/${RAW_SLUG}`)
+  assert.equal(ROUTES.PRODUCT(RAW_SLUG), `/products/${RAW_SLUG}`)
+})

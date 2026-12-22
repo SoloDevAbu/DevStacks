@@ -6,7 +6,7 @@ import { HOMEPAGE_LIMITS } from "@/constants/rankings"
 import { getWeeklyLaunches } from "@/lib/launches/weekly-launches"
 import { getCurrentWeek, shiftWeek } from "@/utils/iso-weeks"
 import { isCronAuthorized } from "@/lib/auth/cron"
-import { revalidateHubs } from "@/lib/cache/revalidate"
+import { revalidateEntityPath, revalidateHubs } from "@/lib/cache/revalidate"
 import { advanceLaunchStatuses } from "@/db/queries/launches/advance-status"
 import { warmPaths } from "@/lib/cache/warm"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
@@ -32,9 +32,17 @@ const ROLLOVER_MACHINE_PATHS = [
   ROUTES.FEED,
 ]
 
+// A launch going live adds a listing to its maker's profile and its category page, which no mutation
+// signals and which read the database directly.
+const ROLLOVER_PAGE_PATTERNS = [
+  ROUTES.MAKER_PATTERN,
+  "/tools/category/[slug]",
+  "/products/category/[slug]",
+]
+
 // Scheduled launches go live when the ISO week turns over (Monday 00:00 UTC), which no mutation
 // signals. Every listing query hides future-week launches, so the cron expires all listing caches
-// and the new launches' own pages (cached as 404 until now), re-renders the pages that list the
+// and the new launches' own pages (cached as upcoming until now), re-renders the pages that list the
 // new week and pings IndexNow so crawlers and AI search pick them up without waiting for a recrawl.
 // The IndexNow result is part of the response, which worker.ts writes to the Workers logs.
 export const POST = async (req: NextRequest) => {
@@ -47,8 +55,7 @@ export const POST = async (req: NextRequest) => {
   )
   revalidateHubs()
   ROLLOVER_WARM_EXTRA_PATHS.forEach((path) => revalidatePath(path))
-  // A launch going live adds a listing to its maker's profile, which no mutation signals either.
-  revalidatePath(ROUTES.MAKER_PATTERN, "page")
+  ROLLOVER_PAGE_PATTERNS.forEach((pattern) => revalidatePath(pattern, "page"))
 
   const { year, week } = getCurrentWeek()
   const [launches, launchStatuses] = await Promise.all([
@@ -61,8 +68,8 @@ export const POST = async (req: NextRequest) => {
   ])
   const launchPaths = launches.map(getListingPath)
   launchPaths.forEach((path) => {
-    revalidatePath(path)
-    revalidatePath(`/api/md${path}`)
+    revalidateEntityPath(path)
+    revalidateEntityPath(`/api/md${path}`)
   })
   const weekPath = ROUTES.LAUNCH_WEEK(year, week)
   const prev = shiftWeek(year, week, -1)

@@ -1,9 +1,23 @@
 import { isPaidTier, type Tier } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { decodeSlug } from "@/utils/slug"
 
 export const toAbsoluteUrl = (path: string): string =>
   path.startsWith("http") ? path : `${SITE_CONFIG.url}${path}`
+
+// Some route helpers encode a slug that may already be encoded, so one decode is not always enough.
+const decodeFully = (segment: string): string => {
+  const decoded = decodeSlug(segment)
+  return decoded === segment ? segment : decodeFully(decoded)
+}
+
+// Encodes each segment exactly once, however many times the path was encoded before.
+export const encodePath = (path: string): string =>
+  path
+    .split("/")
+    .map((segment) => encodeURIComponent(decodeFully(segment)))
+    .join("/")
 
 export const getListingPath = (item: {
   itemKind: "tool" | "product"

@@ -18,7 +18,9 @@ export const getAlternativesPageData = cache(async (slug: string) => {
 
   const curated = getCuratedAlternatives(tool.slug)
   const [siblings, builtWithProducts] = await Promise.all([
-    getRelatedTools(tool.categoryId, tool.id, ALTERNATIVES_SIBLINGS_LIMIT),
+    getRelatedTools(tool.categoryId, tool.id, ALTERNATIVES_SIBLINGS_LIMIT, {
+      byVotes: true,
+    }),
     getProductsBuiltWithTool(
       tool.slug,
       tool.name,
