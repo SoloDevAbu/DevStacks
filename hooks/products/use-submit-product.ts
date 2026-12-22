@@ -21,6 +21,8 @@ export const useSubmitProduct = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] })
       queryClient.invalidateQueries({ queryKey: ["feed"] })
+      queryClient.invalidateQueries({ queryKey: ["user-listing-credit"] })
+      queryClient.invalidateQueries({ queryKey: ["launch-availability"] })
     },
   })
 }

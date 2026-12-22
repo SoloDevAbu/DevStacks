@@ -2,9 +2,17 @@ import test, { after, before, beforeEach, describe, mock } from "node:test"
 import assert from "node:assert/strict"
 import { createHmac, randomUUID } from "node:crypto"
 import type { NextRequest } from "next/server"
+import "next/dist/server/node-environment-baseline"
+import {
+  workAsyncStorage,
+  type WorkStore,
+} from "next/dist/server/app-render/work-async-storage.external"
 import {
   SKIP_WITHOUT_DATABASE,
+  TEST_AD_PRODUCT,
+  TEST_PLAN_PRODUCT,
   createTestDatabase,
+  insertAd,
   insertBlog,
   insertListing,
   insertPayment,
@@ -12,6 +20,7 @@ import {
   readListing,
   readPaymentStatus,
 } from "./helpers/test-database"
+import type { Tier } from "@/constants/plans"
 import { shiftWeek, getCurrentWeek, getISOWeekRange } from "@/utils/iso-weeks"
 
 type Settle = typeof import("@/db/queries/payments/settle-listing")
@@ -27,6 +36,24 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
   let webhook: Webhook
   let userId: string
   const errors: string[] = []
+  const warnings: string[] = []
+  // What Next.js would do with the request: cache tags to expire, and work queued by after().
+  let expired: string[] = []
+  let queued: Array<() => unknown> = []
+
+  const inRequest = async <T>(work: () => Promise<T>): Promise<T> => {
+    const store = {
+      route: "/api/webhook/dodo-payments",
+      incrementalCache: {},
+      pendingRevalidatedTags: [] as Array<{ tag: string }>,
+      afterContext: { after: (task: () => unknown) => queued.push(task) },
+    }
+    const result = await workAsyncStorage.run(store as unknown as WorkStore, work)
+    expired = store.pendingRevalidatedTags.map(({ tag }) => tag)
+    return result
+  }
+  const runQueuedWork = () =>
+    inRequest(() => Promise.all(queued.splice(0).map((task) => task())))
 
   before(async () => {
     database = await createTestDatabase()
@@ -35,11 +62,13 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
     Object.assign(globalThis, { __dirname: "." })
     webhook = await import("@/app/api/webhook/dodo-payments/route")
     mock.method(console, "error", (...args: unknown[]) => errors.push(args.join(" ")))
-    mock.method(console, "warn", () => {})
+    mock.method(console, "warn", (...args: unknown[]) => warnings.push(args.join(" ")))
   })
   after(() => database?.drop())
   beforeEach(async () => {
     errors.length = 0
+    warnings.length = 0
+    queued = []
     await database.reset()
     userId = await insertUser(database.sql)
   })
@@ -67,7 +96,7 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
         "webhook-signature": `v1,${signature}`,
       },
     })
-    const response = await webhook.POST(request as NextRequest)
+    const response = await inRequest(() => webhook.POST(request as NextRequest))
     assert.equal(response.status, 200, await response.text())
   }
 
@@ -88,6 +117,8 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       metadata: { paymentId },
       payment_id: `dodo_${paymentId}`,
       payment_provider: "stripe",
+      checkout_session_id: `sess_${paymentId}`,
+      product_cart: [{ product_id: TEST_PLAN_PRODUCT, quantity: 1 }],
       refunds: [],
       retry_attempt: 0,
       settlement_amount: 1500,
@@ -95,7 +126,11 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       total_amount: 1500,
       ...extra,
     })
-  const sendRefund = (paymentId: string, isPartial = false) =>
+  const sendRefund = (
+    paymentId: string,
+    isPartial = false,
+    extra: Record<string, unknown> = {}
+  ) =>
     send("refund.succeeded", {
       payload_type: "Refund",
       customer,
@@ -104,7 +139,23 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       payment_id: `dodo_${paymentId}`,
       refund_id: "ref",
       status: "succeeded",
+      amount: 500,
+      currency: "USD",
+      ...extra,
     })
+  const discount = (type: "flat" | "percentage") => ({
+    amount: 500,
+    business_id: "bus",
+    code: "LAUNCH",
+    created_at: new Date().toISOString(),
+    discount_id: `dsc_${type}`,
+    metadata: {},
+    position: 0,
+    preserve_on_plan_change: false,
+    restricted_to: [],
+    times_used: 1,
+    type,
+  })
 
   const loggedAbout = (paymentId: string) =>
     errors.filter((line) => line.includes(paymentId))
@@ -280,7 +331,13 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       assert.equal((await readListing(database.sql, low.itemId)).tier, "free")
       assert.equal(loggedAbout(low.paymentId).length, 1)
 
-      for (const extra of [{ total_amount: 1200, discount_id: "dsc_1" }, { total_amount: 0, discount_id: "dsc_2" }]) {
+      const discounted = [
+        { total_amount: 1200, discount_id: "dsc_1" },
+        { total_amount: 1000, discounts: [discount("flat")] },
+        { total_amount: 1425, discounts: [discount("percentage")] },
+        { total_amount: 0, discounts: [discount("percentage"), discount("flat")] },
+      ]
+      for (const extra of discounted) {
         const { itemId, paymentId } = await setup()
         await sendPayment("succeeded", paymentId, extra)
         assert.equal((await readListing(database.sql, itemId)).tier, "premium")
@@ -310,6 +367,122 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       assert.match(loggedAbout(again)[0], /Duplicate payment/)
     })
 
+    test("a charge from outside our checkout session applies nothing and leaves the payment open", async () => {
+      const { itemId, paymentId } = await setup()
+      for (const checkout_session_id of ["sess_other", null]) {
+        await sendPayment("succeeded", paymentId, {
+          payment_id: "dodo_static_link",
+          checkout_session_id,
+          discounts: [discount("percentage")],
+        })
+        await sendPayment("failed", paymentId, { payment_id: "dodo_static_link", checkout_session_id })
+      }
+      await sendRefund(paymentId, false, { payment_id: "dodo_static_link", metadata: { paymentId } })
+      assert.equal(await readPaymentStatus(database.sql, paymentId), "pending")
+      assert.equal((await readListing(database.sql, itemId)).tier, "free")
+      assert.equal(loggedAbout(paymentId).length, 2)
+
+      await sendPayment("succeeded", paymentId)
+      assert.equal((await readListing(database.sql, itemId)).tier, "premium")
+    })
+
+    test("the wrong product or currency is refused, even with a discount", async () => {
+      for (const extra of [
+        { product_cart: [{ product_id: "prod_cheap", quantity: 1 }] },
+        { currency: "INR", total_amount: 150000 },
+      ]) {
+        const { itemId, paymentId } = await setup()
+        await sendPayment("succeeded", paymentId, { ...extra, discounts: [discount("percentage")] })
+        assert.equal(await readPaymentStatus(database.sql, paymentId), "failed")
+        assert.equal((await readListing(database.sql, itemId)).tier, "free")
+        assert.equal(loggedAbout(paymentId).length, 1)
+      }
+    })
+
+    test("a payment whose session id was never saved needs the right product at full price", async () => {
+      const paid = await setup({ sessionId: null, status: "failed" })
+      await sendPayment("succeeded", paid.paymentId)
+      assert.equal((await readListing(database.sql, paid.itemId)).tier, "premium")
+
+      for (const extra of [
+        { total_amount: 1000, discounts: [discount("flat")] },
+        { product_cart: null },
+      ]) {
+        const { itemId, paymentId } = await setup({ sessionId: null })
+        await sendPayment("succeeded", paymentId, extra)
+        assert.equal((await readListing(database.sql, itemId)).tier, "free")
+      }
+    })
+
+    test("caches refresh on payment, again once the launch profile exists, and on refund", async () => {
+      const categoryTag = "_N_T_/products/category/[slug]/page"
+      const { itemId, paymentId } = await setup()
+      await database.sql`UPDATE products SET status = 'approved' WHERE id = ${itemId}`
+      const blogId = await insertBlog(database.sql, { productId: itemId, status: "scheduled", publishedAt: new Date() })
+      const listingTag = `_N_T_/products/item-${itemId}`
+
+      await sendPayment("succeeded", paymentId)
+      for (const tag of [listingTag, categoryTag]) assert.ok(expired.includes(tag), tag)
+      assert.equal(queued.length, 1)
+
+      await runQueuedWork()
+      for (const tag of [listingTag, `_N_T_/blog/blog-${blogId}`]) assert.ok(expired.includes(tag), tag)
+
+      await sendRefund(paymentId)
+      for (const tag of [listingTag, categoryTag]) assert.ok(expired.includes(tag), tag)
+      assert.deepEqual(errors, [])
+    })
+
+    test("refunding a second charge keeps the plan the first one paid for", async () => {
+      const { itemId, paymentId } = await setup()
+      await sendPayment("succeeded", paymentId)
+      await sendPayment("succeeded", paymentId, { payment_id: "dodo_second" })
+      await sendRefund(paymentId, false, { payment_id: "dodo_second", metadata: { paymentId } })
+      assert.equal(await readPaymentStatus(database.sql, paymentId), "succeeded")
+      assert.equal((await readListing(database.sql, itemId)).tier, "premium")
+    })
+
+    const setupAd = async (tier: Tier, tierBonus: Tier) => {
+      const productId = await insertListing(database.sql, { userId, ...future(4), tier })
+      const adId = await insertAd(database.sql, { userId, productId, tierBonus })
+      const paymentId = await insertPayment(database.sql, { userId, itemId: productId, adId, tier: tierBonus })
+      return { productId, adId, paymentId }
+    }
+    const adEvent = { product_cart: [{ product_id: TEST_AD_PRODUCT, quantity: 4 }] }
+    const readAd = async (adId: string) => {
+      const [row] = await database.sql`
+        SELECT a.status, w.status AS week FROM ads a JOIN ad_weeks w ON w.ad_id = a.id WHERE a.id = ${adId}`
+      return { ...row }
+    }
+
+    test("an ad's plan bonus raises a listing but never lowers it", async () => {
+      const higher = await setupAd("premium+", "premium")
+      await sendPayment("succeeded", higher.paymentId, adEvent)
+      const kept = await readListing(database.sql, higher.productId)
+      assert.deepEqual([kept.tier, kept.launchTier], ["premium+", "premium+"])
+      assert.deepEqual(await readAd(higher.adId), { status: "active", week: "active" })
+
+      const lower = await setupAd("free", "premium")
+      await sendPayment("succeeded", lower.paymentId, adEvent)
+      const raised = await readListing(database.sql, lower.productId)
+      assert.deepEqual([raised.tier, raised.launchTier, raised.week], ["premium", "premium", future(4).week])
+    })
+
+    test("a failed ad is paused even on a redelivery, and a later success is logged for a refund", async () => {
+      const { adId, paymentId } = await setupAd("free", "premium")
+      await sendPayment("failed", paymentId, adEvent)
+      assert.deepEqual(await readAd(adId), { status: "paused", week: "expired" })
+
+      await database.sql`UPDATE ads SET status = 'pending_payment' WHERE id = ${adId}`
+      await sendPayment("failed", paymentId, adEvent)
+      assert.equal((await readAd(adId)).status, "paused")
+
+      assert.deepEqual(errors, [])
+      await sendPayment("succeeded", paymentId, adEvent)
+      assert.equal(loggedAbout(paymentId).length, 1)
+      assert.match(errors[0], /refund it in Dodo/)
+    })
+
     test("a refund falls back to the best plan still paid for, then to free, and keeps the week", async () => {
       const { itemId, paymentId } = await setup()
       const plus = await insertPayment(database.sql, { userId, itemId, tier: "premium+", amount: 1500 })
@@ -318,6 +491,7 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
       assert.equal((await readListing(database.sql, itemId)).tier, "premium+")
 
       await sendRefund(plus, true)
+      assert.ok(warnings.some((line) => line.includes("500") && line.includes(plus)))
       assert.equal((await readListing(database.sql, itemId)).tier, "premium+")
 
       await sendRefund(plus)

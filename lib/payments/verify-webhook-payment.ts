@@ -1,0 +1,93 @@
+import type { Payment } from "@/db/schema"
+import { AD_PLACEMENT, getAdDodoProductId } from "@/constants/ads"
+import { getPlanDodoProductId } from "@/constants/plans"
+import { z } from "zod"
+
+export interface PaidEventData {
+  checkout_session_id?: string | null
+  total_amount?: number
+  currency?: string
+  discount_id?: string | null
+  discounts?: unknown[] | null
+  product_cart?: Array<{ product_id: string }> | null
+}
+
+type ExpectedPayment = Pick<
+  Payment,
+  | "paymentType"
+  | "tier"
+  | "amount"
+  | "currency"
+  | "metadata"
+  | "dodoCheckoutSessionId"
+>
+
+const paymentMetadataSchema = z.object({
+  dodoProductId: z.string().optional(),
+  placement: z.enum([AD_PLACEMENT.SIDEBAR, AD_PLACEMENT.FEED]).optional(),
+})
+
+const readMetadata = (metadata: string | null) => {
+  try {
+    return paymentMetadataSchema.safeParse(JSON.parse(metadata ?? "")).data ?? {}
+  } catch {
+    return {}
+  }
+}
+
+// The product stored at checkout wins over today's configuration, so swapping a plan's Dodo
+// product while a buyer is paying does not reject the sale.
+const getExpectedProductId = ({
+  paymentType,
+  tier,
+  metadata,
+}: ExpectedPayment): string | undefined => {
+  const { dodoProductId, placement } = readMetadata(metadata)
+  if (dodoProductId) return dodoProductId
+  if (paymentType === "ad") {
+    return placement ? getAdDodoProductId(placement) : undefined
+  }
+  return tier ? getPlanDodoProductId(tier) : undefined
+}
+
+// metadata.paymentId alone proves nothing: Dodo's public payment links let a buyer set it. The
+// checkout session is created by our server, so an event from another session is not this sale.
+// The id is empty only if saving it failed after Dodo created the session; Dodo can still email
+// that buyer a recovery link, so those events are accepted here and checked in full below.
+export const isFromOwnSession = (
+  { checkout_session_id }: PaidEventData,
+  { dodoCheckoutSessionId }: ExpectedPayment
+): boolean =>
+  !dodoCheckoutSessionId || checkout_session_id === dodoCheckoutSessionId
+
+// Returns why a paid event does not cover the payment, or null when it does.
+export const getPaymentProblem = (
+  data: PaidEventData,
+  payment: ExpectedPayment
+): string | null => {
+  const paidCurrency = data.currency?.toUpperCase()
+  const expectedCurrency = payment.currency.toUpperCase()
+  if (paidCurrency !== expectedCurrency) {
+    return `expected ${expectedCurrency}, got ${paidCurrency ?? "no currency"}`
+  }
+
+  const hasKnownSession = Boolean(payment.dodoCheckoutSessionId)
+  const expectedProduct = getExpectedProductId(payment)
+  const boughtProducts = data.product_cart?.map((item) => item.product_id)
+  const canCompareProducts = Boolean(expectedProduct && boughtProducts?.length)
+  if (
+    canCompareProducts
+      ? !boughtProducts?.every((id) => id === expectedProduct)
+      : !hasKnownSession
+  ) {
+    return `expected product ${expectedProduct ?? "unknown"}, got ${boughtProducts?.join(", ") || "none"}`
+  }
+
+  const isDiscounted =
+    hasKnownSession && Boolean(data.discount_id || data.discounts?.length)
+  const paid = data.total_amount ?? 0
+  if (paid < payment.amount && !isDiscounted) {
+    return `expected ${payment.amount}, got ${paid} ${expectedCurrency}`
+  }
+  return null
+}

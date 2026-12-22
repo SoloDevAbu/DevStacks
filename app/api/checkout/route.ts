@@ -555,6 +555,7 @@ export const POST = async (req: NextRequest) => {
               itemId: itemId ?? null,
               tier,
               isPreSubmit: !itemId,
+              dodoProductId: getPlanDodoProductId(tier as Tier),
               ...(requestedWeek && { requestedWeek }),
             }),
           },

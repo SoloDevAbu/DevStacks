@@ -254,6 +254,18 @@ export const settleListingPayment = ({
     }
   })
 
+// Gives a listing the plan bonus that comes with an ad. Returns null when the listing is missing
+// or already has that plan or a higher one.
+export const applyListingBonusTier = ({
+  tier,
+  ...ref
+}: ListingRef & { tier: Tier }): Promise<SettledListing | null> =>
+  db.transaction(async (tx) => {
+    const current = await lockListing(tx, ref)
+    if (!current || !isTierUpgrade(current.tier, tier)) return null
+    return updateListing(tx, ref, tier)
+  })
+
 // The listing keeps its week and falls back to the best plan another payment still covers.
 // Returns null when no plan changed hands: a replay, or a payment that never granted one.
 export const refundPayment = ({

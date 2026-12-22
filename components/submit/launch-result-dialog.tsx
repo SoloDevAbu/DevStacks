@@ -19,7 +19,11 @@ import {
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { PLANS, isPaidTier } from "@/constants/plans"
-import { ROUTES, SUBMIT_LAUNCH_PARAMS } from "@/constants/routes"
+import {
+  ROUTES,
+  SUBMIT_LAUNCH_PARAMS,
+  parseWeekParam,
+} from "@/constants/routes"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { useApplyPremiumFields } from "@/hooks/submit/use-apply-premium-fields"
 import { trackLaunchFunnel } from "@/lib/analytics/events"
@@ -29,6 +33,7 @@ import {
   readPendingLaunch,
   type PendingLaunch,
 } from "@/utils/submit/pending-launch"
+import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import { scheduleModalContainer, scheduleIconBox } from "@/utils/styles"
 
 interface LaunchResultDialogProps {
@@ -72,13 +77,16 @@ export const LaunchResultDialog = ({
   const retryPayment = () => {
     if (!tier) return
     trackLaunchFunnel("launch_payment_retry", { itemType, tier })
-    checkout.mutate({
-      paymentType: "listing",
-      tier,
-      itemType,
-      itemId,
-      returnToSubmit: true,
-    })
+    checkout.mutate(
+      buildListingCheckout({
+        tier,
+        itemType,
+        itemId,
+        wantedWeek:
+          pending?.wantedWeek ??
+          parseWeekParam(searchParams.get(SUBMIT_LAUNCH_PARAMS.WEEK)),
+      })
+    )
   }
 
   const showBadge = () => {

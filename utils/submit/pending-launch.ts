@@ -1,4 +1,5 @@
 import { PENDING_PREMIUM_STORAGE_PREFIX } from "@/constants/submit"
+import type { SubmitWeek } from "@/constants/routes"
 
 // Premium-only fields are dropped when a listing is created Free, so the paid-in-flow path keeps
 // them in this tab until checkout returns and re-applies them to the upgraded listing.
@@ -10,6 +11,8 @@ export interface PendingLaunch {
   websiteUrl: string
   tier: string
   premiumFields: Record<string, unknown>
+  // The week the buyer asked for, which can differ from the week the unpaid listing was saved in.
+  wantedWeek?: SubmitWeek
 }
 
 const storageKey = (itemId: string) =>

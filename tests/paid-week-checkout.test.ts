@@ -6,7 +6,10 @@ import {
   createTestDatabase,
   insertListing,
   insertUser,
+  readListing,
 } from "./helpers/test-database"
+import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import { parseRequestedWeek } from "@/utils/launches/paid-week"
 import { getCurrentWeek, getUpcomingLaunchWeeks, shiftWeek } from "@/utils/iso-weeks"
 
@@ -79,6 +82,37 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
     assert.deepEqual(parseRequestedWeek(payment.metadata), { year: target.isoYear, week: target.isoWeek })
     assert.equal(returnParams().get("launchedTier"), "premium+")
     assert.equal(returnParams().get("launchedWeek"), `${target.isoYear}-${target.isoWeek}`)
+  })
+
+  test("the form's checkout request moves a parked listing to the week the buyer wanted", async () => {
+    const wantedWeek = { year: target.isoYear, week: target.isoWeek }
+    for (let i = 0; i < MAX_FREE_LAUNCHES_PER_WEEK; i++) {
+      await insertListing(database.sql, { userId, ...wantedWeek })
+    }
+    const { createProduct } = await import("@/db/queries/products/create")
+    const { settleListingPayment } = await import("@/db/queries/payments/settle-listing")
+    const parked = await createProduct({
+      name: "Parked",
+      tagline: "A useful tagline",
+      description: "A useful description",
+      websiteUrl: "https://parked.example.test",
+      submitterId: userId,
+      ...chosen,
+      requireExplicitSlot: true,
+      fallbackToOpenWeek: true,
+    })
+    assert.notEqual(parked.launchWeek, target.isoWeek)
+
+    const request = buildListingCheckout({ tier: "premium", itemType: "product", itemId: parked.id, wantedWeek })
+    assert.equal((await post(request)).status, 200)
+    const [{ id }] = await database.sql`SELECT id FROM payments`
+    await settleListingPayment({ paymentId: id })
+
+    const row = await readListing(database.sql, parked.id)
+    assert.deepEqual([row.tier, row.year, row.week], ["premium", target.isoYear, target.isoWeek])
+
+    const started = buildListingCheckout({ tier: "premium", itemType: "product", itemId: parked.id, wantedWeek: current })
+    assert.equal("launchWeek" in started, false)
   })
 
   test("old clients without a week still work, and the prepaid return keeps premium+", async () => {

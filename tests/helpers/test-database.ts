@@ -9,6 +9,9 @@ import { getISOWeekRange } from "@/utils/iso-weeks"
 
 const LOCAL_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 
+export const TEST_PLAN_PRODUCT = "prod_plan"
+export const TEST_AD_PRODUCT = "prod_feed_ad"
+
 export const SKIP_WITHOUT_DATABASE = process.env.TEST_DATABASE_URL
   ? false
   : "set TEST_DATABASE_URL to a disposable local Postgres server to run this test"
@@ -40,6 +43,7 @@ export const createTestDatabase = async () => {
     NODE_ENV: "development",
     DODO_PAYMENTS_WEBHOOK_SECRET: `whsec_${randomBytes(24).toString("base64")}`,
     DODO_PAYMENTS_API_KEY: "",
+    DODO_PRODUCT_FEED_AD_WEEKLY: TEST_AD_PRODUCT,
     RESEND_API_KEY: "",
     GEMINI_API_KEY: "",
   })
@@ -49,7 +53,7 @@ export const createTestDatabase = async () => {
     // Deleting the few rows a test made is far quicker than TRUNCATE, which rewrites every file.
     reset: async () => {
       await sql.unsafe(
-        "DELETE FROM payments; DELETE FROM blogs; DELETE FROM launches; DELETE FROM products; DELETE FROM tools; DELETE FROM users;"
+        "DELETE FROM payments; DELETE FROM ads; DELETE FROM blogs; DELETE FROM launches; DELETE FROM products; DELETE FROM tools; DELETE FROM users;"
       )
     },
     drop: async () => {
@@ -115,6 +119,8 @@ export const insertPayment = async (
     createdAt = new Date(),
     amount = 1500,
     dodoPaymentId = null,
+    sessionId,
+    adId = null,
   }: {
     userId: string
     itemId?: string | null
@@ -125,12 +131,37 @@ export const insertPayment = async (
     createdAt?: Date
     amount?: number
     dodoPaymentId?: string | null
+    // Defaults to `sess_<payment id>`; null stands for a session id that was never saved.
+    sessionId?: string | null
+    adId?: string | null
   }
 ) => {
   const id = randomUUID()
+  const metadata = adId
+    ? { placement: "feed" }
+    : { tier, requestedWeek, dodoProductId: TEST_PLAN_PRODUCT }
   await sql`
-    INSERT INTO payments (id, user_id, payment_type, tier, tool_id, product_id, amount, status, metadata, created_at, dodo_payment_id)
-    VALUES (${id}, ${userId}, 'listing', ${tier}, ${itemType === "tool" ? itemId : null}, ${itemType === "product" ? itemId : null}, ${amount}, ${status}, ${JSON.stringify({ tier, requestedWeek })}, ${createdAt}, ${dodoPaymentId})`
+    INSERT INTO payments (id, user_id, payment_type, tier, ad_id, tool_id, product_id, amount, status, metadata, created_at, dodo_payment_id, dodo_checkout_session_id)
+    VALUES (${id}, ${userId}, ${adId ? "ad" : "listing"}, ${tier}, ${adId}, ${itemType === "tool" ? itemId : null}, ${itemType === "product" ? itemId : null}, ${amount}, ${status}, ${JSON.stringify(metadata)}, ${createdAt}, ${dodoPaymentId}, ${sessionId === undefined ? `sess_${id}` : sessionId})`
+  return id
+}
+
+export const insertAd = async (
+  sql: TestSql,
+  {
+    userId,
+    productId,
+    tierBonus = null,
+  }: { userId: string; productId: string; tierBonus?: Tier | null }
+) => {
+  const id = randomUUID()
+  const { startDate, endDate } = getISOWeekRange(2027, 10)
+  await sql`
+    INSERT INTO ads (id, user_id, product_id, placement, tier_bonus_applied)
+    VALUES (${id}, ${userId}, ${productId}, 'feed', ${tierBonus})`
+  await sql`
+    INSERT INTO ad_weeks (ad_id, placement, iso_year, iso_week, start_date, end_date)
+    VALUES (${id}, 'feed', 2027, 10, ${startDate}, ${endDate})`
   return id
 }
 

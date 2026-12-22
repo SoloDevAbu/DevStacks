@@ -12,6 +12,8 @@ export const useSubmitTool = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tools"] })
       queryClient.invalidateQueries({ queryKey: ["feed"] })
+      queryClient.invalidateQueries({ queryKey: ["user-listing-credit"] })
+      queryClient.invalidateQueries({ queryKey: ["launch-availability"] })
     },
   })
 }

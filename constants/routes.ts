@@ -104,11 +104,13 @@ export const ROUTES = {
   PRODUCT_CATEGORIES: "/products/categories",
   PRODUCT_CATEGORY: (slug: string) =>
     `/products/category/${encodeURIComponent(slug)}`,
+  PRODUCT_CATEGORY_PATTERN: "/products/category/[slug]",
   TOOLS: "/tools",
   TOOL: (slug: string) => `/tools/${slug}`,
   TOOL_CATEGORIES: "/tools/categories",
   TOOL_CATEGORY: (slug: string) =>
     `/tools/category/${encodeURIComponent(slug)}`,
+  TOOL_CATEGORY_PATTERN: "/tools/category/[slug]",
   ALTERNATIVES_HUB: "/alternatives",
   ALTERNATIVES: (slug: string) => `/alternatives/${encodeURIComponent(slug)}`,
   PRODUCTHUNT_ALTERNATIVE: "/producthunt-alternative",

@@ -79,6 +79,7 @@ import {
   savePendingLaunch,
   type PendingLaunch,
 } from "@/utils/submit/pending-launch"
+import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import {
   clearSubmitDraft,
   loadSubmitDraft,
@@ -1029,27 +1030,34 @@ export const SubmitContent = ({
 
     if (choice === "pay" && isPaidTier(selectedTier)) {
       const tier = selectedTier
+      const wantedWeek = { year: form.launchYear, week: form.launchWeek }
       savePendingLaunch({
         ...entity,
         id: created.id,
         tier,
         premiumFields: valid.premiumFields,
+        wantedWeek,
       })
       trackLaunchFunnel("launch_paid_click", { itemType: valid.type, tier })
       try {
-        await checkoutMutation.mutateAsync({
-          paymentType: "listing",
-          tier,
-          itemType: valid.type,
-          itemId: created.id,
-          returnToSubmit: true,
-        })
+        await checkoutMutation.mutateAsync(
+          buildListingCheckout({
+            tier,
+            itemType: valid.type,
+            itemId: created.id,
+            wantedWeek,
+          })
+        )
       } catch {
         // The listing is saved as a Free launch; the result dialog offers to retry payment.
         resetAfterLaunch()
         router.replace(
-          ROUTES.SUBMIT_LAUNCH_RESULT(created.id, valid.type, tier) +
-            "&status=failed"
+          ROUTES.SUBMIT_LAUNCH_RESULT(
+            created.id,
+            valid.type,
+            tier,
+            wantedWeek
+          ) + "&status=failed"
         )
       }
       return
