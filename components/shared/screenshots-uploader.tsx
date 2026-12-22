@@ -354,7 +354,7 @@ export const ScreenshotsUploader = ({
               <div className="absolute top-2 left-2">
                 <Badge
                   variant="outline"
-                  className="border-slate-200 font-mono text-[9px] font-semibold text-slate-400"
+                  className="border-slate-200 font-mono text-[9px] font-semibold text-slate-600"
                 >
                   Slot #{slotIdx + 1}
                 </Badge>
@@ -368,7 +368,7 @@ export const ScreenshotsUploader = ({
                 <span className="text-xs font-semibold text-slate-700 group-hover/empty:text-slate-950">
                   Add Screenshot #{slotIdx + 1}
                 </span>
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-slate-600">
                   Drag & drop or click to upload
                 </span>
               </div>

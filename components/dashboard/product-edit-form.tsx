@@ -46,6 +46,8 @@ interface ProductEditFormProps {
   product: DbProduct & {
     categoryName?: string
     faqs?: Array<{ id?: string; question: string; answer: string }>
+    launchYear?: number | null
+    launchWeek?: number | null
   }
   review: ListingReviewSummary
 }
@@ -640,8 +642,10 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
           item={{
             id: product.id,
             name: product.name,
-            slug: product.slug,
-            tier: product.tier as any,
+            tier: product.tier,
+            status: product.status,
+            launchYear: product.launchYear,
+            launchWeek: product.launchWeek,
             itemType: "product",
           }}
         />

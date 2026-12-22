@@ -446,8 +446,10 @@ export const ProductsList = ({ products }: ProductsListProps) => {
           item={{
             id: upgradingProduct.id,
             name: upgradingProduct.name,
-            slug: upgradingProduct.slug,
-            tier: upgradingProduct.tier as "free" | "premium" | "premium+",
+            tier: upgradingProduct.tier,
+            status: upgradingProduct.status,
+            launchYear: upgradingProduct.launchYear,
+            launchWeek: upgradingProduct.launchWeek,
             itemType: "product",
           }}
         />

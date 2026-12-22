@@ -6,10 +6,11 @@ import {
   type LaunchAvailabilityResponse,
 } from "@/lib/api/launches"
 
-export const useLaunchAvailability = () =>
+export const useLaunchAvailability = (enabled = true) =>
   useQuery<LaunchAvailabilityResponse>({
     queryKey: ["launch-availability"],
     queryFn: () => fetchLaunchAvailability(),
+    enabled,
     staleTime: 30 * 1000,
     refetchOnWindowFocus: true,
   })

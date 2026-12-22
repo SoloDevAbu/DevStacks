@@ -10,7 +10,7 @@ import {
   PERMANENT_DOFOLLOW_FEATURE,
   PLANS,
   TIER,
-  type Tier,
+  type PaidTier,
 } from "@/constants/plans"
 import { AD_TIER_BONUS } from "@/constants/ads"
 import { ROUTES } from "@/constants/routes"
@@ -29,7 +29,7 @@ import {
 } from "@/utils/styles"
 
 export const PricingTiersSection = () => {
-  const [upgradeModalTier, setUpgradeModalTier] = useState<Tier | null>(null)
+  const [upgradeModalTier, setUpgradeModalTier] = useState<PaidTier | null>(null)
 
   return (
     <section className={pricingSection}>

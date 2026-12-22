@@ -77,16 +77,6 @@ export const dashboardFormSectionTitle =
 export const dashboardFormSectionSubtitle =
   "text-xs text-slate-500 max-w-xl leading-relaxed"
 
-export const upgradeTierCard = (isSelected: boolean, isCurrent: boolean) =>
-  cn(
-    "relative flex flex-col justify-between rounded-xl border p-5 text-left transition-all",
-    isCurrent
-      ? "cursor-default border-slate-200 bg-slate-50/80 opacity-75"
-      : isSelected
-        ? "cursor-pointer border-indigo-600 bg-indigo-50/40 shadow-xs ring-2 ring-indigo-500/20"
-        : "cursor-pointer border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60"
-  )
-
 export const upgradeBadge = (tier: Tier) =>
   cn(
     "font-mono text-[10px] font-bold uppercase",
@@ -125,7 +115,7 @@ export const listingStatusLine = (tone: "rejected" | "pending" | "scheduled") =>
   )
 
 export const dashboardStatusFilterBar =
-  "flex items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-2xs"
+  "flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-white p-1 text-xs shadow-2xs"
 
 export const dashboardStatusFilterButton = (status: string, isActive: boolean) =>
   cn(

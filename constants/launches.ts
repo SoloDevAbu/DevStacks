@@ -22,3 +22,14 @@ export type LaunchStatus = (typeof LAUNCH_STATUS)[keyof typeof LAUNCH_STATUS]
 export const LAUNCH_ARCHIVE_FIRST_YEAR = 2024
 export const LAUNCH_WEEKS_PRERENDERED = 8
 export const LAUNCH_NAV_FUTURE_WEEKS = 5
+
+// Where a buyer chose a week or clicked to pay, reported with launch funnel events.
+export const LAUNCH_FUNNEL_PLACE = {
+  SUBMIT_DIALOG: "submit_dialog",
+  LAUNCH_RESULT: "launch_result",
+  DASHBOARD: "dashboard",
+  PRICING: "pricing",
+} as const
+
+export type LaunchFunnelPlace =
+  (typeof LAUNCH_FUNNEL_PLACE)[keyof typeof LAUNCH_FUNNEL_PLACE]

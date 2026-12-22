@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { PAID_PLACEMENT_SCOPE } from "@/constants/placement"
 import { type Tier } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { submitSectionHeaderTier } from "@/utils/styles"
@@ -29,9 +30,9 @@ export const TierSelector = ({
           Launch Tier
         </h2>
         <p className="text-xs text-slate-500">
-          Launching is free. Upgrade for a permanent Do-Follow backlink,
-          verified badge and priority placement. You can change this before you
-          schedule.
+          Launching is free. Upgrade for a permanent Do-Follow backlink, a
+          verified badge and priority {PAID_PLACEMENT_SCOPE}. You can change
+          this before you schedule.
         </p>
       </div>
 

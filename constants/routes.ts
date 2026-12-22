@@ -16,6 +16,12 @@ export const SUBMIT_ENTRY_PARAMS = {
 
 export const SUBMIT_RESUME_SCHEDULE = "schedule"
 
+// Query params on /submit after buying a launch credit before submitting anything.
+export const SUBMIT_PREPAID_PARAMS = {
+  UNLOCKED: "unlocked",
+  PAYMENT_ID: "payment_id",
+} as const
+
 export interface SubmitWeek {
   year: number
   week: number
@@ -78,8 +84,8 @@ export const ROUTES = {
   },
   SUBMIT_PREPAID_RETURN: (paymentId: string, tier: string) =>
     `/submit?${new URLSearchParams({
-      unlocked: "true",
-      payment_id: paymentId,
+      [SUBMIT_PREPAID_PARAMS.UNLOCKED]: "true",
+      [SUBMIT_PREPAID_PARAMS.PAYMENT_ID]: paymentId,
       [SUBMIT_ENTRY_PARAMS.TIER]: tier,
     })}`,
   SUBMIT_LAUNCH_RESULT: (

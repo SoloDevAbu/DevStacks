@@ -188,7 +188,7 @@ export const AgentFooter = () => (
         <span className="font-semibold text-slate-700">
           © {new Date().getFullYear()} {SITE_CONFIG.name}.
         </span>
-        <span className="text-slate-400">
+        <span className="text-slate-600">
           Built for developers & autonomous agents.
         </span>
       </div>

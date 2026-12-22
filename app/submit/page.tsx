@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo/schema"
 import { getToolBySlugOrName } from "@/db/queries/tools/get"
 import type { BuiltWithToolItem } from "@/components/shared/built-with-tools-input"
+import { SubmitHeader } from "@/components/submit/submit-header"
 import {
   LAUNCH_TRACKS,
   SUBMISSION_FAQS,
@@ -139,6 +140,7 @@ const SubmitPage = async (props: SubmitPageProps) => {
 
   return (
     <>
+      <SubmitHeader />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbs) }}

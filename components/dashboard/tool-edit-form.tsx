@@ -46,6 +46,8 @@ interface ToolEditFormProps {
   tool: DbTool & {
     categoryName?: string
     faqs?: Array<{ id?: string; question: string; answer: string }>
+    launchYear?: number | null
+    launchWeek?: number | null
   }
   review: ListingReviewSummary
 }
@@ -636,8 +638,10 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
           item={{
             id: tool.id,
             name: tool.name,
-            slug: tool.slug,
-            tier: tool.tier as any,
+            tier: tool.tier,
+            status: tool.status,
+            launchYear: tool.launchYear,
+            launchWeek: tool.launchWeek,
             itemType: "tool",
           }}
         />

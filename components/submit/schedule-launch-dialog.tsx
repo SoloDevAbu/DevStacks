@@ -1,6 +1,5 @@
 "use client"
 
-import { Bell, Info } from "lucide-react"
 import {
   Dialog,
   DialogContent,
@@ -14,22 +13,32 @@ import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
 import { PLANS, TIER, isPaidTier, type Tier } from "@/constants/plans"
-import { scheduleModalContainer, scheduleIconBox } from "@/utils/styles"
+import { LAUNCH_FUNNEL_PLACE, type LaunchItemType } from "@/constants/launches"
+import type { SubmitWeek } from "@/constants/routes"
+import { formatWeekDates } from "@/utils/launches/week-choice"
+import { launchChoiceNote, scheduleModalContainer } from "@/utils/styles"
 import { TierOptions } from "./tier-options"
 
 export type LaunchChoice = "free" | "pay" | "credit"
 
+const WEEK_FIELD_ID = "launch-week"
+
 interface ScheduleLaunchDialogProps {
   isOpen: boolean
   onClose: () => void
-  type: "product" | "tool"
+  type: LaunchItemType
   name: string
-  launchYear?: number
-  launchWeek?: number
-  onSelectWeek: (year: number, week: number) => void
+  week: SubmitWeek | null
+  isWeekFull: boolean
+  // The full week that was cleared because the maker went back to Free.
+  releasedWeek: SubmitWeek | null
+  onSelectWeek: (week: SubmitWeek, isFreeFull: boolean) => void
   tier: Tier
   onSelectTier: (tier: Tier) => void
   creditTier?: Tier
+  isAwaitingCredit: boolean
+  isCheckingCredit: boolean
+  onCheckCredit: () => void
   hasPremiumOnlyFields: boolean
   pendingChoice: LaunchChoice | null
   onLaunch: (choice: LaunchChoice) => void
@@ -40,38 +49,64 @@ export const ScheduleLaunchDialog = ({
   onClose,
   type,
   name,
-  launchYear,
-  launchWeek,
+  week,
+  isWeekFull,
+  releasedWeek,
   onSelectWeek,
   tier,
   onSelectTier,
   creditTier,
+  isAwaitingCredit,
+  isCheckingCredit,
+  onCheckCredit,
   hasPremiumOnlyFields,
   pendingChoice,
   onLaunch,
 }: ScheduleLaunchDialogProps) => {
   const isBusy = pendingChoice !== null
-  const hasSelectedWeek = Boolean(launchYear && launchWeek)
   const isPaid = isPaidTier(tier)
   const primaryChoice: LaunchChoice = creditTier
     ? "credit"
     : isPaid
       ? "pay"
       : "free"
-  const primaryLabel =
-    primaryChoice === "credit"
-      ? `Launch with your ${PLANS[creditTier ?? tier].name} credit`
-      : primaryChoice === "pay"
-        ? `Pay ${PLANS[tier].price} & launch`
-        : "Launch for free"
+  const primaryLabel = {
+    credit: `Launch with your ${PLANS[creditTier ?? tier].name} credit`,
+    pay: `Pay ${PLANS[tier].price} & launch`,
+    free: "Launch for free",
+  }[primaryChoice]
 
-  // A paid-in-flow listing is saved as Free first, so it needs a week with an open free slot.
-  const weekPickerTier = creditTier ?? TIER.FREE
+  const canLaunch = (choice: LaunchChoice) =>
+    !isBusy && week !== null && !(choice === "free" && isWeekFull)
 
-  const handleLaunchClick = (choice: LaunchChoice) => {
-    if (!hasSelectedWeek || isBusy) return
-    onLaunch(choice)
+  const getWeekNote = (): string | null => {
+    if (!week) {
+      return releasedWeek
+        ? `${formatWeekDates(releasedWeek)} has no free spots left. Pick a week with free spots to launch for free.`
+        : "Pick a week to continue. Paid plans can launch in any week, full or not."
+    }
+    if (!isWeekFull || creditTier) return null
+    const { name: planName, price } = PLANS[isPaid ? tier : TIER.PREMIUM]
+    return `Free spots for ${formatWeekDates(week)} are full, so this week needs a paid plan: ${planName}, ${price} one-time.`
   }
+  const weekNote = getWeekNote()
+
+  const launchButton = (
+    choice: LaunchChoice,
+    label: string,
+    variant: "default" | "outline"
+  ) => (
+    <Button
+      type="button"
+      size="lg"
+      variant={variant}
+      disabled={!canLaunch(choice)}
+      onClick={() => onLaunch(choice)}
+    >
+      {pendingChoice === choice && <Spinner className="size-3.5" />}
+      {label}
+    </Button>
+  )
 
   return (
     <Dialog
@@ -79,44 +114,43 @@ export const ScheduleLaunchDialog = ({
       onOpenChange={(open) => !open && !isBusy && onClose()}
     >
       <DialogContent className={scheduleModalContainer}>
-        <DialogHeader className="p-0 text-left">
-          <div className="flex items-start gap-3.5 pr-8">
-            <div className={scheduleIconBox}>
-              <Bell className="size-5" />
-            </div>
-            <div className="flex flex-col gap-1">
-              <DialogTitle className="text-xl font-bold text-slate-900">
-                Schedule {name || `your ${type}`}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-slate-500">
-                Pick your launch week and how you want to launch. Free is always
-                an option.
-              </DialogDescription>
-            </div>
-          </div>
+        <DialogHeader className="p-0 pr-8 text-left">
+          <DialogTitle className="text-xl font-bold text-slate-900">
+            Schedule {name || `your ${type}`}
+          </DialogTitle>
+          <DialogDescription className="text-xs text-slate-600">
+            Pick your launch week and how you want to launch.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label className="text-xs font-semibold text-slate-700">
-              Launch week <span className="text-rose-500">*</span>
+            <Label
+              htmlFor={WEEK_FIELD_ID}
+              className="text-xs font-semibold text-slate-700"
+            >
+              Launch week
             </Label>
             <LaunchWeekPicker
-              selectedYear={launchYear}
-              selectedWeek={launchWeek}
+              id={WEEK_FIELD_ID}
+              selected={week}
               onSelectWeek={onSelectWeek}
-              currentTier={weekPickerTier}
+              itemType={type}
+              place={LAUNCH_FUNNEL_PLACE.SUBMIT_DIALOG}
+              tier={creditTier ?? tier}
+              hasCredit={Boolean(creditTier)}
             />
-            {!hasSelectedWeek && (
-              <p className="text-[11px] text-slate-500">
-                Select an available launch week above to continue.
-              </p>
-            )}
+            <p
+              role="status"
+              className={weekNote ? launchChoiceNote : "sr-only"}
+            >
+              {weekNote}
+            </p>
           </div>
 
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-slate-700">
-              Launch tier
+              Launch plan
             </span>
             <TierOptions
               value={tier}
@@ -128,38 +162,36 @@ export const ScheduleLaunchDialog = ({
           </div>
 
           {!isPaid && !creditTier && hasPremiumOnlyFields && (
-            <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-[11px] text-slate-600">
-              <Info className="mt-0.5 size-3.5 shrink-0 text-slate-400" />
+            <p className={launchChoiceNote}>
               FAQs, extra screenshots and SEO fields are kept only with Premium.
               A free launch saves the rest of your listing.
+            </p>
+          )}
+
+          {isAwaitingCredit && (
+            <p role="status" className={launchChoiceNote}>
+              We haven&apos;t received confirmation of your payment yet. Your
+              draft is saved, so check again before you pay a second time.
             </p>
           )}
         </div>
 
         <DialogFooter className="mt-2 flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          {primaryChoice !== "free" && (
+          {(isAwaitingCredit || primaryChoice !== "free") &&
+            launchButton("free", "Launch for free", "outline")}
+          {isAwaitingCredit ? (
             <Button
               type="button"
-              variant="outline"
-              disabled={isBusy || !hasSelectedWeek}
-              onClick={() => handleLaunchClick("free")}
-              className="gap-2 text-xs font-medium"
+              size="lg"
+              disabled={isBusy || isCheckingCredit}
+              onClick={onCheckCredit}
             >
-              {pendingChoice === "free" && <Spinner className="size-3.5" />}
-              Launch for free
+              {isCheckingCredit && <Spinner className="size-3.5" />}
+              Check my payment
             </Button>
+          ) : (
+            launchButton(primaryChoice, primaryLabel, "default")
           )}
-          <Button
-            type="button"
-            disabled={isBusy || !hasSelectedWeek}
-            onClick={() => handleLaunchClick(primaryChoice)}
-            className="gap-2 bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800"
-          >
-            {pendingChoice === primaryChoice && (
-              <Spinner className="size-3.5" />
-            )}
-            {primaryLabel}
-          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

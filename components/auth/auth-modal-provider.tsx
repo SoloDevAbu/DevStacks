@@ -5,6 +5,7 @@ import {
   useContext,
   useState,
   useCallback,
+  useMemo,
   ReactNode,
   Suspense,
   useEffect,
@@ -141,15 +142,14 @@ export const AuthModalProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [options, router])
 
+  // A new value on every render would make the pages below re-render whenever the session loads.
+  const contextValue = useMemo(
+    () => ({ isOpen, openAuthModal, closeAuthModal, requireAuth }),
+    [isOpen, openAuthModal, closeAuthModal, requireAuth]
+  )
+
   return (
-    <AuthModalContext.Provider
-      value={{
-        isOpen,
-        openAuthModal,
-        closeAuthModal,
-        requireAuth,
-      }}
-    >
+    <AuthModalContext.Provider value={contextValue}>
       {children}
       <Suspense fallback={null}>
         <AuthQueryListener />

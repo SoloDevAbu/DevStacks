@@ -444,8 +444,10 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
           item={{
             id: upgradingTool.id,
             name: upgradingTool.name,
-            slug: upgradingTool.slug,
-            tier: upgradingTool.tier as "free" | "premium" | "premium+",
+            tier: upgradingTool.tier,
+            status: upgradingTool.status,
+            launchYear: upgradingTool.launchYear,
+            launchWeek: upgradingTool.launchWeek,
             itemType: "tool",
           }}
         />
