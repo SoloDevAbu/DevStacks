@@ -4,11 +4,16 @@ import {
   SidebarLaunchRow,
   SidebarLaunchSkeleton,
 } from "@/components/layout/sidebar-launch-row"
+import { RIGHT_SIDEBAR_MEDIA_QUERY } from "@/constants/breakpoints"
 import { useWeeklyPremiumLaunches } from "@/hooks/launches/use-weekly-premium-launches"
+import { useMediaQuery } from "@/hooks/shared/use-media-query"
 import { sidebarHeading } from "@/utils/styles"
 
 export const SidebarFeaturedLaunches = () => {
-  const { data: launches = [], isLoading } = useWeeklyPremiumLaunches()
+  const isSidebarVisible = useMediaQuery(RIGHT_SIDEBAR_MEDIA_QUERY)
+  const { data: launches = [], isPending } = useWeeklyPremiumLaunches({
+    enabled: isSidebarVisible,
+  })
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -19,7 +24,7 @@ export const SidebarFeaturedLaunches = () => {
         </span>
       </div>
 
-      {isLoading ? (
+      {isPending ? (
         <SidebarLaunchSkeleton />
       ) : launches.length === 0 ? (
         <div className="border border-dashed border-slate-200/80 p-3.5 text-center">

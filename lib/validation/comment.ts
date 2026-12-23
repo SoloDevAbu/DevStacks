@@ -1,9 +1,5 @@
 import { z } from "zod"
-
-export const URL_REGEX =
-  /(https?:\/\/|www\.)[^\s]+|[a-zA-Z0-9-]+\.(com|org|net|io|co|app|dev|ai|xyz|me|tech|info|biz|site|online|cloud|software|agency)[^\s]*/i
-
-export const containsLink = (text: string): boolean => URL_REGEX.test(text)
+import { containsLink } from "@/utils/comments/contains-link"
 
 export const createCommentSchema = z.object({
   userId: z.string().optional(),
@@ -11,7 +7,7 @@ export const createCommentSchema = z.object({
     .string()
     .min(1, "Comment cannot be empty")
     .max(1000, "Comment too long (max 1000 characters)")
-    .refine((val) => !URL_REGEX.test(val), {
+    .refine((val) => !containsLink(val), {
       message: "Links are not allowed in comments",
     })
     .transform((val) => val.replace(/<[^>]*>/g, "").trim()),

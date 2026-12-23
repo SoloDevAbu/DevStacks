@@ -1,8 +1,8 @@
 "use client"
 
-import Link from "next/link"
 import { ChevronUp } from "lucide-react"
 import type { FeedItem } from "@/components/shared/feed-card"
+import { IntentLink } from "@/components/shared/intent-link"
 import { ProductLogo } from "@/components/shared/product-logo"
 import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -51,7 +51,7 @@ export const SidebarLaunchRow = ({
   const logoUrl = item.logoUrl?.trim() || getFaviconUrl(item.websiteUrl)
 
   return (
-    <Link
+    <IntentLink
       href={detailHref}
       className={cn(
         sidebarLaunchRow,
@@ -101,6 +101,6 @@ export const SidebarLaunchRow = ({
         <ChevronUp className="size-3 text-slate-400 transition-colors group-hover:text-amber-500" />
         <span>{votesCount}</span>
       </div>
-    </Link>
+    </IntentLink>
   )
 }

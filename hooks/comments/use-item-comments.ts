@@ -12,7 +12,8 @@ export const ITEM_COMMENTS_QUERY_KEY = (
 
 export const useItemComments = (
   entityType: "tool" | "product",
-  slug: string
+  slug: string,
+  enabled = true
 ) => {
   return useQuery<CommentItem[]>({
     queryKey: ITEM_COMMENTS_QUERY_KEY(entityType, slug),
@@ -23,7 +24,7 @@ export const useItemComments = (
           : await fetchProductComments(slug)
       return (data ?? []) as CommentItem[]
     },
-    enabled: Boolean(slug),
+    enabled: enabled && Boolean(slug),
     staleTime: 30_000,
   })
 }

@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { ArrowUpRight, Sparkles } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -12,6 +11,7 @@ import {
 import { ROUTES } from "@/constants/routes"
 import { CREATOR_SOCIALS } from "@/constants/site"
 import { XIcon, LinkedInIcon } from "@/components/shared/icons"
+import { IntentLink } from "@/components/shared/intent-link"
 import {
   Tooltip,
   TooltipContent,
@@ -71,7 +71,7 @@ export const LeftSidebar = ({ quickStacks }: LeftSidebarProps) => {
                   (item.href !== ROUTES.HOME && pathname.startsWith(item.href))
 
                 return (
-                  <Link
+                  <IntentLink
                     key={item.name}
                     href={item.href}
                     className={cn(
@@ -91,7 +91,7 @@ export const LeftSidebar = ({ quickStacks }: LeftSidebarProps) => {
                       <span>{item.name}</span>
                     </span>
                     {renderBadge(item.badge)}
-                  </Link>
+                  </IntentLink>
                 )
               })}
             </nav>
@@ -106,7 +106,7 @@ export const LeftSidebar = ({ quickStacks }: LeftSidebarProps) => {
               const stackHref = ROUTES.TOOL_CATEGORY(stack.slug)
               const isStackActive = pathname === stackHref
               return (
-                <Link
+                <IntentLink
                   key={stack.slug}
                   href={stackHref}
                   className={cn(
@@ -115,7 +115,7 @@ export const LeftSidebar = ({ quickStacks }: LeftSidebarProps) => {
                   )}
                 >
                   {stack.name}
-                </Link>
+                </IntentLink>
               )
             })}
           </div>
@@ -144,13 +144,13 @@ export const LeftSidebar = ({ quickStacks }: LeftSidebarProps) => {
             and AI.
           </p>
 
-          <Link
+          <IntentLink
             href={ROUTES.SUBMIT}
             className="mt-2 inline-flex items-center gap-1 font-mono text-xs font-semibold text-indigo-600 hover:text-indigo-800"
           >
             Start Launch
             <ArrowUpRight className="size-3" />
-          </Link>
+          </IntentLink>
         </div>
       </div>
 

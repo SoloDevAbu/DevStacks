@@ -1,5 +1,5 @@
-import Link from "next/link"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
+import { IntentLink } from "@/components/shared/intent-link"
 import { ROUTES } from "@/constants/routes"
 import {
   getComparisonTitle,
@@ -22,7 +22,7 @@ export const ComparisonLinkGrid = ({
     <ul className={dashedLinkGrid}>
       {comparisons.map((comparison) => (
         <li key={comparison.slug}>
-          <Link
+          <IntentLink
             href={ROUTES.COMPARE(comparison.slug)}
             className={dashedLinkGridItem}
           >
@@ -30,7 +30,7 @@ export const ComparisonLinkGrid = ({
               {getComparisonTitle(comparison)} →
             </span>
             <span className={dashedLinkMeta}>{comparison.verdict}</span>
-          </Link>
+          </IntentLink>
         </li>
       ))}
     </ul>
