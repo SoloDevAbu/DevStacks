@@ -80,4 +80,51 @@
       "id": "10ccf10c7906487a9673acb25a28aced",
     },
   ],
+  // Pull request previews (`wrangler preview`) inherit none of the bindings, vars or secrets above.
+  // Everything here must stay on staging. Never copy WORKER_SELF_REFERENCE into this block: a
+  // preview's service binding always calls the live Worker (worker.ts falls back to a loopback).
+  // Preview secrets live in Cloudflare. The three empty keys below stay empty: the staging database
+  // holds real makers' email addresses, and an empty value also overrides one baked in from a .env.
+  "previews": {
+    "vars": {
+      "NEXT_CACHE_DO_QUEUE_REVALIDATION_TIMEOUT_MS": "30000",
+      "NEXT_CACHE_DO_QUEUE_MAX_RETRIES": "2",
+      "NEXT_CACHE_DO_QUEUE_MAX_REVALIDATION": "2",
+      "ADMIN_EMAILS": "abubakkar2502@gmail.com",
+      "RESEND_API_KEY": "",
+      "INDEXNOW_KEY": "",
+      "CRON_SECRET": "",
+      "DODO_PAYMENTS_ENVIRONMENT": "test_mode",
+      "BETTER_AUTH_URL": "https://staging-launchnests.abubakkar2502.workers.dev",
+      "DODO_PAYMENTS_RETURN_URL": "https://staging-launchnests.abubakkar2502.workers.dev",
+    },
+    "observability": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+    },
+    "r2_buckets": [
+      {
+        "binding": "NEXT_INC_CACHE_R2_BUCKET",
+        "bucket_name": "launchnests-preview-cache",
+      },
+    ],
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "NEXT_CACHE_DO_QUEUE",
+          "class_name": "DOQueueHandler",
+        },
+        {
+          "name": "NEXT_TAG_CACHE_DO_SHARDED",
+          "class_name": "DOShardedTagCache",
+        },
+      ],
+    },
+    "hyperdrive": [
+      {
+        "binding": "HYPERDRIVE",
+        "id": "1c197add576d49b0b848198522f6f653",
+      },
+    ],
+  },
 }

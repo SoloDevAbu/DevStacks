@@ -86,6 +86,10 @@ export default worker
 
 const MAX_ALARM_RETRIES_PER_RUN = 5
 
+interface QueueContext {
+  exports?: { default?: CronEnv["WORKER_SELF_REFERENCE"] }
+}
+
 interface FailedQueueEntry {
   msg: { MessageDeduplicationId?: string }
   retryCount: number
@@ -95,6 +99,15 @@ interface FailedQueueEntry {
 // Cap retries per alarm invocation to stay well below Workers' 50-subrequest limit and delete
 // settled rows from SQLite `failed_state` so hibernated DOs never replay completed revalidations.
 export class DOQueueHandler extends BaseDOQueueHandler {
+  // Previews have no WORKER_SELF_REFERENCE because a service binding would call the live Worker.
+  // The loopback export keeps page refreshes inside the preview.
+  constructor(ctx: QueueContext, env: CronEnv) {
+    super(ctx, {
+      ...env,
+      WORKER_SELF_REFERENCE: env.WORKER_SELF_REFERENCE ?? ctx.exports?.default,
+    })
+  }
+
   async executeRevalidation(msg: { MessageDeduplicationId?: string }) {
     await super.executeRevalidation(msg)
     const dedupId = msg?.MessageDeduplicationId
