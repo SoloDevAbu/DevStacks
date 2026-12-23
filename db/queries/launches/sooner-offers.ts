@@ -41,8 +41,8 @@ const getListingsBeingPaid = async (
 }
 
 // The offer for each listing that has one, by listing id. Availability and open payments are read
-// once for the whole list, and not at all when no listing could have an offer. An offer is an extra, so a failed read never
-// stops the page or email that asked for it.
+// once for the whole list, and not at all when no listing could have an offer. An offer is an extra,
+// so a failed read never stops the page or email that asked for it.
 export const findSoonerOffers = async (
   listings: readonly (OfferListing & { id: string })[],
   now: Date = new Date()
