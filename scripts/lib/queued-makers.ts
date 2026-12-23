@@ -9,6 +9,7 @@ import type { LaunchItemType } from "@/constants/launches"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { TIER } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
+import { SITE_CONFIG } from "@/constants/site"
 import { getSoonerOfferUrl } from "@/lib/email/sooner-offer"
 import { getISOWeekRange } from "@/utils/iso-weeks"
 import { getSoonerOffer } from "@/utils/launches/sooner-offer"
@@ -174,6 +175,16 @@ const toPlainText = (value: string) => {
   return /^[=+\-@]/.test(text) ? `'${text}` : text
 }
 
+// The script runs on the owner's computer, where the site's address defaults to localhost.
+const toLiveUrl = (href: string) => {
+  const { pathname, search } = new URL(href)
+  return new URL(`${pathname}${search}`, `https://${SITE_CONFIG.domain}`).href
+}
+
+// Excel on Windows garbles an en dash in a CSV file.
+const toCsvDates = (week: SubmitWeek) =>
+  formatWeekDates(week).replace(/\s*–\s*/g, " - ")
+
 export const toQueuedMakersCsv = (makers: readonly QueuedMaker[]): string =>
   [
     [...CSV_COLUMNS],
@@ -181,9 +192,9 @@ export const toQueuedMakersCsv = (makers: readonly QueuedMaker[]): string =>
       email,
       toPlainText(name),
       toPlainText(listing.name),
-      formatWeekDates(booked),
-      formatWeekDates(offered),
-      getSoonerOfferUrl(listing, EMAIL_OFFER_SOURCE.QUEUED),
+      toCsvDates(booked),
+      toCsvDates(offered),
+      toLiveUrl(getSoonerOfferUrl(listing, EMAIL_OFFER_SOURCE.QUEUED)),
     ]),
   ]
     .map((row) => `${row.map(toCsvCell).join(",")}\r\n`)

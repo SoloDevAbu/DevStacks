@@ -115,7 +115,7 @@ for (const [name, send, offerTemplate, usualTemplate, source] of [
     assert.ok(!JSON.stringify(variables).includes(to))
   })
 
-  for (const status of [400, 404, 422, 429, 500]) {
+  for (const status of [400, 404, 422, 429]) {
     test(`${name}: refused with ${status}, the usual email goes out under its own key`, async () => {
       answers = [status]
       await send()
@@ -124,22 +124,26 @@ for (const [name, send, offerTemplate, usualTemplate, source] of [
     })
   }
 
-  test(`${name}: a lost answer is asked for again under the same key, never followed by a second email`, async () => {
-    answers = ["lost"]
-    await send()
-    assert.deepEqual(templates(), [offerTemplate, offerTemplate])
-    assert.equal(requests[0].key, requests[1].key)
+  for (const unclear of ["lost", 500, 503] as const) {
+    test(`${name}: after ${unclear}, the same email is sent once more under the same key, never a second one`, async () => {
+      answers = [unclear]
+      await send()
+      assert.deepEqual(templates(), [offerTemplate, offerTemplate])
+      assert.equal(requests[0].key, requests[1].key)
 
-    requests = []
-    answers = ["lost", "lost"]
-    await send()
-    assert.deepEqual(templates(), [offerTemplate, offerTemplate])
+      for (const second of [unclear, "lost", 500, 409] as const) {
+        requests = []
+        answers = [unclear, second]
+        await send()
+        assert.deepEqual(templates(), [offerTemplate, offerTemplate])
+      }
 
-    requests = []
-    answers = ["lost", 422]
-    await send()
-    assert.deepEqual(templates(), [offerTemplate, offerTemplate, usualTemplate])
-  })
+      requests = []
+      answers = [unclear, 422]
+      await send()
+      assert.deepEqual(templates(), [offerTemplate, offerTemplate, usualTemplate])
+    })
+  }
 
   test(`${name}: a key that was already used sends nothing more`, async () => {
     answers = [409]

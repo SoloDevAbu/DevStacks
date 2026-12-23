@@ -57,7 +57,7 @@ export const PRIVACY_CATEGORIES: PrivacyCategory[] = [
           "Operating the Discovery Directory: Authenticating sessions, rendering tool and product profiles, calculating live launch rankings, and resolving tech-stack dependencies.",
           "Content Moderation & Integrity: Detecting and preventing artificial upvote manipulation, bot farms, disposable-email voting, and fraudulent listings.",
           "Sponsorship Delivery: Fulfilling booked sidebar advertising placements, managing invoices, and verifying backlink activations via Dodo Payments.",
-          "Emails About Your Listings: Sending submission receipts, approval notices, editorial feedback, payment confirmations, and critical account security alerts. Some of these emails, and an occasional separate email you can unsubscribe from, may offer an earlier paid launch date for a listing you have booked.",
+          "Emails About Your Listings: Sending submission receipts, approval notices, editorial feedback, and payment confirmations. Some of these emails, and an occasional separate email you can unsubscribe from, may offer an earlier paid launch date for a listing you have booked.",
           "Platform Optimization: Debugging edge routing, monitoring API performance, and optimizing database queries.",
           "Machine-Readable AI Indexing: Serving structured, public listing data to AI search crawlers, answer engines, and LLMs via /llms.txt, /llms-full.txt, /api/ai, and Model Context Protocol (MCP) endpoints.",
           "Legal & Regulatory Compliance: Retaining required tax records and cooperating with lawful requests.",

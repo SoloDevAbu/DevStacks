@@ -18,6 +18,7 @@ import { formatLaunchStart } from "@/utils/iso-weeks"
 import { formatWeekDates, getSavedWeek } from "@/utils/launches/week-choice"
 
 const HTTP_CONFLICT = 409
+const HTTP_SERVER_ERROR = 500
 
 const offerPlan = PLANS[TIER.PREMIUM]
 
@@ -63,8 +64,9 @@ interface EmailContent {
 
 // Sends the version with an offer, or the usual email if Resend refuses it, for example because the
 // template isn't published yet. The two need different keys, because Resend rejects a used key with
-// another body. So the usual email goes out only when the first one was certainly not accepted: a
-// lost answer is asked for again under the same key, and a conflict means that key already sent it.
+// another body. So the usual email goes out only when the first one was certainly not accepted. After
+// a lost answer or a server error it may have been, so that one is sent again under the same key. A
+// conflict means that key already sent it.
 export const sendOfferEmail = async ({
   to,
   offer,
@@ -87,8 +89,11 @@ export const sendOfferEmail = async ({
       },
     })
 
+  const isUnclear = () =>
+    failure.status === null || failure.status >= HTTP_SERVER_ERROR
+
   if (await sendOffer()) return true
-  if (failure.status === null && (await sendOffer())) return true
-  if (failure.status === null || failure.status === HTTP_CONFLICT) return false
+  if (isUnclear() && (await sendOffer())) return true
+  if (isUnclear() || failure.status === HTTP_CONFLICT) return false
   return sendTemplateEmail({ to, ...usual, idempotencyKey })
 }

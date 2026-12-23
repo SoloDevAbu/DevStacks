@@ -235,7 +235,7 @@ export const LaunchResultDialog = ({
     }
     if (hasPaid) {
       const move =
-        payment.reason !== "keeps" && payment.week
+        listing && payment.week && !isSameWeek(saved, payment.week)
           ? ` and your launch moves to ${formatWeekDates(payment.week)}`
           : ""
       return {

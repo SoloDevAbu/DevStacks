@@ -85,11 +85,21 @@ test("the CSV quotes values, disarms formulas and links to the upgrade", () => {
   )
   assert.ok(
     row.startsWith(
-      `"ada@example.test","Ada Lovelace","'=HYPERLINK(""x""), Inc","Jan 18 – 24","Dec 28 – Jan 3",`
+      `"ada@example.test","Ada Lovelace","'=HYPERLINK(""x""), Inc","Jan 18 - 24","Dec 28 - Jan 3",`
     ),
     row
   )
-  assert.match(row, /upgrade=acme&utm_source=launchnests&.*utm_content=queued"$/)
+  const link = new URL(row.split('","').at(-1)!.slice(0, -1))
+  assert.equal(link.origin, "https://www.launchnests.com")
+  assert.equal(link.pathname, "/dashboard/products")
+  assert.deepEqual(Object.fromEntries(link.searchParams), {
+    upgrade: "acme",
+    utm_source: "launchnests",
+    utm_medium: "email",
+    utm_campaign: "launch_sooner",
+    utm_content: "queued",
+  })
+  assert.match(csv, /^[\x20-\x7e\r\n]*$/)
   assert.equal(end, "")
 })
 
