@@ -1,11 +1,20 @@
 import type { Metadata } from "next"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
 import { UpcomingSlotsHero } from "@/components/launches/upcoming-slots-hero"
-import { UpcomingWeekList } from "@/components/launches/upcoming-week-list"
+import {
+  UpcomingWeekList,
+  type UpcomingWeekRow,
+  type UpcomingWeekSection,
+} from "@/components/launches/upcoming-week-list"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
-import { getCachedUpcomingLaunchesSnapshot } from "@/db/queries/launches/upcoming"
+import { PLANS } from "@/constants/plans"
+import {
+  getCachedUpcomingLaunchesSnapshot,
+  type UpcomingLaunchItem,
+  type UpcomingLaunchWeek,
+} from "@/db/queries/launches/upcoming"
 import {
   breadcrumbSchema,
   buildEntityGraph,
@@ -40,6 +49,26 @@ export const generateMetadata = async (): Promise<Metadata> => {
     ...buildSocialMetadata({ title, description, url: canonical }),
   }
 }
+
+const toRow = (item: UpcomingLaunchItem): UpcomingWeekRow => ({
+  href: getListingPath({ itemKind: item.itemKind, slug: item.slug }),
+  name: item.name,
+  tagline: item.tagline,
+  logoUrl: item.logoUrl,
+  websiteUrl: item.websiteUrl,
+  itemKind: item.itemKind,
+  category: item.category,
+  planName: PLANS[item.tier]?.name ?? item.tier,
+  maker: item.makerUsername ? `@${item.makerUsername}` : item.makerName,
+  makerHref: item.makerUsername ? ROUTES.MAKER(item.makerUsername) : null,
+})
+
+const toSection = (week: UpcomingLaunchWeek): UpcomingWeekSection => ({
+  id: `${week.isoYear}-W${week.isoWeek}`,
+  title: `Week ${week.isoWeek}, ${week.isoYear} · ${week.dateRange}`,
+  slotSummary: `${week.approvedCount} APPROVED · ${week.freeSlotsUsed}/${MAX_FREE_LAUNCHES_PER_WEEK} FREE BOOKED · ${week.freeSlotsRemaining} FREE LEFT`,
+  rows: week.items.map(toRow),
+})
 
 const UpcomingPage = async () => {
   const snapshot = await getCachedUpcomingLaunchesSnapshot()
@@ -85,7 +114,7 @@ const UpcomingPage = async () => {
           scheduledWeeks={snapshot.scheduledWeeks}
           totalApprovedUpcoming={snapshot.totalApprovedUpcoming}
         />
-        <UpcomingWeekList weeks={snapshot.scheduledWeeks} />
+        <UpcomingWeekList weeks={snapshot.scheduledWeeks.map(toSection)} />
       </div>
     </>
   )

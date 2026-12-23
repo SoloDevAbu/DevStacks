@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
 import { AskAiBar } from "@/components/shared/ask-ai-bar"
-import { ComparisonLinkGrid } from "@/components/shared/comparison-link-grid"
+import { ComparisonHubSection } from "@/components/compare/comparison-hub-section"
 import { CURATED_ALTERNATIVES } from "@/constants/alternatives"
 import { COMPARISON_AUTHOR_LABEL } from "@/constants/comparisons"
 import { ROUTES } from "@/constants/routes"
@@ -27,10 +26,7 @@ import {
   comparisonHeroWrapper,
   comparisonLeadParagraph,
   comparisonPageContainer,
-  comparisonSectionSubtitle,
-  comparisonSectionTitle,
   comparisonTrustBar,
-  sectionHeaderCtaButton,
 } from "@/utils/styles"
 
 const HUB_URL = toAbsoluteUrl(ROUTES.COMPARE_HUB)
@@ -108,33 +104,16 @@ const CompareHubPage = () => {
           </header>
 
           {groups.map(({ curated, comparisons }) => (
-            <section
+            <ComparisonHubSection
               key={curated.toolSlug}
-              id={curated.toolSlug}
-              className="flex flex-col gap-4"
-            >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <h2 className={comparisonSectionTitle}>
-                    {curated.toolName} comparisons
-                  </h2>
-                  <p className={comparisonSectionSubtitle}>
-                    {curated.toolName} compared head to head with{" "}
-                    {comparisons.length} alternatives.
-                  </p>
-                </div>
-                <Link
-                  href={ROUTES.ALTERNATIVES(curated.toolSlug)}
-                  className={sectionHeaderCtaButton}
-                >
-                  All {curated.toolName} alternatives{" "}
-                  <span className="text-slate-400" aria-hidden="true">
-                    →
-                  </span>
-                </Link>
-              </div>
-              <ComparisonLinkGrid comparisons={comparisons} />
-            </section>
+              toolSlug={curated.toolSlug}
+              toolName={curated.toolName}
+              links={comparisons.map((comparison) => ({
+                slug: comparison.slug,
+                title: getComparisonTitle(comparison),
+                verdict: comparison.verdict,
+              }))}
+            />
           ))}
         </div>
       </div>

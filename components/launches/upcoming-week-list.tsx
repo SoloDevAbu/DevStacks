@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
 import { ProductLogo } from "@/components/shared/product-logo"
@@ -9,11 +11,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
-import { PLANS } from "@/constants/plans"
+import type { ItemKind } from "@/constants/items"
 import { ROUTES } from "@/constants/routes"
-import type { UpcomingLaunchWeek } from "@/db/queries/launches/upcoming"
-import { getFaviconUrl, getListingPath } from "@/utils/urls"
 import {
   emptyStateBox,
   inlineTextLink,
@@ -24,10 +23,32 @@ import {
   upcomingWeekSectionTitle,
 } from "@/utils/styles"
 
-interface UpcomingWeekListProps {
-  weeks: UpcomingLaunchWeek[]
+export interface UpcomingWeekRow {
+  href: string
+  name: string
+  tagline: string
+  logoUrl: string | null
+  websiteUrl: string
+  itemKind: ItemKind
+  category: string | null
+  planName: string
+  maker: string | null
+  makerHref: string | null
 }
 
+export interface UpcomingWeekSection {
+  // Year and week, as in "2027-W2". Used in the page's anchor links.
+  id: string
+  title: string
+  slotSummary: string
+  rows: UpcomingWeekRow[]
+}
+
+interface UpcomingWeekListProps {
+  weeks: UpcomingWeekSection[]
+}
+
+// A client component, so the page data holds each row's text once instead of its full markup.
 export const UpcomingWeekList = ({ weeks }: UpcomingWeekListProps) => {
   if (weeks.length === 0) {
     return (
@@ -49,27 +70,23 @@ export const UpcomingWeekList = ({ weeks }: UpcomingWeekListProps) => {
     <div className="flex flex-col divide-y divide-dashed divide-border">
       {weeks.map((week) => (
         <section
-          key={`${week.isoYear}-${week.isoWeek}`}
-          aria-labelledby={`heading-${week.isoYear}-W${week.isoWeek}`}
+          key={week.id}
+          aria-labelledby={`heading-${week.id}`}
           className="bg-white"
         >
           <div
-            id={`week-${week.isoYear}-W${week.isoWeek}`}
+            id={`week-${week.id}`}
             className={upcomingWeekSectionHeader}
           >
             <div>
               <h2
-                id={`heading-${week.isoYear}-W${week.isoWeek}`}
+                id={`heading-${week.id}`}
                 className={upcomingWeekSectionTitle}
               >
-                Week {week.isoWeek}, {week.isoYear} · {week.dateRange}
+                {week.title}
               </h2>
             </div>
-            <p className={monoLabel}>
-              {week.approvedCount} APPROVED · {week.freeSlotsUsed}/
-              {MAX_FREE_LAUNCHES_PER_WEEK} FREE BOOKED ·{" "}
-              {week.freeSlotsRemaining} FREE LEFT
-            </p>
+            <p className={monoLabel}>{week.slotSummary}</p>
           </div>
 
           <Table>
@@ -83,59 +100,48 @@ export const UpcomingWeekList = ({ weeks }: UpcomingWeekListProps) => {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {week.items.map((item) => {
-                const detailHref = getListingPath({
-                  itemKind: item.itemKind,
-                  slug: item.slug,
-                })
-
-                return (
-                  <TableRow key={`${item.itemKind}-${item.id}`}>
-                    <TableCell className="max-w-md whitespace-normal">
-                      <div className="flex items-center gap-3">
-                        <ProductLogo
-                          text={item.name.slice(0, 2).toUpperCase()}
-                          imageUrl={
-                            item.logoUrl?.trim() || getFaviconUrl(item.websiteUrl)
-                          }
-                          websiteUrl={item.websiteUrl}
-                          alt={item.name}
-                          className="size-8 shrink-0 rounded-md border border-slate-200 text-xs"
-                        />
-                        <div className="min-w-0">
-                          <Link href={detailHref} className={upcomingListingLink}>
-                            {item.name}
-                          </Link>
-                          <p className="truncate text-xs text-slate-500">
-                            {item.tagline}
-                          </p>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <ItemTypeBadge kind={item.itemKind} />
-                    </TableCell>
-                    <TableCell className={mutedText}>
-                      {item.category ?? "—"}
-                    </TableCell>
-                    <TableCell className={mutedText}>
-                      {PLANS[item.tier]?.name ?? item.tier}
-                    </TableCell>
-                    <TableCell className={mutedText}>
-                      {item.makerUsername ? (
-                        <Link
-                          href={ROUTES.MAKER(item.makerUsername)}
-                          className="hover:text-slate-900 hover:underline"
-                        >
-                          @{item.makerUsername}
+              {week.rows.map((row) => (
+                <TableRow key={row.href}>
+                  <TableCell className="max-w-md whitespace-normal">
+                    <div className="flex items-center gap-3">
+                      <ProductLogo
+                        text={row.name.slice(0, 2).toUpperCase()}
+                        imageUrl={row.logoUrl}
+                        websiteUrl={row.websiteUrl}
+                        alt={row.name}
+                        className="size-8 shrink-0 rounded-md border border-slate-200 text-xs"
+                      />
+                      <div className="min-w-0">
+                        <Link href={row.href} className={upcomingListingLink}>
+                          {row.name}
                         </Link>
-                      ) : (
-                        item.makerName ?? "—"
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
+                        <p className="truncate text-xs text-slate-500">
+                          {row.tagline}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <ItemTypeBadge kind={row.itemKind} />
+                  </TableCell>
+                  <TableCell className={mutedText}>
+                    {row.category ?? "—"}
+                  </TableCell>
+                  <TableCell className={mutedText}>{row.planName}</TableCell>
+                  <TableCell className={mutedText}>
+                    {row.makerHref ? (
+                      <Link
+                        href={row.makerHref}
+                        className="hover:text-slate-900 hover:underline"
+                      >
+                        {row.maker}
+                      </Link>
+                    ) : (
+                      (row.maker ?? "—")
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
         </section>
