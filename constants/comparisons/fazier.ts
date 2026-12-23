@@ -1,6 +1,6 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -122,7 +122,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
       subtitle: "30-day review window vs next open week",
       competitorAngle:
         "On Fazier a free launch is reviewed and listed within 30 days. Paid plans can publish right away or be scheduled.",
-      launchNestsAngle: `On LaunchNests a free launch goes into the next week with free slots (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week), and ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) lets you pick any upcoming week.`,
+      launchNestsAngle: `On LaunchNests a free launch goes into the next week with free slots (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week), and ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) lets you pick ${PAID_WEEK_CHOICE}.`,
       practicalTakeaway:
         "If your launch date matters, for example lining it up with Show HN or your own announcement, a fixed week helps.",
     },
@@ -168,7 +168,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
       badgeVariant: "new",
       recommendedFor: "Dev tools, APIs, SaaS and AI products",
       explanation:
-        "Pick LaunchNests if you're shipping a dev tool, API, SaaS or AI product and want a cheap permanent dofollow link plus a launch week you choose.",
+        `Pick LaunchNests if you're shipping a dev tool, API, SaaS or AI product and want a permanent dofollow link and a launch week you choose for ${PREMIUM_PLAN.price} with ${PREMIUM_PLAN.name}.`,
       bulletPoints: [
         "You want a free launch in the next open week with no backlink required to list",
         `You want a permanent dofollow link and your pick of launch week for ${PREMIUM_PLAN.price} one-time`,
@@ -206,13 +206,13 @@ export const FAZIER_COMPARISON: PlatformComparison = {
         stepNumber: 2,
         title: "Launch on LaunchNests",
         timing: "Next open week",
-        action: `Submit to LaunchNests in the next open week (or choose any upcoming week with ${PREMIUM_PLAN.name}), list the tools your product is built with, and add the badge for a dofollow link on the free plan.`,
+        action: `Submit to LaunchNests in the next open week (or choose ${PAID_WEEK_CHOICE} with ${PREMIUM_PLAN.name}), list the tools your product is built with, and add the badge for a dofollow link on the free plan.`,
         outcome:
           "A scheduled weekly launch and permanent category and tech-stack pages.",
       },
     ],
     summary:
-      "Fazier for a daily-ranking launch; LaunchNests for a fixed launch week, tech-stack links and a low-cost permanent dofollow link.",
+      `Fazier for a daily-ranking launch; LaunchNests for a fixed launch week, tech-stack links and a permanent dofollow link for ${PREMIUM_PLAN.price} with ${PREMIUM_PLAN.name}.`,
   },
   faqs: [
     {

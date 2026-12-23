@@ -128,6 +128,22 @@ export const submitProductSchema = z.object({
 export type SubmitProductInput = z.input<typeof submitProductSchema>
 export type SubmitProductData = z.output<typeof submitProductSchema>
 
+export const submitProductLaunchSchema = submitProductSchema.extend({
+  launchYear: z.coerce
+    .number()
+    .int()
+    .min(2026, "Please select a valid launch week"),
+  launchWeek: z.coerce
+    .number()
+    .int()
+    .min(1, "Please select a launch week")
+    .max(53, "Please select a valid launch week"),
+})
+
+// `.partial()` still fills in a default for a field that wasn't sent, which would overwrite the saved
+// value. An update must leave those fields alone, so its schema has no defaults.
+const { images, tags, platforms, pricing } = submitProductSchema.shape
+
 export const updateProductSchema = submitProductSchema
   .omit({
     submitterId: true,
@@ -135,6 +151,12 @@ export const updateProductSchema = submitProductSchema
     checkoutPending: true,
     launchYear: true,
     launchWeek: true,
+  })
+  .extend({
+    images: images.unwrap(),
+    tags: tags.unwrap(),
+    platforms: platforms.unwrap(),
+    pricing: pricing.unwrap(),
   })
   .partial()
 

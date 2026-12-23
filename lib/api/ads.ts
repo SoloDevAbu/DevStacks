@@ -26,6 +26,8 @@ export interface UserSubmissionDto {
   tier: Tier
   type: "tool" | "product"
   status?: string
+  launchYear?: number | null
+  launchWeek?: number | null
   badgeVerified?: boolean
 }
 

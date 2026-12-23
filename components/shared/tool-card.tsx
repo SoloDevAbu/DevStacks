@@ -19,6 +19,7 @@ import { HoverOutline } from "@/components/shared/hover-outline"
 import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { ProductLogo } from "@/components/shared/product-logo"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
+import { PromotedBadge } from "@/components/shared/promoted-badge"
 import { ITEM_KIND } from "@/constants/items"
 import { TIER, type Tier, type Pricing } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
@@ -32,6 +33,7 @@ import {
   directoryCard,
   directoryCardContent,
   medalBadge,
+  promotedRowTypeBadge,
   toolBuildsBadge,
   cardCommentIcon,
   cardCommentGroup,
@@ -77,6 +79,7 @@ export const ToolCard = ({
   const tier: Tier = (tool.tier ?? "free") as Tier
   const pricing: Pricing = (tool.pricing ?? "Free") as Pricing
   const isTrending = index < 2
+  const rank = tool.organicRank ?? index + 1
   const upvoteCount = getToolUpvotes(tool.slug, tool.upvotesCount ?? 0)
 
   const isUpvoted = isToolUpvoted(tool.slug)
@@ -146,10 +149,10 @@ export const ToolCard = ({
         {/* Index or Medal indicator */}
         <div className="hidden w-6 shrink-0 sm:flex sm:items-center sm:justify-center">
           {showMedals ? (
-            <div className={medalBadge(index + 1)}>{index + 1}</div>
+            <div className={medalBadge(rank)}>{rank}</div>
           ) : (
             <div className="w-5 text-center text-xs font-semibold text-slate-400">
-              {index + 1}
+              {rank}
             </div>
           )}
         </div>
@@ -198,7 +201,7 @@ export const ToolCard = ({
             <h3 className="min-w-0 truncate text-sm font-bold text-slate-900 sm:text-base">
               <Link
                 href={ROUTES.TOOL(tool.slug)}
-                className="inline-flex min-w-0 items-center gap-1.5 transition-colors hover:text-indigo-600"
+                className="inline-flex max-w-full min-w-0 items-center gap-1.5 transition-colors hover:text-indigo-600"
                 title={`View ${tool.name}`}
               >
                 <span className="truncate">{tool.name}</span>
@@ -221,10 +224,14 @@ export const ToolCard = ({
                 </a>
               )}
             </h3>
+            {tool.isPromoted ? <PromotedBadge /> : null}
             {showTypeBadge && (
               <ItemTypeBadge
                 kind={ITEM_KIND.TOOL}
-                className="shrink-0 text-[10px]"
+                className={cn(
+                  "shrink-0 text-[10px]",
+                  tool.isPromoted && promotedRowTypeBadge
+                )}
               />
             )}
             {showTrendingBadge && isTrending && (

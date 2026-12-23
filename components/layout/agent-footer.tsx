@@ -6,7 +6,7 @@ import { HoverOutline } from "@/components/shared/hover-outline"
 import { AI_PROVIDERS } from "@/constants/ai-providers"
 import { AI_PROMPTS } from "@/lib/prompts"
 import { ROUTES } from "@/constants/routes"
-import { FOOTER_COLUMNS } from "@/constants/navigation"
+import { FOOTER_COLUMNS } from "@/constants/footer-navigation"
 import { NOFOLLOW_LINK_REL } from "@/utils/urls"
 import { SITE_CONFIG } from "@/constants/site"
 import {
@@ -188,7 +188,7 @@ export const AgentFooter = () => (
         <span className="font-semibold text-slate-700">
           © {new Date().getFullYear()} {SITE_CONFIG.name}.
         </span>
-        <span className="text-slate-400">
+        <span className="text-slate-600">
           Built for developers & autonomous agents.
         </span>
       </div>

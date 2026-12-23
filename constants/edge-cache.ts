@@ -58,6 +58,8 @@ export const EDGE_HTML_CACHE_EXCLUDED_PREFIXES = [
   "/add-product",
   "/checkout",
   "/browse",
+  // The upgrade dialog states the amount to pay, so an old copy must not outlive a price change.
+  "/pricing",
   "/_next",
   "/v1",
   "/.well-known",

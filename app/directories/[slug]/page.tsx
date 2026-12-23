@@ -39,6 +39,7 @@ import { getDirectoryCheckHistory } from "@/db/queries/directories"
 import { breadcrumbSchema, safeJsonLd } from "@/lib/seo/schema"
 import type { DirectoryCheck, LaunchDirectory } from "@/types/directory"
 import { formatLongDate } from "@/utils/date"
+import { describeDirectory } from "@/utils/directories/description"
 import {
   buildDirectoryReviewTitle,
   canonicalWithMarkdown,
@@ -75,15 +76,6 @@ const formatCheckDate = (date: Date) => formatLongDate(date.toISOString())
 // renders "not checked yet" instead of failing the build.
 const loadHistory = (slug: string) =>
   getDirectoryCheckHistory(slug).catch((): DirectoryCheck[] => [])
-
-const describeDirectory = (directory: LaunchDirectory) =>
-  [
-    `${directory.name}: ${directory.summary}`,
-    directory.freeOption && `Free: ${directory.freeOption}.`,
-    "Includes a weekly machine check of the link on a real listing.",
-  ]
-    .filter(Boolean)
-    .join(" ")
 
 export const generateMetadata = async ({
   params,
@@ -275,7 +267,10 @@ const DirectoryPage = async ({ params }: DirectoryPageProps) => {
           {decemberCallout && <UneedDecemberCallout callout={decemberCallout} />}
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <CheckOutcomeBadge check={latest} />
+            <CheckOutcomeBadge
+              check={latest}
+              isMeasured={Boolean(directory.sample)}
+            />
             <Button
               variant="outline"
               size="sm"

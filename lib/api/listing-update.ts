@@ -1,3 +1,9 @@
+export interface EditedListing {
+  id: string
+  tier?: string | null
+  status?: string | null
+}
+
 export interface ListingUpdateResult<T = unknown> {
   item: T
   // True when the listing is live and the edit was queued for admin review instead of applied.

@@ -1,4 +1,5 @@
 import type { PlatformComparison } from "@/types/comparison"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import {
   LAUNCHNESTS_ANGLES,
@@ -113,7 +114,7 @@ export const BETALIST_COMPARISON: PlatformComparison = {
       subtitle: "How you get in",
       competitorAngle:
         "BetaList says all submissions are paid and there is no free option. Its editors review submissions and feature around 20 startups a day; if yours isn't selected, the payment is refunded automatically. How fast you're featured depends on the plan you paid for, and faster plans guarantee a newsletter spot.",
-      launchNestsAngle: `LaunchNests has a free plan. Every submission is reviewed, and approved software launches in an open week. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing any upcoming week, a permanent dofollow link and better placement.`,
+      launchNestsAngle: `LaunchNests has a free plan. Every submission is reviewed, and approved software launches in an open week. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing ${PAID_WEEK_CHOICE}, a permanent dofollow link and better placement.`,
       practicalTakeaway:
         "BetaList's selectivity is part of its value to readers. LaunchNests is easier to get onto and reaches far fewer people.",
     },

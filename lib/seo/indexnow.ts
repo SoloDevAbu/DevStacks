@@ -7,7 +7,7 @@ import {
   type IndexNowStatus,
 } from "@/constants/indexnow"
 import { ROUTES } from "@/constants/routes"
-import { SITE_CONFIG } from "@/constants/site"
+import { IS_PRODUCTION_SITE, SITE_CONFIG } from "@/constants/site"
 import { toAbsoluteUrl } from "@/utils/urls"
 
 export interface IndexNowResult {
@@ -22,11 +22,9 @@ export const getIndexNowKey = (): string | null => {
   return key && INDEXNOW.KEY_PATTERN.test(key) ? key : null
 }
 
-// IndexNow rejects URLs outside the submitted host, so local and preview builds never submit.
-const isProductionHost = () => new URL(SITE_CONFIG.url).host === SITE_CONFIG.domain
-
 const resolveKey = (): { key: string } | { reason: string } => {
-  if (!isProductionHost()) return { reason: INDEXNOW_KEY_ERRORS.NOT_PRODUCTION }
+  // IndexNow rejects URLs outside the submitted host, so local and preview builds never submit.
+  if (!IS_PRODUCTION_SITE) return { reason: INDEXNOW_KEY_ERRORS.NOT_PRODUCTION }
   if (!process.env.INDEXNOW_KEY?.trim()) {
     return { reason: INDEXNOW_KEY_ERRORS.MISSING }
   }

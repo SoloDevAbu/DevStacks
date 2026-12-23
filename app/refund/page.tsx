@@ -16,7 +16,11 @@ import {
 } from "lucide-react"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
-import { REFUND_CATEGORIES, REFUND_LAST_UPDATED } from "@/constants/refund"
+import {
+  REFUND_CATEGORIES,
+  REFUND_LAST_UPDATED,
+  REFUND_SUMMARY,
+} from "@/constants/refund"
 import { PageHeader } from "@/components/shared/page-header"
 import { Button } from "@/components/ui/button"
 import { breadcrumbSchema, safeJsonLd } from "@/lib/seo/schema"
@@ -35,7 +39,7 @@ import {
 
 export const metadata: Metadata = {
   title: "Refund & Cancellation Policy",
-  description: `Refund, cancellation, and slot reallocation terms for free directory submissions and paid promotional sponsorships on ${SITE_CONFIG.name}.`,
+  description: `Refund rules for Premium and Premium+ listings and cancellation rules for sponsorships on ${SITE_CONFIG.name}.`,
   keywords: [
     "refund policy",
     "cancellation policy",
@@ -49,7 +53,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: `Refund & Cancellation Policy | ${SITE_CONFIG.name}`,
-    description: `Refund and cancellation terms for directory listings and paid sponsorships on ${SITE_CONFIG.name}.`,
+    description: `Refund and cancellation rules for paid listings and sponsorships on ${SITE_CONFIG.name}.`,
     type: "website",
     url: `${SITE_CONFIG.url}${ROUTES.REFUND}`,
     siteName: SITE_CONFIG.name,
@@ -77,13 +81,16 @@ export const metadata: Metadata = {
 const REFUND_ICONS: Record<number, LucideIcon> = {
   1: CreditCard,
   2: CheckCircle2,
-  3: Clock,
-  4: ShieldAlert,
-  5: AlertTriangle,
-  6: Scale,
-  7: Mail,
-  8: ShieldCheck,
-  9: HelpCircle,
+  3: CreditCard,
+  4: CreditCard,
+  5: CheckCircle2,
+  6: Clock,
+  7: ShieldAlert,
+  8: AlertTriangle,
+  9: Scale,
+  10: Mail,
+  11: ShieldCheck,
+  12: HelpCircle,
 }
 
 const RefundPage = () => {
@@ -119,7 +126,7 @@ const RefundPage = () => {
         {/* Page Header */}
         <PageHeader
           heading="Refund & Cancellation Policy"
-          description={`Directory listings on ${SITE_CONFIG.name} are completely free. Paid sponsorships and promotional placements are digital services governed by our clear, good-faith cancellation policy.`}
+          description={REFUND_SUMMARY}
           aiPrompt={AI_PROMPTS.refund}
           askAiLabel="ASK AI ABOUT REFUNDS"
           metrics={
@@ -186,10 +193,10 @@ const RefundPage = () => {
             <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <h3 className="text-sm font-bold text-slate-900">
-                  Billing Inquiries & Slot Management
+                  Billing questions
                 </h3>
                 <p className="mt-0.5 text-xs text-slate-500">
-                  Have questions about an invoice, sponsorship reservation, or
+                  Have questions about an invoice, a paid listing, a sponsorship or a
                   refund request?
                 </p>
               </div>

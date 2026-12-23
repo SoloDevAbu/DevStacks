@@ -1,11 +1,12 @@
 import {
   EMAIL_FALLBACK,
+  EMAIL_OFFER_SOURCE,
   EMAIL_TEMPLATE,
   MODERATION_EMAIL_KIND,
   type EmailTemplate,
   type ModerationEmailKind,
 } from "@/constants/email"
-import { DASHBOARD_LISTING_PARAMS } from "@/constants/routes"
+import { DASHBOARD_LISTING_PARAMS, type SubmitWeek } from "@/constants/routes"
 import { hasLaunched } from "@/lib/catalog/visibility"
 import { formatLaunchStart } from "@/utils/iso-weeks"
 import { sendTemplateEmail, withHtmlVariant, type TemplateVariables } from "@/lib/email/send"
@@ -16,6 +17,7 @@ import {
   getPublicListingUrl,
   type EmailListing,
 } from "@/lib/email/listing-links"
+import { getSoonerOfferVariables, sendOfferEmail } from "@/lib/email/sooner-offer"
 
 interface ModerationEmail {
   to: string
@@ -24,6 +26,8 @@ interface ModerationEmail {
   eventId: string
   listing: EmailListing
   reviewNote?: string | null
+  // The earlier paid week to offer. Used only when an approved listing is still waiting for its week.
+  soonerWeek?: SubmitWeek | null
 }
 
 const reviewNoteVariables = (reviewNote?: string | null) =>
@@ -80,11 +84,25 @@ const buildEmail = ({ kind, listing, reviewNote }: ModerationEmail): {
 }
 
 export const sendModerationEmail = async (email: ModerationEmail) => {
-  const { template, variables } = buildEmail(email)
-  await sendTemplateEmail({
-    to: email.to,
-    template,
-    variables,
-    idempotencyKey: `moderation/${email.kind}/${email.eventId}`,
+  const { to, kind, eventId, listing, soonerWeek } = email
+  const usual = buildEmail(email)
+  const idempotencyKey = `moderation/${kind}/${eventId}`
+
+  if (!soonerWeek || usual.template !== EMAIL_TEMPLATE.SUBMISSION_APPROVED_SCHEDULED) {
+    await sendTemplateEmail({ to, ...usual, idempotencyKey })
+    return
+  }
+
+  await sendOfferEmail({
+    to,
+    usual,
+    offer: {
+      template: EMAIL_TEMPLATE.SUBMISSION_APPROVED_SCHEDULED_SOONER,
+      variables: {
+        ...getSoonerOfferVariables(listing, soonerWeek, EMAIL_OFFER_SOURCE.APPROVAL),
+        LISTING_URL: getPublicListingUrl(listing),
+      },
+    },
+    idempotencyKey,
   })
 }

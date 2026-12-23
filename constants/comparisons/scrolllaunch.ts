@@ -1,6 +1,6 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -104,7 +104,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       label: "Paid dofollow & extras",
       competitorValue:
         "Premium $39: always dofollow, ~1,800-word blog story, 4+ dofollow backlinks",
-      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick any week, AI-written launch profile, ${PROMOTED_PLACEMENT}; ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}): the same, shown before ${PREMIUM_PLAN.name}`,
+      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick ${PAID_WEEK_CHOICE}, AI-written launch profile, ${PROMOTED_PLACEMENT}; ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}): the same, shown before ${PREMIUM_PLAN.name}`,
     },
     {
       key: "ads",
@@ -150,7 +150,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
         "ScrollLaunch Premium costs $39 per product and adds an always-dofollow link, placement above standard listings, a blog story of about 1,800 words, and 4+ dofollow backlinks. Launch sooner ($19) only moves a free launch to an earlier week.",
       launchNestsAngle: `LaunchNests ${PREMIUM_PLAN.name} costs ${PREMIUM_PLAN.price} one-time for a permanent dofollow link, your choice of launch week, a verified badge, an AI-written launch profile, and ${PROMOTED_PLACEMENT}. ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}) listings are shown before ${PREMIUM_PLAN.name} ones.`,
       practicalTakeaway:
-        "Pay ScrollLaunch if you specifically want its blog story and 4+ backlinks; pay LaunchNests if you want a lower-cost permanent dofollow link.",
+        `Pay ScrollLaunch if you specifically want its blog story and 4+ backlinks; choose LaunchNests ${PREMIUM_PLAN.name} if you want a permanent dofollow link for less (${PREMIUM_PLAN.price} against $39).`,
     },
     {
       id: "tech-stack",
@@ -185,7 +185,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       badgeVariant: "new",
       recommendedFor: "Dev tools, APIs and technical SaaS",
       explanation:
-        "LaunchNests is cheaper for a permanent dofollow link and is built around developer tools and the products made with them.",
+        `LaunchNests ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) is cheaper for a permanent dofollow link, and the site is built around developer tools and the products made with them.`,
       bulletPoints: [
         `You want a permanent dofollow link for ${PREMIUM_PLAN.price} one-time`,
         "You build a developer tool or want your product linked from the tools it uses",
@@ -217,7 +217,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
         title: "Submit to LaunchNests",
         timing: "Week 1",
         action:
-          `List your product and its tech stack on LaunchNests (free in the next open week, or ${PREMIUM_PLAN.price} Premium to pick any week).`,
+          `List your product and its tech stack on LaunchNests (free in the next open week, or ${PREMIUM_PLAN.price} Premium to pick ${PAID_WEEK_CHOICE}).`,
         outcome:
           "Permanent directory profile, stack links, and AI-readable Markdown copy.",
       },

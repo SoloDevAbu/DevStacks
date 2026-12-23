@@ -9,6 +9,7 @@ import { ROUTES } from "@/constants/routes"
 import type { DirectoryCheck, LaunchDirectory } from "@/types/directory"
 import type { DecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
 import { formatFactsCheckedOn } from "@/utils/alternatives"
+import { getCheckLabel } from "@/utils/directories/check-label"
 import { formatDirectoryPricesCheckedLabel } from "@/utils/directories/summary"
 import { buildDirectoryReviewTitle } from "@/utils/seo"
 import { toAbsoluteUrl } from "@/utils/urls"
@@ -16,7 +17,7 @@ import { toAbsoluteUrl } from "@/utils/urls"
 const describeCheck = (check: DirectoryCheck | undefined) =>
   check
     ? `${DIRECTORY_CHECK_OUTCOME_META[check.outcome].label} (checked ${check.checkedAt.toISOString().slice(0, 10)}): ${DIRECTORY_CHECK_OUTCOME_META[check.outcome].description}`
-    : "Not checked yet."
+    : `${DIRECTORY_COPY.NOT_CHECKED}.`
 
 const factLine = (label: string, value: string | null | undefined) =>
   value ? [`- **${label}:** ${value}`] : []
@@ -51,7 +52,9 @@ export const buildDirectoryMarkdown = (
     "",
     "## Measured link check",
     "",
-    describeCheck(latestCheck),
+    directory.sample
+      ? describeCheck(latestCheck)
+      : `${DIRECTORY_COPY.NOT_MEASURED}.`,
     ...(directory.sample
       ? [
           "",
@@ -94,7 +97,7 @@ export const buildDirectoriesHubMarkdown = (
         DIRECTORY_KIND_LABELS[directory.kind],
         directory.freeOption ?? DIRECTORY_COPY.NOT_STATED,
         directory.paidOptions ?? DIRECTORY_COPY.NOT_STATED,
-        check ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label : "Not checked",
+        getCheckLabel(directory, check),
       ]
       return `| ${cells.map((cell) => cell.replace(/\|/g, "/")).join(" | ")} |`
     }),
@@ -140,7 +143,7 @@ export const buildFilteredDirectoriesMarkdown = ({
         : []),
       directory.freeOption ?? DIRECTORY_COPY.NOT_STATED,
       directory.paidOptions ?? DIRECTORY_COPY.NOT_STATED,
-      check ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label : "Not checked",
+      getCheckLabel(directory, check),
     ]
     return `| ${cells.map((cell) => cell.replace(/\|/g, "/")).join(" | ")} |`
   })

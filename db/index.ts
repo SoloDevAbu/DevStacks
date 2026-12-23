@@ -48,10 +48,17 @@ const getWorkersDb = () => {
 
 const globalForDb = globalThis as unknown as { db: Database | undefined }
 
-// Builds prerender many pages in parallel workers, so each keeps a single connection to stay
-// under the pooler limit. `next dev` serves concurrent requests from one process; with a single
-// connection every query queues behind the others and requests take seconds against a remote DB.
-const NODE_POOL_MAX = process.env.NODE_ENV === "development" ? 10 : 1
+const DEV_POOL_MAX = 10
+const CLOUDFLARE_BUILD_POOL_MAX = 5
+
+// Local builds prerender in many parallel workers, so each keeps a single connection to stay under
+// the pooler limit. Cloudflare builds have one worker, and with one connection every query queued
+// behind the others until the build came close to Cloudflare's 20 minute limit. `next dev` also
+// serves concurrent requests from one process.
+const getNodePoolMax = () => {
+  if (process.env.NODE_ENV === "development") return DEV_POOL_MAX
+  return process.env.WORKERS_CI ? CLOUDFLARE_BUILD_POOL_MAX : 1
+}
 
 const getNodeDb = () => {
   if (globalForDb.db) return globalForDb.db
@@ -59,7 +66,7 @@ const getNodeDb = () => {
   // Node tries each resolved address for only 250ms by default. When the database is farther
   // than that (or IPv6 is unroutable), every address fails with an ETIMEDOUT AggregateError.
   setDefaultAutoSelectFamilyAttemptTimeout(2000)
-  globalForDb.db = createDb(process.env.DATABASE_URL!, NODE_POOL_MAX)
+  globalForDb.db = createDb(process.env.DATABASE_URL!, getNodePoolMax())
   return globalForDb.db
 }
 

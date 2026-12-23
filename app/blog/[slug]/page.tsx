@@ -17,7 +17,9 @@ import { getProductBuiltWithTools } from "@/db/queries/products/get"
 import { getCategoryById } from "@/db/queries/categories/list"
 import { BlogContextLinks } from "@/components/blog/blog-context-links"
 import { loadBlogPost } from "@/lib/blog/load-blog"
+import { getBlogPreviewState } from "@/lib/blog/preview-state"
 import { BlogRowItem } from "@/components/blog/blog-row-item"
+import { PLANS, TIER } from "@/constants/plans"
 import { BLOG_ARTICLE_LABEL } from "@/constants/blog"
 import { SITE_CONFIG } from "@/constants/site"
 import { getBlogStaticParams } from "@/lib/catalog/static-params"
@@ -53,6 +55,7 @@ import {
   productSchema,
   toolSchema,
 } from "@/lib/seo/schema"
+import { getOwnUrls } from "@/utils/own-links"
 import { getLinkRel, getOutboundUrl } from "@/utils/urls"
 import { formatColonTitle, formatMetaDescription } from "@/utils/seo"
 
@@ -85,13 +88,10 @@ export const generateMetadata = async ({
   const item = tool || product
   const canonicalUrl = `${SITE_CONFIG.url}/blog/${blog.slug}`
 
-  const now = new Date()
-  const isScheduledPreview = Boolean(blog.publishedAt && blog.publishedAt > now)
-
   return {
     title: formatColonTitle(blog.metaTitle),
     description: formatMetaDescription(blog.metaDescription),
-    robots: isScheduledPreview
+    robots: getBlogPreviewState(blog)
       ? { index: false, follow: false }
       : { index: true, follow: true },
     alternates: {
@@ -139,8 +139,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound()
   }
 
-  const now = new Date()
-  const isScheduledPreview = Boolean(blog.publishedAt && blog.publishedAt > now)
+  const previewState = getBlogPreviewState(blog)
 
   const formattedDate = (blog.publishedAt || blog.createdAt).toLocaleDateString(
     "en-US",
@@ -375,10 +374,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <BlogMobileToc items={allTocItems} />
             </div>
 
-            {/* Scheduled Preview Banner if not live yet */}
-            {isScheduledPreview && (
+            {previewState && (
               <div className="bg-amber-50/40 p-4 sm:p-6">
-                <BlogPreviewBanner launchDate={blog.publishedAt} />
+                <BlogPreviewBanner
+                  state={previewState}
+                  launchDate={blog.publishedAt}
+                />
               </div>
             )}
 
@@ -392,7 +393,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             {/* Main Markdown Body */}
             <div className="p-6 sm:p-8 md:p-10">
-              <MarkdownContent markdown={blog.content} />
+              <MarkdownContent
+                markdown={blog.content}
+                ownLinks={{
+                  urls: getOwnUrls(item),
+                  rel: getLinkRel(item.tier, item.badgeVerified),
+                }}
+              />
             </div>
 
             {/* Technical FAQs (matches producthunt-alternative) */}
@@ -458,10 +465,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <p className={comparisonSectionSubtitle}>
                     Submit your project to {SITE_CONFIG.name} to index and get
                     cited across modern AI answer engines including ChatGPT,
-                    Perplexity, Claude, Gemini, and Grok. Unlock permanent
-                    Do-Follow SEO backlinks by embedding our verified launch
-                    badge or upgrading to a Premium listing, complete with
-                    in-depth technical architecture spotlights.
+                    Perplexity, Claude, Gemini, and Grok. Get a Do-Follow link
+                    while our launch badge stays on your site, or a permanent
+                    one with a {PLANS[TIER.PREMIUM].name} listing, which also
+                    comes with an AI-written launch story.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">

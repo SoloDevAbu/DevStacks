@@ -2,13 +2,15 @@ import { tools, products } from "@/db/schema"
 import { eq, gte, lte, and, or, isNull, inArray } from "drizzle-orm"
 import { unstable_cache } from "next/cache"
 import { TIER } from "@/constants/plans"
-import { WEEKLY_WINNERS_LIMIT } from "@/constants/rankings"
+import { BADGE_TOP_PLACEMENTS } from "@/constants/badges"
 import { CACHE_TAGS, CACHE_REVALIDATE_SECONDS } from "@/constants/cache"
 import { getISOWeekRange } from "@/utils/iso-weeks"
 import {
   selectRankedLaunches,
   selectRankedLaunchPage,
 } from "@/lib/launches/launch-queries"
+import { compareByTier } from "@/lib/rankings/compare"
+import { pickPodium } from "@/lib/rankings/podium"
 import type { RankedItem } from "@/lib/rankings/types"
 
 const PREMIUM_TIERS = [TIER.PREMIUM, TIER.PREMIUM_PLUS]
@@ -48,14 +50,14 @@ export const getWeeklyLaunches = ({
     limit
   )
 
-export const getWeeklyPremiumLaunches = ({
+export const getWeeklyPremiumLaunches = async ({
   year,
   week,
 }: {
   year: number
   week: number
-}): Promise<RankedItem[]> =>
-  selectRankedLaunches({
+}): Promise<RankedItem[]> => {
+  const launches = await selectRankedLaunches({
     toolFilter: and(
       inArray(tools.tier, PREMIUM_TIERS),
       launchedInWeek(tools, year, week)
@@ -65,9 +67,12 @@ export const getWeeklyPremiumLaunches = ({
       launchedInWeek(products, year, week)
     ),
   })
+  return launches.sort(compareByTier)
+}
 
 export const getCachedWeeklyPremiumLaunches = unstable_cache(
-  async (year: number, week: number) => getWeeklyPremiumLaunches({ year, week }),
+  async (year: number, week: number) =>
+    getWeeklyPremiumLaunches({ year, week }),
   ["weekly-premium-launches"],
   {
     revalidate: CACHE_REVALIDATE_SECONDS.SIDEBAR,
@@ -86,12 +91,14 @@ export const getCachedWeeklyLaunches = unstable_cache(
 )
 
 export const getCachedWeeklyWinners = unstable_cache(
-  async (year: number, week: number, limit: number = WEEKLY_WINNERS_LIMIT) =>
-    selectRankedLaunches({
+  async (year: number, week: number) => {
+    const launches = await selectRankedLaunches({
       toolFilter: launchedInWeek(tools, year, week),
       productFilter: launchedInWeek(products, year, week),
-      limit,
-    }),
+      limit: BADGE_TOP_PLACEMENTS,
+    })
+    return pickPodium(launches).map(({ item }) => item)
+  },
   ["weekly-winners"],
   {
     revalidate: CACHE_REVALIDATE_SECONDS.SIDEBAR,

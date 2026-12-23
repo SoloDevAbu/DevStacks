@@ -1,7 +1,7 @@
 import { Package, Wrench } from "lucide-react"
 import { BADGE_CHECK } from "@/constants/badges"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 
@@ -116,7 +116,7 @@ export const SUBMISSION_STEPS: SubmissionStep[] = [
   {
     step: 4,
     title: "Pick a launch week",
-    description: `Sign in with Google and choose a week that still has a free slot. ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} one-time) lets you choose any upcoming week.`,
+    description: `Sign in with Google and choose a week that still has a free slot. ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} one-time) lets you choose ${PAID_WEEK_CHOICE}.`,
   },
   {
     step: 5,

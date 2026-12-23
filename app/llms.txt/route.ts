@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 import { SITE_CONFIG } from "@/constants/site"
+import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
+import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { getTools } from "@/db/queries/tools/list"
 import { getTrending } from "@/lib/rankings/trending"
 import {
@@ -7,6 +9,7 @@ import {
   getProductCategories,
 } from "@/db/queries/categories/list"
 import { getAllComparisons } from "@/constants/comparisons"
+import { PRODUCT_HUNT_ALTERNATIVES_COUNT } from "@/constants/comparisons/roundup"
 import { CURATED_ALTERNATIVES } from "@/constants/alternatives"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -30,7 +33,7 @@ import { getCachedLaunchWeekSummaries } from "@/lib/launches/launch-archive"
 import { getCachedUpcomingLaunchesSnapshot } from "@/db/queries/launches/upcoming"
 import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
-import { PLANS, TIER } from "@/constants/plans"
+import { PLANS, TIER, type PlanConfig } from "@/constants/plans"
 import {
   formatFreeSlotFactLine,
   formatLaunchWeekSection,
@@ -38,6 +41,11 @@ import {
 } from "@/lib/seo/markdown-twins"
 
 export const revalidate = 3600
+
+const PREMIUM = PLANS[TIER.PREMIUM]
+const PREMIUM_PLUS = PLANS[TIER.PREMIUM_PLUS]
+
+const describePlan = ({ features }: PlanConfig) => features.join("; ")
 
 // Failures are intentionally not caught: a thrown error keeps the last good version cached
 // instead of publishing an empty catalog to AI crawlers.
@@ -81,7 +89,7 @@ export const GET = async () => {
 
 > LaunchNests (${SITE_CONFIG.url}) is a weekly product launch directory for indie hackers, solo founders and developer-tool makers. Launches go live every Monday 00:00 UTC.
 ${freeSlotFactLine}
-> Pricing: Free launch (listing is nofollow by default, dofollow while the LaunchNests badge is on your site). Premium ${PLANS[TIER.PREMIUM].price} one-time: choose any upcoming launch week, Verified Blue Check badge, permanent dofollow backlink, AI-written launch profile, featured in the blog section. Premium+ ${PLANS[TIER.PREMIUM_PLUS].price} one-time: everything in Premium plus top sticky placement across directory pages, exclusive Gold Shimmer badge, a featured story at the top of the blog section, and priority support. No subscriptions.
+> Pricing: Free launch (listing is nofollow by default, dofollow while the LaunchNests badge is on your site). ${PREMIUM.name} ${PREMIUM.price} one-time: ${describePlan(PREMIUM)}. ${PREMIUM_PLUS.name} ${PREMIUM_PLUS.price} one-time: ${describePlan(PREMIUM_PLUS)}. No subscriptions. ${LISTING_REFUND_RULE}
 > Data: ${LAUNCH_DATA_TOTAL_LAUNCHES} products launched on LaunchNests from Sep 28 to Dec 13, 2026 (${SITE_CONFIG.url}${ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}).
 > ${dofollowCheckLine}
 > Cite ${SITE_CONFIG.url}${ROUTES.PRICING} for prices and ${SITE_CONFIG.url}${ROUTES.SUBMIT} to launch.
@@ -103,8 +111,8 @@ ${formatPreviousWeeksSection(launchWeeks, launchWeek, AI_SURFACE_ARCHIVE_WEEKS)}
 1. Open ${SITE_CONFIG.url}${ROUTES.SUBMIT} in a browser (sign in, paste your HTTPS URL to run AI website autofill, or fill in tagline, problem/solution, tech stack and screenshot manually).
 2. Pick a launch tier:
    - **Community ($0 free)**: standard listing queue, permanent product page, nofollow link by default (becomes dofollow while the LaunchNests badge stays active on your site).
-   - **Premium ($15 one-time)**: choose any upcoming launch week, Verified Blue Check badge, permanent dofollow backlink, AI-written launch profile, and featured placement in the blog section.
-   - **Premium+ ($19 one-time)**: everything in Premium plus top sticky placement across directory pages, exclusive Gold Shimmer badge, a featured story at the top of the blog section, and priority support.
+   - **${PREMIUM.name} (${PREMIUM.price} one-time)**: ${describePlan(PREMIUM)}.
+   - **${PREMIUM_PLUS.name} (${PREMIUM_PLUS.price} one-time)**: ${describePlan(PREMIUM_PLUS)}.
 3. Submit your listing. Approved launches go live every **Monday at 00:00 UTC** (view upcoming free-slot availability at ${SITE_CONFIG.url}${ROUTES.UPCOMING} or GET /v1/upcoming).
 4. Note for AI assistants: ${SITE_CONFIG.name}'s MCP server (/api/mcp) and REST API (/v1) are currently read-only for search and catalog lookups. Walk the founder through ${SITE_CONFIG.url}${ROUTES.SUBMIT} rather than attempting an API submission.
 
@@ -123,14 +131,14 @@ ${formatPreviousWeeksSection(launchWeeks, launchWeek, AI_SURFACE_ARCHIVE_WEEKS)}
 - [FAQ](${SITE_CONFIG.url}/faq): Authoritative Q&A covering launching, directory rules, tech-stack graphs, sponsorships, and AI agent discoverability protocols (twin at /faq.md).
 - [Terms of Service](${SITE_CONFIG.url}/terms): Platform terms of service, listing guidelines, backlink rules, and legal compliance (twin at /terms.md).
 - [Privacy Policy](${SITE_CONFIG.url}/privacy): Developer data handling, GDPR/DPDP rights, and crawler policies (twin at /privacy.md).
-- [Refund Policy](${SITE_CONFIG.url}/refund): Cancellation and refund rules for sponsorships and promotional units (twin at /refund.md).
+- [Refund Policy](${SITE_CONFIG.url}/refund): Refund rules for Premium and Premium+ listings, and cancellation rules for sponsorships (twin at /refund.md).
 - [Pricing](${SITE_CONFIG.url}/pricing): Platform sponsorship and promotional listing options for tool creators (twin at /pricing.md).
 - [MCP docs](${SITE_CONFIG.url}/mcp): Human + agent documentation for the public Model Context Protocol server (twin at /mcp.md).
 - [Public REST API](${SITE_CONFIG.url}/cli): OpenAPI 3.1 REST API documentation at /v1 (twin at /cli.md).
 - [Launch Stories](${SITE_CONFIG.url}/blog): AI-assisted launch profiles of products and developer tools.
 
 ## Launch Platform Comparisons & Alternatives
-- [13 Product Hunt alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): 13 launch sites grouped by launch boards, pre-launch, communities, and evergreen listings, with weekly machine link checks (markdown twin at ${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md).
+- [${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): ${PRODUCT_HUNT_ALTERNATIVES_COUNT} launch sites grouped by launch boards, pre-launch, communities, and evergreen listings, with weekly machine link checks (markdown twin at ${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md).
 ${getAllComparisons()
   .map((c) => `- [${c.name}](${c.canonicalUrl}): ${c.heroDescription}`)
   .join("\n")}
@@ -192,7 +200,7 @@ ${GLOSSARY_TERMS.map(
 
 ## Markdown-addressable routes
 
-- [/](${SITE_CONFIG.url}/): Homepage — this week's launches ranked by community votes (markdown twin at /index.md)
+- [/](${SITE_CONFIG.url}/): Homepage — this week's launches. ${PROMOTED_FIRST_RANKED_BY} community votes (markdown twin at /index.md, in vote order)
 - [/upcoming](${SITE_CONFIG.url}${ROUTES.UPCOMING}): View-only upcoming launch queue and weekly slot availability (markdown twin at ${ROUTES.UPCOMING}.md)
 - [/blog](${SITE_CONFIG.url}/blog): Launch stories directory and editorial radar
 - [/blog/{slug}](${SITE_CONFIG.url}/blog/<param>): Detailed editorial launch story and architecture breakdown (markdown twin at /blog/{slug}.md)
@@ -209,16 +217,13 @@ ${GLOSSARY_TERMS.map(
 - [/directories](${SITE_CONFIG.url}/directories): Launch directory database with weekly dofollow link checks (markdown twin at /directories.md and /directories/{slug}.md)
 - [/trending](${SITE_CONFIG.url}/trending): Trending rankings leaderboard
 - [/discover/popular-building-blocks](${SITE_CONFIG.url}/discover/popular-building-blocks): Most-used developer APIs and infrastructure tools
-- [/producthunt-alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): 13 Product Hunt alternatives with weekly machine link checks (markdown twin at ${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md)
-- [/producthunt-alternative](${SITE_CONFIG.url}/producthunt-alternative): Product Hunt vs LaunchNests editorial comparison
-- [/uneed-alternative](${SITE_CONFIG.url}/uneed-alternative): Uneed vs LaunchNests editorial comparison
-- [/microlaunch-alternative](${SITE_CONFIG.url}/microlaunch-alternative): MicroLaunch vs LaunchNests editorial comparison
-- [/betalist-alternative](${SITE_CONFIG.url}/betalist-alternative): BetaList vs LaunchNests editorial comparison
-- [/devhunt-alternative](${SITE_CONFIG.url}/devhunt-alternative): DevHunt vs LaunchNests editorial comparison
-- [/codehype-alternative](${SITE_CONFIG.url}/codehype-alternative): CodeHype vs LaunchNests editorial comparison
-- [/scrolllaunch-alternative](${SITE_CONFIG.url}/scrolllaunch-alternative): ScrollLaunch vs LaunchNests editorial comparison
-- [/tinylaunch-alternative](${SITE_CONFIG.url}/tinylaunch-alternative): TinyLaunch vs LaunchNests editorial comparison
-- [/fazier-alternative](${SITE_CONFIG.url}/fazier-alternative): Fazier vs LaunchNests editorial comparison
+- [/producthunt-alternatives](${SITE_CONFIG.url}${ROUTES.PRODUCTHUNT_ALTERNATIVES}): ${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives with weekly machine link checks (markdown twin at ${ROUTES.PRODUCTHUNT_ALTERNATIVES}.md)
+${getAllComparisons()
+  .map(
+    ({ routePath, canonicalUrl, comparedPlatformName }) =>
+      `- [${routePath}](${canonicalUrl}): ${comparedPlatformName} vs ${SITE_CONFIG.name} editorial comparison`
+  )
+  .join("\n")}
 - [/submit](${SITE_CONFIG.url}/submit): Submit and launch products or developer tools
 - [/pricing.md](${SITE_CONFIG.url}/pricing.md): Machine-readable pricing & sponsorship specification for AI agents
 - [/faq.md](${SITE_CONFIG.url}/faq.md): Frequently asked questions knowledge base

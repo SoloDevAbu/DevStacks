@@ -1,3 +1,4 @@
+import { getAllComparisons } from "@/constants/comparisons"
 import { PRODUCT_HUNT_ALTERNATIVES_COUNT } from "@/constants/comparisons/roundup"
 import { SITE_CONFIG } from "@/constants/site"
 import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
@@ -57,15 +58,12 @@ Every markdown twin returns:
 - \`/directories/dofollow\` — Verified dofollow launch directories (twin at /directories/dofollow.md)
 - \`/directories/free-dofollow\` — Free dofollow launch directories (twin at /directories/free-dofollow.md)
 - \`/producthunt-alternatives\` — ${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives with weekly machine link checks (twin at /producthunt-alternatives.md)
-- \`/producthunt-alternative\` — Product Hunt Alternative: LaunchNests vs Product Hunt
-- \`/uneed-alternative\` — Uneed Alternative: LaunchNests vs Uneed
-- \`/microlaunch-alternative\` — MicroLaunch Alternative: LaunchNests vs MicroLaunch
-- \`/betalist-alternative\` — BetaList Alternative: LaunchNests vs BetaList
-- \`/devhunt-alternative\` — DevHunt Alternative: LaunchNests vs DevHunt
-- \`/codehype-alternative\` — CodeHype Alternative: LaunchNests vs CodeHype
-- \`/scrolllaunch-alternative\` — ScrollLaunch Alternative: LaunchNests vs ScrollLaunch
-- \`/tinylaunch-alternative\` — TinyLaunch Alternative: LaunchNests vs TinyLaunch
-- \`/fazier-alternative\` — Fazier Alternative: LaunchNests vs Fazier
+${getAllComparisons()
+  .map(
+    ({ routePath, comparedPlatformName }) =>
+      `- \`${routePath}\` — ${comparedPlatformName} vs ${SITE_CONFIG.name} (twin at ${routePath}.md)`
+  )
+  .join("\n")}
 - \`/mcp\` — MCP documentation for agents (JSON-RPC tools)
 - \`/cli\` — CLI and Public REST API documentation
 - \`/auth.md\` — Agent authentication guidance

@@ -14,7 +14,19 @@ import {
   resolveListingClaimSchema,
   submitListingClaimSchema,
 } from "@/lib/validation/claim"
-import { submitProductSchema } from "@/lib/validation/product"
+import {
+  submitProductLaunchSchema,
+  submitProductSchema,
+} from "@/lib/validation/product"
+import {
+  submitToolLaunchSchema,
+  submitToolSchema,
+} from "@/lib/validation/tool"
+import {
+  LaunchSlotError,
+  resolveTargetLaunchWeek,
+} from "@/db/queries/launches/book"
+import { getCurrentWeek, getUpcomingLaunchWeeks, shiftWeek } from "@/utils/iso-weeks"
 import {
   CLAIM_REASON,
   CLAIM_RESOLUTION_ACTION,
@@ -325,4 +337,123 @@ test("getClientIp validates IP syntax and toPublicListingConflict redacts pendin
     isOwner: true,
   })
   assert.equal(ownerView.slug, "secret-stealth-launch")
+})
+
+test("launch submission schemas allow pre-dialog validation without week but require explicit week on API submission", () => {
+  const baseProduct = {
+    submitterId: "user-1",
+    name: "Test Product",
+    tagline: "A great developer product",
+    description: "Long enough description for product schema validation checks.",
+    websiteUrl: "https://example.com",
+    category: "Developer Tools",
+    launchYear: undefined,
+    launchWeek: undefined,
+  }
+
+  assert.equal(submitProductSchema.safeParse(baseProduct).success, true)
+  assert.equal(submitProductLaunchSchema.safeParse(baseProduct).success, false)
+  assert.equal(
+    submitProductLaunchSchema.safeParse({
+      ...baseProduct,
+      launchYear: 2026,
+      launchWeek: 52,
+    }).success,
+    true
+  )
+
+  const baseTool = {
+    name: "Test Tool",
+    tagline: "A great developer tool",
+    description: "Long enough description for tool schema validation checks.",
+    websiteUrl: "https://example.com",
+    category: "Developer Tools",
+    launchYear: undefined,
+    launchWeek: undefined,
+  }
+
+  assert.equal(submitToolSchema.safeParse(baseTool).success, true)
+  assert.equal(submitToolLaunchSchema.safeParse(baseTool).success, false)
+  assert.equal(
+    submitToolLaunchSchema.safeParse({
+      ...baseTool,
+      launchYear: 2026,
+      launchWeek: 52,
+    }).success,
+    true
+  )
+})
+
+test("resolveTargetLaunchWeek enforces explicit upcoming weeks and blocks past, current, and far-future weeks", () => {
+  const fixedNow = new Date("2026-12-16T12:00:00Z")
+  const current = getCurrentWeek(fixedNow)
+  const upcoming = getUpcomingLaunchWeeks(fixedNow)
+  const past = shiftWeek(current.year, current.week, -1)
+  const beyondHorizon = shiftWeek(
+    upcoming[upcoming.length - 1].isoYear,
+    upcoming[upcoming.length - 1].isoWeek,
+    1
+  )
+
+  assert.throws(
+    () =>
+      resolveTargetLaunchWeek({
+        requireExplicitSlot: true,
+        now: fixedNow,
+      }),
+    (err: unknown) => err instanceof LaunchSlotError && err.status === 400
+  )
+
+  assert.throws(
+    () =>
+      resolveTargetLaunchWeek({
+        launchYear: current.year,
+        launchWeek: current.week,
+        requireExplicitSlot: true,
+        now: fixedNow,
+      }),
+    LaunchSlotError
+  )
+
+  assert.throws(
+    () =>
+      resolveTargetLaunchWeek({
+        launchYear: past.year,
+        launchWeek: past.week,
+        requireExplicitSlot: true,
+        now: fixedNow,
+      }),
+    LaunchSlotError
+  )
+
+  assert.throws(
+    () =>
+      resolveTargetLaunchWeek({
+        launchYear: beyondHorizon.year,
+        launchWeek: beyondHorizon.week,
+        requireExplicitSlot: true,
+        now: fixedNow,
+      }),
+    LaunchSlotError
+  )
+
+  const valid = resolveTargetLaunchWeek({
+    launchYear: upcoming[2].isoYear,
+    launchWeek: upcoming[2].isoWeek,
+    requireExplicitSlot: true,
+    now: fixedNow,
+  })
+  assert.deepEqual(valid, {
+    launchYear: upcoming[2].isoYear,
+    launchWeek: upcoming[2].isoWeek,
+  })
+
+  const defaultFallback = resolveTargetLaunchWeek({
+    requireExplicitSlot: false,
+    now: fixedNow,
+  })
+  assert.deepEqual(defaultFallback, {
+    launchYear: upcoming[0].isoYear,
+    launchWeek: upcoming[0].isoWeek,
+  })
 })

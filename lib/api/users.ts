@@ -1,5 +1,7 @@
 import { apiClient } from "@/lib/api/axios-instance"
 import type { Tier } from "@/constants/plans"
+import type { LaunchItemType } from "@/constants/launches"
+import type { ListingPremiumFields } from "@/utils/submit/premium-fields"
 
 export type UserInteractionsData = {
   upvotedToolSlugs: string[]
@@ -54,6 +56,16 @@ export interface UserListingCreditDto {
 export const fetchUserListingCredit = async (): Promise<UserListingCreditDto | null> => {
   const { data } = await apiClient.get<{ data: UserListingCreditDto | null }>(
     "/users/credits"
+  )
+  return data.data
+}
+
+export const fetchListingPremiumFields = async (
+  type: LaunchItemType,
+  slug: string
+): Promise<ListingPremiumFields> => {
+  const { data } = await apiClient.get<{ data: ListingPremiumFields }>(
+    `/users/submissions/${type}/${encodeURIComponent(slug)}`
   )
   return data.data
 }

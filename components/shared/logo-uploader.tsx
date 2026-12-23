@@ -221,7 +221,7 @@ export const LogoUploader = ({
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center gap-1 p-2 text-center text-slate-400">
+            <div className="flex flex-col items-center justify-center gap-1 p-2 text-center text-slate-600">
               <ImageIcon className="size-5" />
               <span className="font-mono text-[9px] font-semibold uppercase">
                 1:1 Logo

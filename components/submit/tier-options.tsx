@@ -19,6 +19,7 @@ interface TierOptionsProps {
   value: Tier
   onChange: (tier: Tier) => void
   creditTier?: Tier
+  tiers?: readonly Tier[]
   variant?: "section" | "dialog"
   idPrefix: string
 }
@@ -27,6 +28,7 @@ export const TierOptions = ({
   value,
   onChange,
   creditTier,
+  tiers = TIER_ORDER,
   variant = "section",
   idPrefix,
 }: TierOptionsProps) => {
@@ -39,7 +41,7 @@ export const TierOptions = ({
       aria-label="Launch tier"
       className={isDialog ? submitTierDialogGrid : submitTierFullWidthGrid}
     >
-      {TIER_ORDER.map((tier) => {
+      {tiers.map((tier) => {
         const plan = PLANS[tier]
         const isSelected = value === tier
         const hasCredit = creditTier === tier

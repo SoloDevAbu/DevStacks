@@ -1,14 +1,12 @@
 import type { PlatformProfile } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { BADGE_CHECK } from "@/constants/badges"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
 
 export const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
 export const PREMIUM_PLUS_PRICE = PLANS[TIER.PREMIUM_PLUS].price
-
-// Temporary copy: import PAID_PLACEMENT_DAYS from constants/placement.ts once PR 56 is on main.
-const PAID_PLACEMENT_DAYS = 30
 
 const PLACEMENT_SCOPE = `on the homepage in launch week and on the Tools, Products and category pages for ${PAID_PLACEMENT_DAYS} days from launch or upgrade`
 
@@ -19,7 +17,7 @@ export const PROMOTED_PLACEMENT = `promoted placement ${PLACEMENT_SCOPE}`
 export const LAUNCHNESTS_FACTS = {
   cost: `Free, or ${PREMIUM_PRICE} / ${PREMIUM_PLUS_PRICE} one-time`,
   freeQueue: `Next open launch week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week)`,
-  paidScheduling: `Any upcoming week with Premium (${PREMIUM_PRICE})`,
+  paidScheduling: `Choose ${PAID_WEEK_CHOICE} with Premium (${PREMIUM_PRICE})`,
   retention: "Listing stays live after approval; no upvote minimum",
   freeLink:
     "Nofollow, or dofollow while the LaunchNests badge is live on your site",
@@ -43,7 +41,7 @@ export const LAUNCHNESTS_PROFILE: PlatformProfile = {
     "Developers, technical founders and people building or buying dev tools, APIs and SaaS.",
   discoveryLifespan:
     "A product launches for one week on the homepage, then stays listed on its category, tech-stack and maker pages.",
-  pricingModel: `Free launch in the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week). Premium ${PREMIUM_PRICE} or Premium+ ${PREMIUM_PLUS_PRICE}, both one-time, to pick any upcoming week and get a permanent dofollow link.`,
+  pricingModel: `Free launch in the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week). Premium ${PREMIUM_PRICE} or Premium+ ${PREMIUM_PLUS_PRICE}, both one-time, to pick ${PAID_WEEK_CHOICE} and get a permanent dofollow link.`,
   keyStrengths: [
     "Products link to the developer tools they are built with, and each tool page lists the products using it",
     "No upvote minimum: an approved listing stays live",

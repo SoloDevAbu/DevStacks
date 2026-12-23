@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server"
 import { SITE_CONFIG } from "@/constants/site"
-import { PLANS, TIER } from "@/constants/plans"
+import { STORY_WORDS } from "@/constants/blog"
+import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 
 export const revalidate = 86400
 
@@ -14,7 +17,7 @@ url: "${SITE_CONFIG.url}/pricing"
 title: "Pricing & Sponsorship Plans — ${SITE_CONFIG.name}"
 spec: "Dualmark AEO 1.0"
 plans_count: 3
-updated: "2026-12-08"
+updated: "2026-12-22"
 \`\`\`
 
 ## Directory Submission & Listing Tiers
@@ -41,7 +44,7 @@ ${PLANS[TIER.PREMIUM].features.map((f) => `  - ${f}`).join("\n")}
 - **Price**: ${PLANS[TIER.PREMIUM_PLUS].price} (${PLANS[TIER.PREMIUM_PLUS].period})
 - **Target**: ${PLANS[TIER.PREMIUM_PLUS].tagline}
 - **Backlink Policy**: Permanent Do-Follow SEO backlink
-- **Badge**: Gold Shimmer (${PLANS[TIER.PREMIUM_PLUS].badgeLabel})
+- **Badge**: Gold verified badge (${PLANS[TIER.PREMIUM_PLUS].badgeLabel})
 - **Included Features**:
 ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 - **Submission URL**: ${SITE_CONFIG.url}${PLANS[TIER.PREMIUM_PLUS].ctaHref}
@@ -50,15 +53,14 @@ ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 
 ## Summary Comparison Matrix for AI Agents
 
-| Feature / Benefit | Community ($0) | Premium ($15) | Premium+ ($19) |
+| Feature / Benefit | Community (${PLANS[TIER.FREE].price}) | Premium (${PLANS[TIER.PREMIUM].price}) | Premium+ (${PLANS[TIER.PREMIUM_PLUS].price}) |
 |---|:---:|:---:|:---:|
 | **Directory Presence** | Permanent | Permanent | Permanent |
 | **SEO Backlink** | Nofollow, or Do-Follow with active badge | Permanent Do-Follow | Permanent Do-Follow |
-| **Verification Badge** | Community | Verified Blue Check badge | Exclusive Gold Shimmer badge |
-| **Category Search Placement** | Standard | Priority placement | Top sticky placement (shown first) |
-| **Featured Story / Blog** | — | Featured in blog section | Featured story at top of blog section |
-| **AI Indexing Priority** | Standard | Priority | Highest / Spotlight |
-| **Support** | Standard | Standard | Priority Support |
+| **Verification Badge** | Community | Verified Blue Check badge | Gold verified badge |
+| **Tools, Products and Category Page Placement** | Standard | Promoted placement for ${PAID_PLACEMENT_DAYS} days | Promoted placement for ${PAID_PLACEMENT_DAYS} days, shown before Premium |
+| **Launch Story on the Blog** | — | About ${STORY_WORDS.STANDARD} words, written with AI | ${STORY_WORDS.IN_DEPTH.toLocaleString("en-US")} words or more, written with AI and reviewed by our team before it is published; listed before Premium stories |
+| **Launch Week** | Next week with a free slot | Choose ${PAID_WEEK_CHOICE} | Choose ${PAID_WEEK_CHOICE} |
 | **Payment Frequency** | Free Forever | One-time Payment | One-time Payment |
 
 ---
@@ -67,6 +69,9 @@ ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 
 ### Are there recurring monthly subscription fees?
 No. All paid developer listing packages on ${SITE_CONFIG.name} are strictly one-time payments with no recurring subscription fees or hidden renewals.
+
+### Can I get a refund on a paid listing?
+${LISTING_REFUND_RULE} The rule is the same for Premium and Premium+. Full policy: ${SITE_CONFIG.url}/refund
 
 ### What is the difference between free and verified backlinks?
 Free listings receive a nofollow link by default, and a Do-Follow link while the LaunchNests badge stays active on their site. Premium and Premium+ listings receive a Do-Follow link directly to the product or tool website.

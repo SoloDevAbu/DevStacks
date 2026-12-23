@@ -1,5 +1,9 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { AD_TIER_BONUS } from "@/constants/ads"
+import { LAUNCH_GOES_LIVE_RULE } from "@/constants/listing-refund"
+import { PLANS, TIER } from "@/constants/plans"
+import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
 
 export interface FaqItem {
   question: string
@@ -57,7 +61,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `How does the community ranking and voting system work?`,
-        answer: `Rankings across ${SITE_CONFIG.name} are transparent, verified, and community-driven across four core views:\n\n• Homepage: Features "This Week's Launches", ranked strictly by live community votes (upvotes for developer tools, likes for products, with comment count as a tie-breaker). We do not have a separate "New & Rising" section or page—every new launch enters the live weekly feed immediately and ranks purely on genuine community support. The homepage also highlights "Popular Building Blocks" (the most-used tools across verified projects).\n• Trending Page (/trending): An algorithmic momentum leaderboard that measures velocity by weighting community engagement (upvotes and likes) alongside page views with time decay across selectable timeframes (Today, This Week, This Month, and All Time), with category filtering.\n• Tools Directory (/tools): The comprehensive developer infrastructure catalog, filterable by category and pricing model (Free, Freemium, Paid, Open Source), and sortable by "Upvoted" (community upvotes) and "Most Builds" (number of live products built with the tool).\n• Products Directory (/products): The showcase of developer-built applications with declared tech stacks, filterable by category and pricing model, and sortable by "Upvoted" (community likes) and "Most Viewed" (total page views).\n\nTo preserve community integrity, voting requires verified Google authentication to eliminate bots, duplicate voting, and artificial manipulation.`,
+        answer: `Rankings across ${SITE_CONFIG.name} are based on verified community votes. ${PAID_PLACEMENT_DISCLOSURE}\n\nThere are four core views:\n\n• Homepage: Features "This Week's Launches". Promoted launches come first, and launches on the same plan are ordered by live community votes (upvotes for developer tools, likes for products, with comment count as a tie-breaker). We do not have a separate "New & Rising" section or page—every new launch enters the live weekly feed immediately. When a week ends, its page returns to pure vote order. The homepage also highlights "Popular Building Blocks" (the most-used tools across verified projects).\n• Trending Page (/trending): An algorithmic momentum leaderboard that measures velocity by weighting community engagement (upvotes and likes) alongside page views with time decay across selectable timeframes (Today, This Week, This Month, and All Time), with category filtering.\n• Tools Directory (/tools): The comprehensive developer infrastructure catalog, filterable by category and pricing model (Free, Freemium, Paid, Open Source), and sortable by "Upvoted" (community upvotes) and "Most Builds" (number of live products built with the tool).\n• Products Directory (/products): The showcase of developer-built applications with declared tech stacks, filterable by category and pricing model, and sortable by "Upvoted" (community likes) and "Most Viewed" (total page views).\n\nTo preserve community integrity, voting requires verified Google authentication to eliminate bots, duplicate voting, and artificial manipulation.`,
       },
 
       {
@@ -66,7 +70,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `How long does it take for my listing to go live?`,
-        answer: `Our moderation team reviews every submission to ensure verified URLs, correct developer categorization, and accurate technical descriptions. Most submissions are reviewed and approved within 12 to 24 hours. Once approved, your listing goes live immediately across directory feeds, search indexes, and AI assistant feeds.`,
+        answer: `Our moderation team reviews every submission to ensure verified URLs, correct developer categorization, and accurate technical descriptions. Most submissions are reviewed and approved within 12 to 24 hours. ${LAUNCH_GOES_LIVE_RULE} It then appears in our directory and in the feeds we publish for search engines and AI assistants.`,
       },
     ],
   },
@@ -74,7 +78,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     id: "sponsorship-and-visibility",
     title: "Sponsorship & Visibility",
     description:
-      "Advertising placements, partner sponsorships, high-authority backlinks, and promotional packages.",
+      "Advertising placements, partner sponsorships, sponsored links, and promotional packages.",
     // badge: "5 Questions",
     headerThemeKey: "sponsorship",
     badgeClass:
@@ -90,11 +94,11 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `What is included in a sponsored listing?`,
-        answer: `A sponsored listing includes your brand logo, custom headline, value proposition copy, verified sponsor badge, direct link with custom UTM parameters, category-specific targeting, and a permanent Do-Follow SEO backlink from our high-authority developer platform.`,
+        answer: `A sponsored listing includes your brand logo, custom headline, value proposition copy, category-specific targeting, and a link to your site, marked as sponsored, while the ad runs.`,
       },
       {
         question: `Do sponsored listings include a dofollow backlink?`,
-        answer: `Premium and Premium+ listings include a Do-Follow link to your site. Sidebar and feed ad placements are marked as sponsored links.`,
+        answer: `The link in an ad is marked as sponsored, so it is not a Do-Follow link. ${PLANS[TIER.PREMIUM].name} and ${PLANS[TIER.PREMIUM_PLUS].name} listings have a permanent Do-Follow link on their own listing page, and booking ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks of ads upgrades your listing to one of these plans.`,
       },
       {
         question: `How do I reserve a sponsorship slot?`,
@@ -218,7 +222,6 @@ export const PRODUCT_CATEGORY_FAQS: FaqItem[] = [
   },
   {
     question: "How are products ranked within each category?",
-    answer:
-      "Products within category hubs are ranked transparently using community upvotes, and engagement telemetry. Products that link their verified 'Built With' tech stacks also gain organic cross-discovery from the developer tools they use.",
+    answer: `Products within category hubs are ranked by community upvotes. ${PAID_PLACEMENT_DISCLOSURE} Products that link their verified 'Built With' tech stacks also gain organic cross-discovery from the developer tools they use.`,
   },
 ]

@@ -133,11 +133,21 @@ export const PRODUCT_HUNT_ALTERNATIVES_LIST: readonly ProductHuntAlternativeItem
       directorySlug: "smol-launch",
       group: "launch-boards",
       bestFor: "Small weekly cohorts with badge-verified slots",
-      freeWait: "Weekly cohort (50 free + 50 badge slots)",
-      cost: "Free; $19 / $49 one-time",
+      freeWait: "About 21 weeks, after 5 votes (its pages differ on whether the badge is required)",
+      cost: "Free first launch; $19 / $49 per launch",
       launchWindow: "One week",
       verdict:
-        "Caps each week at 50 free and 50 badge-verified slots (free launches vote on 5 others first), and keeps verified free backlinks live while the badge stays on your site.",
+        "Weekly board where payment never changes the ranking. The free queue is long (next free week May 17, 2027 on December 22, 2026), a free link is dofollow while the badge stays verified, and $19 Premium picks any open week.",
+    },
+    {
+      directorySlug: "peerlist",
+      group: "launch-boards",
+      bestFor: "Feedback from a network of developers and designers",
+      freeWait: "Not stated; launches open every Monday",
+      cost: "Not stated; optional ads from $29",
+      launchWindow: "One week (Monday start)",
+      verdict:
+        "Weekly launch board inside a professional network, open to individuals with a verified profile. Only the top 5 projects of the week are awarded a backlink, and Peerlist doesn't say whether it is dofollow.",
     },
     {
       directorySlug: "openhunts",
@@ -186,7 +196,7 @@ export const PRODUCT_HUNT_ALTERNATIVES_COUNT =
 
 export const PRODUCT_HUNT_ALTERNATIVES_TITLE = `${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt Alternatives (${PRODUCT_HUNT_ALTERNATIVES_YEAR}), Links Checked`
 
-export const PRODUCT_HUNT_ALTERNATIVES_DESCRIPTION = `${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives compared by free wait, price and backlink type. We check a real listing on each site every week for a dofollow link.`
+export const PRODUCT_HUNT_ALTERNATIVES_DESCRIPTION = `${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives compared by free wait, price and backlink type. Real listings are checked weekly for dofollow links where a site allows it.`
 
 export const PRODUCT_HUNT_COMMUNITIES: readonly ProductHuntCommunityChannel[] = [
   {
@@ -226,12 +236,12 @@ export const PRODUCT_HUNT_ALTERNATIVES_FAQS: readonly ComparisonFaqItem[] = [
     question:
       "Which Product Hunt alternatives give a dofollow backlink on a free launch?",
     answer:
-      "In our weekly HTML checks of real listings, free dofollow paths fall into three groups: badge-verified (LaunchNests, CodeHype, Smol Launch), top-rank winners (Uneed at 20+ upvotes, OpenHunts, Noonlaunch and TinyLaunch in the top 3), and always-free submissions (Launching Next). DevHunt, PeerPush, and Fazier reserve guaranteed dofollow links for paid tiers.",
+      "In our weekly HTML checks of real listings, free dofollow paths fall into three groups: badge-verified (LaunchNests, CodeHype, Smol Launch), top-rank winners (Uneed at 20+ upvotes, OpenHunts, Noonlaunch and TinyLaunch in the top 3), and always-free submissions (Launching Next). DevHunt, PeerPush, and Fazier reserve guaranteed dofollow links for paid tiers. Peerlist gives its weekly top 5 a backlink but doesn't say whether it is dofollow.",
   },
   {
     question: "How does LaunchNests' weekly machine link check work?",
     answer:
-      "Once a week, our automated checker fetches a real sample listing page on each directory, follows redirects where needed, and inspects the HTML anchor tag and meta robots directives for nofollow, ugc, or sponsored attributes. Each directory review page shows both what the platform states and what our latest machine check actually observed.",
+      "Once a week, our automated checker fetches a real sample listing page on each directory that lets us read one, follows redirects where needed, and inspects the HTML anchor tag and meta robots directives for nofollow, ugc, or sponsored attributes. Each directory review page shows both what the platform states and what our latest machine check actually observed.",
   },
   {
     question:
@@ -257,3 +267,18 @@ export const resolveProductHuntAlternatives = (): ResolvedRoundupPlatform[] =>
     const directory = getLaunchDirectory(item.directorySlug)
     return directory ? [{ item, directory }] : []
   })
+
+const UNMEASURED_PLATFORMS = resolveProductHuntAlternatives().filter(
+  ({ directory }) => !directory.sample
+)
+
+export const PRODUCT_HUNT_ALTERNATIVES_MEASURABLE_COUNT =
+  PRODUCT_HUNT_ALTERNATIVES_COUNT - UNMEASURED_PLATFORMS.length
+
+export const PRODUCT_HUNT_ALTERNATIVES_LINK_CHECK_HEADING = `Weekly machine link check on ${PRODUCT_HUNT_ALTERNATIVES_MEASURABLE_COUNT} of ${PRODUCT_HUNT_ALTERNATIVES_COUNT} sites`
+
+export const PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE = UNMEASURED_PLATFORMS.map(
+  ({ directory }) => `Not measured: ${directory.name}. ${directory.unmeasuredReason}`
+).join(" ")
+
+export const PRODUCT_HUNT_ALTERNATIVES_INTRO = `You do not have to rely on one 24-hour Product Hunt slot where an editorial team decides who reaches the homepage. These ${PRODUCT_HUNT_ALTERNATIVES_COUNT} launch platforms cover weekly developer boards, pre-launch waitlists, and permanent directories. Every week we run a machine check on a live listing from ${PRODUCT_HUNT_ALTERNATIVES_MEASURABLE_COUNT} of them, so you know whether the link is actually dofollow before you pay or embed a badge.`

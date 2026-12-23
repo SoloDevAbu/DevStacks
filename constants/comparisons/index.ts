@@ -8,6 +8,8 @@ import { CODEHYPE_COMPARISON } from "@/constants/comparisons/codehype"
 import { FAZIER_COMPARISON } from "@/constants/comparisons/fazier"
 import { SCROLLLAUNCH_COMPARISON } from "@/constants/comparisons/scrolllaunch"
 import { TINYLAUNCH_COMPARISON } from "@/constants/comparisons/tinylaunch"
+import { PEERLIST_COMPARISON } from "@/constants/comparisons/peerlist"
+import { SMOL_LAUNCH_COMPARISON } from "@/constants/comparisons/smol-launch"
 
 export const COMPARISON_AUTHOR_LABEL = "Written by the LaunchNests team"
 export const COMPARISON_BIAS_NOTE =
@@ -39,6 +41,11 @@ export const COMPARISONS_REGISTRY: Record<string, PlatformComparison> = {
   "tinylaunch-alternative": TINYLAUNCH_COMPARISON,
   fazier: FAZIER_COMPARISON,
   "fazier-alternative": FAZIER_COMPARISON,
+  peerlist: PEERLIST_COMPARISON,
+  "peerlist-alternative": PEERLIST_COMPARISON,
+  smollaunch: SMOL_LAUNCH_COMPARISON,
+  "smol-launch": SMOL_LAUNCH_COMPARISON,
+  "smollaunch-alternative": SMOL_LAUNCH_COMPARISON,
 }
 
 export const getAllComparisons = (): PlatformComparison[] => [
@@ -51,6 +58,8 @@ export const getAllComparisons = (): PlatformComparison[] => [
   UNEED_COMPARISON,
   MICROLAUNCH_COMPARISON,
   BETALIST_COMPARISON,
+  PEERLIST_COMPARISON,
+  SMOL_LAUNCH_COMPARISON,
 ]
 
 export const getComparisonBySlug = (
@@ -71,3 +80,5 @@ export * from "@/constants/comparisons/codehype"
 export * from "@/constants/comparisons/scrolllaunch"
 export * from "@/constants/comparisons/tinylaunch"
 export * from "@/constants/comparisons/fazier"
+export * from "@/constants/comparisons/peerlist"
+export * from "@/constants/comparisons/smol-launch"
