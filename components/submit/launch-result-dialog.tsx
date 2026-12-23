@@ -39,9 +39,12 @@ import { dropUrlParams } from "@/utils/submit/entry"
 import { readPendingLaunch } from "@/utils/submit/pending-launch"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import {
+  describeGoLive,
   formatWeekDates,
   getPaymentWeek,
   getSavedWeek,
+  hasWeekStarted,
+  isSameWeek,
   type PaymentWeekReason,
 } from "@/utils/launches/week-choice"
 import { launchChoiceNote, scheduleModalContainer } from "@/utils/styles"
@@ -61,14 +64,12 @@ const describePaymentWeek = ({
   wanted,
   saved,
   planName,
-  isFree,
 }: {
   reason: PaymentWeekReason
   week: SubmitWeek | null
   wanted: SubmitWeek | null
   saved: SubmitWeek | null
   planName: string
-  isFree: boolean
 }): string => {
   if (!week || reason === "live") {
     return `Your listing is already live. Paying switches it to ${planName}, and its launch week stays the same.`
@@ -79,10 +80,8 @@ const describePaymentWeek = ({
     return `${formatWeekDates(startedWeek)} has already started. If you pay now, you launch ${dates} instead.`
   }
   if (reason === "moves" && saved) {
-    const choice = wanted ? `You picked ${dates}. ` : ""
-    return isFree
-      ? `${choice}The free launch is saved for ${formatWeekDates(saved)} instead, and paying moves it to ${dates}.`
-      : `${choice}Your launch is booked for ${formatWeekDates(saved)}, and paying moves it to ${dates}.`
+    const choice = isSameWeek(wanted, week) ? ", the week you picked" : ""
+    return `Your launch is booked for ${formatWeekDates(saved)}. Paying moves it to ${dates}${choice}.`
   }
   return `Paying switches it to ${planName} and you launch ${dates}.`
 }
@@ -165,7 +164,6 @@ export const LaunchResultDialog = ({
       launchWeek: saved?.week,
     },
   })
-  const launchWeek = isPlanActive ? saved : wanted
 
   const close = () => router.replace(ROUTES.SUBMIT)
 
@@ -203,14 +201,14 @@ export const LaunchResultDialog = ({
     }
     if (hasFieldsError && pending) {
       return {
-        text: "Your payment went through, but your FAQs, extra screenshots and SEO fields aren't saved yet. We kept a copy in this browser.",
+        text: "Your FAQs, extra screenshots and SEO fields aren't saved yet. We kept a copy in this browser.",
         retry: { label: "Try again", run: () => applyPremiumFields(pending) },
       }
     }
     if (isPlanActive) return null
     return {
       isBusy: isFetching,
-      text: `${plan.name} isn't active on your listing yet. It usually takes less than a minute.`,
+      text: "This usually takes less than a minute.",
       retry: checkAgain,
     }
   }
@@ -221,11 +219,28 @@ export const LaunchResultDialog = ({
     retry: checkAgain,
   }
 
+  const savedWeek = saved ? ` Launch week: ${formatWeekDates(saved)}.` : ""
+  const goLive =
+    saved && !hasWeekStarted(saved)
+      ? ` ${describeGoLive(saved, listing?.status)}`
+      : ""
+
   const getView = () => {
-    if (isSucceeded) {
+    if (isPlanActive) {
       return {
         title: `${name} is launching with ${plan.name}`,
-        description: `Payment confirmed.${launchWeek ? ` Launch week: ${formatWeekDates(launchWeek)}.` : ""} Your link is permanently Do-Follow, and your launch blog is written once the listing is approved.`,
+        description: `Payment confirmed.${savedWeek}${goLive} Your link is permanently Do-Follow, and your launch blog is written once the listing is approved.`,
+        note: getSuccessNote(),
+      }
+    }
+    if (hasPaid) {
+      const move =
+        listing && payment.week && !isSameWeek(saved, payment.week)
+          ? ` and your launch moves to ${formatWeekDates(payment.week)}`
+          : ""
+      return {
+        title: `Finishing your ${plan.name} launch`,
+        description: `Your payment was sent. Once we confirm it, ${plan.name} switches on${move}.`,
         note: getSuccessNote(),
       }
     }
@@ -268,7 +283,6 @@ export const LaunchResultDialog = ({
           retry: checkAgain,
         }
       : null
-    const savedWeek = saved ? ` Launch week: ${formatWeekDates(saved)}.` : ""
     return isFree
       ? {
           title: `${name} is saved as a free launch`,
@@ -302,7 +316,6 @@ export const LaunchResultDialog = ({
               wanted,
               saved,
               planName: plan.name,
-              isFree,
             })}
           </p>
         )}

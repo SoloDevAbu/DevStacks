@@ -15,6 +15,9 @@ import { Spinner } from "@/components/ui/spinner"
 import { SITE_CONFIG } from "@/constants/site"
 import { GoogleIcon } from "@/components/shared/google-icon"
 
+const SIGN_IN_FAILED =
+  "Failed to connect with Google. Please check your credentials."
+
 interface AuthDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -43,18 +46,18 @@ export const AuthDialog = ({
       if (typeof window !== "undefined") {
         sessionStorage.setItem("pending_auth_login", "google")
       }
-      await signIn.social({
+      const { error: signInError } = await signIn.social({
         provider: "google",
         callbackURL:
           redirectTo ||
           (typeof window !== "undefined" ? window.location.href : "/"),
       })
+      // A refused request is returned, not thrown.
+      if (signInError) throw new Error(signInError.message || SIGN_IN_FAILED)
       onSuccess?.()
     } catch (err: unknown) {
       const message =
-        err instanceof Error
-          ? err.message
-          : "Failed to connect with Google. Please check your credentials."
+        err instanceof Error ? err.message : SIGN_IN_FAILED
       setError(message)
       setIsLoading(false)
     }

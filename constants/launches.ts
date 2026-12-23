@@ -3,6 +3,14 @@ export const LAUNCH_HORIZON_WEEKS = 8
 // How far ahead a listing awaiting payment may be parked when its chosen week has no free spot.
 export const CHECKOUT_FALLBACK_HORIZON_WEEKS = 26
 
+// An earlier paid week is suggested only this long before it starts, because a pending listing still
+// needs a human review. Buyers can still pick a closer week themselves.
+export const SOONER_OFFER_MIN_LEAD_HOURS = 48
+
+// After a maker opens a checkout, the listing stays free until the payment is confirmed. No offer is
+// made this long, so nobody is asked to pay twice.
+export const SOONER_OFFER_CHECKOUT_PAUSE_MINUTES = 60
+
 export const LAUNCH_ITEM_TYPE = {
   TOOL: "tool",
   PRODUCT: "product",
@@ -29,6 +37,7 @@ export const LAUNCH_FUNNEL_PLACE = {
   LAUNCH_RESULT: "launch_result",
   DASHBOARD: "dashboard",
   PRICING: "pricing",
+  AFTER_SUBMIT: "after_submit",
 } as const
 
 export type LaunchFunnelPlace =

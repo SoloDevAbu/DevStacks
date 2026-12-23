@@ -3,6 +3,7 @@ import { TIER, isPaidTier, type Tier } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
 import type { LaunchWeekSlot } from "@/lib/api/launches"
 import {
+  formatLaunchStart,
   formatLaunchWeekDisplay,
   getISOWeekRange,
   getUpcomingLaunchWeeks,
@@ -18,6 +19,16 @@ export interface ListingSchedule {
 // "Jan 11 – 17"
 export const formatWeekDates = ({ year, week }: SubmitWeek): string =>
   formatLaunchWeekDisplay(year, week).dateRange
+
+// "It goes live Monday, January 11, 2027 at 00:00 UTC once approved."
+export const describeGoLive = (
+  { year, week }: SubmitWeek,
+  status?: string | null
+): string => {
+  const condition =
+    status === SUBMISSION_STATUS.APPROVED ? "" : " once approved"
+  return `It goes live ${formatLaunchStart(year, week)}${condition}.`
+}
 
 export const hasWeekStarted = (
   { year, week }: SubmitWeek,

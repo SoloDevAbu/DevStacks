@@ -3,6 +3,7 @@ import { withAdmin } from "@/lib/auth/with-admin"
 import { updateSubmissionStatus } from "@/db/queries/admin/submissions"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { recordAdminAction } from "@/db/queries/admin/audit"
+import { findSoonerOffer } from "@/db/queries/launches/sooner-offers"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { revalidateCatalog } from "@/lib/cache/revalidate"
 import { getStoryAddress } from "@/db/queries/blogs/story-state"
@@ -109,6 +110,7 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
             launchWeek: item.launchWeek,
           },
           reviewNote,
+          soonerWeek: await findSoonerOffer(item),
         })
       }
     })

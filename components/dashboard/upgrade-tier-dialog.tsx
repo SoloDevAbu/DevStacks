@@ -23,11 +23,12 @@ import {
   type Tier,
 } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE, type LaunchItemType } from "@/constants/launches"
+import type { SubmitWeek } from "@/constants/routes"
 import { useUpgradeWeek } from "@/hooks/launches/use-upgrade-week"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { trackLaunchFunnel } from "@/lib/analytics/events"
 import { isTierUpgrade } from "@/utils/launches/paid-week"
-import type { ListingSchedule } from "@/utils/launches/week-choice"
+import { isSameWeek, type ListingSchedule } from "@/utils/launches/week-choice"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import { readPendingLaunch } from "@/utils/submit/pending-launch"
 
@@ -40,12 +41,15 @@ interface UpgradeTierDialogProps {
     tier: Tier
     itemType: LaunchItemType
   }
+  // The earlier week this was opened for. It is only preselected; the maker can pick another.
+  offeredWeek?: SubmitWeek | null
 }
 
 export const UpgradeTierDialog = ({
   isOpen,
   onOpenChange,
   item,
+  offeredWeek = null,
 }: UpgradeTierDialogProps) => {
   const availableTiers = PAID_TIERS.filter((tier) =>
     isTierUpgrade(item.tier, tier)
@@ -53,17 +57,31 @@ export const UpgradeTierDialog = ({
   const [selectedTier, setSelectedTier] = useState<PaidTier>(
     availableTiers[0] ?? TIER.PREMIUM_PLUS
   )
-  const { week, setPickedWeek } = useUpgradeWeek(item)
+  const { week, setPickedWeek } = useUpgradeWeek(item, offeredWeek)
   const checkout = useCheckout()
   const plan = PLANS[selectedTier]
 
+  const funnel = {
+    itemType: item.itemType,
+    tier: selectedTier,
+    place: LAUNCH_FUNNEL_PLACE.DASHBOARD,
+  }
+
+  const handleOpenChange = (open: boolean) => {
+    if (!open && offeredWeek && checkout.isIdle) {
+      trackLaunchFunnel("sooner_offer_declined", {
+        ...funnel,
+        week: offeredWeek,
+      })
+    }
+    onOpenChange(open)
+  }
+
   const handleUpgrade = () => {
-    trackLaunchFunnel("launch_paid_click", {
-      itemType: item.itemType,
-      tier: selectedTier,
-      week,
-      place: LAUNCH_FUNNEL_PLACE.DASHBOARD,
-    })
+    trackLaunchFunnel("launch_paid_click", { ...funnel, week })
+    if (isSameWeek(week, offeredWeek) && checkout.isIdle) {
+      trackLaunchFunnel("sooner_offer_accepted", { ...funnel, week })
+    }
     checkout.mutate(
       buildListingCheckout({
         tier: selectedTier,
@@ -79,7 +97,7 @@ export const UpgradeTierDialog = ({
   if (availableTiers.length === 0) return null
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto font-sans sm:max-w-lg">
         <DialogHeader className="pr-8 text-left">
           <DialogTitle className="text-lg font-bold text-slate-900">
@@ -116,7 +134,7 @@ export const UpgradeTierDialog = ({
             type="button"
             size="lg"
             variant="outline"
-            onClick={() => onOpenChange(false)}
+            onClick={() => handleOpenChange(false)}
             disabled={checkout.isPending}
           >
             Cancel

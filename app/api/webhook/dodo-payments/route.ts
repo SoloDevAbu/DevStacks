@@ -27,7 +27,11 @@ import {
 import { updateAdStatus, deactivateAdWeeks } from "@/db/queries/ads"
 import { revalidateCatalog, revalidateUpcoming } from "@/lib/cache/revalidate"
 import { getUserContact } from "@/db/queries/users/get-profile"
-import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
+import {
+  sendPaidLaunchConfirmedEmail,
+  sendSubmissionReceivedEmail,
+} from "@/lib/email/submission"
+import { hasLaunched } from "@/lib/catalog/visibility"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { REFUND_DUE_KIND } from "@/constants/payments"
 import { ROUTES } from "@/constants/routes"
@@ -123,19 +127,23 @@ const runAfterCommit = async (label: string, step: () => unknown) => {
 }
 
 // A paid launch is created as a free listing before checkout, so its "we got your submission"
-// email waits for the payment to land. Upgrades of already-reviewed listings send nothing.
+// email waits for the payment to land. A listing that is approved but not live yet may have moved to
+// another week, so its maker is told the plan and date. Upgrades of live listings send nothing.
 const confirmPaidSubmission = async (
   userId: string | null,
   itemType: LaunchItemType,
   listing: SettledListing
 ) => {
-  if (!userId || listing.status !== SUBMISSION_STATUS.PENDING) return
+  const isPending = listing.status === SUBMISSION_STATUS.PENDING
+  const isScheduled =
+    listing.status === SUBMISSION_STATUS.APPROVED && !hasLaunched(listing)
+  if (!userId || !(isPending || isScheduled)) return
   const contact = await getUserContact(userId)
   if (!contact?.email) return
-  await sendSubmissionReceivedEmail({
-    to: contact.email,
-    listing: { ...listing, itemType },
-  })
+  const email = { to: contact.email, listing: { ...listing, itemType } }
+  await (isPending
+    ? sendSubmissionReceivedEmail(email)
+    : sendPaidLaunchConfirmedEmail(email))
 }
 
 const refreshListingCaches = (
