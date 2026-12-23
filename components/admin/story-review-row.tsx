@@ -63,6 +63,7 @@ export const StoryReviewRow = ({ story }: { story: StorySummary }) => {
           slug,
           version,
           hasQuotation: story.hasQuotation,
+          canWrite: story.canWrite,
           canPublish: story.canPublish,
           canMoveToReview: story.canMoveToReview,
         }}

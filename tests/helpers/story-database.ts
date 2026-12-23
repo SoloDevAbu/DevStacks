@@ -75,7 +75,7 @@ export const insertListing = async (
     status = "approved",
     isDeleted = false,
   }: {
-    userId: string
+    userId: string | null
     tier: Tier
     launchDate: Date | null
     itemType?: LaunchItemType

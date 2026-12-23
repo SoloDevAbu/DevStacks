@@ -16,9 +16,14 @@ import {
   isReleased,
   resolvePublicStatus,
 } from "@/lib/ai/story-spec"
+import { isSeededListing } from "@/lib/catalog/seeded"
 import { isApprovedListing, isBlogLive } from "@/lib/catalog/visibility"
 import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
-import { STORY_REVIEW_REASON, type StoryReviewReason } from "@/constants/blog"
+import {
+  STORY_REVIEW_REASON,
+  STORY_SEEDED_ERROR,
+  type StoryReviewReason,
+} from "@/constants/blog"
 import type { LaunchItemType } from "@/constants/launches"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { PAID_TIERS, TIER, isPaidTier, type Tier } from "@/constants/plans"
@@ -29,6 +34,7 @@ interface StoryListingRow {
   name: string
   tier: Tier
   launchDate: Date | null
+  submitterId: string | null
 }
 
 export interface StorySummary {
@@ -45,6 +51,7 @@ export interface StorySummary {
   slug: string | null
   // The updatedAt of this text, so an action can refuse a story that changed since.
   version: string | null
+  canWrite: boolean
   canPublish: boolean
   canMoveToReview: boolean
   error: string | null
@@ -69,6 +76,7 @@ export const summarizeStory = (
   const story = blog && hasStoryText(blog) ? blog : null
   const isWriting = Boolean(blog && isBeingWritten(blog, now))
   const isApproved = isApprovedForPlan(approvedTier, listing.tier)
+  const canWrite = isPaidTier(listing.tier) && !isSeededListing(listing)
   return {
     itemType,
     itemId: listing.id,
@@ -82,8 +90,9 @@ export const summarizeStory = (
     isWriting,
     slug: story?.slug ?? null,
     version: story?.updatedAt.toISOString() ?? null,
+    canWrite,
     // A failed or cut-off rewrite leaves the earlier text whole, so it can still be published.
-    canPublish: story?.status === "draft" && !isWriting && isPaidTier(listing.tier),
+    canPublish: story?.status === "draft" && !isWriting && canWrite,
     canMoveToReview: Boolean(story && isReleased(story) && !isWriting),
     error: blog ? describeFailure(blog, isWriting) : null,
   }
@@ -98,6 +107,7 @@ const selectCandidates = (itemType: LaunchItemType) => {
         name: table.name,
         tier: table.tier,
         launchDate: table.launchDate,
+        submitterId: table.submitterId,
       },
       blog: blogs,
     })
@@ -127,6 +137,16 @@ const selectCandidates = (itemType: LaunchItemType) => {
     )
 }
 
+// A seeded listing gets no story, so a missing or unfinished one needs nobody. One that is public or
+// will be stays listed, so it can be taken down.
+const needsReview = ({
+  listing,
+  blog,
+}: {
+  listing: StoryListingRow
+  blog: Blog | null
+}): boolean => !isSeededListing(listing) || Boolean(blog && isReleased(blog))
+
 // Shared by the admin menu count and the page itself within one request.
 export const getStoriesToReview = cache(async (): Promise<StorySummary[]> => {
   const [toolRows, productRows] = await Promise.all([
@@ -136,7 +156,7 @@ export const getStoriesToReview = cache(async (): Promise<StorySummary[]> => {
   const rows = [
     ...toolRows.map((row) => ({ ...row, itemType: "tool" as const })),
     ...productRows.map((row) => ({ ...row, itemType: "product" as const })),
-  ]
+  ].filter(needsReview)
   const approvals = await getStoryApprovals(rows.map(({ listing }) => listing.id))
   const now = new Date()
 
@@ -184,6 +204,7 @@ export const publishStory = async (
         isDeleted: table.isDeleted,
         tier: table.tier,
         launchDate: table.launchDate,
+        submitterId: table.submitterId,
       })
       .from(table)
       .where(eq(table.id, itemId))
@@ -196,6 +217,7 @@ export const publishStory = async (
     if (!isPaidTier(listing.tier)) {
       return refuse(409, "This listing's plan does not include a launch story.")
     }
+    if (isSeededListing(listing)) return refuse(409, STORY_SEEDED_ERROR)
 
     const [blog] = await tx
       .select()
