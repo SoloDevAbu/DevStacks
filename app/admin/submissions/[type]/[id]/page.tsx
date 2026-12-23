@@ -13,6 +13,7 @@ import { SubmissionStatusBadge } from "@/components/admin/submission-status-badg
 import { SubmissionReviewActions } from "@/components/admin/submission-review-actions"
 import { StatusBadge } from "@/components/admin/status-badge"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
+import { isSeededListing } from "@/lib/catalog/seeded"
 import { listingItemTypeSchema } from "@/lib/validation/admin"
 import { ROUTES } from "@/constants/routes"
 import { PLANS, isPaidTier } from "@/constants/plans"
@@ -73,9 +74,10 @@ export default async function AdminSubmissionDetailPage({
   if (!detail) notFound()
   const { item, submitter, blog, launch, payments } = detail
   const listing = item as typeof item & Record<string, unknown>
-  // A refunded listing keeps the block for as long as it has a story to take down.
+  const includesStory = isPaidTier(item.tier) && !isSeededListing(item)
+  // A refunded or seeded listing keeps the block for as long as it has a story to take down.
   const story =
-    item.status === SUBMISSION_STATUS.APPROVED && (isPaidTier(item.tier) || blog)
+    item.status === SUBMISSION_STATUS.APPROVED && (includesStory || blog)
       ? summarizeStory(
           itemType.data,
           item,

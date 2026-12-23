@@ -11,7 +11,7 @@ import {
 import type { StorySummary } from "@/db/queries/admin/stories"
 import { EDGE_HTML_CACHE } from "@/constants/edge-cache"
 import { ROUTES } from "@/constants/routes"
-import { PLANS, isPaidTier } from "@/constants/plans"
+import { PLANS } from "@/constants/plans"
 import { STORY_QUOTATION_HINT } from "@/constants/blog"
 import { formatAdminDateTime, toErrorMessage } from "@/utils/admin/format"
 
@@ -31,6 +31,7 @@ interface StoryActionsProps {
     | "isWriting"
     | "slug"
     | "version"
+    | "canWrite"
     | "canPublish"
     | "canMoveToReview"
   >
@@ -132,7 +133,7 @@ export const StoryActions = ({ story, minWords, alwaysReview }: StoryActionsProp
           {moveToReview.isPending ? "Moving…" : "Move back to review"}
         </ConfirmButton>
       )}
-      {isPaidTier(tier) && (
+      {story.canWrite && (
         <ConfirmButton
           variant="outline"
           disabled={busy}

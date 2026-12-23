@@ -1,5 +1,6 @@
 import test, { after, beforeEach } from "node:test"
 import assert from "node:assert/strict"
+import { CLAIM_REASON, CLAIM_RESOLUTION_ACTION } from "@/constants/claims"
 import type { Tier } from "@/constants/plans"
 import { countWords } from "@/utils/blog/story-text"
 import {
@@ -22,6 +23,7 @@ test("launch stories are written, held and recovered", { skip: SKIP_WITHOUT_DATA
   const { sql } = database
   const { generateAndSaveLaunchBlog } = await import("@/lib/ai/launch-blog-service")
   const { getStoriesToReview, publishStory } = await import("@/db/queries/admin/stories")
+  const { resolveAdminClaim } = await import("@/db/queries/admin/claims")
   let userId = ""
 
   const productWith = (tier: Tier, launchDate: Date | null = NEXT_WEEK) =>
@@ -372,6 +374,49 @@ test("launch stories are written, held and recovered", { skip: SKIP_WITHOUT_DATA
       (await getStoriesToReview()).map((entry) => [entry.itemType, entry.reason]),
       [["tool", "draft"]]
     )
+  })
+
+  await t.test("a seeded tool gets no story, even when forced", async () => {
+    for (const tier of ["premium", "premium+"] as const) {
+      const itemId = await insertListing(sql, {
+        userId: null,
+        tier,
+        launchDate: LAST_WEEK,
+        itemType: "tool",
+      })
+      for (const forceRegenerate of [false, true]) {
+        const result = await generateAndSaveLaunchBlog({ itemType: "tool", itemId, forceRegenerate })
+        assert.equal(result.success, false)
+        assert.match(result.error ?? "", /LaunchNests added this listing/)
+      }
+    }
+    const [{ count }] = await sql`SELECT count(*)::int AS count FROM blogs`
+    assert.deepEqual([count, model.state.calls], [0, 0])
+  })
+
+  await t.test("a seeded tool is listed and written once a company has claimed it", async () => {
+    const itemId = await insertListing(sql, {
+      userId: null,
+      tier: "premium",
+      launchDate: LAST_WEEK,
+      itemType: "tool",
+    })
+    const [user] = await sql`UPDATE users SET email_verified = true WHERE id = ${userId} RETURNING email`
+    const [claim] = await sql`
+      INSERT INTO listing_claims (item_type, tool_id, website_url, normalized_website_url,
+        reporter_user_id, reporter_email, reason, proof_details)
+      VALUES ('tool', ${itemId}, 'http://acme.test', 'acme.test', ${userId}, ${user.email}, ${CLAIM_REASON.OWNERSHIP_CLAIM}, 'Ours')
+      RETURNING id`
+    await resolveAdminClaim({
+      id: claim.id,
+      action: CLAIM_RESOLUTION_ACTION.TRANSFER_OWNERSHIP,
+      adminId: userId,
+    })
+
+    const [entry] = await getStoriesToReview()
+    assert.deepEqual([entry.itemId, entry.reason, entry.canWrite], [itemId, "not_started", true])
+    const result = await generateAndSaveLaunchBlog({ itemType: "tool", itemId })
+    assert.deepEqual([result.blog?.status, result.blog?.submitterId], ["published", userId])
   })
 
   await t.test("a free listing gets no story, and a paid one without a story is listed", async () => {

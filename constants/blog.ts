@@ -37,6 +37,9 @@ export const STORY_REVIEW_REASON = {
   SHORT: "short",
 } as const
 
+export const STORY_SEEDED_ERROR =
+  "LaunchNests added this listing itself, so it gets no launch story. It can have one once its company claims it."
+
 export const STORY_QUOTATION_HINT =
   "Contains a quotation. We never interview makers, so check where it comes from before you publish it."
 

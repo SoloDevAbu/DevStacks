@@ -7,6 +7,7 @@ import { findSoonerOffer } from "@/db/queries/launches/sooner-offers"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { revalidateCatalog } from "@/lib/cache/revalidate"
 import { getStoryAddress } from "@/db/queries/blogs/story-state"
+import { isSeededListing } from "@/lib/catalog/seeded"
 import { hasLaunched, isApprovedListing } from "@/lib/catalog/visibility"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
 import { sendModerationEmail } from "@/lib/email/moderation"
@@ -120,7 +121,8 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
       data: { id: item.id, status: item.status },
       // Writing the story takes up to 90 seconds, and Next.js refreshes caches and sends the email
       // only once this response is out. The admin page asks for the story in a second request.
-      needsStory: isApprovedListing(item) && isPaidTier(item.tier),
+      needsStory:
+        isApprovedListing(item) && isPaidTier(item.tier) && !isSeededListing(item),
     })
   }
 )

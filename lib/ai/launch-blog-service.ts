@@ -1,4 +1,4 @@
-import { STORY_TIME_BUDGET_MS } from "@/constants/blog"
+import { STORY_SEEDED_ERROR, STORY_TIME_BUDGET_MS } from "@/constants/blog"
 import { isPaidTier } from "@/constants/plans"
 import type { Blog } from "@/db/schema"
 import {
@@ -8,6 +8,7 @@ import {
 import { failStory, saveStory, startStory } from "@/db/queries/blogs/story-state"
 import { generateLaunchBlog } from "@/lib/ai/blog-generator"
 import { STORY_SPEC } from "@/lib/ai/story-spec"
+import { isSeededListing } from "@/lib/catalog/seeded"
 
 export interface GenerateBlogOptions extends StoryListingRef {
   forceRegenerate?: boolean
@@ -50,6 +51,7 @@ export const generateAndSaveLaunchBlog = async ({
         error: `The "${tier}" plan does not include a launch story.`,
       }
     }
+    if (isSeededListing(listing)) return { success: false, error: STORY_SEEDED_ERROR }
 
     const start = await startStory(ref, { ...listing, tier }, { force: forceRegenerate })
     if (start.outcome === "busy") {

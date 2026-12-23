@@ -2,6 +2,7 @@ import test, { after, beforeEach } from "node:test"
 import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { NextRequest } from "next/server"
+import { BLOG_PLACEHOLDER_CONTENT } from "@/constants/blog"
 import type { Tier } from "@/constants/plans"
 import {
   createStoryDatabase,
@@ -20,6 +21,7 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
   const database = await createStoryDatabase()
   const { sql } = database
   const { getStoriesToReview, moveStoryToReview, publishStory } = await import("@/db/queries/admin/stories")
+  const { getAdminPendingCounts } = await import("@/db/queries/admin/overview")
   const {
     getBlogBySlug,
     getLiveBlogForItem,
@@ -54,6 +56,22 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
     })
     const row = await insertStory(itemId, story)
     return { itemId, slug: row.slug as string, version: (row.updated_at as Date).toISOString() }
+  }
+  // A tool we added ourselves: it has no submitter.
+  const seededTool = async (
+    tier: Tier,
+    story?: { status?: string; generationStatus?: string; content?: string }
+  ) => {
+    const launchDate = story?.status === "scheduled" ? NEXT_WEEK : LAST_WEEK
+    const itemId = await insertListing(sql, { userId: null, tier, launchDate, itemType: "tool" })
+    if (!story) return itemId
+    await sql`
+      INSERT INTO blogs (slug, title, meta_title, meta_description, excerpt, content, item_type,
+        tool_id, status, generation_status, published_at, updated_at)
+      VALUES (${`story-${randomUUID()}`}, 'Acme', 'Acme', 'Acme', 'Acme', ${story.content ?? SECRET},
+        'tool', ${itemId}, ${story.status ?? "draft"}, ${story.generationStatus ?? "completed"},
+        ${launchDate}, now() - interval '4 minutes')`
+    return itemId
   }
   const publish = ({ itemId, version }: { itemId: string; version: string }) =>
     publishStory({ itemType: "product", itemId }, { adminId: userId, version })
@@ -205,6 +223,77 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
     const after = await getStoriesToReview()
     assert.ok(!after.some(({ itemId }) => itemId === refunded.itemId))
     assert.equal((await publish(refundedDraft)).success, false)
+  })
+
+  await t.test("a seeded tool with no public story is not listed or counted", async () => {
+    await seededTool("premium")
+    await seededTool("premium+")
+    await seededTool("premium", {
+      generationStatus: "generating",
+      content: BLOG_PLACEHOLDER_CONTENT,
+    })
+    await seededTool("premium+", { generationStatus: "failed", content: BLOG_PLACEHOLDER_CONTENT })
+    await seededTool("premium", { content: LONG })
+
+    assert.deepEqual(await getStoriesToReview(), [])
+    assert.equal((await getAdminPendingCounts()).stories, 0)
+  })
+
+  await t.test("a user's Premium listing is listed without a payment, and so is a stuck story", async () => {
+    await seededTool("premium")
+    const listing = { userId, tier: "premium", launchDate: LAST_WEEK } as const
+    const product = await insertListing(sql, listing)
+    const tool = await insertListing(sql, { ...listing, itemType: "tool" })
+    const stuck = await draftFor(
+      { tier: "premium" },
+      { generationStatus: "generating", content: BLOG_PLACEHOLDER_CONTENT }
+    )
+    await sql`UPDATE blogs SET updated_at = now() - interval '4 minutes'`
+
+    const [{ count }] = await sql`SELECT count(*)::int AS count FROM payments`
+    assert.equal(count, 0)
+    const entries = await getStoriesToReview()
+    assert.deepEqual(
+      new Map(entries.map(({ itemId, reason }) => [itemId, reason])),
+      new Map([[product, "not_started"], [tool, "not_started"], [stuck.itemId, "stuck"]])
+    )
+    assert.ok(entries.every(({ canWrite }) => canWrite))
+    assert.equal((await getAdminPendingCounts()).stories, 3)
+  })
+
+  await t.test("a seeded tool's released story stays listed and can only be taken down", async () => {
+    const scheduled = await seededTool("premium+", { status: "scheduled", content: LONG })
+    const cutOff = await seededTool("premium", {
+      status: "published",
+      generationStatus: "generating",
+    })
+    const live = await seededTool("premium+", { status: "published" })
+
+    const entries = await getStoriesToReview()
+    assert.deepEqual(
+      entries.map(({ itemId, reason, canMoveToReview, canWrite, canPublish }) => [
+        itemId, reason, canMoveToReview, canWrite, canPublish,
+      ]),
+      [
+        [scheduled, "unapproved", true, false, false],
+        [cutOff, "stuck", true, false, false],
+        [live, "short", true, false, false],
+      ]
+    )
+
+    for (const { itemId, version } of entries) {
+      const held = await moveStoryToReview(
+        { itemType: "tool", itemId },
+        { adminId: userId, version: version! }
+      )
+      assert.ok(held.success)
+      const again = await publishStory(
+        { itemType: "tool", itemId },
+        { adminId: userId, version: held.blog.updatedAt.toISOString() }
+      )
+      assert.match(again.success ? "" : again.error, /LaunchNests added this listing/)
+    }
+    assert.deepEqual(await getStoriesToReview(), [])
   })
 
   await t.test("a story is not public without an approved, launched listing", async () => {
