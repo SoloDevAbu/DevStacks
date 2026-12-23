@@ -22,6 +22,8 @@ gtag('js', new Date());
 gtag('config', '${gaId}', { send_page_view: false });
 gtag('event', 'page_view', { page_location: location.href, page_title: document.title, page_referrer: document.referrer || undefined });`
 
+const withoutHash = (url: string) => url.split("#")[0]
+
 // Google's script counts client navigations itself, but only those made after it has loaded.
 const EarlyPageViews = ({ gaId }: DeferredGoogleAnalyticsProps) => {
   const pathname = usePathname()
@@ -32,7 +34,8 @@ const EarlyPageViews = ({ gaId }: DeferredGoogleAnalyticsProps) => {
     const url = window.location.href
     const previousUrl = lastUrl.current
     lastUrl.current = url
-    if (!previousUrl || previousUrl === url) return
+    // A jump to a heading changes only the hash, and is not a new page view.
+    if (!previousUrl || withoutHash(previousUrl) === withoutHash(url)) return
 
     const { gtag, google_tag_manager: loadedTags } =
       window as unknown as AnalyticsWindow
