@@ -242,7 +242,9 @@ const CheckoutStatusDialogInner = () => {
                 <span className="font-bold text-emerald-800">
                   ✓ Activation:
                 </span>
-                <span>Ads and listings activate immediately.</span>
+                <span>
+                  Your plan or ad switches on once we confirm the payment.
+                </span>
               </div>
               <div className="flex items-start gap-1.5">
                 <span className="font-bold text-emerald-800">✓ Receipt:</span>

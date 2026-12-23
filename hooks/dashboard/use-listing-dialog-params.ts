@@ -4,9 +4,11 @@ import { useEffect, useRef } from "react"
 import { toast } from "@/components/ui/toast"
 import { DASHBOARD_LISTING_PARAMS } from "@/constants/routes"
 import { TIER } from "@/constants/plans"
-
-const UPGRADED_PARAM = "upgraded"
-const CHECKOUT_ID_PARAM = "id"
+import {
+  UPGRADED_PARAM,
+  UPGRADE_RETURN_PARAMS,
+  getUpgradeReturnNotice,
+} from "@/utils/dashboard/upgrade-return"
 
 interface DialogListing {
   slug: string
@@ -35,10 +37,10 @@ export const useListingDialogParams = <T extends DialogListing>({
     const params = new URLSearchParams(window.location.search)
     const upgradeSlug = params.get(DASHBOARD_LISTING_PARAMS.UPGRADE)
     const badgeSlug = params.get(DASHBOARD_LISTING_PARAMS.BADGE)
-    const upgraded = params.get(UPGRADED_PARAM) === "true"
-    if (!upgradeSlug && !badgeSlug && !upgraded) return
+    if (!upgradeSlug && !badgeSlug && !params.has(UPGRADED_PARAM)) return
 
-    if (upgraded) toast.success("Listing Upgraded!", upgradedMessage)
+    const notice = getUpgradeReturnNotice(params, upgradedMessage)
+    if (notice) toast[notice.type](notice.title, notice.description)
 
     const slug = upgradeSlug ?? badgeSlug
     const listing = slug ? listings.find((item) => item.slug === slug) : undefined
@@ -57,8 +59,7 @@ export const useListingDialogParams = <T extends DialogListing>({
     for (const key of [
       DASHBOARD_LISTING_PARAMS.UPGRADE,
       DASHBOARD_LISTING_PARAMS.BADGE,
-      UPGRADED_PARAM,
-      CHECKOUT_ID_PARAM,
+      ...UPGRADE_RETURN_PARAMS,
     ]) {
       params.delete(key)
     }

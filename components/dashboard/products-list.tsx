@@ -100,7 +100,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
     onUpgrade: (product) => openUpgrade(product, product.soonerWeek),
     onBadge: setBadgeProduct,
     upgradedMessage:
-      "Your product has been upgraded. Its verified badge and promoted placement show once it is live, and we write its launch story after it is approved.",
+      "Your product's verified badge and promoted placement then show once it is live, and we write its launch story after it is approved.",
   })
 
   const activeProducts = useMemo(() => {

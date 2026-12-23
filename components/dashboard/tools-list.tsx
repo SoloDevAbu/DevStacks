@@ -100,7 +100,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
     listings: tools,
     onUpgrade: (tool) => openUpgrade(tool, tool.soonerWeek),
     onBadge: setBadgeTool,
-    upgradedMessage: `Your developer tool has been upgraded. Its verified badge and ${PAID_PLACEMENT_DAYS} days of promoted placement show once it is live, and we write its launch story after it is approved.`,
+    upgradedMessage: `Your developer tool's verified badge and ${PAID_PLACEMENT_DAYS} days of promoted placement then show once it is live, and we write its launch story after it is approved.`,
   })
 
   const activeTools = useMemo(() => {

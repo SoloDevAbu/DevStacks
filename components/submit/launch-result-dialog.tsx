@@ -12,6 +12,10 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import {
+  LISTING_REFUND_RULE,
+  LIVE_LISTING_REFUND_RULE,
+} from "@/constants/listing-refund"
 import { PLANS, TIER, isPaidTier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import {
@@ -310,14 +314,19 @@ export const LaunchResultDialog = ({
         </DialogHeader>
 
         {isReadyToPay && (
-          <p className={launchChoiceNote}>
-            {describePaymentWeek({
-              ...payment,
-              wanted,
-              saved,
-              planName: plan.name,
-            })}
-          </p>
+          <>
+            <p className={launchChoiceNote}>
+              {describePaymentWeek({
+                ...payment,
+                wanted,
+                saved,
+                planName: plan.name,
+              })}
+            </p>
+            <p className={launchChoiceNote}>
+              {payment.week ? LISTING_REFUND_RULE : LIVE_LISTING_REFUND_RULE}
+            </p>
+          </>
         )}
 
         {note && (
