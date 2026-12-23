@@ -26,7 +26,9 @@ export const EDGE_REFRESH_LOCK_MS = 30_000
 
 // Answers that mean the page itself is gone or has moved, so its stored copy must go too. Any other
 // failure is treated as temporary and keeps the copy.
-export const EDGE_CACHE_GONE_STATUSES = [301, 302, 303, 307, 308, 404, 410] as const
+export const EDGE_CACHE_GONE_STATUSES = [
+  301, 302, 303, 307, 308, 404, 410,
+] as const
 
 // Cloudflare serves existing files here without running the Worker, so a request that arrives is for
 // a file that does not exist.

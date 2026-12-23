@@ -266,7 +266,9 @@ for (const path of ["/about", ...EDGE_API_CACHE.PATHS]) {
     const { stored, visit, settle } = setUp(t, () =>
       path === "/about" ? page("about") : json([])
     )
-    const poisoned = await visit(`${path}?${EDGE_CACHE_KEY.BUILD_PARAM}=build-a`)
+    const poisoned = await visit(
+      `${path}?${EDGE_CACHE_KEY.BUILD_PARAM}=build-a`
+    )
     await settle()
 
     assert.equal(poisoned.cacheStatus, null)
