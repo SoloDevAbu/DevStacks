@@ -8,7 +8,7 @@ import {
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
-import { HOMEPAGE_LIMITS } from "@/constants/rankings"
+import { HOMEPAGE_LIMITS, PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { getCurrentLaunchWeekSnapshot } from "@/lib/launches/launch-week"
 import { getCachedPopularBuildingBlocks } from "@/lib/rankings/popular"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
@@ -17,7 +17,7 @@ import type { FeedItem } from "@/components/shared/feed-card"
 export const revalidate = 900
 
 const HOME_TITLE = `${SITE_CONFIG.name} — New Product & Dev Tool Launches This Week`
-const HOME_DESCRIPTION = `See this week's new products and developer tools on ${SITE_CONFIG.name}, ranked by community votes. Launch yours free and get found on Google and AI search.`
+const HOME_DESCRIPTION = `This week's new products and dev tools on ${SITE_CONFIG.name}. ${PROMOTED_FIRST_RANKED_BY} community votes. Launch free, get found on Google and AI.`
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },

@@ -1,6 +1,7 @@
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
-import { PLANS, TIER } from "@/constants/plans"
+import { PROMOTED_PLACEMENT } from "@/constants/comparisons/launchnests"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { CREATOR_SOCIALS, SITE_CONFIG } from "@/constants/site"
 import type { Guide } from "@/types/guides"
@@ -78,8 +79,8 @@ Watch the size of the field. On ${SITE_CONFIG.name}, weekly launches ranged from
       body: `${SITE_CONFIG.name} is a weekly launch directory for indie hackers, solo founders, and developer-tool makers. New launches go live together every Monday at 00:00 UTC.
 
 - **${PLANS[TIER.FREE].name} (${PLANS[TIER.FREE].price}):** permanent listing, upvotes, launch analytics. The link is nofollow by default and dofollow while the ${SITE_CONFIG.name} badge is on your site.
-- **${PLANS[TIER.PREMIUM].name}, ${PLANS[TIER.PREMIUM].price} ${PLANS[TIER.PREMIUM].period}:** choose any upcoming launch week, verified badge, permanent dofollow backlink, and an AI-written launch profile.
-- **${PLANS[TIER.PREMIUM_PLUS].name}, ${PLANS[TIER.PREMIUM_PLUS].price} ${PLANS[TIER.PREMIUM_PLUS].period}:** everything in ${PLANS[TIER.PREMIUM].name} plus top sticky placement on directory pages.
+- **${PLANS[TIER.PREMIUM].name}, ${PLANS[TIER.PREMIUM].price} ${PLANS[TIER.PREMIUM].period}:** choose ${PAID_WEEK_CHOICE}, verified badge, permanent dofollow backlink, an AI-written launch profile, and ${PROMOTED_PLACEMENT}.
+- **${PLANS[TIER.PREMIUM_PLUS].name}, ${PLANS[TIER.PREMIUM_PLUS].price} ${PLANS[TIER.PREMIUM_PLUS].period}:** everything in ${PLANS[TIER.PREMIUM].name} with promoted listings shown before ${PLANS[TIER.PREMIUM].name} ones.
 
 No subscriptions. [See pricing](${ROUTES.PRICING}) or [launch your product](${ROUTES.SUBMIT}).`,
     },

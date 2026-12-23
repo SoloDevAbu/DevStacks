@@ -16,7 +16,13 @@ import {
 import { COMPARISON_BIAS_NOTE } from "@/constants/comparisons"
 import {
   PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON,
+  PRODUCT_HUNT_ALTERNATIVES_COUNT,
+  PRODUCT_HUNT_ALTERNATIVES_DESCRIPTION,
   PRODUCT_HUNT_ALTERNATIVES_FAQS,
+  PRODUCT_HUNT_ALTERNATIVES_INTRO,
+  PRODUCT_HUNT_ALTERNATIVES_LINK_CHECK_HEADING,
+  PRODUCT_HUNT_ALTERNATIVES_TITLE,
+  PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE,
   PRODUCT_HUNT_ALTERNATIVE_GROUPS,
   PRODUCT_HUNT_COMMUNITIES,
   resolveProductHuntAlternatives,
@@ -36,7 +42,7 @@ import {
 import type { DirectoryCheck } from "@/types/directory"
 import { summarizeDirectoryChecks } from "@/utils/directories/summary"
 import { formatLongDate } from "@/utils/date"
-import { canonicalWithMarkdown } from "@/utils/seo"
+import { buildSocialMetadata, canonicalWithMarkdown } from "@/utils/seo"
 import {
   bulletDot,
   bulletItem,
@@ -67,10 +73,8 @@ export const revalidate = 3600
 
 const PAGE_PATH = ROUTES.PRODUCTHUNT_ALTERNATIVES
 const PAGE_URL = `${SITE_CONFIG.url}${PAGE_PATH}`
-const PAGE_TITLE =
-  "Product Hunt Alternatives (2026): 13 Launch Sites, Links Checked Weekly"
-const PAGE_DESCRIPTION =
-  "13 places to launch instead of, or before, Product Hunt: price, how long a free launch waits, and whether a live listing's link is dofollow, checked by machine every week."
+const PAGE_TITLE = PRODUCT_HUNT_ALTERNATIVES_TITLE
+const PAGE_DESCRIPTION = PRODUCT_HUNT_ALTERNATIVES_DESCRIPTION
 
 export const metadata: Metadata = {
   title: { absolute: PAGE_TITLE },
@@ -85,27 +89,13 @@ export const metadata: Metadata = {
     "dofollow launch directories",
   ],
   alternates: canonicalWithMarkdown(PAGE_URL),
-  openGraph: {
+  ...buildSocialMetadata({
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     url: PAGE_URL,
+    absoluteTitle: true,
     type: "article",
-    siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: SITE_CONFIG.ogImageUrl,
-        width: 1200,
-        height: 630,
-        alt: PAGE_TITLE,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [SITE_CONFIG.ogImageUrl],
-  },
+  }),
 }
 
 const PlatformRowLinks = ({
@@ -166,7 +156,11 @@ const PlatformGroupCell = ({
             Best for: {item.bestFor}
           </p>
         </div>
-        <CheckOutcomeBadge check={check} className="shrink-0" />
+        <CheckOutcomeBadge
+          check={check}
+          isMeasured={Boolean(directory.sample)}
+          className="shrink-0"
+        />
       </div>
 
       <p className="text-xs leading-relaxed text-slate-700 sm:text-sm">
@@ -261,7 +255,8 @@ const ProductHuntAlternativesPage = async () => {
           </p>
 
           <span className={comparisonCategoryPill}>
-            13 Launch Platforms · Weekly Link Check
+            {PRODUCT_HUNT_ALTERNATIVES_COUNT} Launch Platforms · Weekly Link
+            Check
           </span>
 
           <h1 className={comparisonH1}>{PAGE_TITLE}</h1>
@@ -269,12 +264,7 @@ const ProductHuntAlternativesPage = async () => {
           <div className={quickAnswerBlock}>
             <span className={monoLabel}>Short answer</span>
             <p className={quickAnswerText}>
-              You do not have to rely on one 24-hour Product Hunt slot where an
-              editorial team decides who reaches the homepage. These 13 launch
-              platforms cover weekly developer boards, pre-launch waitlists, and
-              permanent directories — and we run a machine check on a live
-              listing from each one every week so you know whether the link is
-              actually dofollow before you pay or embed a badge.
+              {PRODUCT_HUNT_ALTERNATIVES_INTRO}
             </p>
           </div>
 
@@ -309,17 +299,18 @@ const ProductHuntAlternativesPage = async () => {
           </div>
         </header>
 
-        {/* Weekly link check lead + 13-site table */}
+        {/* Weekly link check lead + site table */}
         <section id="weekly-link-check" className="flex flex-col gap-4">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className={comparisonSectionTitle}>
-                Weekly machine link check across all 13 sites
+                {PRODUCT_HUNT_ALTERNATIVES_LINK_CHECK_HEADING}
               </h2>
               <p className={comparisonSectionSubtitle}>
                 {measuredCount > 0
                   ? `${summary.dofollow} of ${measuredCount} checked launch sites returned a dofollow link on a real sample listing in our latest automated run.`
                   : "We download one live listing per directory each week and inspect the HTML link attribute."}{" "}
+                {PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE}{" "}
                 Every row links to its full{" "}
                 <Link href={ROUTES.DIRECTORIES} className={inlineTextLink}>
                   /directories
@@ -341,7 +332,7 @@ const ProductHuntAlternativesPage = async () => {
               <Table
                 containerClassName="overflow-x-auto"
                 className="text-xs sm:text-sm"
-                aria-label="13 Product Hunt alternatives with prices, free waits, and weekly link checks"
+                aria-label={`${PRODUCT_HUNT_ALTERNATIVES_COUNT} Product Hunt alternatives with prices, free waits, and weekly link checks`}
               >
                 <TableHeader className="bg-slate-50/80">
                   <TableRow className="border-b border-dashed border-border">
@@ -399,7 +390,10 @@ const ProductHuntAlternativesPage = async () => {
                         </TableCell>
                         <TableCell className="min-w-36 align-top whitespace-normal">
                           <div className="flex flex-col items-start gap-1">
-                            <CheckOutcomeBadge check={check} />
+                            <CheckOutcomeBadge
+                              check={check}
+                              isMeasured={Boolean(directory.sample)}
+                            />
                             {check?.linkPath === LINK_PATH.REDIRECT && (
                               <span className="text-[11px] text-slate-500">
                                 via redirect
@@ -652,8 +646,8 @@ const ProductHuntAlternativesPage = async () => {
               Frequently asked questions
             </h2>
             <p className={comparisonSectionSubtitle}>
-              Quick answers on choosing, timing, and checking links across these
-              13 launch sites.
+              Quick answers on choosing, timing, and checking links across these{" "}
+              {PRODUCT_HUNT_ALTERNATIVES_COUNT} launch sites.
             </p>
           </div>
           <div className={dashedFrame}>

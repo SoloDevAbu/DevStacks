@@ -14,6 +14,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import {
   DIRECTORY_COPY,
   DIRECTORY_FACTS_CHECKED_ON,
@@ -26,6 +27,10 @@ import {
   faqSchema,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import {
+  PREMIUM_PLUS_PRICE,
+  PREMIUM_PRICE,
+} from "@/constants/comparisons/launchnests"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { formatLongDate } from "@/utils/date"
@@ -33,6 +38,7 @@ import {
   summarizeDirectoryChecks,
   toPercent,
 } from "@/utils/directories/summary"
+import { buildSocialMetadata } from "@/utils/seo"
 import {
   comparisonPageContainer,
   comparisonHeroWrapper,
@@ -48,22 +54,29 @@ import {
   dashedGrid2,
   dashedGridCell,
   inlineTextLink,
+  monoLabel,
+  quickAnswerBlock,
+  quickAnswerText,
 } from "@/utils/styles"
 
 export const revalidate = 86400
 
 const PAGE_PATH = ROUTES.GUIDE_LAUNCH_DEVTOOLS
 const PAGE_URL = `${SITE_CONFIG.url}${PAGE_PATH}`
-const PAGE_TITLE =
-  "How to Launch a Developer Tool in 2026: Where to Post (Checked)"
+const UPDATED_ON = "2026-12-22"
+const UPDATED_YEAR = UPDATED_ON.slice(0, 4)
+const PAGE_HEADING = "Where to Launch and Submit a Developer Tool"
+const PAGE_TITLE = `${PAGE_HEADING} (${UPDATED_YEAR})`
 const PAGE_DESCRIPTION =
-  "Where to launch a dev tool in 2026: launch platforms with prices, free queues and link type checked on real listings, plus Show HN and GitHub lists."
+  "Where to launch and submit a developer tool: launch sites with prices, free options and links checked on real listings, plus Show HN and GitHub lists."
 
 export const metadata: Metadata = {
   title: { absolute: PAGE_TITLE },
   description: PAGE_DESCRIPTION,
   keywords: [
     "where to launch developer tools",
+    "submit developer tool",
+    "where to submit a developer tool",
     "developer tool launch",
     "launching dev tools",
     "dev tool marketing",
@@ -78,27 +91,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: PAGE_URL,
   },
-  openGraph: {
+  ...buildSocialMetadata({
     title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     url: PAGE_URL,
+    absoluteTitle: true,
     type: "article",
-    siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: SITE_CONFIG.ogImageUrl,
-        width: 1200,
-        height: 630,
-        alt: PAGE_TITLE,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: PAGE_TITLE,
-    description: PAGE_DESCRIPTION,
-    images: [SITE_CONFIG.ogImageUrl],
-  },
+  }),
   robots: {
     index: true,
     follow: true,
@@ -129,15 +128,15 @@ const DEV_CHANNELS: DevChannel[] = [
     name: "DevHunt",
     category: "Developer Launch Board",
     audienceSize: "Developer Community",
-    conversionType: "24h Launch Day Spike",
+    conversionType: "Week-Long Launch",
     bestFor: "Open source CLI tools, dev utilities",
-    effort: "Medium (requires launch prep)",
+    effort: "Medium (free listing, or $49 launch week)",
     recommendation: "Highly Recommended for peer feedback",
   },
   {
     name: "Hacker News (Show HN)",
     category: "Technical Aggregator",
-    audienceSize: "1M+ Engineers & CTOs",
+    audienceSize: "Engineers & Technical Founders",
     conversionType: "Viral Traffic & Code Reviews",
     bestFor: "Novel engineering, technical breakthroughs, OSS",
     effort: "High (strict formatting & active comments)",
@@ -178,7 +177,7 @@ const LAUNCH_PILLARS = [
     subtitle: "Permanent Indexing",
     title: "LaunchNests 'Built With' Graph",
     description:
-      "Engineers evaluate tooling based on real-world proof. Listing your dev tool on LaunchNests links your profile directly to software products using your SDK. Free listings earn a dofollow backlink while the LaunchNests badge is on your site; Premium ($15) and Premium+ ($19) listings carry a permanent dofollow backlink.",
+      `Engineers evaluate tooling based on real-world proof. Listing your dev tool on LaunchNests links your profile directly to software products using your SDK. Free listings earn a dofollow backlink while the LaunchNests badge is on your site; Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) listings carry a permanent dofollow backlink.`,
     actionLabel: "Submit a Devtool to LaunchNests →",
     actionHref: ROUTES.SUBMIT_TOOL,
   },
@@ -187,7 +186,7 @@ const LAUNCH_PILLARS = [
     subtitle: "Technical Community",
     title: "DevHunt Peer Review",
     description:
-      "DevHunt brings together fellow developers, open-source maintainers, and developer advocates for 24-hour launch feedback. Perfect for gathering code-level critiques, early testers, and an official 'Tool of the Day' badge.",
+      "DevHunt is an open-source launch site for developer tools only. Listing a tool is free, and a launch week costs $49. Launches run for a whole week, and the weekly winners get a badge and a place in its newsletter.",
     actionLabel: "Compare LaunchNests vs DevHunt →",
     actionHref: ROUTES.DEVHUNT_ALTERNATIVE,
   },
@@ -196,7 +195,7 @@ const LAUNCH_PILLARS = [
     subtitle: "Viral Engineering Spike",
     title: "Authentic Technical Show HN",
     description:
-      "A front-page Show HN post can deliver 10,000–50,000 developer visits in 48 hours. The secret: no marketing language. Focus on the architectural problem you solved, post your GitHub repository, and personally answer technical questions in the comments.",
+      "A Show HN post puts your tool in front of a technical audience that will try it and tell you what is wrong with it. Leave out marketing language. Focus on the architectural problem you solved, post your GitHub repository, and personally answer technical questions in the comments.",
     actionLabel: null,
     actionHref: null,
   },
@@ -205,7 +204,7 @@ const LAUNCH_PILLARS = [
     subtitle: "AI Agent Discovery",
     title: "Model Context Protocol & /llms.txt",
     description:
-      "In 2026, developers increasingly discover libraries through AI coding assistants like Cursor, Claude, and Copilot. Providing an MCP server and /llms.txt index ensures your API is cited when developers ask their IDE for implementation libraries.",
+      "Developers increasingly discover libraries through AI coding assistants like Cursor, Claude, and Copilot. Providing an MCP server and /llms.txt index makes it easier for them to read your docs when a developer asks which library to use.",
     actionLabel: null,
     actionHref: null,
   },
@@ -234,25 +233,30 @@ const LAUNCH_CHECKLIST = [
     step: "04",
     title: "Embeddable GitHub README Badges",
     description:
-      "Include verified directory and build badges on your GitHub repository to pass backlink equity and signal active production adoption to potential contributors.",
+      "Include directory and build badges on your GitHub repository to show potential contributors that the project is active. GitHub makes README links nofollow, so they bring visitors rather than link equity.",
   },
 ]
 
 const DEV_TOOL_LAUNCH_FAQS = [
   {
+    question: "Where can I submit a developer tool for free?",
+    answer:
+      "LaunchNests gives developer tools a free launch week and a permanent listing, with a dofollow link while its badge is on your site. DevHunt has a free listing with a nofollow link, but its launch weeks are paid. A Show HN post and a pull request to a relevant GitHub awesome list are also free. The table on this page shows the free option for every launch site we track.",
+  },
+  {
     question: "Where should I launch a developer tool?",
     answer:
-      "Combine three channels in the same launch window: (1) a permanent developer catalog and launch platform such as LaunchNests (free in the next open week or $15 to pick your week with a permanent dofollow link) and DevHunt ($0 free listing or $49 paid launch), (2) a technical Show HN post on Hacker News with a GitHub repo or live demo and zero marketing fluff, and (3) relevant GitHub Awesome lists plus an /llms.txt file so AI coding assistants can cite your docs.",
+      `Combine three channels in the same launch window: (1) a permanent developer catalog and launch platform such as LaunchNests (free in the next open week, or ${PREMIUM_PRICE} to pick ${PAID_WEEK_CHOICE}, with a permanent dofollow link) and DevHunt (free listing, or $49 for a launch week), (2) a technical Show HN post on Hacker News with a GitHub repo or live demo and zero marketing fluff, and (3) relevant GitHub Awesome lists plus an /llms.txt file so AI coding assistants can cite your docs.`,
   },
   {
     question: "Is DevHunt free?",
     answer:
-      "Yes, DevHunt offers a free listing with a permanent page, though free listings carry a nofollow outbound link. Paid launches cost $49 for a permanent dofollow link, with optional super boosts priced at $99–$199 according to DevHunt's FAQ.",
+      "Partly. According to DevHunt's FAQ, listing a tool is free and gives you a permanent page with a nofollow link. A launch week costs $49 once and includes a permanent dofollow link. Optional super boosts cost $69 to $199.",
   },
   {
     question: "Does Show HN help SEO?",
     answer:
-      "Not directly through link juice—Hacker News applies rel=\"nofollow\" to external links. Show HN helps SEO indirectly when a front-page post drives 10,000+ developer visits, prompts engineers to write blog posts, add your project to GitHub Awesome lists, and search for your tool by name.",
+      "Not directly: Hacker News applies rel=\"nofollow\" to external links. It can help indirectly, when people who found your tool there write about it, add it to GitHub Awesome lists, or search for it by name.",
   },
   {
     question:
@@ -274,7 +278,6 @@ const DEV_TOOL_LAUNCH_FAQS = [
 ] as const
 
 const WhereToLaunchDevtoolsGuidePage = async () => {
-  const currentYear = new Date().getFullYear()
   const checks = await loadLatestDirectoryChecks()
   const summary = summarizeDirectoryChecks(LAUNCH_DIRECTORIES, checks)
   const measured = summary.dofollow + summary.nofollow
@@ -301,7 +304,7 @@ const WhereToLaunchDevtoolsGuidePage = async () => {
     headline: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     datePublished: "2026-02-01T00:00:00Z",
-    dateModified: "2026-12-07T00:00:00Z",
+    dateModified: `${UPDATED_ON}T00:00:00Z`,
     author: {
       "@type": "Organization",
       name: SITE_CONFIG.name,
@@ -367,12 +370,21 @@ const WhereToLaunchDevtoolsGuidePage = async () => {
           {/* Hero Section */}
           <header className={comparisonHeroWrapper}>
             <div className={comparisonCategoryPill}>
-              <span>Developer Distribution · {currentYear}</span>
+              <span>Developer Distribution · {UPDATED_YEAR}</span>
             </div>
 
-            <h1 className={comparisonH1}>
-              How to Launch a Developer Tool in 2026: Where to Post
-            </h1>
+            <h1 className={comparisonH1}>{PAGE_HEADING}</h1>
+
+            <div className={quickAnswerBlock}>
+              <span className={monoLabel}>Short answer</span>
+              <p className={quickAnswerText}>
+                Submit it to LaunchNests for a free launch week, add a free
+                listing on DevHunt (a launch week there costs $49), and post a
+                Show HN once people can try it. If it is open source, also send
+                a pull request to the GitHub awesome lists that cover your
+                category.
+              </p>
+            </div>
 
             <p className={comparisonLeadParagraph}>
               Marketing to developers requires an entirely different strategy
@@ -407,7 +419,7 @@ const WhereToLaunchDevtoolsGuidePage = async () => {
               <span>·</span>
               <span>Link data checked {checkedDateLabel}</span>
               <span>·</span>
-              <span>Updated for {currentYear} Workflows</span>
+              <span>Updated {formatLongDate(UPDATED_ON)}</span>
             </div>
           </header>
 
@@ -709,7 +721,7 @@ const WhereToLaunchDevtoolsGuidePage = async () => {
 
           <ReadyToShowcaseCta
             title={`Ready to Launch Your Developer Tool on ${SITE_CONFIG.name}?`}
-            description="Get indexed across our permanent category hubs, connect to verified production builds, and earn a dofollow link with the LaunchNests badge or a $15 one-time Premium launch."
+            description={`Get a permanent listing, connect to the products built with your tool, and earn a dofollow link with the LaunchNests badge or a ${PREMIUM_PRICE} one-time Premium launch.`}
             primaryActionLabel="Submit Your Developer Tool"
             primaryActionHref={ROUTES.SUBMIT_TOOL}
             secondaryActionLabel="Explore Developer Tools"

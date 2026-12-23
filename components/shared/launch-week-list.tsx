@@ -8,11 +8,13 @@ import { emptyStateBox } from "@/utils/styles"
 interface LaunchWeekListProps {
   items: FeedItem[]
   emptyTitle?: string
+  promotedFirst?: boolean
 }
 
 export const LaunchWeekList = ({
   items,
   emptyTitle = "No launches this week yet.",
+  promotedFirst,
 }: LaunchWeekListProps) =>
   items.length === 0 ? (
     <div className={emptyStateBox}>
@@ -28,5 +30,10 @@ export const LaunchWeekList = ({
       </p>
     </div>
   ) : (
-    <RankedFeedList items={items} mode={RANKING_MODE.COMMUNITY} showMedals />
+    <RankedFeedList
+      items={items}
+      mode={RANKING_MODE.COMMUNITY}
+      showMedals
+      promotedFirst={promotedFirst}
+    />
   )

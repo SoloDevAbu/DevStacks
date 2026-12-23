@@ -3,10 +3,13 @@ import { auth } from "@/lib/auth"
 import { getProducts } from "@/db/queries/products/list"
 import { createProduct } from "@/db/queries/products/create"
 import type { NewProduct } from "@/db/schema"
-import { submitProductSchema } from "@/lib/validation/product"
+import { submitProductLaunchSchema } from "@/lib/validation/product"
+import { LaunchSlotError } from "@/db/queries/launches/book"
+import { findSoonerOffer } from "@/db/queries/launches/sooner-offers"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
+import { usesPaidPlacement } from "@/lib/rankings/placement"
 import { revalidateUpcoming } from "@/lib/cache/revalidate"
 import { z } from "zod"
 
@@ -48,7 +51,10 @@ export const GET = async (req: NextRequest) => {
       )
     }
 
-    const products = await getProducts(parsed.data)
+    const products = await getProducts({
+      ...parsed.data,
+      promotedFirst: usesPaidPlacement(parsed.data),
+    })
     return NextResponse.json({ data: products ?? [] }, { status: 200 })
   } catch {
     return NextResponse.json(
@@ -79,7 +85,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     const body = await req.json()
-    const parsed = submitProductSchema.safeParse({
+    const parsed = submitProductLaunchSchema.safeParse({
       ...body,
       submitterId: session.user.id,
     })
@@ -94,6 +100,8 @@ export const POST = async (req: NextRequest) => {
     const { tags, builtWithTools, checkoutPending, ...rest } = parsed.data
     const product = await createProduct({
       ...rest,
+      requireExplicitSlot: true,
+      fallbackToOpenWeek: checkoutPending === true,
       submitterId: session.user.id,
       submitterEmail: session.user.email,
       tags: Array.isArray(tags) ? tags : [],
@@ -106,16 +114,20 @@ export const POST = async (req: NextRequest) => {
     revalidateUpcoming()
 
     if (product && !checkoutPending) {
-      after(() =>
+      after(async () =>
         sendSubmissionReceivedEmail({
           to: session.user.email,
           listing: { ...product, itemType: "product" },
+          soonerWeek: await findSoonerOffer(product),
         })
       )
     }
 
     return NextResponse.json({ data: product }, { status: 201 })
   } catch (err: unknown) {
+    if (err instanceof LaunchSlotError) {
+      return NextResponse.json({ error: err.message }, { status: err.status })
+    }
     if (err instanceof DuplicateListingUrlError) {
       return NextResponse.json(
         {

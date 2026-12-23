@@ -1,6 +1,9 @@
 import { apiClient } from "@/lib/api/axios-instance"
 import type { VoteResult } from "@/lib/api/users"
-import { toListingUpdateResult } from "@/lib/api/listing-update"
+import {
+  toListingUpdateResult,
+  type EditedListing,
+} from "@/lib/api/listing-update"
 
 export type ProductListParams = {
   q?: string
@@ -57,7 +60,7 @@ export const updateProductApi = async (
   payload: Record<string, unknown>
 ) => {
   const { data } = await apiClient.patch(`/products/${slug}`, payload)
-  return toListingUpdateResult(data)
+  return toListingUpdateResult<EditedListing>(data)
 }
 
 export const deleteProductApi = async (slug: string) => {

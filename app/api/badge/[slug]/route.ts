@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server"
+import { after, NextResponse } from "next/server"
 import { getToolBySlug } from "@/db/queries/tools/get"
 import { getProductBySlug } from "@/db/queries/products/get"
 import { BADGE_STYLE } from "@/constants/badges"
@@ -6,6 +6,11 @@ import {
   getPlacementLabel,
   getWeeklyPlacement,
 } from "@/lib/badges/weekly-placement"
+import {
+  BADGE_IMAGE_CACHE_CONTROL,
+  getBadgeImageCacheKey,
+  withBadgeImageCache,
+} from "@/utils/badges/image-cache"
 
 export const dynamic = "force-dynamic"
 
@@ -26,9 +31,22 @@ export const GET = async (
   props: { params: Promise<{ slug: string }> }
 ) => {
   const { slug } = await props.params
-  const url = new URL(request.url)
-  const requestedStyle = url.searchParams.get("style") ?? BADGE_STYLE.CARD
-  const listing = await findListing(slug, url.searchParams.get("type"))
+  const { searchParams } = new URL(request.url)
+
+  return withBadgeImageCache(
+    getBadgeImageCacheKey(request.url),
+    () => renderBadge(slug, searchParams.get("style"), searchParams.get("type")),
+    after
+  )
+}
+
+const renderBadge = async (
+  slug: string,
+  styleParam: string | null,
+  type: string | null
+) => {
+  const requestedStyle = styleParam ?? BADGE_STYLE.CARD
+  const listing = await findListing(slug, type)
 
   if (!listing) {
     return new NextResponse("Not Found", {
@@ -169,7 +187,7 @@ export const GET = async (
     status: 200,
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=60, s-maxage=300",
+      "Cache-Control": BADGE_IMAGE_CACHE_CONTROL,
       "X-Robots-Tag": "noindex, follow",
     },
   })

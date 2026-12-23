@@ -16,15 +16,20 @@ import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import {
-  BADGE_SHIELD_NOTE,
   BADGE_STYLE,
   BADGE_STYLE_OPTIONS,
   type BadgeStyle,
 } from "@/constants/badges"
-import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { useBadgeStatus, useVerifyBadge } from "@/hooks/badges/use-badge"
 import { cn } from "@/lib/utils"
+import { getBadgeDialogCopy } from "@/utils/badges/badge-copy"
+import {
+  getBadgeAiPrompt,
+  getBadgeImageUrl,
+  getBadgeSnippet,
+  resolveBadgeStyle,
+} from "@/utils/badges/embed-snippet"
 import {
   embedModalContainer,
   badgeShieldIconBox,
@@ -54,7 +59,7 @@ export const EmbedBadgeDialog = ({
   onBackToSubmit,
 }: EmbedBadgeDialogProps) => {
   const router = useRouter()
-  const [style, setStyle] = useState<BadgeStyle>(BADGE_STYLE.CARD)
+  const [chosenStyle, setChosenStyle] = useState<BadgeStyle | null>(null)
   const [copiedCode, setCopiedCode] = useState(false)
   const [copiedPrompt, setCopiedPrompt] = useState(false)
   const [editedPageUrl, setEditedPageUrl] = useState<string | null>(null)
@@ -62,39 +67,23 @@ export const EmbedBadgeDialog = ({
   const verifyBadge = useVerifyBadge()
 
   const pageUrl = editedPageUrl ?? badgeStatus?.badgeUrl ?? websiteUrl ?? ""
+  const placement = badgeStatus?.placement
+  const style = resolveBadgeStyle(chosenStyle, placement)
+  const copy = getBadgeDialogCopy(badgeStatus?.tier)
   const isShield = style === BADGE_STYLE.SHIELD
   const isVerified = Boolean(verifyBadge.data?.verified)
   const styleOptions = BADGE_STYLE_OPTIONS.filter(
-    ({ value }) => value !== BADGE_STYLE.RANKED || badgeStatus?.placement
+    ({ value }) => value !== BADGE_STYLE.RANKED || placement
   )
 
-  const entityPath = type === "tool" ? `tools/${slug}` : `products/${slug}`
-  const canonicalUrl = `${SITE_CONFIG.url}/${entityPath}`
-  const badgeImageUrl = `${SITE_CONFIG.url}/api/badge/${slug}?style=${style}&type=${type}`
-
-  const embedCodeSnippet =
-    isShield
-      ? `[![Featured on LaunchNests](${badgeImageUrl})](${canonicalUrl}?ref=badge)`
-      : `<a href="${canonicalUrl}?ref=badge" target="_blank">\n  <img src="${badgeImageUrl}" alt="Featured on LaunchNests" />\n</a>`
-
-  const aiPromptSnippet =
-    isShield
-      ? `Add the LaunchNests featured badge to our GitHub README.md (e.g. near the top header or badges section).
-
-Here is the Markdown embed code to insert:
-[![Featured on LaunchNests](${badgeImageUrl})](${canonicalUrl}?ref=badge)`
-      : `Add the LaunchNests featured badge to our landing page (e.g. in the footer or social proof section).
-Keep it as a plain link in the server-rendered HTML. Do not add rel="nofollow", "ugc" or "sponsored".
-
-Here is the HTML embed code to insert:
-<a href="${canonicalUrl}?ref=badge" target="_blank">
-  <img src="${badgeImageUrl}" alt="Featured on LaunchNests" />
-</a>
-
-Style it cleanly matching our site design.`
+  const badge = { slug, type, style, placement }
+  const badgeImageUrl = getBadgeImageUrl(badge)
+  const embedCodeSnippet = getBadgeSnippet(badge)
+  const aiPromptSnippet = getBadgeAiPrompt(badge, badgeStatus?.tier)
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(embedCodeSnippet)
+    setChosenStyle(style)
     setCopiedCode(true)
     toast.success("Embed Code Copied", "Paste it into your website or README.")
     setTimeout(() => setCopiedCode(false), 2500)
@@ -102,6 +91,7 @@ Style it cleanly matching our site design.`
 
   const handleCopyPrompt = () => {
     navigator.clipboard.writeText(aiPromptSnippet)
+    setChosenStyle(style)
     setCopiedPrompt(true)
     toast.success(
       "AI Prompt Copied",
@@ -162,8 +152,7 @@ Style it cleanly matching our site design.`
                 Verify your badge
               </DialogTitle>
               <DialogDescription className="font-sans text-xs leading-relaxed text-slate-500">
-                Paste the badge on your site and verify it. Your Visit link is
-                Do-Follow while the badge stays live.
+                {copy.description}
               </DialogDescription>
             </div>
           </div>
@@ -185,7 +174,7 @@ Style it cleanly matching our site design.`
                     type="button"
                     variant="ghost"
                     size="xs"
-                    onClick={() => setStyle(value)}
+                    onClick={() => setChosenStyle(value)}
                     className={badgeStyleOption(style === value)}
                   >
                     {label}
@@ -233,9 +222,7 @@ Style it cleanly matching our site design.`
             </div>
             <pre className={badgeCodeContainer}>{embedCodeSnippet}</pre>
             <p className="font-sans text-xs leading-normal text-slate-500">
-              {isShield
-                ? BADGE_SHIELD_NOTE
-                : "Paste this into your website, publish, then verify. Keep it on that page: we re-check weekly, and your Visit link stays Do-Follow while the badge is live."}
+              {isShield ? copy.shieldNote : copy.embedHint}
             </p>
           </div>
 

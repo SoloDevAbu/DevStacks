@@ -5,6 +5,8 @@ import type { DbProduct } from "@/types/entities"
 import { hasLaunched } from "@/lib/catalog/visibility"
 import { formatLaunchStart } from "@/utils/iso-weeks"
 import { getLatestRevisionSummaries, type ListingRevisionSummary } from "@/db/queries/revisions"
+import { findSoonerOffers } from "@/db/queries/launches/sooner-offers"
+import type { SubmitWeek } from "@/constants/routes"
 
 export interface UserDashboardProduct extends DbProduct, ListingRevisionSummary {
   reviewNote: string | null
@@ -12,6 +14,8 @@ export interface UserDashboardProduct extends DbProduct, ListingRevisionSummary 
   launchWeek: number | null
   // Set while an approved or pending listing is booked into a week that hasn't started.
   goesLiveAt: string | null
+  // An earlier week this free listing could launch in by paying. Null when there is no offer.
+  soonerWeek: SubmitWeek | null
   externalVisitsCount: number
 }
 
@@ -67,7 +71,10 @@ export const getUserProducts = async (
 
   const productIds = userProducts.map((p) => p.id)
 
-  const revisions = await getLatestRevisionSummaries("product", productIds)
+  const [revisions, soonerOffers] = await Promise.all([
+    getLatestRevisionSummaries("product", productIds),
+    findSoonerOffers(userProducts),
+  ])
 
   const visits =
     productIds.length > 0
@@ -95,6 +102,7 @@ export const getUserProducts = async (
       p.launchYear && p.launchWeek && !hasLaunched(p)
         ? formatLaunchStart(p.launchYear, p.launchWeek)
         : null,
+    soonerWeek: soonerOffers.get(p.id) ?? null,
     externalVisitsCount: visitCounts.get(p.id) || 0,
     hasPendingEdit: revisions.get(p.id)?.hasPendingEdit ?? false,
     rejectedEditNote: revisions.get(p.id)?.rejectedEditNote ?? null,

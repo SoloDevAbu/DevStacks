@@ -19,8 +19,13 @@ import {
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import {
+  PREMIUM_PLUS_PRICE,
+  PREMIUM_PRICE,
+} from "@/constants/comparisons/launchnests"
 import {
   comparisonPageContainer,
   comparisonHeroWrapper,
@@ -38,7 +43,7 @@ export const revalidate = 86400
 export const metadata: Metadata = {
   title: "Product Launch Platform for SaaS & Dev Tools",
   description:
-    "Launch your SaaS, developer tool, or AI application on LaunchNests. Experience weekly launch momentum, permanent catalog indexing, Do-Follow SEO backlinks, and AI agent citations.",
+    "Launch your SaaS, developer tool or AI app on LaunchNests: a week on the homepage, a permanent listing, and a dofollow link while our badge is live.",
   keywords: [
     "product launch platform",
     "where to launch product",
@@ -171,8 +176,8 @@ const PLATFORM_COMPARISON = [
     feature: "Free Launch Timing",
     launchNests: "Next week with free slots",
     productHunt: "Tomorrow to 30 days ahead",
-    devHunt: "Pick a launch week",
-    uneed: "Paused until Jan 1 (Pro excepted)",
+    devHunt: "No free launch week (free listing only)",
+    uneed: "At least 50 days out",
   },
   {
     feature: "Free Dofollow Link",
@@ -183,15 +188,15 @@ const PLATFORM_COMPARISON = [
   },
   {
     feature: "Paid Option",
-    launchNests: "$15 / $19 one-time",
-    productHunt: "Ads only",
+    launchNests: `${PREMIUM_PRICE} / ${PREMIUM_PLUS_PRICE} one-time`,
+    productHunt: "None; launching is free",
     devHunt: "$49 launch",
     uneed: "$19.99 / $39.99",
   },
   {
     feature: "Tech Stack Links",
     launchNests: "Yes ('Built With')",
-    productHunt: "Not in launch format",
+    productHunt: "Shoutouts to tools used",
     devHunt: "Not in listing format",
     uneed: "Not in listing format",
   },
@@ -201,7 +206,7 @@ const FAQS = [
   {
     question: "Is LaunchNests free to launch on?",
     answer:
-      "Yes. Launching a software product or developer tool is free, and every submission is reviewed before it goes live. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site. Premium ($15) and Premium+ ($19) are one-time payments for choosing any launch week, a permanent dofollow link and better placement.",
+      `Yes. Launching a software product or developer tool is free, and every submission is reviewed before it goes live. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing ${PAID_WEEK_CHOICE}, a permanent dofollow link and promoted placement.`,
   },
   {
     question: "Can I launch both SaaS products and developer tools?",
@@ -216,7 +221,7 @@ const FAQS = [
   {
     question: "How does the weekly launch cycle work?",
     answer:
-      "Approved products are grouped into weekly launch cohorts. Throughout the week, community members discover, test, upvote, and review your product. Top products earn coveted podium badges and newsletter feature slots.",
+      "Approved products are grouped into weekly launch cohorts. Throughout the week, community members discover, test, upvote, and review your product. The top launches of the week, decided by community votes, earn a badge.",
   },
 ]
 

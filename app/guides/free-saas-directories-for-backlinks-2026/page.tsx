@@ -20,6 +20,7 @@ import {
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { PREMIUM_PRICE } from "@/constants/comparisons/launchnests"
 import {
   comparisonPageContainer,
   comparisonHeroWrapper,
@@ -35,10 +36,13 @@ import {
 
 export const revalidate = 86400
 
+const PAGE_TITLE = "Free SaaS Directories for Backlinks"
+const PAGE_DESCRIPTION =
+  "SaaS directories for backlinks and early users, compared by domain authority, price, link type and review time."
+
 export const metadata: Metadata = {
-  title: `25+ Free SaaS Directories for Backlinks (${new Date().getFullYear()})`,
-  description:
-    "The definitive 2026 guide to free SaaS directories for high-authority backlinks, referral traffic, and SEO domain growth. Evaluated by domain authority, submission cost, link type, and review turnaround.",
+  title: `${PAGE_TITLE} (${new Date().getFullYear()})`,
+  description: PAGE_DESCRIPTION,
   keywords: [
     "free saas directories for backlinks",
     "saas directories list 2026",
@@ -55,9 +59,8 @@ export const metadata: Metadata = {
     canonical: `${SITE_CONFIG.url}/guides/free-saas-directories-for-backlinks-2026`,
   },
   openGraph: {
-    title: `25+ Best Free SaaS Directories for Backlinks & Traffic (${new Date().getFullYear()}) | ${SITE_CONFIG.name}`,
-    description:
-      "A list of SaaS directories for founders looking for backlinks and early users in 2026.",
+    title: `${PAGE_TITLE} (${new Date().getFullYear()}) | ${SITE_CONFIG.name}`,
+    description: PAGE_DESCRIPTION,
     url: `${SITE_CONFIG.url}/guides/free-saas-directories-for-backlinks-2026`,
     type: "article",
     siteName: SITE_CONFIG.name,
@@ -72,9 +75,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `25+ Best Free SaaS Directories for Backlinks (${new Date().getFullYear()})`,
-    description:
-      "Vetted guide to SaaS directories for high-authority backlinks and traffic.",
+    title: `${PAGE_TITLE} (${new Date().getFullYear()})`,
+    description: PAGE_DESCRIPTION,
     images: [SITE_CONFIG.ogImageUrl],
   },
   robots: {
@@ -99,8 +101,8 @@ const DIRECTORIES: DirectoryEntry[] = [
     name: "LaunchNests",
     url: "https://www.launchnests.com",
     daEstimate: "DA 30+ (Fast Growth)",
-    linkType: "Do-Follow (Verified)",
-    cost: "Free core / $15 verified",
+    linkType: "Do-Follow (badge or Premium)",
+    cost: `Free / ${PREMIUM_PRICE} Premium`,
     reviewTime: "12–24 Hours",
     bestFor: "Software, Developer Tools, AI apps & tech stacks",
     highlight: true,
@@ -118,18 +120,18 @@ const DIRECTORIES: DirectoryEntry[] = [
     name: "DevHunt",
     url: "https://devhunt.org",
     daEstimate: "DA 45",
-    linkType: "Do-Follow",
-    cost: "Free",
-    reviewTime: "24–48 Hours",
+    linkType: "No-Follow (free) / Do-Follow ($49)",
+    cost: "Free listing / $49 launch week",
+    reviewTime: "Not stated",
     bestFor: "Open-source tools, developer utilities & APIs",
   },
   {
     name: "BetaList",
     url: "https://betalist.com",
     daEstimate: "DA 70",
-    linkType: "Do-Follow",
-    cost: "Free (long wait) / $129 fast-track",
-    reviewTime: "30–60 Days",
+    linkType: "Do-Follow (via redirect)",
+    cost: "Paid; refunded if not selected",
+    reviewTime: "Depends on plan",
     bestFor: "Pre-launch startups & private beta signups",
   },
   {
@@ -137,18 +139,18 @@ const DIRECTORIES: DirectoryEntry[] = [
     url: "https://www.uneed.best",
     daEstimate: "DA 52",
     linkType: "Do-Follow (20+ votes)",
-    cost: "Free (paused; Pro excepted) / $19.99 / $39.99",
-    reviewTime: "Free paused until Jan 1 (50+ days normally)",
+    cost: "Free / $19.99 / $39.99",
+    reviewTime: "Free launch date 50+ days out",
     bestFor: "Indie hackers, solopreneurs & micro-SaaS",
   },
   {
     name: "MicroLaunch",
     url: "https://microlaunch.net",
     daEstimate: "DA 41",
-    linkType: "Do-Follow",
-    cost: "Free / $19 fast-track",
-    reviewTime: "Monthly cycles",
-    bestFor: "Monthly competition for bootstrapped builders",
+    linkType: "Do-Follow (paid plans)",
+    cost: "From $49 list price; free terms not stated",
+    reviewTime: "Not stated",
+    bestFor: "30-day launches for bootstrapped builders",
   },
   {
     name: "AlternativeTo",
@@ -227,8 +229,8 @@ const DIRECTORIES: DirectoryEntry[] = [
     url: "https://www.launchingnext.com",
     daEstimate: "DA 51",
     linkType: "Do-Follow",
-    cost: "Free",
-    reviewTime: "7–14 Days",
+    cost: "Free / $99 faster review",
+    reviewTime: "Reviewed daily",
     bestFor: "Trending startups & daily newsletter distribution",
   },
   {
@@ -284,9 +286,9 @@ const DIRECTORY_TIERS = [
     label: "Fast Indexing Catalogs",
     title: "LaunchNests, DevHunt & MicroLaunch",
     description:
-      "Modern platforms built with fast review turnarounds, clean Do-Follow link architecture, and native AI engine readiness (/llms.txt). On LaunchNests, you also gain two-way 'Built With' mapping linking your product to developer building blocks.",
+      "Launch sites that keep a permanent page for each product. Check the link rule first: on DevHunt and MicroLaunch the Do-Follow link comes with a paid launch. On LaunchNests, you also gain two-way 'Built With' mapping linking your product to developer building blocks.",
     primaryValue:
-      "Fast Google indexing, permanent SEO link equity, and tech-stack discovery.",
+      "A permanent product page, a launch window, and tech-stack discovery.",
   },
   {
     tierNumber: "02",
@@ -363,11 +365,10 @@ const SaasDirectoriesGuidePage = () => {
   const articleLd = {
     "@type": "Article",
     "@id": `${SITE_CONFIG.url}/guides/free-saas-directories-for-backlinks-2026#article`,
-    headline: `25+ Best Free SaaS Directories for Backlinks & Traffic (${currentYear} Guide)`,
-    description:
-      "A directory submission guide for SaaS founders looking for backlinks and early referral traffic.",
+    headline: `${PAGE_TITLE} (${currentYear})`,
+    description: PAGE_DESCRIPTION,
     datePublished: "2026-01-15T00:00:00Z",
-    dateModified: "2026-12-09T00:00:00Z",
+    dateModified: "2026-12-22T00:00:00Z",
     author: {
       "@type": "Organization",
       name: SITE_CONFIG.name,
@@ -430,7 +431,7 @@ const SaasDirectoriesGuidePage = () => {
             </div>
 
             <h1 className={comparisonH1}>
-              25+ Best Free SaaS Directories for Backlinks & Organic Traffic
+              {PAGE_TITLE}
             </h1>
 
             <p className={comparisonLeadParagraph}>

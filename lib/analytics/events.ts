@@ -1,6 +1,8 @@
 "use client"
 
 import { sendGAEvent } from "@next/third-parties/google"
+import type { LaunchFunnelPlace, LaunchItemType } from "@/constants/launches"
+import { formatWeekParam, type SubmitWeek } from "@/constants/routes"
 
 export interface ViewItemParams {
   itemId: string
@@ -51,6 +53,8 @@ export interface PurchaseParams {
 }
 
 const PURCHASE_STORAGE_KEY = "launchnests_tracked_purchases"
+const ANALYTICS_CHECK_MS = 100
+const ANALYTICS_MAX_CHECKS = 50
 
 const dispatchGAEvent = (
   eventName: string,
@@ -246,12 +250,43 @@ export const trackPurchase = ({
 export type LaunchFunnelEvent =
   | "tier_selected"
   | "schedule_dialog_open"
+  | "full_week_click"
   | "launch_free"
   | "launch_paid_click"
   | "launch_payment_retry"
+  | "sooner_offer_shown"
+  | "sooner_offer_accepted"
+  | "sooner_offer_declined"
+
+export interface LaunchFunnelParams {
+  itemType?: LaunchItemType
+  tier?: string
+  week?: SubmitWeek | null
+  place?: LaunchFunnelPlace
+}
+
+// Google Analytics starts after the page's first effects, and drops anything sent before that.
+const whenAnalyticsReady = (send: () => void, checks = 0) => {
+  if (typeof window === "undefined") return
+  if ("gtag" in window || checks >= ANALYTICS_MAX_CHECKS) {
+    send()
+    return
+  }
+  window.setTimeout(
+    () => whenAnalyticsReady(send, checks + 1),
+    ANALYTICS_CHECK_MS
+  )
+}
 
 export const trackLaunchFunnel = (
   event: LaunchFunnelEvent,
-  params: { itemType: "product" | "tool"; tier?: string }
+  { itemType, tier, week, place }: LaunchFunnelParams
 ) =>
-  dispatchGAEvent(event, { item_type: params.itemType, tier: params.tier })
+  whenAnalyticsReady(() =>
+    dispatchGAEvent(event, {
+      item_type: itemType,
+      tier,
+      launch_week: week ? formatWeekParam(week) : undefined,
+      place,
+    })
+  )

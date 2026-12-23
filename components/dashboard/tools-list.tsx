@@ -43,14 +43,17 @@ import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
+import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
 import { ROUTES } from "@/constants/routes"
 import {
   DASHBOARD_STATUS_FILTER,
   type DashboardStatusFilter,
 } from "@/constants/moderation"
 import { ListingStatusLine } from "@/components/dashboard/listing-status-line"
+import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
 import { ListingStatusFilter } from "@/components/dashboard/listing-status-filter"
 import { useListingDialogParams } from "@/hooks/dashboard/use-listing-dialog-params"
+import { useTrackSoonerOffers } from "@/hooks/dashboard/use-track-sooner-offers"
 import { TIER, type Pricing, type Tier } from "@/constants/plans"
 import {
   dashboardRow,
@@ -64,6 +67,7 @@ import {
 } from "@/utils/dashboard/styles"
 import { pricingBadgeColor, submissionStatusBadge } from "@/utils/styles"
 import { cn } from "@/lib/utils"
+import type { SubmitWeek } from "@/constants/routes"
 import type { UserDashboardTool } from "@/db/queries/users/get-user-tools"
 
 interface ToolsListProps {
@@ -79,18 +83,24 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
   const [upgradingTool, setUpgradingTool] = useState<UserDashboardTool | null>(
     null
   )
+  const [offeredWeek, setOfferedWeek] = useState<SubmitWeek | null>(null)
   const [badgeTool, setBadgeTool] = useState<UserDashboardTool | null>(null)
   const [deletingTool, setDeletingTool] = useState<DeleteItemTarget | null>(
     null
   )
   const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set())
 
+  const openUpgrade = (tool: UserDashboardTool, week: SubmitWeek | null) => {
+    setUpgradingTool(tool)
+    setOfferedWeek(week)
+  }
+
+  useTrackSoonerOffers(tools, "tool")
   useListingDialogParams({
     listings: tools,
-    onUpgrade: setUpgradingTool,
+    onUpgrade: (tool) => openUpgrade(tool, tool.soonerWeek),
     onBadge: setBadgeTool,
-    upgradedMessage:
-      "Your developer tool has been upgraded. Premium features and priority placement are now active.",
+    upgradedMessage: `Your developer tool's verified badge and ${PAID_PLACEMENT_DAYS} days of promoted placement then show once it is live, and we write its launch story after it is approved.`,
   })
 
   const activeTools = useMemo(() => {
@@ -309,7 +319,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                               <Button
                                 size="icon"
                                 variant="outline"
-                                onClick={() => setUpgradingTool(tool)}
+                                onClick={() => openUpgrade(tool, null)}
                                 className={dashboardIconUpgradeButton}
                                 aria-label="Upgrade tier"
                               />
@@ -373,6 +383,12 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                 <ListingStatusLine
                   listing={tool}
                   editHref={ROUTES.DASHBOARD_TOOL_EDIT(tool.slug)}
+                  onLaunchSooner={() => openUpgrade(tool, tool.soonerWeek)}
+                />
+
+                <StoredFieldsNotice
+                  listing={tool}
+                  onApplied={() => router.refresh()}
                 />
 
                 <BadgeStatusNotice
@@ -444,10 +460,13 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
           item={{
             id: upgradingTool.id,
             name: upgradingTool.name,
-            slug: upgradingTool.slug,
-            tier: upgradingTool.tier as "free" | "premium" | "premium+",
+            tier: upgradingTool.tier,
+            status: upgradingTool.status,
+            launchYear: upgradingTool.launchYear,
+            launchWeek: upgradingTool.launchWeek,
             itemType: "tool",
           }}
+          offeredWeek={offeredWeek}
         />
       )}
 

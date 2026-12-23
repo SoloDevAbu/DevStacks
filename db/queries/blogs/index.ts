@@ -5,7 +5,7 @@ import { db } from "@/db"
 import { blogs, tools, products, users } from "@/db/schema"
 import type { Blog, NewBlog } from "@/db/schema"
 import type { BlogListItem } from "@/types/blog"
-import { blogIsLive, isBlogLive } from "@/lib/catalog/visibility"
+import { blogIsLive, isBlogLive, listingIsPublic } from "@/lib/catalog/visibility"
 import { and, desc, eq, ne, or, sql, inArray } from "drizzle-orm"
 import { getSlugLookupForms } from "@/utils/slug"
 
@@ -132,6 +132,10 @@ const blogListSelection = {
   },
 }
 
+// A story is only as public as its listing. Needs both listing tables joined.
+const storyIsPublic = (now: Date) =>
+  and(blogIsLive(now), or(listingIsPublic(tools), listingIsPublic(products)))
+
 export const listPublishedBlogs = async ({
   page = 1,
   limit = 20,
@@ -145,7 +149,7 @@ export const listPublishedBlogs = async ({
   const offset = (safePage - 1) * safeLimit
   const now = new Date()
 
-  const liveCondition = blogIsLive(now)
+  const liveCondition = storyIsPublic(now)
 
   const tierOrderSql = sql`
     CASE 
@@ -159,6 +163,8 @@ export const listPublishedBlogs = async ({
     db
       .select({ count: sql<number>`count(${blogs.id})::int` })
       .from(blogs)
+      .leftJoin(tools, eq(blogs.toolId, tools.id))
+      .leftJoin(products, eq(blogs.productId, products.id))
       .where(liveCondition),
     db
       .select(blogListSelection)
@@ -246,7 +252,9 @@ export const getLiveBlogPathsForItems = async ({
   const rows = await db
     .select({ slug: blogs.slug })
     .from(blogs)
-    .where(and(blogIsLive(), or(...itemFilters)))
+    .leftJoin(tools, eq(blogs.toolId, tools.id))
+    .leftJoin(products, eq(blogs.productId, products.id))
+    .where(and(storyIsPublic(new Date()), or(...itemFilters)))
 
   return rows.map(({ slug }) => ROUTES.BLOG_POST(slug))
 }
@@ -263,7 +271,7 @@ export const getSimilarBlogs = async ({
   const now = new Date()
   const safeLimit = Math.max(1, Math.min(10, limit))
 
-  const liveCondition = and(ne(blogs.id, currentBlogId), blogIsLive(now))
+  const liveCondition = and(ne(blogs.id, currentBlogId), storyIsPublic(now))
 
   const categoryMatchSql = categoryId
     ? sql`

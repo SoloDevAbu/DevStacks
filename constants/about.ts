@@ -1,3 +1,4 @@
+import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
 import { SITE_CONFIG, CREATOR_SOCIALS } from "@/constants/site"
 
 export const HOME_ABOUT = {
@@ -25,7 +26,7 @@ export const ABOUT_PAGE = {
     },
     {
       title: "How launches and rankings work",
-      body: `Launches are grouped into ISO weeks. Free launches have a limited number of slots per week; Premium and Premium+ listings skip the cap. Within a week, listings are ranked by community upvotes, and every listing is reviewed by a human before it goes live.`,
+      body: `Launches are grouped into ISO weeks. Free launches have a limited number of slots per week; Premium and Premium+ listings skip the cap. Within a week, listings are ranked by community upvotes. ${PAID_PLACEMENT_DISCLOSURE} Every listing is reviewed by a human before it goes live.`,
     },
     {
       title: "How links work",

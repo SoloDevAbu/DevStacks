@@ -8,6 +8,7 @@ import { ROUTES } from "./constants/routes"
 import { SITE_CONFIG } from "./constants/site"
 import { getCurrentWeek } from "./utils/iso-weeks"
 import { withEdgeCache } from "./lib/cache/edge-cache"
+import { runCronRoutes } from "./lib/cron/run-routes"
 
 interface MarkerBucket {
   head: (key: string) => Promise<unknown>
@@ -70,10 +71,10 @@ const worker = {
   scheduled: (event: ScheduledEvent, env: CronEnv, ctx: ScheduledContext) => {
     if (event.cron === CRON.BADGE_CHECK) {
       ctx.waitUntil(
-        Promise.all([
-          triggerCronRoute(env, ROUTES.CRON_BADGE_CHECK),
-          triggerCronRoute(env, ROUTES.CRON_DIRECTORY_CHECK),
-        ])
+        runCronRoutes(
+          [ROUTES.CRON_BADGE_CHECK, ROUTES.CRON_DIRECTORY_CHECK],
+          (route) => triggerCronRoute(env, route)
+        )
       )
       return
     }
@@ -85,6 +86,10 @@ export default worker
 
 const MAX_ALARM_RETRIES_PER_RUN = 5
 
+interface QueueContext {
+  exports?: { default?: CronEnv["WORKER_SELF_REFERENCE"] }
+}
+
 interface FailedQueueEntry {
   msg: { MessageDeduplicationId?: string }
   retryCount: number
@@ -94,6 +99,15 @@ interface FailedQueueEntry {
 // Cap retries per alarm invocation to stay well below Workers' 50-subrequest limit and delete
 // settled rows from SQLite `failed_state` so hibernated DOs never replay completed revalidations.
 export class DOQueueHandler extends BaseDOQueueHandler {
+  // Previews have no WORKER_SELF_REFERENCE because a service binding would call the live Worker.
+  // The loopback export keeps page refreshes inside the preview.
+  constructor(ctx: QueueContext, env: CronEnv) {
+    super(ctx, {
+      ...env,
+      WORKER_SELF_REFERENCE: env.WORKER_SELF_REFERENCE ?? ctx.exports?.default,
+    })
+  }
+
   async executeRevalidation(msg: { MessageDeduplicationId?: string }) {
     await super.executeRevalidation(msg)
     const dedupId = msg?.MessageDeduplicationId

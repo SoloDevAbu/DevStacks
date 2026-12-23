@@ -16,7 +16,7 @@ export const AI_PROMPTS = {
   cli: `How do I use the ${SITE_CONFIG.name} OpenAPI 3.1 REST API (/v1) and cURL to query developer tools, products, and tech stacks from the terminal or AI agent pipelines?`,
   terms: `Summarize the Terms of Service for ${SITE_CONFIG.name} (${SITE_CONFIG.domain}). What are the rules for directory submissions, community rankings, and promotional services?`,
   privacy: `Summarize the Privacy Policy for ${SITE_CONFIG.name} (${SITE_CONFIG.domain}). What data is collected, how is it protected, and what are my rights?`,
-  refund: `What is the Refund Policy for advertising, featured placements, and sponsorship packages on ${SITE_CONFIG.name}?`,
+  refund: `What is the Refund Policy for paid listing plans and sponsorships on ${SITE_CONFIG.name}?`,
   dashboard: `How does the maker dashboard work on ${SITE_CONFIG.name}? How can I manage my submissions, track upvotes, and optimize my product listings?`,
   notFound: `I encountered a missing page on ${SITE_CONFIG.name} (${SITE_CONFIG.domain}). What developer tools, products, and tech stacks can I explore?`,
   product: (

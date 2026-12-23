@@ -37,9 +37,11 @@ export const AD_TIER_BONUS = {
   PREMIUM_PLUS_THRESHOLD: 6,
 } as const
 
-export const AD_EXISTING_TIER_DISCOUNT = {
-  PREMIUM: 1500,
-  PREMIUM_PLUS: 1900,
+// Taken off an ad booking when the listing already has the plan the booking would add. These are ad
+// discounts, deliberately set apart from the plan prices in constants/plans.ts.
+export const AD_BOOKING_DISCOUNT_IN_CENTS = {
+  HAS_PREMIUM: 1500,
+  HAS_PREMIUM_PLUS: 1900,
 } as const
 
 export const AD_HOLD_DURATION_MINUTES = 5

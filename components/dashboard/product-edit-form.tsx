@@ -2,6 +2,9 @@
 
 import { LISTING_EDIT_MESSAGE, SUBMISSION_STATUS } from "@/constants/moderation"
 import { ListingReviewNotice, type ListingReviewSummary } from "@/components/dashboard/listing-review-notice"
+import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
+import { useListingMedia } from "@/hooks/dashboard/use-listing-media"
+import { toEditedText } from "@/utils/dashboard/listing-edit"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -27,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ROUTES } from "@/constants/routes"
-import { PRICING, type Pricing } from "@/constants/plans"
+import { PLANS, PRICING, TIER, type Pricing } from "@/constants/plans"
 import { OFFICIAL_CATEGORIES, getCanonicalCategory } from "@/constants/categories"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { useUpdateProduct } from "@/hooks/products/use-update-product"
@@ -46,6 +49,8 @@ interface ProductEditFormProps {
   product: DbProduct & {
     categoryName?: string
     faqs?: Array<{ id?: string; question: string; answer: string }>
+    launchYear?: number | null
+    launchWeek?: number | null
   }
   review: ListingReviewSummary
 }
@@ -65,7 +70,16 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
   const [logoUrl, setLogoUrl] = useState(product.logoUrl || "")
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false)
   const isFree = product.tier === "free"
-  const [images, setImages] = useState<string[]>(product.images || [])
+  const {
+    images,
+    faqs,
+    setImages,
+    addFaq,
+    removeFaq,
+    updateFaq,
+    showRestored,
+    getChanges,
+  } = useListingMedia(product)
   const [category, setCategory] = useState(
     getCanonicalCategory(product.category || product.categoryName || "")?.name ||
       product.category ||
@@ -95,31 +109,8 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
     product.chromeExtensionUrl || ""
   )
 
-  // FAQs
-  const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>(
-    product.faqs?.map((f) => ({ question: f.question, answer: f.answer })) || []
-  )
-
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
-
-  const addFaq = () => {
-    setFaqs((prev) => [...prev, { question: "", answer: "" }])
-  }
-
-  const removeFaq = (index: number) => {
-    setFaqs((prev) => prev.filter((_, i) => i !== index))
-  }
-
-  const updateFaq = (
-    index: number,
-    field: "question" | "answer",
-    value: string
-  ) => {
-    setFaqs((prev) =>
-      prev.map((f, i) => (i === index ? { ...f, [field]: value } : f))
-    )
-  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -143,27 +134,26 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
       tagline: tagline.trim(),
       description: description.trim(),
       websiteUrl: websiteUrl.trim(),
-      logoUrl: logoUrl.trim() || undefined,
-      images,
+      logoUrl: toEditedText(logoUrl, product.logoUrl),
+      ...getChanges(),
       category: category.trim() || undefined,
       pricing,
       tags: tags
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean),
-      problemStatement: problemStatement.trim() || undefined,
-      solution: solution.trim() || undefined,
-      uniqueValue: uniqueValue.trim() || undefined,
-      useCases: useCases.trim() || undefined,
-      githubUrl: githubUrl.trim() || undefined,
-      twitterUrl: twitterUrl.trim() || undefined,
-      linkedinUrl: linkedinUrl.trim() || undefined,
-      discordUrl: discordUrl.trim() || undefined,
-      demoVideoUrl: demoVideoUrl.trim() || undefined,
-      appStoreUrl: appStoreUrl.trim() || undefined,
-      playStoreUrl: playStoreUrl.trim() || undefined,
-      chromeExtensionUrl: chromeExtensionUrl.trim() || undefined,
-      faqs: faqs.filter((f) => f.question.trim() && f.answer.trim()),
+      problemStatement: toEditedText(problemStatement, product.problemStatement),
+      solution: toEditedText(solution, product.solution),
+      uniqueValue: toEditedText(uniqueValue, product.uniqueValue),
+      useCases: toEditedText(useCases, product.useCases),
+      githubUrl: toEditedText(githubUrl, product.githubUrl),
+      twitterUrl: toEditedText(twitterUrl, product.twitterUrl),
+      linkedinUrl: toEditedText(linkedinUrl, product.linkedinUrl),
+      discordUrl: toEditedText(discordUrl, product.discordUrl),
+      demoVideoUrl: toEditedText(demoVideoUrl, product.demoVideoUrl),
+      appStoreUrl: toEditedText(appStoreUrl, product.appStoreUrl),
+      playStoreUrl: toEditedText(playStoreUrl, product.playStoreUrl),
+      chromeExtensionUrl: toEditedText(chromeExtensionUrl, product.chromeExtensionUrl),
     }
 
     updateMutation.mutate(payload, {
@@ -262,6 +252,10 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
         )}
 
         <ListingReviewNotice review={review} />
+        <StoredFieldsNotice
+          listing={product}
+          onApplied={showRestored}
+        />
 
         {successMessage && (
           <div className="flex items-center gap-2 border-b border-emerald-200 bg-emerald-50 px-6 py-3 text-xs font-semibold text-emerald-800 md:px-8">
@@ -552,7 +546,7 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
           {isFree ? (
             <div className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-6 text-center">
               <p className="text-xs font-semibold text-amber-900">
-                Interactive FAQs are exclusive to Premium (Premium) and Premium+ tiers.
+                FAQs are included with {PLANS[TIER.PREMIUM].name} and {PLANS[TIER.PREMIUM_PLUS].name}.
               </p>
               <Button
                 type="button"
@@ -560,7 +554,7 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
                 onClick={() => setIsUpgradeOpen(true)}
                 className="h-8 bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white shadow-xs cursor-pointer"
               >
-                Upgrade to Premium ($15)
+                Upgrade to {PLANS[TIER.PREMIUM].name} ({PLANS[TIER.PREMIUM].price})
               </Button>
             </div>
           ) : faqs.length === 0 ? (
@@ -640,8 +634,10 @@ export const ProductEditForm = ({ product, review }: ProductEditFormProps) => {
           item={{
             id: product.id,
             name: product.name,
-            slug: product.slug,
-            tier: product.tier as any,
+            tier: product.tier,
+            status: product.status,
+            launchYear: product.launchYear,
+            launchWeek: product.launchWeek,
             itemType: "product",
           }}
         />

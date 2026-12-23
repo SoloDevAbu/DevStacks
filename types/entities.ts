@@ -34,6 +34,9 @@ export type DbTool = {
   playStoreUrl?: string | null
   chromeExtensionUrl?: string | null
   freshnessDaysLeft?: number
+  isPromoted?: boolean
+  // Position by votes alone, kept so a promoted row still shows its real rank.
+  organicRank?: number
   platforms?: string[]
   submitterId?: string | null
   submitterName?: string | null
@@ -81,6 +84,9 @@ export type DbProduct = {
   chromeExtensionUrl?: string | null
   builtWithTools?: ProductBuiltWith[]
   freshnessDaysLeft?: number
+  isPromoted?: boolean
+  // Position by votes alone, kept so a promoted row still shows its real rank.
+  organicRank?: number
   platforms?: string[]
   submitterId?: string | null
   submitterName?: string | null

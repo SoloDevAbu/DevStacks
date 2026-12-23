@@ -27,6 +27,7 @@ import {
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
 import { getToolCategoryStaticParams } from "@/lib/catalog/static-params"
+import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { ROUTES } from "@/constants/routes"
 import { Badge } from "@/components/ui/badge"
 import { LEGACY_CATEGORY_REDIRECTS } from "@/constants/categories"
@@ -64,7 +65,7 @@ export const generateMetadata = async (
 
   const baseTitle = `${category.name} Developer Tools & APIs`
   const title = baseTitle
-  const description = `Explore ${stats.toolCount} ${category.name} developer tools and APIs listed on ${SITE_CONFIG.name}, ranked by community upvotes and the products built with them.`
+  const description = `Explore ${stats.toolCount} ${category.name} developer tools and APIs on ${SITE_CONFIG.name}. ${PROMOTED_FIRST_RANKED_BY} the number of products built with them.`
   const canonicalUrl = `${SITE_CONFIG.url}/tools/category/${category.slug}`
 
   return {
@@ -117,7 +118,12 @@ const CategoryToolsPage = async (props: CategoryPageProps) => {
   }
 
   const [toolsList, stats, allCategories] = await Promise.all([
-    getTools({ category: category.slug, limit: 100, sortBy: "builds" }),
+    getTools({
+      category: category.slug,
+      limit: 100,
+      sortBy: "builds",
+      promotedFirst: true,
+    }),
     getCategoryStats(category.id),
     getToolCategories(),
   ])
@@ -217,8 +223,8 @@ const CategoryToolsPage = async (props: CategoryPageProps) => {
               <strong className="font-semibold text-slate-800">
                 {category.name}
               </strong>{" "}
-              space. Ranked transparently by community adoption, production
-              builds, and developer upvotes.
+              space. {PROMOTED_FIRST_RANKED_BY} the number of products built
+              with them.
             </p>
 
             {/* Live Ecosystem Telemetry */}

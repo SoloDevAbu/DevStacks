@@ -2,14 +2,23 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { ReviewNotePoints } from "@/components/shared/review-note-points"
 import { LISTING_STATUS_MESSAGE, SUBMISSION_STATUS } from "@/constants/moderation"
-import { listingStatusLine } from "@/utils/dashboard/styles"
+import { PLANS, TIER } from "@/constants/plans"
+import type { SubmitWeek } from "@/constants/routes"
+import {
+  listingStatusLine,
+  listingStatusLineButton,
+} from "@/utils/dashboard/styles"
+import { formatWeekDates } from "@/utils/launches/week-choice"
 import type { ListingRevisionSummary } from "@/db/queries/revisions"
 
 export interface ListingStatusSource extends ListingRevisionSummary {
   status?: string | null
   reviewNote: string | null
   goesLiveAt: string | null
+  soonerWeek: SubmitWeek | null
 }
+
+const offerPlan = PLANS[TIER.PREMIUM]
 
 type Tone = "rejected" | "pending" | "scheduled"
 
@@ -52,9 +61,11 @@ const describe = (listing: ListingStatusSource) => {
 export const ListingStatusLine = ({
   listing,
   editHref,
+  onLaunchSooner,
 }: {
   listing: ListingStatusSource
   editHref: string
+  onLaunchSooner: () => void
 }) => {
   const state = describe(listing)
   if (!state) return null
@@ -64,9 +75,24 @@ export const ListingStatusLine = ({
       <p className="font-medium">{state.message}</p>
       {state.note && <ReviewNotePoints note={state.note} />}
       {state.cta && (
-        <Button size="sm" className="self-start text-xs" render={<Link href={editHref} />}>
+        <Button size="sm" className={listingStatusLineButton} render={<Link href={editHref} />}>
           {state.cta}
         </Button>
+      )}
+      {listing.soonerWeek && (
+        <>
+          <p>
+            {`You can launch sooner: free spots for ${formatWeekDates(listing.soonerWeek)} are full, but ${offerPlan.name} (${offerPlan.price} ${offerPlan.period}) can still book that week.`}
+          </p>
+          <Button
+            type="button"
+            size="sm"
+            className={listingStatusLineButton}
+            onClick={onLaunchSooner}
+          >
+            Launch {formatWeekDates(listing.soonerWeek)}
+          </Button>
+        </>
       )}
     </div>
   )

@@ -6,14 +6,19 @@ import { cache } from "react"
 import { PageHeader } from "@/components/shared/page-header"
 import { LaunchWeekList } from "@/components/shared/launch-week-list"
 import { LaunchWeekNav } from "@/components/launches/launch-week-nav"
+import { LaunchWeekResults } from "@/components/launches/launch-week-results"
 import type { FeedItem } from "@/components/shared/feed-card"
 import { SITE_CONFIG } from "@/constants/site"
 import { LAUNCH_DATA_TOTAL_LAUNCHES } from "@/constants/guides/launch-data"
 import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { LAUNCH_WEEKS_PRERENDERED } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
-import { inlineTextLink } from "@/utils/styles"
-import { getLaunchWeekSnapshot } from "@/lib/launches/launch-week"
+import { inlineTextLink, launchWeekInfoRow } from "@/utils/styles"
+import {
+  getLaunchWeekSnapshot,
+  type LaunchWeekSnapshot,
+} from "@/lib/launches/launch-week"
+import { pickPodium } from "@/lib/rankings/podium"
 import { getCachedLaunchWeekSummaries } from "@/lib/launches/launch-archive"
 import { parseLaunchWeekParams } from "@/lib/launches/launch-week-params"
 import { formatLaunchWeekHeading } from "@/lib/seo/markdown-twins"
@@ -25,6 +30,11 @@ import {
 } from "@/lib/seo/schema"
 import { AI_PROMPTS } from "@/lib/prompts"
 import { isCompletedWeek } from "@/utils/iso-weeks"
+import {
+  formatPodiumLead,
+  getResultsShareUrl,
+} from "@/utils/launches/podium-copy"
+import { formatWeekRankingNote } from "@/utils/launches/ranking-note"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 
 export const revalidate = 86400
@@ -48,6 +58,9 @@ const loadLaunchWeek = cache(async (rawYear: string, rawWeek: string) => {
   return snapshot
 })
 
+const getWeekPodium = ({ year, week, items }: LaunchWeekSnapshot) =>
+  isCompletedWeek(year, week) ? pickPodium(items) : []
+
 export const generateMetadata = async ({
   params,
 }: LaunchWeekPageProps): Promise<Metadata> => {
@@ -59,7 +72,7 @@ export const generateMetadata = async ({
     ROUTES.LAUNCH_WEEK(snapshot.year, snapshot.week)
   )
   const title = formatLaunchWeekTitle(snapshot.weekLabel, snapshot.year)
-  const description = `${snapshot.items.length} products and developer tools launched on ${SITE_CONFIG.name} in ${snapshot.weekLabel} of ${snapshot.year} (${snapshot.dateRange}), ranked by community votes.`
+  const description = `${formatPodiumLead(getWeekPodium(snapshot))}${snapshot.items.length} products and developer tools launched on ${SITE_CONFIG.name} in ${snapshot.weekLabel} of ${snapshot.year} (${snapshot.dateRange})${formatWeekRankingNote(snapshot.year, snapshot.week)}`
 
   return {
     title,
@@ -103,11 +116,8 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
   )
   const heading = formatLaunchWeekHeading(snapshot)
   const items = snapshot.items as FeedItem[]
-  const showWinnerBadgeCta =
-    items.length > 0 && isCompletedWeek(snapshot.year, snapshot.week)
-  const topThree = items.slice(0, 3)
-  const hasTopProducts = topThree.some((item) => item.itemKind === "product")
-  const hasTopTools = topThree.some((item) => item.itemKind === "tool")
+  const isFinishedWeek = isCompletedWeek(snapshot.year, snapshot.week)
+  const podium = getWeekPodium(snapshot)
 
   const jsonLd = buildEntityGraph([
     breadcrumbSchema([
@@ -136,7 +146,7 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
       <div className="relative flex min-h-full flex-col bg-slate-50/50">
         <PageHeader
           heading={`Product & Dev Tool Launches — ${heading}`}
-          description={`${items.length} products and developer tools launched on ${SITE_CONFIG.name} between ${snapshot.dateRange}, ${snapshot.year}, ranked by community votes.`}
+          description={`${items.length} products and developer tools launched on ${SITE_CONFIG.name} between ${snapshot.dateRange}, ${snapshot.year}${formatWeekRankingNote(snapshot.year, snapshot.week)}`}
           aiPrompt={AI_PROMPTS.weeklyLaunches}
           variant="discover-weekly-launches"
         />
@@ -146,51 +156,30 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
           earliestYear={earliest.year}
           earliestWeek={earliest.week}
         />
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-border bg-white px-6 py-2.5 text-xs text-slate-600 md:px-8">
+        {isFinishedWeek && items.length > 0 ? (
+          <LaunchWeekResults
+            podium={podium}
+            shareUrl={getResultsShareUrl({
+              podium,
+              launchCount: items.length,
+              weekLabel: snapshot.weekLabel,
+              year: snapshot.year,
+              pageUrl,
+            })}
+          />
+        ) : null}
+        <div className={launchWeekInfoRow}>
           <span>
             Comparing launch weeks, categories, and pricing across Fall 2026?
           </span>
-          <div className="flex flex-wrap items-center gap-4">
-            {showWinnerBadgeCta &&
-              (hasTopProducts && hasTopTools ? (
-                <span>
-                  Top-3 winners: embed ranked badge (
-                  <Link
-                    href={ROUTES.DASHBOARD_PRODUCTS}
-                    className={inlineTextLink}
-                  >
-                    products
-                  </Link>{" "}
-                  ·{" "}
-                  <Link
-                    href={ROUTES.DASHBOARD_TOOLS}
-                    className={inlineTextLink}
-                  >
-                    tools
-                  </Link>
-                  )
-                </span>
-              ) : (
-                <Link
-                  href={
-                    hasTopTools
-                      ? ROUTES.DASHBOARD_TOOLS
-                      : ROUTES.DASHBOARD_PRODUCTS
-                  }
-                  className={inlineTextLink}
-                >
-                  Top-3 winners: embed ranked badge →
-                </Link>
-              ))}
-            <Link
-              href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
-              className={inlineTextLink}
-            >
-              See what {LAUNCH_DATA_TOTAL_LAUNCHES} launches tell us →
-            </Link>
-          </div>
+          <Link
+            href={ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA)}
+            className={inlineTextLink}
+          >
+            See what {LAUNCH_DATA_TOTAL_LAUNCHES} launches tell us →
+          </Link>
         </div>
-        <LaunchWeekList items={items} />
+        <LaunchWeekList items={items} promotedFirst={!isFinishedWeek} />
       </div>
     </>
   )

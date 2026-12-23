@@ -55,6 +55,10 @@ export const blogIsLive = (now: Date = new Date()) =>
     )
   )
 
+// SQL twin of isPubliclyVisible. False for the empty side of a left join.
+export const listingIsPublic = (table: typeof tools | typeof products) =>
+  and(eq(table.status, "approved"), eq(table.isDeleted, false), launchedByNow(table))
+
 // SQL twin of hasLaunched: a listing missing either half of its booking counts as launched.
 export const launchedByNow = (table: typeof tools | typeof products) => {
   const { year, week } = getCurrentWeek()

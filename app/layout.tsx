@@ -12,7 +12,7 @@ import { AgentFooter } from "@/components/layout/agent-footer"
 import { getCachedNavToolCategories } from "@/db/queries/categories/list"
 import { QUICK_STACK_COUNT } from "@/constants/navigation"
 import { Providers } from "@/app/providers"
-import { SITE_CONFIG } from "@/constants/site"
+import { IS_PRODUCTION_SITE, SITE_CONFIG } from "@/constants/site"
 
 import {
   organizationSchema,
@@ -201,7 +201,7 @@ const RootLayout = async ({
           </div>
         </Providers>
         <CloudflareAnalytics />
-        <GoogleAnalytics gaId="G-YY1Z68R6FZ" />
+        {IS_PRODUCTION_SITE && <GoogleAnalytics gaId="G-YY1Z68R6FZ" />}
       </body>
     </html>
   )

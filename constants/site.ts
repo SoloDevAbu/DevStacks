@@ -1,9 +1,12 @@
+const PRODUCTION_DOMAIN = "www.launchnests.com"
+const PRODUCTION_URL = `https://${PRODUCTION_DOMAIN}`
+
 const getSiteUrl = (): string => {
   let envUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim()
   if (envUrl) {
     envUrl = envUrl.replace(/\/+$/, "")
     if (envUrl.includes("launchnests.com")) {
-      return "https://www.launchnests.com"
+      return PRODUCTION_URL
     }
     if (envUrl.startsWith("http://") && !envUrl.includes("localhost")) {
       envUrl = envUrl.replace(/^http:\/\//, "https://")
@@ -11,11 +14,14 @@ const getSiteUrl = (): string => {
     return envUrl
   }
   return process.env.NODE_ENV === "production"
-    ? "https://www.launchnests.com"
+    ? PRODUCTION_URL
     : "http://localhost:3000"
 }
 
 const siteUrl = getSiteUrl()
+
+// False for local and preview builds, which must not report to live analytics or search engines.
+export const IS_PRODUCTION_SITE = siteUrl === PRODUCTION_URL
 
 export const SITE_CONFIG = {
   name: "LaunchNests",
@@ -37,7 +43,7 @@ export const SITE_CONFIG = {
   description:
     "Launch, rank, and discover developer tools and products built for search engines and AI search. Explore community upvotes, tech stacks, permanent backlinks, and AI indexing across ChatGPT, Claude, and Google.",
   url: siteUrl,
-  domain: "www.launchnests.com",
+  domain: PRODUCTION_DOMAIN,
   ogImage: "/og-image.png",
   ogImageUrl: `${siteUrl}/og-image.png`,
   logoUrl: `${siteUrl}/icon.png`,
@@ -81,6 +87,8 @@ export const SITE_CONFIG = {
   },
   themeColor: "#0f172a",
 } as const
+
+export const X_SHARE_URL = "https://x.com/intent/post"
 
 export const CREATOR_SOCIALS = {
   name: "Abu Bakkar Siddique",

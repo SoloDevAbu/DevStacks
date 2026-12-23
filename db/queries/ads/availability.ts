@@ -2,7 +2,8 @@ import { db } from "@/db"
 import { adWeeks } from "@/db/schema"
 import { and, eq, sql } from "drizzle-orm"
 import type { AdPlacement } from "@/constants/ads"
-import { AD_SLOTS_PER_WEEK, AD_HOLD_DURATION_MINUTES } from "@/constants/ads"
+import { AD_SLOTS_PER_WEEK } from "@/constants/ads"
+import { holdsAdSlot } from "@/db/queries/ads/slots"
 import { getRemainingWeeksOfYear, getISOWeekRange } from "@/utils/iso-weeks"
 
 export interface WeekAvailability {
@@ -28,12 +29,7 @@ export const getWeekAvailability = async (
       count: sql<number>`count(${adWeeks.id})::int`,
     })
     .from(adWeeks)
-    .where(
-      and(
-        eq(adWeeks.placement, placement),
-        sql`(${adWeeks.status} = 'active' OR (${adWeeks.status} = 'pending_payment' AND ${adWeeks.createdAt} > NOW() - (${AD_HOLD_DURATION_MINUTES} || ' minutes')::interval))`
-      )
-    )
+    .where(and(eq(adWeeks.placement, placement), holdsAdSlot()))
     .groupBy(adWeeks.isoYear, adWeeks.isoWeek)
 
   const bookedMap = new Map<string, number>()

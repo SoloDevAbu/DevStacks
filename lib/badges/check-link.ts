@@ -11,10 +11,13 @@ import {
   normalizeHost,
   pageBlocksLinks,
 } from "@/lib/links/html-links"
+import { decodePath } from "@/utils/urls"
 
 const PAGE_GONE_STATUSES = [404, 410]
 
-const trimTrailingSlash = (path: string) => path.replace(/\/+$/, "")
+// URL always percent-encodes its pathname while listing paths are raw, so both are decoded first.
+const toComparablePath = (path: string) =>
+  decodePath(path).normalize("NFC").replace(/\/+$/, "")
 
 export const toPageUrl = (rawUrl?: string | null): URL | null => {
   const trimmed = rawUrl?.trim()
@@ -46,7 +49,7 @@ const pointsToListing = (
     const target = new URL(href, pageUrl)
     return (
       normalizeHost(target.hostname) === normalizeHost(SITE_CONFIG.domain) &&
-      trimTrailingSlash(target.pathname) === listingPath
+      toComparablePath(target.pathname) === toComparablePath(listingPath)
     )
   } catch {
     return false

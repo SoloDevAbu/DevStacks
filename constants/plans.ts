@@ -1,3 +1,6 @@
+import { STORY_WORDS } from "@/constants/blog"
+import { LAUNCH_HORIZON_WEEKS } from "@/constants/launches"
+import { PAID_PLACEMENT_DAYS, PAID_PLACEMENT_SCOPE } from "@/constants/placement"
 import { ROUTES } from "@/constants/routes"
 
 export const TIER = {
@@ -72,17 +75,26 @@ export type PlanConfig = {
   ctaText: string
   ctaHref: string
   features: string[]
-  dodoProductId?: string
 }
 
+// Checkout accepts only the weeks the picker lists.
+export const PAID_WEEK_CHOICE = `any of the next ${LAUNCH_HORIZON_WEEKS} launch weeks`
+
 export const PERMANENT_DOFOLLOW_FEATURE = "Permanent dofollow link"
+
+// The label is derived from the charged amount, so the two can't drift apart.
+const planPrice = (priceInCents: number) => ({
+  price: `$${priceInCents / 100}`,
+  priceInCents,
+})
+
+const PREMIUM_NAME = "Premium"
 
 export const PLANS: Record<Tier, PlanConfig> = {
   [TIER.FREE]: {
     id: TIER.FREE,
     name: "Community",
-    price: "$0",
-    priceInCents: 0,
+    ...planPrice(0),
     period: "free forever",
     tagline: "Standard listing- no card required.",
     badgeLabel: "Community",
@@ -101,61 +113,52 @@ export const PLANS: Record<Tier, PlanConfig> = {
   },
   [TIER.PREMIUM]: {
     id: TIER.PREMIUM,
-    name: "Premium",
-    price: "$15",
-    priceInCents: 1500,
+    name: PREMIUM_NAME,
+    ...planPrice(1500),
     period: "one-time",
-    tagline:
-      "Launch in any upcoming week. Get verified, priority placement, and a dedicated AI-written blog.",
+    tagline: `Launch in ${PAID_WEEK_CHOICE}, with a verified badge, promoted placement for ${PAID_PLACEMENT_DAYS} days and an AI-written launch story.`,
     badgeLabel: "Verified",
     badgeClass: "bg-blue-100 text-blue-700 border-blue-200",
     popular: true,
     ctaText: "Launch with Premium",
     ctaHref: ROUTES.SUBMIT,
-    dodoProductId: process.env.DODO_PRODUCT_PREMIUM_LISTING,
     features: [
       "Everything in Community",
-      "Choose any upcoming launch week",
+      `Choose ${PAID_WEEK_CHOICE}`,
       "Verified Blue Check badge",
       PERMANENT_DOFOLLOW_FEATURE,
-      "Priority placement across launch pages",
-      "Dedicated AI-written launch profile",
-      "Featured placement in the blog section",
+      `Promoted ${PAID_PLACEMENT_SCOPE}`,
+      `AI-written launch story of about ${STORY_WORDS.STANDARD} words on our blog`,
     ],
   },
   [TIER.PREMIUM_PLUS]: {
     id: TIER.PREMIUM_PLUS,
     name: "Premium+",
-    price: "$19",
-    priceInCents: 1900,
+    ...planPrice(2900),
     period: "one-time",
-    tagline: "Get top priority and a featured story.",
+    tagline: `Shown before ${PREMIUM_NAME} listings for ${PAID_PLACEMENT_DAYS} days, with a longer launch story that our team reviews.`,
     badgeLabel: "Partner",
     badgeClass: "bg-amber-100 text-amber-700 border-amber-200",
     popular: false,
     ctaText: "Launch with Premium+",
     ctaHref: ROUTES.SUBMIT,
-    dodoProductId: process.env.DODO_PRODUCT_PREMIUM_PLUS_LISTING,
     features: [
-      "Everything in Premium",
-      "Top sticky placement across all directory pages (shown first)",
-      "Exclusive Gold Shimmer badge",
-      "Featured at the top of the blog section",
-      "Priority Support",
+      `Everything in ${PREMIUM_NAME}`,
+      `Shown before ${PREMIUM_NAME} listings: first ${PAID_PLACEMENT_SCOPE}`,
+      `Longer launch story of ${STORY_WORDS.IN_DEPTH.toLocaleString("en-US")} words or more, written with AI and reviewed by our team before it is published`,
+      `Story listed before ${PREMIUM_NAME} stories on our blog`,
+      "Gold verified badge instead of the blue one",
     ],
   },
 }
 
+// Read on each call: a missing product must stop only that plan's checkout, never a build or a page.
 export const getPlanDodoProductId = (tier: Tier): string | undefined => {
-  const plan = PLANS[tier]
-  return (
-    plan?.dodoProductId ||
-    (tier === TIER.PREMIUM
-      ? process.env.DODO_PRODUCT_PREMIUM_LISTING
-      : tier === TIER.PREMIUM_PLUS
-        ? process.env.DODO_PRODUCT_PREMIUM_PLUS_LISTING
-        : undefined)
-  )
+  if (tier === TIER.PREMIUM) return process.env.DODO_PRODUCT_PREMIUM_LISTING
+  if (tier === TIER.PREMIUM_PLUS) {
+    return process.env.DODO_PRODUCT_PREMIUM_PLUS_LISTING_29
+  }
+  return undefined
 }
 
 export type PaidTier = Exclude<Tier, typeof TIER.FREE>

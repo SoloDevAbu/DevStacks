@@ -3,9 +3,14 @@
 import { useQuery } from "@tanstack/react-query"
 import { fetchUserSubmissions, type UserSubmissionDto } from "@/lib/api/ads"
 
+export const userSubmissionsKey = (includePending: boolean) => [
+  "user-submissions",
+  { includePending },
+]
+
 export const useUserSubmissions = (includePending = false) =>
   useQuery<UserSubmissionDto[]>({
-    queryKey: ["user-submissions", { includePending }],
+    queryKey: userSubmissionsKey(includePending),
     queryFn: () => fetchUserSubmissions(includePending),
     staleTime: 1000 * 60 * 5,
     refetchOnWindowFocus: false,

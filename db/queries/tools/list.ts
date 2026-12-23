@@ -1,11 +1,12 @@
 import { db } from "@/db"
 import { tools, categories, users } from "@/db/schema"
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm"
+import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm"
 import { unstable_cache } from "next/cache"
 import { CACHE_TAGS, CACHE_REVALIDATE_SECONDS } from "@/constants/cache"
 import type { DbTool } from "@/types/entities"
 import type { Tier } from "@/constants/plans"
 import { launchedByNow } from "@/lib/catalog/visibility"
+import { buildPaidPlacement } from "@/lib/rankings/placement"
 
 export type ToolListFilters = {
   q?: string
@@ -17,6 +18,7 @@ export type ToolListFilters = {
   page?: number
   limit?: number
   sortBy?: "upvotes" | "builds" | "recent" | "views"
+  promotedFirst?: boolean
 }
 
 const PRICING_VALUES = ["Free", "Freemium", "Paid", "Open Source"] as const
@@ -31,6 +33,7 @@ export const getTools = async ({
   page = 1,
   limit = 20,
   sortBy = "upvotes",
+  promotedFirst = false,
 }: ToolListFilters = {}): Promise<DbTool[]> => {
   const safePage = Math.max(1, page)
   const safeLimit = Math.min(5000, Math.max(1, limit))
@@ -99,6 +102,15 @@ export const getTools = async ({
     views: desc(tools.viewsCount),
   }
 
+  // The id settles ties, so equal counts can't repeat or skip a listing between pages.
+  const organicOrder = [
+    orderMap[sortBy] ?? desc(tools.upvotesCount),
+    asc(tools.id),
+  ]
+  const placement = promotedFirst
+    ? buildPaidPlacement(tools, organicOrder)
+    : undefined
+
   const rows = await db
     .select({
       id: tools.id,
@@ -125,12 +137,13 @@ export const getTools = async ({
       submitterAvatarUrl: users.avatarUrl,
       createdAt: tools.createdAt,
       updatedAt: tools.updatedAt,
+      ...placement?.columns,
     })
     .from(tools)
     .leftJoin(categories, eq(tools.categoryId, categories.id))
     .leftJoin(users, eq(tools.submitterId, users.id))
     .where(and(...conditions))
-    .orderBy(orderMap[sortBy] ?? desc(tools.upvotesCount))
+    .orderBy(...(placement ? [placement.order] : []), ...organicOrder)
     .limit(safeLimit)
     .offset(offset)
 
