@@ -1,6 +1,6 @@
 import { BADGE_TOP_PLACEMENTS } from "@/constants/badges"
 import { getCachedWeeklyLaunches } from "@/lib/launches/weekly-launches"
-import { getCommunityScore } from "@/lib/rankings/compare"
+import { pickPodium } from "@/lib/rankings/podium"
 import { getListingLaunchWeek, isCompletedWeek } from "@/utils/iso-weeks"
 
 export interface WeeklyPlacement {
@@ -9,8 +9,7 @@ export interface WeeklyPlacement {
   week: number
 }
 
-// Only a finished week counts, and a listing needs at least one vote, so a quiet week's zero-vote
-// launches can't claim a podium spot.
+// Only a finished week has a podium.
 export const getWeeklyPlacement = async (listing: {
   id: string
   launchYear?: number | null
@@ -27,11 +26,11 @@ export const getWeeklyPlacement = async (listing: {
     launchWeek.week,
     BADGE_TOP_PLACEMENTS
   )
-  const index = topLaunches.findIndex(
-    (item) => item.id === listing.id && getCommunityScore(item) > 0
+  const spot = pickPodium(topLaunches).find(
+    ({ item }) => item.id === listing.id
   )
 
-  return index === -1 ? null : { rank: index + 1, ...launchWeek }
+  return spot ? { rank: spot.rank, ...launchWeek } : null
 }
 
 export const getPlacementLabel = ({ rank, year, week }: WeeklyPlacement) =>

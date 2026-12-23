@@ -1210,6 +1210,14 @@ export const compareLinkPill =
 
 export const inlineTextLink = "font-semibold text-indigo-600 hover:underline"
 
+export const launchWeekInfoRow =
+  "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-dashed border-border bg-white px-6 py-2.5 text-xs text-slate-600 md:px-8"
+
+export const launchWeekInfoLinks =
+  "flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1.5"
+
+export const launchWeekWinnerItem = "flex min-w-0 items-center gap-1.5"
+
 export const smallTextLink =
   "text-xs font-semibold text-indigo-600 hover:underline"
 

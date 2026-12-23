@@ -12,7 +12,11 @@ export const EMAIL_TEMPLATE = {
   SUBMISSION_REJECTED: "submission-rejected",
   EDIT_APPROVED: "edit-approved",
   EDIT_REJECTED: "edit-rejected",
+  WEEKLY_WINNER: "weekly-winner",
 } as const
+
+// The winner emails run before the daily badge check, so a stalled send must not hold it up.
+export const WEEKLY_WINNER_EMAIL_TIMEOUT_MS = 10_000
 
 export type EmailTemplate = (typeof EMAIL_TEMPLATE)[keyof typeof EMAIL_TEMPLATE]
 
