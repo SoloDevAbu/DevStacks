@@ -25,7 +25,7 @@ import "./globals.css"
 import { cn } from "@/lib/utils"
 
 import { CloudflareAnalytics } from "@/components/shared/cloudflare-analytics"
-import { GoogleAnalytics } from "@next/third-parties/google"
+import { DeferredGoogleAnalytics } from "@/components/shared/deferred-google-analytics"
 
 export const viewport: Viewport = {
   themeColor: SITE_CONFIG.themeColor,
@@ -201,7 +201,7 @@ const RootLayout = async ({
           </div>
         </Providers>
         <CloudflareAnalytics />
-        {IS_PRODUCTION_SITE && <GoogleAnalytics gaId="G-YY1Z68R6FZ" />}
+        {IS_PRODUCTION_SITE && <DeferredGoogleAnalytics gaId="G-YY1Z68R6FZ" />}
       </body>
     </html>
   )
