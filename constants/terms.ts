@@ -1,5 +1,7 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { AD_TIER_BONUS } from "@/constants/ads"
+import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
 
 export interface TermItem {
   id: string
@@ -17,7 +19,7 @@ export interface TermCategory {
   items: TermItem[]
 }
 
-export const TERMS_LAST_UPDATED = "November 20, 2026"
+export const TERMS_LAST_UPDATED = "December 22, 2026"
 
 export const TERMS_CATEGORIES: TermCategory[] = [
   {
@@ -79,7 +81,7 @@ export const TERMS_CATEGORIES: TermCategory[] = [
         id: "directory-listings-tools-and-products",
         number: 5,
         title: "Directory Listings — Tools & Products",
-        content: `${SITE_CONFIG.name} operates a dual-taxonomy directory of developer Tools and Products:\n\n• Tools are foundational building blocks, APIs, libraries, databases, and infrastructure services.\n• Products are end-user software applications, SaaS products, desktop utilities, and indie apps built by developers.\n\nSubmissions are subject to editorial review for authenticity, verified URLs, and developer categorization. Approval is not guaranteed. We reserve the right to reject, remove, unpublish, or recategorize listings that are misleading, low-quality, malicious, or outside our technical scope.\n\nRankings across the platform are transparent, verified, and community-driven:\n• Once approved, new listings are scheduled for and feature in "This Week's Launches" for the specific ISO calendar week to which the user submitted their project, ranked strictly by live community votes (upvotes for tools, likes for products, comments tie-breaker). Every launch competes on genuine community merit during its scheduled launch week.\n• The homepage highlights the current week's active developer launches alongside "Popular Building Blocks".\n• Directory catalogs (${ROUTES.TOOLS} and ${ROUTES.PRODUCTS}) provide filtering by category and pricing, and sorting by Upvoted, Most Builds (connected projects), or Most Viewed.\n• The Trending leaderboard (${ROUTES.TRENDING}) ranks items algorithmically based on vote and view velocity with time decay.`,
+        content: `${SITE_CONFIG.name} operates a dual-taxonomy directory of developer Tools and Products:\n\n• Tools are foundational building blocks, APIs, libraries, databases, and infrastructure services.\n• Products are end-user software applications, SaaS products, desktop utilities, and indie apps built by developers.\n\nSubmissions are subject to editorial review for authenticity, verified URLs, and developer categorization. Approval is not guaranteed. We reserve the right to reject, remove, unpublish, or recategorize listings that are misleading, low-quality, malicious, or outside our technical scope.\n\nRankings across the platform are based on verified community votes, with labelled paid placement:\n• ${PAID_PLACEMENT_DISCLOSURE}\n• Once approved, new listings are scheduled for and feature in "This Week's Launches" for the specific ISO calendar week to which the user submitted their project. Promoted launches come first, and launches on the same plan are ordered by live community votes (upvotes for tools, likes for products, comments tie-breaker). When the week ends, its page returns to pure vote order.\n• The homepage highlights the current week's active developer launches alongside "Popular Building Blocks".\n• Directory catalogs (${ROUTES.TOOLS} and ${ROUTES.PRODUCTS}) provide filtering by category and pricing, and sorting by Upvoted, Most Builds (connected projects), or Most Viewed.\n• The Trending leaderboard (${ROUTES.TRENDING}) ranks items algorithmically based on vote and view velocity with time decay.`,
       },
       {
         id: "built-with-tech-stack-graph",
@@ -105,7 +107,7 @@ export const TERMS_CATEGORIES: TermCategory[] = [
     id: "sponsorships-seo-and-ai",
     title: "Sponsorships, SEO & AI Protocols",
     description:
-      "Advertising terms, Do-Follow backlink policies, machine-readable twins, and MCP server rules.",
+      "Advertising terms, link policies, machine-readable twins, and MCP server rules.",
     headerThemeKey: "protocols",
     items: [
       {
@@ -115,9 +117,9 @@ export const TERMS_CATEGORIES: TermCategory[] = [
         content: `${SITE_CONFIG.name} offers optional paid sidebar sponsorships and promotional placements ("Sponsorships"). Sponsorship slots can be booked instantly through our self-serve checkout powered by Dodo Payments or arranged via direct communication (email or X / Twitter DM) as outlined on our Pricing page (${ROUTES.PRICING}).`,
         bulletPoints: [
           "Paid placements are clearly labeled as sponsored across the Service.",
-          "Sponsorships include a verified sponsor badge and a direct Do-Follow backlink to the advertiser's landing page for the duration of the paid period.",
+          "Sponsorships include a link to your site, marked as sponsored, while the ad runs.",
           "Sponsorship slots are time-bound (weekly or monthly) and non-transferable unless agreed in writing.",
-          `Refunds and cancellations for paid placements are governed exclusively by our Refund Policy (${ROUTES.REFUND}).`,
+          `Refunds and cancellations for sponsorships and for the paid listing plans follow our Refund Policy (${ROUTES.REFUND}).`,
         ],
       },
       {
@@ -127,7 +129,7 @@ export const TERMS_CATEGORIES: TermCategory[] = [
         content: `Every approved listing on ${SITE_CONFIG.name} receives a canonical public directory page (${SITE_CONFIG.url}/tools/[slug] or ${SITE_CONFIG.url}/products/[slug]) indexed by search engines with Server-Side Rendered (SSR) HTML and structured JSON-LD schema.`,
         bulletPoints: [
           "Standard directory indexing: Free listings receive permanent search indexation. Outbound links on free listings are No-Follow unless the maker displays the LaunchNests badge on their site. Listings upgraded during the First 50 launch promotion (which ended on November 20, 2026) keep their complimentary lifetime Verified status.",
-          "Sponsorship backlinks: Paid sponsorships receive persistent, sitewide Do-Follow backlinks for the duration of the placement.",
+          `Sponsorship links: The link in an ad is marked as sponsored, so it is not a Do-Follow link. A booking of ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks also upgrades your listing to a paid plan, and the link on the listing's own page is then a permanent Do-Follow link.`,
           "No performance guarantee: We do not guarantee specific Domain Authority (DA/DR) increases, search engine rankings, indexing latency, or referral traffic volumes.",
           "Comment links prohibited: Community comments may not be used to acquire backlinks (see Section 7).",
         ],

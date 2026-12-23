@@ -36,6 +36,8 @@ export const GET = async (req: NextRequest) => {
           tier: tools.tier,
           badgeVerified: tools.badgeVerified,
           status: tools.status,
+          launchYear: tools.launchYear,
+          launchWeek: tools.launchWeek,
         })
         .from(tools)
         .where(
@@ -56,6 +58,8 @@ export const GET = async (req: NextRequest) => {
           tier: products.tier,
           badgeVerified: products.badgeVerified,
           status: products.status,
+          launchYear: products.launchYear,
+          launchWeek: products.launchWeek,
         })
         .from(products)
         .where(

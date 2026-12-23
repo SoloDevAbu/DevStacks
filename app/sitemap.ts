@@ -231,6 +231,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const [
     dbProducts,
     dbTools,
+    launchedTools,
     dbMakers,
     toolCategories,
     productCategories,
@@ -240,6 +241,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   ] = await Promise.all([
     getProductSlugsForStatic(5000, { includeScheduled: true }),
     getToolSlugsForStatic(5000, { includeScheduled: true }),
+    getToolSlugsForStatic(5000),
     getActiveMakersForSitemap(5000).catch(() => []),
     getToolCategories().catch(() => []),
     getProductCategories().catch(() => []),
@@ -306,8 +308,9 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       }))
     )
 
+    // Both pages answer 404 until the tool launches, unlike the tool page itself.
     dynamicRoutes.push(
-      ...filterBuiltWithIndexable(dbTools, builtWithCounts).map((tool) => ({
+      ...filterBuiltWithIndexable(launchedTools, builtWithCounts).map((tool) => ({
         url: normalizeSitemapUrl(`/built-with/${tool.slug}`),
         lastModified: tool.updatedAt ?? now,
         changeFrequency: "weekly" as const,
@@ -316,7 +319,7 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
     )
 
     dynamicRoutes.push(
-      ...filterToolsWithAlternatives(dbTools).map((tool) => ({
+      ...filterToolsWithAlternatives(launchedTools).map((tool) => ({
         url: normalizeSitemapUrl(`/alternatives/${tool.slug}`),
         lastModified: new Date(
           getCuratedAlternatives(tool.slug)?.factsCheckedOn ??

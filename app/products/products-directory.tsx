@@ -7,6 +7,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { SITE_CONFIG } from "@/constants/site"
+import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { ROUTES } from "@/constants/routes"
 import { AI_PROMPTS } from "@/lib/prompts"
 import {
@@ -19,6 +20,7 @@ import type { DbProduct } from "@/types/entities"
 import { ProductsDirectoryContent } from "./products-content"
 import type { ProductSortOption } from "@/components/products/products-filter-bar"
 import { resolveCategoryHubPath } from "@/lib/catalog/category-url"
+import { usesPaidPlacement } from "@/lib/rankings/placement"
 import { indexingRobots, isListViewIndexable } from "@/utils/indexing"
 import { getCategoryPath, toAbsoluteUrl } from "@/utils/urls"
 import { notFound, permanentRedirect } from "next/navigation"
@@ -64,7 +66,7 @@ export const getProductsMetadata = async (
 
   const description = category
     ? `Browse developer-built products and software in the ${category} category on ${SITE_CONFIG.name}. Explore built-with tech stacks, likes, and community reviews.`
-    : `Browse software products, SaaS and AI apps launched on ${SITE_CONFIG.name}, ranked by community likes, with the tech stack each one is built on.`
+    : `Browse software products, SaaS and AI apps on ${SITE_CONFIG.name}. ${PROMOTED_FIRST_RANKED_BY} community likes. See the tech stack behind each one.`
 
   const cleanCategory = category?.trim()
 
@@ -157,6 +159,7 @@ export const ProductsDirectory = async ({
       sortBy: sortBy === "upvotes" ? "likes" : sortBy,
       limit: pageSize,
       page: currentPage,
+      promotedFirst: usesPaidPlacement({ q, sortBy }),
     }).catch(() => []),
     getCachedProductsStats().catch(() => ({ totalCount: 0, totalLikes: 0 })),
     getCachedProductCategories().catch(() => []),

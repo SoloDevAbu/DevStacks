@@ -87,8 +87,30 @@ export const submitToolSchema = z.object({
 
 export type SubmitToolInput = z.infer<typeof submitToolSchema>
 
+export const submitToolLaunchSchema = submitToolSchema.extend({
+  launchYear: z.coerce
+    .number()
+    .int()
+    .min(2026, "Please select a valid launch week"),
+  launchWeek: z.coerce
+    .number()
+    .int()
+    .min(1, "Please select a launch week")
+    .max(53, "Please select a valid launch week"),
+})
+
+// `.partial()` still fills in a default for a field that wasn't sent, which would overwrite the saved
+// value. An update must leave those fields alone, so its schema has no defaults.
+const { images, tags, platforms, pricing } = submitToolSchema.shape
+
 export const updateToolSchema = submitToolSchema
   .omit({ paymentId: true, checkoutPending: true, launchYear: true, launchWeek: true })
+  .extend({
+    images: images.unwrap(),
+    tags: tags.unwrap(),
+    platforms: platforms.unwrap(),
+    pricing: pricing.unwrap(),
+  })
   .partial()
 
 export type UpdateToolInput = z.infer<typeof updateToolSchema>

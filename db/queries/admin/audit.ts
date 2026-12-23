@@ -1,17 +1,21 @@
 import { db } from "@/db"
 import { adminAuditLog, users } from "@/db/schema"
 import { count, desc, eq } from "drizzle-orm"
+import type { DbClient } from "@/db/queries/listings/check-url"
 import type { AdminAuditAction, AdminAuditTarget } from "@/constants/admin"
 import { ADMIN_PAGE_SIZE } from "@/constants/moderation"
 
-export const recordAdminAction = async (entry: {
-  adminId: string
-  action: AdminAuditAction
-  targetType: AdminAuditTarget
-  targetId: string
-  metadata?: Record<string, unknown>
-}) => {
-  await db.insert(adminAuditLog).values(entry)
+export const recordAdminAction = async (
+  entry: {
+    adminId: string
+    action: AdminAuditAction
+    targetType: AdminAuditTarget
+    targetId: string
+    metadata?: Record<string, unknown>
+  },
+  client: DbClient = db
+) => {
+  await client.insert(adminAuditLog).values(entry)
 }
 
 export const getAdminAuditLog = async ({

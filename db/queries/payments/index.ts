@@ -1,6 +1,12 @@
 import { db } from "@/db"
 import { payments } from "@/db/schema"
 import type { Payment, NewPayment } from "@/db/schema"
+import type { DbClient } from "@/db/queries/listings/check-url"
+import type { LaunchItemType } from "@/constants/launches"
+import {
+  parseRequestedWeek,
+  type RequestedWeek,
+} from "@/utils/launches/paid-week"
 import { eq, desc, and, inArray } from "drizzle-orm"
 
 export type PaymentStatus =
@@ -88,6 +94,33 @@ export const getPaymentByCheckoutSessionId = async (
   return payment ?? null
 }
 
+// The week asked for in an abandoned checkout. Only the listing's newest payment counts: once a
+// later one was paid, its week is the buyer's choice and an older attempt must not bring back another.
+export const getUnpaidRequestedWeek = async ({
+  itemType,
+  itemId,
+}: {
+  itemType: LaunchItemType
+  itemId: string
+}): Promise<RequestedWeek | null> => {
+  const [latest] = await db
+    .select({ status: payments.status, metadata: payments.metadata })
+    .from(payments)
+    .where(
+      and(
+        eq(payments.paymentType, "listing"),
+        itemType === "tool"
+          ? eq(payments.toolId, itemId)
+          : eq(payments.productId, itemId)
+      )
+    )
+    .orderBy(desc(payments.createdAt))
+    .limit(1)
+
+  const isUnpaid = latest?.status === "pending" || latest?.status === "failed"
+  return isUnpaid ? parseRequestedWeek(latest.metadata) : null
+}
+
 export const updatePaymentStatus = async ({
   id,
   status,
@@ -116,6 +149,31 @@ export const updatePaymentStatus = async ({
     .update(payments)
     .set(updateData)
     .where(eq(payments.id, id))
+    .returning()
+
+  return updated ?? null
+}
+
+// Events can arrive late or out of order, so a failure never overwrites a settled payment.
+// Returns null when the payment was no longer pending.
+export const failPendingPayment = async (
+  {
+    id,
+    dodoPaymentId,
+  }: {
+    id: string
+    dodoPaymentId?: string
+  },
+  client: DbClient = db
+): Promise<Payment | null> => {
+  const [updated] = await client
+    .update(payments)
+    .set({
+      status: "failed",
+      updatedAt: new Date(),
+      ...(dodoPaymentId && { dodoPaymentId }),
+    })
+    .where(and(eq(payments.id, id), eq(payments.status, "pending")))
     .returning()
 
   return updated ?? null

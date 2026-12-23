@@ -78,13 +78,6 @@ export const adminPagination =
 
 export const adminEmptyState = "px-6 py-12 text-center text-sm text-slate-500 md:px-8"
 
-export const adminBlogBadge = {
-  generating: "border-blue-200 bg-blue-50 text-blue-700 animate-pulse",
-  pending: "border-blue-200 bg-blue-50 text-blue-700",
-  completed: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  failed: "border-red-200 bg-red-50 text-red-700",
-} as const
-
 export const adAdminStatusBadge = {
   pending_payment: "border-slate-200 bg-slate-50 text-slate-600",
   active: "border-emerald-200 bg-emerald-50 text-emerald-700",
@@ -92,6 +85,15 @@ export const adAdminStatusBadge = {
   expired: "border-slate-200 bg-slate-50 text-slate-500",
   rejected: "border-rose-200 bg-rose-50 text-rose-700",
 } as const
+
+export const refundDueBadge = {
+  refund: "border-rose-600 bg-rose-600 text-white",
+  check: "border-amber-300 bg-amber-50 text-amber-800",
+} as const
+
+export const refundDueNote = "mt-2 flex w-56 flex-col items-start gap-1 text-xs whitespace-normal text-slate-700"
+
+export const refundDueCharge = "font-mono text-[11px] break-all text-slate-500"
 
 export const paymentStatusBadge = {
   pending: "border-slate-200 bg-slate-50 text-slate-600",
@@ -111,3 +113,22 @@ export const rejectPointPresetRow = "flex items-start gap-2.5 text-sm text-slate
 
 export const rejectPointRow =
   "flex items-center gap-2 border border-dashed border-border px-3 py-1.5 text-sm text-slate-700"
+
+export const adminStoryList = "flex flex-col divide-y divide-dashed divide-border"
+
+export const adminStoryRow =
+  "flex flex-col gap-4 px-6 py-5 md:flex-row md:items-start md:justify-between md:gap-8 md:px-8"
+
+export const adminStoryBadge = {
+  not_started: "border-red-200 bg-red-50 text-red-700",
+  stuck: "border-red-200 bg-red-50 text-red-700",
+  failed: "border-red-200 bg-red-50 text-red-700",
+  draft: "border-amber-200 bg-amber-50 text-amber-700",
+  unapproved: "border-red-200 bg-red-50 text-red-700",
+  old_text: "border-red-200 bg-red-50 text-red-700",
+  plan_ended: "border-amber-200 bg-amber-50 text-amber-700",
+  short: "border-slate-200 bg-slate-50 text-slate-600",
+  writing: "border-blue-200 bg-blue-50 text-blue-700 animate-pulse",
+  live: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  scheduled: "border-indigo-200 bg-indigo-50 text-indigo-700",
+} as const

@@ -17,7 +17,7 @@ export interface PrivacyCategory {
   items: PrivacyItem[]
 }
 
-export const PRIVACY_LAST_UPDATED = "September 19, 2026"
+export const PRIVACY_LAST_UPDATED = "December 22, 2026"
 
 export const PRIVACY_CATEGORIES: PrivacyCategory[] = [
   {
@@ -57,7 +57,7 @@ export const PRIVACY_CATEGORIES: PrivacyCategory[] = [
           "Operating the Discovery Directory: Authenticating sessions, rendering tool and product profiles, calculating live launch rankings, and resolving tech-stack dependencies.",
           "Content Moderation & Integrity: Detecting and preventing artificial upvote manipulation, bot farms, disposable-email voting, and fraudulent listings.",
           "Sponsorship Delivery: Fulfilling booked sidebar advertising placements, managing invoices, and verifying backlink activations via Dodo Payments.",
-          "Transactional Notifications (Upcoming): Sending listing approval notices, editorial feedback, and critical account security alerts once automated notifications are fully integrated.",
+          "Emails About Your Listings: Sending submission receipts, approval notices, editorial feedback, and payment confirmations. Some of these emails, and an occasional separate email you can unsubscribe from, may offer an earlier paid launch date for a listing you have booked.",
           "Platform Optimization: Debugging edge routing, monitoring API performance, and optimizing database queries.",
           "Machine-Readable AI Indexing: Serving structured, public listing data to AI search crawlers, answer engines, and LLMs via /llms.txt, /llms-full.txt, /api/ai, and Model Context Protocol (MCP) endpoints.",
           "Legal & Regulatory Compliance: Retaining required tax records and cooperating with lawful requests.",
@@ -101,7 +101,7 @@ export const PRIVACY_CATEGORIES: PrivacyCategory[] = [
           "Authentication: Google OAuth via BetterAuth (secure identity verification).",
           "Payments & Billing: Dodo Payments Inc. (PCI-DSS compliant merchant of record and payment gateway handling sponsorships, invoices, and customer billing details).",
           "Analytics & Telemetry: Google LLC (Google Analytics 4 for aggregated site usage metrics) and Vercel Analytics.",
-          "Transactional Communications: Resend Inc. (email delivery for listing approval, rejection and edit-review notices).",
+          "Email Delivery: Resend Inc. (emails about your listings: receipts, review notices, payment confirmations and launch date offers).",
           "Public AI Engine Indexing: Publicly available directory listings and open tech-stack data may be indexed by third-party search and answer engines (including Anthropic, OpenAI, Perplexity, and Google) via public endpoints (/llms.txt, /api/mcp). User-private dashboard data and account settings are strictly excluded.",
           "Legal Authorities: Where strictly mandated by court orders, applicable laws, or to defend platform integrity against malicious attack.",
         ],

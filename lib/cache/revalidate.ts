@@ -2,6 +2,10 @@ import { revalidatePath, revalidateTag } from "next/cache"
 import { CATALOG_CACHE_TAGS } from "@/constants/cache"
 import { CACHE_TAGS } from "@/constants/cache"
 import { ROUTES } from "@/constants/routes"
+import { decodePath, encodePath } from "@/utils/urls"
+
+export const TOOL_CATEGORY_PATTERN = "/tools/category/[slug]"
+export const PRODUCT_CATEGORY_PATTERN = "/products/category/[slug]"
 
 interface CatalogChange {
   productSlug?: string
@@ -9,6 +13,14 @@ interface CatalogChange {
   makerUsername?: string
   blogSlug?: string
 }
+
+// Next tags a page built during the deploy, and every route handler, with the percent-encoded path,
+// but tags a page rendered later with the decoded one. Both are expired, or a listing with a
+// non-ASCII slug stays stale. Every path built from a slug is refreshed through here.
+export const revalidateEntityPath = (path: string) =>
+  new Set([encodePath(path), decodePath(path)]).forEach((form) =>
+    revalidatePath(form)
+  )
 
 // Hub pages that read the database directly instead of through a tagged cache. They are few and
 // fixed, so a catalog change or the weekly rollover expires them by path.
@@ -63,14 +75,18 @@ export const revalidateCatalog = ({
     blogSlug && ROUTES.BLOG_POST(blogSlug),
   ].filter((path): path is string => Boolean(path))
 
-  entityPaths.forEach((path) => revalidatePath(path))
+  entityPaths.forEach(revalidateEntityPath)
+
+  // Category pages read the database directly and the caller does not know the listing's category.
+  if (toolSlug) revalidatePath(TOOL_CATEGORY_PATTERN, "page")
+  if (productSlug) revalidatePath(PRODUCT_CATEGORY_PATTERN, "page")
 }
 
 // A profile edit only changes the maker's own page and the makers hub; expiring the catalog here
 // would re-render every list page on each profile save.
 export const revalidateMaker = (makerUsername?: string) => {
   revalidatePath(ROUTES.MAKERS)
-  if (makerUsername) revalidatePath(ROUTES.MAKER(makerUsername))
+  if (makerUsername) revalidateEntityPath(ROUTES.MAKER(makerUsername))
 }
 
 interface VoteChange {
@@ -84,8 +100,8 @@ interface VoteChange {
 // committed by the time this runs.
 export const revalidateVote = ({ productSlug, toolSlug }: VoteChange) => {
   try {
-    if (productSlug) revalidatePath(ROUTES.PRODUCT(productSlug))
-    if (toolSlug) revalidatePath(ROUTES.TOOL(toolSlug))
+    if (productSlug) revalidateEntityPath(ROUTES.PRODUCT(productSlug))
+    if (toolSlug) revalidateEntityPath(ROUTES.TOOL(toolSlug))
   } catch (error) {
     console.error("[Cache] Vote revalidation failed:", error)
   }

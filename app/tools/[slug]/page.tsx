@@ -309,6 +309,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
     name: tool.name,
     pricing: tool.pricing,
     alternativeNames,
+    hasAlternativesPage,
   })
 
   const makerFaqs = customFaqs.map((f) => ({

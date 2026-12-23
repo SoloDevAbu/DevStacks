@@ -262,7 +262,7 @@ export const agentFooterBadge =
   "py-0.2 rounded border border-blue-600/30 bg-blue-600/10 px-1 font-mono text-[9px] font-bold text-blue-800"
 
 export const agentFooterLink =
-  "font-mono text-xs text-slate-600 hover:text-slate-900 transition-colors underline-offset-2 hover:underline"
+  "inline-flex min-h-6 items-center font-mono text-xs text-slate-600 hover:text-slate-900 transition-colors underline-offset-2 hover:underline"
 
 export const agentFooterDot = "text-slate-300 select-none"
 
@@ -482,6 +482,31 @@ export const submitSectionHeaderOptional =
 export const submitSectionHeaderDiscoverability =
   "flex flex-col gap-1 border-b border-dashed border-border bg-linear-to-r from-indigo-100/50 via-violet-50/40 to-white px-6 py-6 md:px-8"
 
+// Matches the height of the submit form at each breakpoint.
+export const submitFormPlaceholder =
+  "min-h-[6800px] bg-slate-50/50 px-6 py-6 text-xs text-slate-600 md:min-h-[5000px] md:px-8"
+
+export const submitTypeTab = (isActive: boolean) =>
+  cn(
+    "relative z-10 h-10 w-full text-xs font-semibold sm:text-sm",
+    isActive
+      ? "border-slate-300 bg-slate-100 font-bold text-slate-950"
+      : "bg-white text-slate-600 hover:text-slate-900"
+  )
+
+export const submitTypeTabCorners = (isActive: boolean) =>
+  cn(
+    "pointer-events-none absolute -inset-1 z-0 transition-opacity",
+    isActive ? "opacity-100" : "opacity-0 group-hover/tab:opacity-100"
+  )
+
+export const submitTypeTabCorner = (isActive: boolean, corner: string) =>
+  cn(
+    "absolute size-2 transition-colors",
+    isActive ? "border-slate-800" : "border-slate-400",
+    corner
+  )
+
 export const submitTypeTabsContainer =
   "w-full border-b border-dashed border-border bg-white px-6 py-5 md:px-8"
 
@@ -499,6 +524,8 @@ export const submitTypeTabInactive =
 
 export const submitAiAutofillContainer =
   "flex flex-col gap-3 border-b border-dashed border-border bg-linear-to-r from-indigo-50/70 via-purple-50/30 to-white px-6 py-5 md:px-8"
+
+export const submitSelectTrigger = "data-placeholder:text-slate-600"
 
 export const submitAuthStatusBar =
   "flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-border bg-white px-6 py-4 md:px-8"
@@ -754,6 +781,12 @@ export const itemTypeBadge = (kind: ItemKind) =>
       : "border-violet-200/80 bg-violet-50/80 text-violet-700 hover:bg-violet-100/80"
   )
 
+export const promotedBadge =
+  "flex shrink-0 items-center rounded-none border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-slate-600 uppercase"
+
+// On a phone the Promoted label and the type badge together leave no room for the name.
+export const promotedRowTypeBadge = "hidden sm:flex"
+
 export const commentSectionContainer =
   "border-b border-dashed border-border bg-white"
 
@@ -794,6 +827,25 @@ export const commentAuthButton =
 
 export const scheduleModalContainer =
   "w-[92vw] max-w-lg sm:max-w-lg max-h-[90dvh] overflow-y-auto border border-slate-200/90 shadow-2xl rounded-2xl p-6 font-sans"
+
+export const weekPickerTrigger = "w-full bg-white data-[size=default]:h-10"
+
+export const weekPickerOption =
+  "flex w-full flex-col gap-0.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+
+export const weekPickerNote = "text-slate-600"
+
+export const weekPickerFullNote = "font-semibold text-indigo-700"
+
+export const weekPickerError =
+  "flex items-center justify-between gap-2 border border-dashed border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700"
+
+export const launchChoiceNote =
+  "border-l border-dashed border-slate-400 pl-3 text-xs leading-relaxed text-slate-600"
+
+export const launchOfferTitle = "text-sm font-bold text-slate-900"
+
+export const launchOfferText = "text-xs leading-relaxed text-slate-600"
 
 export const embedModalContainer =
   "w-[94vw] max-w-[560px] sm:max-w-[560px] p-0 overflow-hidden border border-slate-200/90 shadow-2xl rounded-2xl bg-white font-sans flex flex-col max-h-[88vh]"
@@ -973,7 +1025,7 @@ export const upgradeModalContainer =
 
 export const upgradeListingCard = (selected: boolean, disabled: boolean) =>
   cn(
-    "relative flex items-center justify-between gap-3 rounded-xl border p-3.5 text-left transition-all",
+    "relative flex h-auto w-full items-center justify-between gap-3 rounded-xl border p-3.5 text-left whitespace-normal transition-all",
     selected
       ? "border-blue-600 bg-blue-50/50 shadow-xs ring-1 ring-blue-600/30"
       : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/50",
@@ -1008,7 +1060,7 @@ const TIER_SELECTED_BORDER: Record<Tier, string> = {
 
 export const submitTierFullWidthColumn = (isSelected: boolean, tier: Tier) =>
   cn(
-    "group relative flex cursor-pointer flex-col justify-between p-6 transition-colors md:p-8",
+    "group relative flex cursor-pointer flex-col p-6 transition-colors md:p-8",
     isSelected ? TIER_SELECTED_SURFACE[tier] : "bg-white hover:bg-slate-50/50"
   )
 

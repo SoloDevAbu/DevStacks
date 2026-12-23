@@ -13,7 +13,7 @@ export const slugify = (text: string, fallback = "item"): string => {
   return cleaned.length > 0 ? cleaned : fallback
 }
 
-const decodeSlug = (slug: string): string => {
+export const decodeSlug = (slug: string): string => {
   try {
     return decodeURIComponent(slug)
   } catch {

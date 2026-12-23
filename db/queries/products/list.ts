@@ -1,11 +1,12 @@
 import { db } from "@/db"
 import { products, categories, productTools, tools, users } from "@/db/schema"
-import { and, desc, eq, ilike, inArray, or, sql } from "drizzle-orm"
+import { and, asc, desc, eq, ilike, inArray, or, sql } from "drizzle-orm"
 import { unstable_cache } from "next/cache"
 import { CACHE_TAGS, CACHE_REVALIDATE_SECONDS } from "@/constants/cache"
 import type { DbProduct, ProductBuiltWith } from "@/types/entities"
 import type { Tier } from "@/constants/plans"
 import { launchedByNow } from "@/lib/catalog/visibility"
+import { buildPaidPlacement } from "@/lib/rankings/placement"
 
 export type ProductListFilters = {
   q?: string
@@ -17,6 +18,7 @@ export type ProductListFilters = {
   page?: number
   limit?: number
   sortBy?: "likes" | "upvotes" | "recent" | "views"
+  promotedFirst?: boolean
 }
 
 const PRICING_VALUES = ["Free", "Freemium", "Paid", "Open Source"] as const
@@ -31,6 +33,7 @@ export const getProducts = async ({
   page = 1,
   limit = 20,
   sortBy = "likes",
+  promotedFirst = false,
 }: ProductListFilters = {}): Promise<DbProduct[]> => {
   const safePage = Math.max(1, page)
   const safeLimit = Math.min(5000, Math.max(1, limit))
@@ -99,6 +102,15 @@ export const getProducts = async ({
     views: desc(products.viewsCount),
   }
 
+  // The id settles ties, so equal counts can't repeat or skip a listing between pages.
+  const organicOrder = [
+    orderMap[sortBy] ?? desc(products.likesCount),
+    asc(products.id),
+  ]
+  const placement = promotedFirst
+    ? buildPaidPlacement(products, organicOrder)
+    : undefined
+
   const rows = await db
     .select({
       id: products.id,
@@ -126,12 +138,13 @@ export const getProducts = async ({
       submitterAvatarUrl: users.avatarUrl,
       createdAt: products.createdAt,
       updatedAt: products.updatedAt,
+      ...placement?.columns,
     })
     .from(products)
     .leftJoin(categories, eq(products.categoryId, categories.id))
     .leftJoin(users, eq(products.submitterId, users.id))
     .where(and(...conditions))
-    .orderBy(orderMap[sortBy] ?? desc(products.likesCount))
+    .orderBy(...(placement ? [placement.order] : []), ...organicOrder)
     .limit(safeLimit)
     .offset(offset)
 

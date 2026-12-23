@@ -27,7 +27,9 @@ const activeFreeLaunchConditions = () => [
   or(isNull(products.id), eq(products.isDeleted, false)),
 ]
 
-export const getLaunchWeekAvailability = async (): Promise<{
+export const getLaunchWeekAvailability = async (
+  client: Pick<typeof db, "select"> = db
+): Promise<{
   weeks: LaunchWeekAvailability[]
 }> => {
   const upcomingWeeks = getUpcomingLaunchWeeks()
@@ -37,7 +39,7 @@ export const getLaunchWeekAvailability = async (): Promise<{
   }
 
   // Count free listings booked in launches table where status is not rejected and listing is active
-  const bookedCounts = await db
+  const bookedCounts = await client
     .select({
       isoYear: launches.isoYear,
       isoWeek: launches.isoWeek,
@@ -82,8 +84,12 @@ export const getLaunchWeekAvailability = async (): Promise<{
 }
 
 // Rejected or soft-deleted launches don't hold a free slot.
-export const countFreeLaunchesBooked = async (isoYear: number, isoWeek: number) => {
-  const [booked] = await db
+export const countFreeLaunchesBooked = async (
+  isoYear: number,
+  isoWeek: number,
+  client: Pick<typeof db, "select"> = db
+) => {
+  const [booked] = await client
     .select({ count: sql<number>`count(${launches.id})::int` })
     .from(launches)
     .leftJoin(tools, eq(launches.toolId, tools.id))

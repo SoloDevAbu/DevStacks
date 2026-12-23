@@ -24,7 +24,9 @@ import {
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { LAUNCH_GOES_LIVE_RULE } from "@/constants/listing-refund"
 import { SITE_CONFIG } from "@/constants/site"
+import { LAUNCHNESTS_FACTS } from "@/constants/comparisons/launchnests"
 import { ROUTES } from "@/constants/routes"
 import {
   comparisonPageContainer,
@@ -91,9 +93,9 @@ export const metadata: Metadata = {
 const DIRECTORY_COMPARISONS = [
   {
     platform: "LaunchNests SaaS Directory",
-    cost: "Free or $15 one-time",
+    cost: LAUNCHNESTS_FACTS.cost,
     lifespan: "Perpetual static catalog",
-    linkType: "Permanent Do-Follow",
+    linkType: LAUNCHNESTS_FACTS.linkPolicy,
     techStack: "Two-way 'Built With' graph",
     aiReadiness: "/llms.txt + MCP server",
     highlight: true,
@@ -141,8 +143,7 @@ const EDITORIAL_REJECTED = [
 const FAQS = [
   {
     question: "How long does it take for a SaaS submission to be reviewed?",
-    answer:
-      "Our team reviews submissions within 12 to 24 hours. Once approved, your product is immediately published, indexed in the sitemap, and added to the /llms.txt AI feed.",
+    answer: `Our team reviews submissions within 12 to 24 hours. ${LAUNCH_GOES_LIVE_RULE} It is then added to the sitemap and the /llms.txt AI feed.`,
   },
   {
     question: "Do I get a permanent Do-Follow SEO backlink?",

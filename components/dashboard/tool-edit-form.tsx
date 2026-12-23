@@ -2,6 +2,9 @@
 
 import { LISTING_EDIT_MESSAGE, SUBMISSION_STATUS } from "@/constants/moderation"
 import { ListingReviewNotice, type ListingReviewSummary } from "@/components/dashboard/listing-review-notice"
+import { StoredFieldsNotice } from "@/components/dashboard/stored-fields-notice"
+import { useListingMedia } from "@/hooks/dashboard/use-listing-media"
+import { toEditedText } from "@/utils/dashboard/listing-edit"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -27,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ROUTES } from "@/constants/routes"
-import { PRICING, type Pricing } from "@/constants/plans"
+import { PLANS, PRICING, TIER, type Pricing } from "@/constants/plans"
 import { OFFICIAL_CATEGORIES, getCanonicalCategory } from "@/constants/categories"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { useUpdateTool } from "@/hooks/tools/use-update-tool"
@@ -46,6 +49,8 @@ interface ToolEditFormProps {
   tool: DbTool & {
     categoryName?: string
     faqs?: Array<{ id?: string; question: string; answer: string }>
+    launchYear?: number | null
+    launchWeek?: number | null
   }
   review: ListingReviewSummary
 }
@@ -63,7 +68,16 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
   const [logoUrl, setLogoUrl] = useState(tool.logoUrl || "")
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false)
   const isFree = tool.tier === "free"
-  const [images, setImages] = useState<string[]>(tool.images || [])
+  const {
+    images,
+    faqs,
+    setImages,
+    addFaq,
+    removeFaq,
+    updateFaq,
+    showRestored,
+    getChanges,
+  } = useListingMedia(tool)
   const [category, setCategory] = useState(
     getCanonicalCategory(tool.category || tool.categoryName || "")?.name ||
       tool.category ||
@@ -93,31 +107,8 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
     tool.chromeExtensionUrl || ""
   )
 
-  // FAQs
-  const [faqs, setFaqs] = useState<Array<{ question: string; answer: string }>>(
-    tool.faqs?.map((f) => ({ question: f.question, answer: f.answer })) || []
-  )
-
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
-
-  const addFaq = () => {
-    setFaqs((prev) => [...prev, { question: "", answer: "" }])
-  }
-
-  const removeFaq = (index: number) => {
-    setFaqs((prev) => prev.filter((_, i) => i !== index))
-  }
-
-  const updateFaq = (
-    index: number,
-    field: "question" | "answer",
-    value: string
-  ) => {
-    setFaqs((prev) =>
-      prev.map((f, i) => (i === index ? { ...f, [field]: value } : f))
-    )
-  }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -141,27 +132,26 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
       tagline: tagline.trim(),
       description: description.trim(),
       websiteUrl: websiteUrl.trim(),
-      logoUrl: logoUrl.trim() || undefined,
-      images,
+      logoUrl: toEditedText(logoUrl, tool.logoUrl),
+      ...getChanges(),
       category: category.trim() || undefined,
       pricing,
       tags: tags
         .split(",")
         .map((t) => t.trim())
         .filter(Boolean),
-      problemStatement: problemStatement.trim() || undefined,
-      solution: solution.trim() || undefined,
-      uniqueValue: uniqueValue.trim() || undefined,
-      useCases: useCases.trim() || undefined,
-      githubUrl: githubUrl.trim() || undefined,
-      twitterUrl: twitterUrl.trim() || undefined,
-      linkedinUrl: linkedinUrl.trim() || undefined,
-      discordUrl: discordUrl.trim() || undefined,
-      demoVideoUrl: demoVideoUrl.trim() || undefined,
-      appStoreUrl: appStoreUrl.trim() || undefined,
-      playStoreUrl: playStoreUrl.trim() || undefined,
-      chromeExtensionUrl: chromeExtensionUrl.trim() || undefined,
-      faqs: faqs.filter((f) => f.question.trim() && f.answer.trim()),
+      problemStatement: toEditedText(problemStatement, tool.problemStatement),
+      solution: toEditedText(solution, tool.solution),
+      uniqueValue: toEditedText(uniqueValue, tool.uniqueValue),
+      useCases: toEditedText(useCases, tool.useCases),
+      githubUrl: toEditedText(githubUrl, tool.githubUrl),
+      twitterUrl: toEditedText(twitterUrl, tool.twitterUrl),
+      linkedinUrl: toEditedText(linkedinUrl, tool.linkedinUrl),
+      discordUrl: toEditedText(discordUrl, tool.discordUrl),
+      demoVideoUrl: toEditedText(demoVideoUrl, tool.demoVideoUrl),
+      appStoreUrl: toEditedText(appStoreUrl, tool.appStoreUrl),
+      playStoreUrl: toEditedText(playStoreUrl, tool.playStoreUrl),
+      chromeExtensionUrl: toEditedText(chromeExtensionUrl, tool.chromeExtensionUrl),
     }
 
     updateMutation.mutate(payload, {
@@ -258,6 +248,10 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
         )}
 
         <ListingReviewNotice review={review} />
+        <StoredFieldsNotice
+          listing={tool}
+          onApplied={showRestored}
+        />
 
         {successMessage && (
           <div className="flex items-center gap-2 border-b border-emerald-200 bg-emerald-50 px-6 py-3 text-xs font-semibold text-emerald-800 md:px-8">
@@ -548,7 +542,7 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
           {isFree ? (
             <div className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-amber-300 bg-amber-50/50 p-6 text-center">
               <p className="text-xs font-semibold text-amber-900">
-                Interactive FAQs are exclusive to Premium (Premium) and Premium+ tiers.
+                FAQs are included with {PLANS[TIER.PREMIUM].name} and {PLANS[TIER.PREMIUM_PLUS].name}.
               </p>
               <Button
                 type="button"
@@ -556,7 +550,7 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
                 onClick={() => setIsUpgradeOpen(true)}
                 className="h-8 bg-blue-600 hover:bg-blue-700 text-xs font-semibold text-white shadow-xs cursor-pointer"
               >
-                Upgrade to Premium ($15)
+                Upgrade to {PLANS[TIER.PREMIUM].name} ({PLANS[TIER.PREMIUM].price})
               </Button>
             </div>
           ) : faqs.length === 0 ? (
@@ -636,8 +630,10 @@ export const ToolEditForm = ({ tool, review }: ToolEditFormProps) => {
           item={{
             id: tool.id,
             name: tool.name,
-            slug: tool.slug,
-            tier: tool.tier as any,
+            tier: tool.tier,
+            status: tool.status,
+            launchYear: tool.launchYear,
+            launchWeek: tool.launchWeek,
             itemType: "tool",
           }}
         />

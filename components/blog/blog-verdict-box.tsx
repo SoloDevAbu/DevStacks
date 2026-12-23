@@ -1,9 +1,12 @@
+import type { ReactNode } from "react"
 import { Check, MinusCircle, Sparkles } from "lucide-react"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
+import { cn } from "@/lib/utils"
 import {
   verdictBox,
   verdictHeaderArea,
   verdictHeader,
+  verdictProsConsColumns,
   verdictProsConsTable,
   verdictProsCol,
   verdictConsCol,
@@ -15,6 +18,30 @@ export interface BlogVerdictBoxProps {
   cons: string[]
   brandName: string
 }
+
+const VerdictList = ({
+  title,
+  items,
+  className,
+  dotClassName,
+}: {
+  title: ReactNode
+  items: string[]
+  className: string
+  dotClassName: string
+}) => (
+  <div className={className}>
+    {title}
+    <ul className="flex flex-col gap-2.5 text-xs text-slate-700 sm:text-sm">
+      {items.map((item) => (
+        <li key={item} className="flex items-start gap-2">
+          <span className={cn("mt-1.5 size-1.5 shrink-0 rounded-full", dotClassName)} />
+          <span className="leading-relaxed">{item}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+)
 
 export const BlogVerdictBox = ({
   summary,
@@ -47,40 +74,42 @@ export const BlogVerdictBox = ({
         </p>
       </div>
 
-      {/* Full-Width Key Strengths and Tradeoffs Comparison Grid */}
-      <div className={verdictProsConsTable}>
-        {/* Key Strengths */}
-        <div className={verdictProsCol}>
-          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-emerald-800">
-            <Check className="size-4 text-emerald-600" />
-            <span>Key Strengths</span>
-          </div>
-          <ul className="flex flex-col gap-2.5 text-xs sm:text-sm text-slate-700">
-            {pros.map((pro, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-600" />
-                <span className="leading-relaxed">{pro}</span>
-              </li>
-            ))}
-          </ul>
+      {/* A story only lists strengths and limits its facts support, so either side can be empty. */}
+      {(pros.length > 0 || cons.length > 0) && (
+        <div
+          className={cn(
+            verdictProsConsTable,
+            pros.length > 0 && cons.length > 0 && verdictProsConsColumns
+          )}
+        >
+          {pros.length > 0 && (
+            <VerdictList
+              items={pros}
+              className={verdictProsCol}
+              dotClassName="bg-emerald-600"
+              title={
+                <div className="flex items-center gap-2 font-mono text-xs font-bold tracking-wider text-emerald-800 uppercase">
+                  <Check className="size-4 text-emerald-600" />
+                  <span>Key Strengths</span>
+                </div>
+              }
+            />
+          )}
+          {cons.length > 0 && (
+            <VerdictList
+              items={cons}
+              className={verdictConsCol}
+              dotClassName="bg-slate-400"
+              title={
+                <div className="flex items-center gap-2 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
+                  <MinusCircle className="size-4 text-slate-500" />
+                  <span>Tradeoffs & Limitations</span>
+                </div>
+              }
+            />
+          )}
         </div>
-
-        {/* Tradeoffs & Limitations */}
-        <div className={verdictConsCol}>
-          <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-700">
-            <MinusCircle className="size-4 text-slate-500" />
-            <span>Tradeoffs & Limitations</span>
-          </div>
-          <ul className="flex flex-col gap-2.5 text-xs sm:text-sm text-slate-700">
-            {cons.map((con, idx) => (
-              <li key={idx} className="flex items-start gap-2">
-                <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-slate-400" />
-                <span className="leading-relaxed">{con}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      )}
     </section>
   )
 }

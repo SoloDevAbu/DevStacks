@@ -2,19 +2,21 @@ import { COMPARISON_BIAS_NOTE } from "@/constants/comparisons"
 import {
   PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON,
   PRODUCT_HUNT_ALTERNATIVES_FAQS,
+  PRODUCT_HUNT_ALTERNATIVES_INTRO,
+  PRODUCT_HUNT_ALTERNATIVES_LINK_CHECK_HEADING,
+  PRODUCT_HUNT_ALTERNATIVES_TITLE,
+  PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE,
   PRODUCT_HUNT_ALTERNATIVE_GROUPS,
   PRODUCT_HUNT_COMMUNITIES,
   resolveProductHuntAlternatives,
 } from "@/constants/comparisons/roundup"
-import {
-  DIRECTORY_CHECK_OUTCOME_META,
-  DIRECTORY_COPY,
-} from "@/constants/directories"
+import { DIRECTORY_COPY } from "@/constants/directories"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import { loadLatestDirectoryChecks } from "@/lib/directories/latest-checks"
 import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
 import { formatLongDate } from "@/utils/date"
+import { getCheckLabel } from "@/utils/directories/check-label"
 import { summarizeDirectoryChecks } from "@/utils/directories/summary"
 import { toAbsoluteUrl } from "@/utils/urls"
 
@@ -38,9 +40,7 @@ export const GET = async () => {
       const groupTitle =
         PRODUCT_HUNT_ALTERNATIVE_GROUPS.find((g) => g.id === item.group)
           ?.title ?? item.group
-      const checkLabel = check
-        ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label
-        : DIRECTORY_COPY.NOT_CHECKED
+      const checkLabel = getCheckLabel(directory, check)
       const statedRule =
         directory.freeDofollowNote ??
         directory.statedLinkPolicy ??
@@ -80,9 +80,7 @@ ${items}`
     const items = groupPlatforms
       .map(({ item, directory }) => {
         const check = checks.get(directory.slug)
-        const checkLabel = check
-          ? DIRECTORY_CHECK_OUTCOME_META[check.outcome].label
-          : DIRECTORY_COPY.NOT_CHECKED
+        const checkLabel = getCheckLabel(directory, check)
         const compareLine = directory.comparisonPath
           ? `\n- **Comparison**: [${directory.name} vs ${SITE_CONFIG.name}](${toAbsoluteUrl(directory.comparisonPath)})`
           : ""
@@ -114,9 +112,9 @@ ${items}${permanentDirectoriesNote}`
     (faq) => `### ${faq.question}\n${faq.answer}`
   ).join("\n\n")
 
-  const content = `# Product Hunt Alternatives (2026): 13 Launch Sites, Links Checked Weekly
+  const content = `# ${PRODUCT_HUNT_ALTERNATIVES_TITLE}
 
-> You do not have to rely on one 24-hour Product Hunt slot where an editorial team decides who reaches the homepage. These 13 launch platforms cover weekly developer boards, pre-launch waitlists, and permanent directories — and we run a machine check on a live listing from each one every week so you know whether the link is actually dofollow before you pay or embed a badge.
+> ${PRODUCT_HUNT_ALTERNATIVES_INTRO}
 
 - Canonical URL: ${canonicalUrl}
 - Facts checked: ${formatLongDate(PRODUCT_HUNT_ALTERNATIVES_CHECKED_ON)}
@@ -125,13 +123,15 @@ ${summary.lastCheckedAt ? `- Links machine-checked: ${formatLongDate(summary.las
 
 ---
 
-## Weekly machine link check across all 13 sites
+## ${PRODUCT_HUNT_ALTERNATIVES_LINK_CHECK_HEADING}
 
 ${
   measuredCount > 0
     ? `${summary.dofollow} of ${measuredCount} checked launch sites returned a dofollow link on a real sample listing in our latest automated run.`
     : "We download one live listing per directory each week and inspect the HTML link attribute."
 }
+
+${PRODUCT_HUNT_ALTERNATIVES_UNMEASURED_NOTE}
 
 | Platform & Review | Group | Price | Free launch wait | Weekly link check | Stated free link rule |
 |---|---|---|---|---|---|

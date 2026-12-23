@@ -9,9 +9,11 @@ import { directoryOutcomeTone } from "@/utils/styles"
 
 export const CheckOutcomeBadge = ({
   check,
+  isMeasured = true,
   className,
 }: {
   check?: DirectoryCheck | null
+  isMeasured?: boolean
   className?: string
 }) => {
   const meta = check ? DIRECTORY_CHECK_OUTCOME_META[check.outcome] : null
@@ -21,7 +23,8 @@ export const CheckOutcomeBadge = ({
       variant="outline"
       className={cn(directoryOutcomeTone[meta?.tone ?? "neutral"], className)}
     >
-      {meta?.label ?? DIRECTORY_COPY.NOT_CHECKED}
+      {meta?.label ??
+        (isMeasured ? DIRECTORY_COPY.NOT_CHECKED : DIRECTORY_COPY.NOT_MEASURED)}
     </Badge>
   )
 }

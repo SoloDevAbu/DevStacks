@@ -4,7 +4,10 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { requireAdmin } from "@/lib/auth/admin"
 import { getAdminSubmissionDetail } from "@/db/queries/admin/submissions"
+import { summarizeStory } from "@/db/queries/admin/stories"
+import { getStoryApprovals } from "@/db/queries/blogs/story-state"
 import { AdminPageHeader } from "@/components/admin/admin-page-header"
+import { StoryReviewRow } from "@/components/admin/story-review-row"
 import { AdminFieldList } from "@/components/admin/admin-field-list"
 import { SubmissionStatusBadge } from "@/components/admin/submission-status-badge"
 import { SubmissionReviewActions } from "@/components/admin/submission-review-actions"
@@ -18,13 +21,12 @@ import { getListingPath } from "@/utils/urls"
 import { formatAdminDateTime, formatCents } from "@/utils/admin/format"
 import {
   adminActionBar,
-  adminBlogBadge,
   adminNotice,
   adminSection,
   adminSectionHeader,
   paymentStatusBadge,
 } from "@/utils/admin/styles"
-import { inlineTextLink, monoLabel } from "@/utils/styles"
+import { inlineTextLink, monoLabel, smallTextLink } from "@/utils/styles"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = { title: "Review submission" }
@@ -71,6 +73,16 @@ export default async function AdminSubmissionDetailPage({
   if (!detail) notFound()
   const { item, submitter, blog, launch, payments } = detail
   const listing = item as typeof item & Record<string, unknown>
+  // A refunded listing keeps the block for as long as it has a story to take down.
+  const story =
+    item.status === SUBMISSION_STATUS.APPROVED && (isPaidTier(item.tier) || blog)
+      ? summarizeStory(
+          itemType.data,
+          item,
+          blog,
+          (await getStoryApprovals([item.id])).get(item.id)
+        )
+      : null
   const publicPath = getListingPath({ itemKind: itemType.data, slug: item.slug })
 
   return (
@@ -98,7 +110,6 @@ export default async function AdminSubmissionDetailPage({
           itemType={itemType.data}
           id={item.id}
           status={item.status}
-          canRegenerateBlog={item.status === SUBMISSION_STATUS.APPROVED && isPaidTier(item.tier)}
         />
         <Link href={publicPath} target="_blank" className={inlineTextLink}>
           Public page ↗
@@ -176,31 +187,16 @@ export default async function AdminSubmissionDetailPage({
         />
       </section>
 
-      {blog && (
-        <AdminFieldList
-          title="Launch blog"
-          rows={[
-            { label: "Title", value: blog.title },
-            {
-              label: "Generation",
-              value: (
-                <StatusBadge
-                  label={blog.generationStatus}
-                  className={adminBlogBadge[blog.generationStatus]}
-                />
-              ),
-            },
-            { label: "Error", value: blog.generationError },
-            {
-              label: "Preview",
-              value: (
-                <Link href={ROUTES.BLOG_PREVIEW(blog.slug)} target="_blank" className={inlineTextLink}>
-                  Open preview ↗
-                </Link>
-              ),
-            },
-          ]}
-        />
+      {story && (
+        <section className={adminSection}>
+          <div className={adminSectionHeader}>
+            <h2 className={monoLabel}>Launch story</h2>
+            <Link href={ROUTES.ADMIN_STORIES} className={smallTextLink}>
+              All stories to review →
+            </Link>
+          </div>
+          <StoryReviewRow story={story} />
+        </section>
       )}
     </>
   )

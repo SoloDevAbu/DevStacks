@@ -1,8 +1,10 @@
 import { db } from "@/db"
 import { products, users, categories, productTools, tools } from "@/db/schema"
-import { and, desc, eq, ne, sql } from "drizzle-orm"
+import { and, eq, inArray, ne, sql } from "drizzle-orm"
 import type { DbProduct, ProductBuiltWith } from "@/types/entities"
 import { launchedByNow } from "@/lib/catalog/visibility"
+import { rotateAfter } from "@/db/queries/rotation"
+import { getSlugLookupForms } from "@/utils/slug"
 
 export const getProductLaunchTargetBySlug = async (slug: string) => {
   const [product] = await db
@@ -14,7 +16,12 @@ export const getProductLaunchTargetBySlug = async (slug: string) => {
       launchWeek: products.launchWeek,
     })
     .from(products)
-    .where(and(eq(products.slug, slug), eq(products.isDeleted, false)))
+    .where(
+      and(
+        inArray(products.slug, getSlugLookupForms(slug)),
+        eq(products.isDeleted, false)
+      )
+    )
     .limit(1)
 
   return product ?? null
@@ -90,7 +97,12 @@ export const getProductBySlug = async (slug: string) => {
     .from(products)
     .leftJoin(users, eq(products.submitterId, users.id))
     .leftJoin(categories, eq(products.categoryId, categories.id))
-    .where(and(eq(products.slug, slug), eq(products.isDeleted, false)))
+    .where(
+      and(
+        inArray(products.slug, getSlugLookupForms(slug)),
+        eq(products.isDeleted, false)
+      )
+    )
     .limit(1)
 
   if (!product) return null
@@ -163,7 +175,7 @@ export const getRelatedProducts = async (
           ne(products.id, currentProductId)
         )
       )
-      .orderBy(desc(products.likesCount))
+      .orderBy(...rotateAfter(products.id, currentProductId))
       .limit(limit)
 
     return rows as unknown as DbProduct[]

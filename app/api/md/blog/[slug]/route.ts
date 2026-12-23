@@ -30,7 +30,7 @@ export const GET = async (
     )
   }
 
-  const { blog, tool, product, submitter } = data
+  const { blog, tool, product } = data
   const item = tool || product
 
   const itemCanonicalUrl = product
@@ -52,7 +52,6 @@ export const GET = async (
     publishedAt: blog.publishedAt,
     updatedAt: blog.updatedAt,
     faqs: blog.faqs,
-    authorName: submitter?.name || SITE_CONFIG.creator,
     item: item
       ? {
           name: item.name,

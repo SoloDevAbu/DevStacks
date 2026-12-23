@@ -1,5 +1,6 @@
 import { ROUTES } from "@/constants/routes"
 import { ADMIN_FILTER_ANY } from "@/constants/moderation"
+import type { RefundDueKind } from "@/constants/payments"
 
 export const ADMIN_AUDIT_ACTION = {
   SUBMISSION_APPROVED: "submission.approved",
@@ -11,8 +12,11 @@ export const ADMIN_AUDIT_ACTION = {
   CLAIM_DISMISSED: "claim.dismissed",
   OWNERSHIP_TRANSFERRED: "claim.ownership_transferred",
   BLOG_REGENERATED: "blog.regenerated",
+  BLOG_PUBLISHED: "blog.published",
+  BLOG_HELD: "blog.moved_to_review",
   INDEXNOW_SUBMITTED: "indexnow.submitted",
   AD_STATUS_CHANGED: "ad.status_changed",
+  REFUND_MARK_CLOSED: "payment.refund_mark_closed",
 } as const
 
 export type AdminAuditAction =
@@ -25,6 +29,7 @@ export const ADMIN_AUDIT_TARGET = {
   CLAIM: "claim",
   BLOG: "blog",
   AD: "ad",
+  PAYMENT: "payment",
   PATHS: "paths",
 } as const
 
@@ -33,6 +38,7 @@ export type AdminAuditTarget =
 
 export const ADMIN_NAV_COUNT_KEY = {
   SUBMISSIONS: "submissions",
+  STORIES: "stories",
   EDITS: "edits",
   CLAIMS: "claims",
 } as const
@@ -61,6 +67,11 @@ export const ADMIN_NAV: readonly AdminNavSection[] = [
         href: ROUTES.ADMIN_SUBMISSIONS,
         countKey: ADMIN_NAV_COUNT_KEY.SUBMISSIONS,
       },
+      {
+        label: "Launch stories",
+        href: ROUTES.ADMIN_STORIES,
+        countKey: ADMIN_NAV_COUNT_KEY.STORIES,
+      },
       { label: "Edit requests", href: ROUTES.ADMIN_EDITS, countKey: ADMIN_NAV_COUNT_KEY.EDITS },
       { label: "Claims", href: ROUTES.ADMIN_CLAIMS, countKey: ADMIN_NAV_COUNT_KEY.CLAIMS },
       { label: "Launches", href: ROUTES.ADMIN_LAUNCHES },
@@ -87,6 +98,18 @@ export const ADMIN_PAYMENT_STATUS_OPTIONS = [
   { value: "refunded", label: "Refunded" },
   { value: "cancelled", label: "Cancelled" },
 ] as const
+
+export const ADMIN_REFUND_DUE_VALUE = "due"
+
+export const ADMIN_PAYMENT_REFUND_OPTIONS = [
+  { value: ADMIN_FILTER_ANY, label: "All payments" },
+  { value: ADMIN_REFUND_DUE_VALUE, label: "Refund needed" },
+] as const
+
+export const REFUND_DUE_LABEL: Record<RefundDueKind, string> = {
+  refund: "Refund needed",
+  check: "Check refund",
+}
 
 export const ADMIN_PAYMENT_TYPE_OPTIONS = [
   { value: ADMIN_FILTER_ANY, label: "All types" },

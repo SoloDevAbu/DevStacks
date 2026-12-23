@@ -36,6 +36,11 @@ const pricingAnswer = (name: string, pricing: Pricing): string => {
   }
 }
 
+// Without a hand-checked list the names are only category neighbours, so nothing here may call them
+// popular or alternatives.
+const similarToolsAnswer = (names: readonly string[]): string =>
+  `Similar tools on ${SITE_CONFIG.name} include ${listNames(names)}.`
+
 // Short, factual answers built from listing fields, for the questions people search before choosing
 // a tool. A topic the maker already answered in their own FAQs is skipped.
 export const buildDerivedToolFaqs = ({
@@ -77,12 +82,12 @@ export const buildDerivedToolFaqs = ({
       faq:
         alternativeNames.length > 0
           ? {
-              question: `What are the best alternatives to ${name}?`,
-              answer: `Popular alternatives to ${name} include ${listNames(alternativeNames)}.${
-                hasAlternativesPage
-                  ? ` Compare them side by side at ${toAbsoluteUrl(ROUTES.ALTERNATIVES(slug))}.`
-                  : ""
-              }`,
+              question: hasAlternativesPage
+                ? `What are the best alternatives to ${name}?`
+                : `What tools are similar to ${name}?`,
+              answer: hasAlternativesPage
+                ? `Popular alternatives to ${name} include ${listNames(alternativeNames)}. Compare them side by side at ${toAbsoluteUrl(ROUTES.ALTERNATIVES(slug))}.`
+                : similarToolsAnswer(alternativeNames),
             }
           : null,
     },
@@ -179,7 +184,11 @@ export const buildToolQuickAnswer = ({
   name,
   pricing,
   alternativeNames,
-}: Pick<DerivedFaqInput, "name" | "pricing" | "alternativeNames"> & {
+  hasAlternativesPage,
+}: Pick<
+  DerivedFaqInput,
+  "name" | "pricing" | "alternativeNames" | "hasAlternativesPage"
+> & {
   slug?: string
 }) => {
   if (slug && Object.hasOwn(TOOL_QUICK_ANSWER_OVERRIDES, slug)) {
@@ -188,7 +197,9 @@ export const buildToolQuickAnswer = ({
   return [
     pricingAnswer(name, pricing),
     alternativeNames.length > 0 &&
-      `Popular alternatives include ${listNames(alternativeNames)}.`,
+      (hasAlternativesPage
+        ? `Popular alternatives include ${listNames(alternativeNames)}.`
+        : similarToolsAnswer(alternativeNames)),
   ]
     .filter(Boolean)
     .join(" ")

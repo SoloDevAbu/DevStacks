@@ -13,6 +13,7 @@
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test \"tests/**/*.test.ts\"",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -24,11 +25,12 @@
     "seo:cf": "tsx scripts/seo/cf-report.ts",
     "seo:gsc": "tsx scripts/seo/gsc-report.ts",
     "seo:ga4": "tsx scripts/seo/ga4-report.ts",
+    "seo:sitemap": "tsx scripts/seo/check-sitemap.ts",
     "seo:report": "npm run seo:cf && npm run seo:gsc && npm run seo:ga4"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
-    "@dodopayments/nextjs": "^0.3.9",
+    "@dodopayments/nextjs": "^0.4.1",
     "@google/genai": "^2.32.0",
     "@next/third-parties": "^16.3.5",
     "@supabase/supabase-js": "2.118.0",

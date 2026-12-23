@@ -170,7 +170,7 @@ export const BuiltWithToolsInput = ({
       <div className="flex flex-col gap-1">
         <label className="text-xs font-semibold text-slate-800">{label}</label>
         {description && (
-          <p className="text-[11px] text-slate-400">{description}</p>
+          <p className="text-[11px] text-slate-600">{description}</p>
         )}
       </div>
 

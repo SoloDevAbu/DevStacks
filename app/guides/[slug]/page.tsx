@@ -19,8 +19,6 @@ interface GuidePageProps {
   params: Promise<{ slug: string }>
 }
 
-export const dynamicParams = false
-
 export const generateStaticParams = () => GUIDES.map(({ slug }) => ({ slug }))
 
 export const generateMetadata = async ({

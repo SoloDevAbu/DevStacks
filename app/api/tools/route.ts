@@ -3,10 +3,13 @@ import { auth } from "@/lib/auth"
 import { getTools } from "@/db/queries/tools/list"
 import { createTool } from "@/db/queries/tools/create"
 import type { NewTool } from "@/db/schema"
-import { submitToolSchema } from "@/lib/validation/tool"
+import { submitToolLaunchSchema } from "@/lib/validation/tool"
+import { LaunchSlotError } from "@/db/queries/launches/book"
+import { findSoonerOffer } from "@/db/queries/launches/sooner-offers"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { sendSubmissionReceivedEmail } from "@/lib/email/submission"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
+import { usesPaidPlacement } from "@/lib/rankings/placement"
 import { revalidateUpcoming } from "@/lib/cache/revalidate"
 import { z } from "zod"
 
@@ -45,7 +48,10 @@ export const GET = async (req: NextRequest) => {
       )
     }
 
-    const tools = await getTools(parsed.data)
+    const tools = await getTools({
+      ...parsed.data,
+      promotedFirst: usesPaidPlacement(parsed.data),
+    })
     return NextResponse.json({ data: tools ?? [] }, { status: 200 })
   } catch {
     return NextResponse.json(
@@ -74,7 +80,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     const body = await req.json()
-    const parsed = submitToolSchema.safeParse(body)
+    const parsed = submitToolLaunchSchema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -86,6 +92,8 @@ export const POST = async (req: NextRequest) => {
     const { checkoutPending, ...data } = parsed.data
     const tool = await createTool({
       ...data,
+      requireExplicitSlot: true,
+      fallbackToOpenWeek: checkoutPending === true,
       submitterId: session.user.id,
       submitterEmail: session.user.email,
       tags: data.tags ?? [],
@@ -95,16 +103,20 @@ export const POST = async (req: NextRequest) => {
     revalidateUpcoming()
 
     if (tool && !checkoutPending) {
-      after(() =>
+      after(async () =>
         sendSubmissionReceivedEmail({
           to: session.user.email,
           listing: { ...tool, itemType: "tool" },
+          soonerWeek: await findSoonerOffer(tool),
         })
       )
     }
 
     return NextResponse.json({ data: tool }, { status: 201 })
   } catch (err: unknown) {
+    if (err instanceof LaunchSlotError) {
+      return NextResponse.json({ error: err.message }, { status: err.status })
+    }
     if (err instanceof DuplicateListingUrlError) {
       return NextResponse.json(
         {

@@ -5,6 +5,8 @@ import type { DbTool } from "@/types/entities"
 import { hasLaunched } from "@/lib/catalog/visibility"
 import { formatLaunchStart } from "@/utils/iso-weeks"
 import { getLatestRevisionSummaries, type ListingRevisionSummary } from "@/db/queries/revisions"
+import { findSoonerOffers } from "@/db/queries/launches/sooner-offers"
+import type { SubmitWeek } from "@/constants/routes"
 
 export interface UserDashboardTool extends DbTool, ListingRevisionSummary {
   reviewNote: string | null
@@ -12,6 +14,8 @@ export interface UserDashboardTool extends DbTool, ListingRevisionSummary {
   launchWeek: number | null
   // Set while an approved or pending listing is booked into a week that hasn't started.
   goesLiveAt: string | null
+  // An earlier week this free listing could launch in by paying. Null when there is no offer.
+  soonerWeek: SubmitWeek | null
   externalVisitsCount: number
 }
 
@@ -68,7 +72,10 @@ export const getUserTools = async (
 
   const toolIds = userTools.map((t) => t.id)
 
-  const revisions = await getLatestRevisionSummaries("tool", toolIds)
+  const [revisions, soonerOffers] = await Promise.all([
+    getLatestRevisionSummaries("tool", toolIds),
+    findSoonerOffers(userTools),
+  ])
 
   const visits =
     toolIds.length > 0
@@ -96,6 +103,7 @@ export const getUserTools = async (
       t.launchYear && t.launchWeek && !hasLaunched(t)
         ? formatLaunchStart(t.launchYear, t.launchWeek)
         : null,
+    soonerWeek: soonerOffers.get(t.id) ?? null,
     externalVisitsCount: visitCounts.get(t.id) || 0,
     hasPendingEdit: revisions.get(t.id)?.hasPendingEdit ?? false,
     rejectedEditNote: revisions.get(t.id)?.rejectedEditNote ?? null,

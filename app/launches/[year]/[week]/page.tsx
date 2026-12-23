@@ -25,6 +25,7 @@ import {
 } from "@/lib/seo/schema"
 import { AI_PROMPTS } from "@/lib/prompts"
 import { isCompletedWeek } from "@/utils/iso-weeks"
+import { formatWeekRankingNote } from "@/utils/launches/ranking-note"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 
 export const revalidate = 86400
@@ -59,7 +60,7 @@ export const generateMetadata = async ({
     ROUTES.LAUNCH_WEEK(snapshot.year, snapshot.week)
   )
   const title = formatLaunchWeekTitle(snapshot.weekLabel, snapshot.year)
-  const description = `${snapshot.items.length} products and developer tools launched on ${SITE_CONFIG.name} in ${snapshot.weekLabel} of ${snapshot.year} (${snapshot.dateRange}), ranked by community votes.`
+  const description = `${snapshot.items.length} products and developer tools launched on ${SITE_CONFIG.name} in ${snapshot.weekLabel} of ${snapshot.year} (${snapshot.dateRange})${formatWeekRankingNote(snapshot.year, snapshot.week)}`
 
   return {
     title,
@@ -103,8 +104,8 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
   )
   const heading = formatLaunchWeekHeading(snapshot)
   const items = snapshot.items as FeedItem[]
-  const showWinnerBadgeCta =
-    items.length > 0 && isCompletedWeek(snapshot.year, snapshot.week)
+  const isFinishedWeek = isCompletedWeek(snapshot.year, snapshot.week)
+  const showWinnerBadgeCta = items.length > 0 && isFinishedWeek
   const topThree = items.slice(0, 3)
   const hasTopProducts = topThree.some((item) => item.itemKind === "product")
   const hasTopTools = topThree.some((item) => item.itemKind === "tool")
@@ -136,7 +137,7 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
       <div className="relative flex min-h-full flex-col bg-slate-50/50">
         <PageHeader
           heading={`Product & Dev Tool Launches — ${heading}`}
-          description={`${items.length} products and developer tools launched on ${SITE_CONFIG.name} between ${snapshot.dateRange}, ${snapshot.year}, ranked by community votes.`}
+          description={`${items.length} products and developer tools launched on ${SITE_CONFIG.name} between ${snapshot.dateRange}, ${snapshot.year}${formatWeekRankingNote(snapshot.year, snapshot.week)}`}
           aiPrompt={AI_PROMPTS.weeklyLaunches}
           variant="discover-weekly-launches"
         />
@@ -190,7 +191,7 @@ const LaunchWeekPage = async ({ params }: LaunchWeekPageProps) => {
             </Link>
           </div>
         </div>
-        <LaunchWeekList items={items} />
+        <LaunchWeekList items={items} promotedFirst={!isFinishedWeek} />
       </div>
     </>
   )
