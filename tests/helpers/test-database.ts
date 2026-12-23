@@ -156,10 +156,13 @@ export const insertAd = async (
     weeks = [10],
     status = "pending_payment",
     bookedAt = new Date(),
+    discount = 0,
   }: {
     userId: string
     productId: string
     tierBonus?: Tier | null
+    // Cents taken off because the listing already had the plan
+    discount?: number
     // ISO weeks of 2027
     weeks?: number[]
     status?: string
@@ -168,8 +171,8 @@ export const insertAd = async (
 ) => {
   const id = randomUUID()
   await sql`
-    INSERT INTO ads (id, user_id, product_id, placement, tier_bonus_applied, status)
-    VALUES (${id}, ${userId}, ${productId}, 'feed', ${tierBonus}, ${status})`
+    INSERT INTO ads (id, user_id, product_id, placement, tier_bonus_applied, discount_amount, status)
+    VALUES (${id}, ${userId}, ${productId}, 'feed', ${tierBonus}, ${discount}, ${status})`
   for (const week of weeks) {
     const { startDate, endDate } = getISOWeekRange(2027, week)
     await sql`

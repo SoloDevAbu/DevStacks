@@ -19,6 +19,7 @@ import {
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -205,7 +206,7 @@ const FAQS = [
   {
     question: "Is LaunchNests free to launch on?",
     answer:
-      `Yes. Launching a software product or developer tool is free, and every submission is reviewed before it goes live. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing any upcoming launch week, a permanent dofollow link and promoted placement.`,
+      `Yes. Launching a software product or developer tool is free, and every submission is reviewed before it goes live. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing ${PAID_WEEK_CHOICE}, a permanent dofollow link and promoted placement.`,
   },
   {
     question: "Can I launch both SaaS products and developer tools?",

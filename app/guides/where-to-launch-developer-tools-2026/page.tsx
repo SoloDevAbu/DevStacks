@@ -14,6 +14,7 @@ import {
   TableHead,
   TableCell,
 } from "@/components/ui/table"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import {
   DIRECTORY_COPY,
   DIRECTORY_FACTS_CHECKED_ON,
@@ -245,7 +246,7 @@ const DEV_TOOL_LAUNCH_FAQS = [
   {
     question: "Where should I launch a developer tool?",
     answer:
-      `Combine three channels in the same launch window: (1) a permanent developer catalog and launch platform such as LaunchNests (free in the next open week, or ${PREMIUM_PRICE} to pick any week with a permanent dofollow link) and DevHunt (free listing, or $49 for a launch week), (2) a technical Show HN post on Hacker News with a GitHub repo or live demo and zero marketing fluff, and (3) relevant GitHub Awesome lists plus an /llms.txt file so AI coding assistants can cite your docs.`,
+      `Combine three channels in the same launch window: (1) a permanent developer catalog and launch platform such as LaunchNests (free in the next open week, or ${PREMIUM_PRICE} to pick ${PAID_WEEK_CHOICE}, with a permanent dofollow link) and DevHunt (free listing, or $49 for a launch week), (2) a technical Show HN post on Hacker News with a GitHub repo or live demo and zero marketing fluff, and (3) relevant GitHub Awesome lists plus an /llms.txt file so AI coding assistants can cite your docs.`,
   },
   {
     question: "Is DevHunt free?",

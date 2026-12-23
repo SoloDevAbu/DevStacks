@@ -1,5 +1,8 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { AD_TIER_BONUS } from "@/constants/ads"
+import { LAUNCH_GOES_LIVE_RULE } from "@/constants/listing-refund"
+import { PLANS, TIER } from "@/constants/plans"
 import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
 
 export interface FaqItem {
@@ -67,7 +70,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `How long does it take for my listing to go live?`,
-        answer: `Our moderation team reviews every submission to ensure verified URLs, correct developer categorization, and accurate technical descriptions. Most submissions are reviewed and approved within 12 to 24 hours. Once approved, your listing goes live immediately across directory feeds, search indexes, and AI assistant feeds.`,
+        answer: `Our moderation team reviews every submission to ensure verified URLs, correct developer categorization, and accurate technical descriptions. Most submissions are reviewed and approved within 12 to 24 hours. ${LAUNCH_GOES_LIVE_RULE} It then appears in our directory and in the feeds we publish for search engines and AI assistants.`,
       },
     ],
   },
@@ -75,7 +78,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     id: "sponsorship-and-visibility",
     title: "Sponsorship & Visibility",
     description:
-      "Advertising placements, partner sponsorships, high-authority backlinks, and promotional packages.",
+      "Advertising placements, partner sponsorships, sponsored links, and promotional packages.",
     // badge: "5 Questions",
     headerThemeKey: "sponsorship",
     badgeClass:
@@ -91,11 +94,11 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `What is included in a sponsored listing?`,
-        answer: `A sponsored listing includes your brand logo, custom headline, value proposition copy, verified sponsor badge, direct link with custom UTM parameters, category-specific targeting, and a permanent Do-Follow SEO backlink from our high-authority developer platform.`,
+        answer: `A sponsored listing includes your brand logo, custom headline, value proposition copy, category-specific targeting, and a link to your site, marked as sponsored, while the ad runs.`,
       },
       {
         question: `Do sponsored listings include a dofollow backlink?`,
-        answer: `Premium and Premium+ listings include a Do-Follow link to your site. Sidebar and feed ad placements are marked as sponsored links.`,
+        answer: `The link in an ad is marked as sponsored, so it is not a Do-Follow link. ${PLANS[TIER.PREMIUM].name} and ${PLANS[TIER.PREMIUM_PLUS].name} listings have a permanent Do-Follow link on their own listing page, and booking ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks of ads upgrades your listing to one of these plans.`,
       },
       {
         question: `How do I reserve a sponsorship slot?`,

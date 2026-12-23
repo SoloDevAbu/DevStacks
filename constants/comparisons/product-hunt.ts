@@ -1,10 +1,12 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { ROUTES } from "@/constants/routes"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import {
   LAUNCHNESTS_ANGLES,
   LAUNCHNESTS_FACTS,
   LAUNCHNESTS_PROFILE,
+  PREMIUM_PRICE,
 } from "@/constants/comparisons/launchnests"
 import { PRODUCT_HUNT_ALTERNATIVES_COUNT } from "@/constants/comparisons/roundup"
 
@@ -115,7 +117,7 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
       key: "scheduling",
       label: "Scheduling",
       competitorValue: "From tomorrow up to 30 days ahead",
-      launchNestsValue: `${LAUNCHNESTS_FACTS.freeQueue}, or ${LAUNCHNESTS_FACTS.paidScheduling}`,
+      launchNestsValue: `${LAUNCHNESTS_FACTS.freeQueue}, or ${PAID_WEEK_CHOICE} with Premium (${PREMIUM_PRICE})`,
     },
     {
       key: "ranking",

@@ -1,4 +1,5 @@
 import { STORY_WORDS } from "@/constants/blog"
+import { LAUNCH_HORIZON_WEEKS } from "@/constants/launches"
 import { PAID_PLACEMENT_DAYS, PAID_PLACEMENT_SCOPE } from "@/constants/placement"
 import { ROUTES } from "@/constants/routes"
 
@@ -76,6 +77,9 @@ export type PlanConfig = {
   features: string[]
 }
 
+// Checkout accepts only the weeks the picker lists.
+export const PAID_WEEK_CHOICE = `any of the next ${LAUNCH_HORIZON_WEEKS} launch weeks`
+
 export const PERMANENT_DOFOLLOW_FEATURE = "Permanent dofollow link"
 
 // The label is derived from the charged amount, so the two can't drift apart.
@@ -112,7 +116,7 @@ export const PLANS: Record<Tier, PlanConfig> = {
     name: PREMIUM_NAME,
     ...planPrice(1500),
     period: "one-time",
-    tagline: `Launch in any upcoming week, with a verified badge, promoted placement for ${PAID_PLACEMENT_DAYS} days and an AI-written launch story.`,
+    tagline: `Launch in ${PAID_WEEK_CHOICE}, with a verified badge, promoted placement for ${PAID_PLACEMENT_DAYS} days and an AI-written launch story.`,
     badgeLabel: "Verified",
     badgeClass: "bg-blue-100 text-blue-700 border-blue-200",
     popular: true,
@@ -120,7 +124,7 @@ export const PLANS: Record<Tier, PlanConfig> = {
     ctaHref: ROUTES.SUBMIT,
     features: [
       "Everything in Community",
-      "Choose any upcoming launch week",
+      `Choose ${PAID_WEEK_CHOICE}`,
       "Verified Blue Check badge",
       PERMANENT_DOFOLLOW_FEATURE,
       `Promoted ${PAID_PLACEMENT_SCOPE}`,

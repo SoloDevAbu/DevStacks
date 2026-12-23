@@ -3,7 +3,7 @@ import { SITE_CONFIG } from "@/constants/site"
 import { STORY_WORDS } from "@/constants/blog"
 import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
 import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 
 export const revalidate = 86400
 
@@ -60,7 +60,7 @@ ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 | **Verification Badge** | Community | Verified Blue Check badge | Gold verified badge |
 | **Tools, Products and Category Page Placement** | Standard | Promoted placement for ${PAID_PLACEMENT_DAYS} days | Promoted placement for ${PAID_PLACEMENT_DAYS} days, shown before Premium |
 | **Launch Story on the Blog** | — | About ${STORY_WORDS.STANDARD} words, written with AI | ${STORY_WORDS.IN_DEPTH.toLocaleString("en-US")} words or more, written with AI and reviewed by our team before it is published; listed before Premium stories |
-| **Launch Week** | Next week with a free slot | Any upcoming week | Any upcoming week |
+| **Launch Week** | Next week with a free slot | Choose ${PAID_WEEK_CHOICE} | Choose ${PAID_WEEK_CHOICE} |
 | **Payment Frequency** | Free Forever | One-time Payment | One-time Payment |
 
 ---

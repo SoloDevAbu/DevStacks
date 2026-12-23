@@ -1,4 +1,5 @@
 import type { PlatformComparison } from "@/types/comparison"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
@@ -162,7 +163,7 @@ export const PEERLIST_COMPARISON: PlatformComparison = {
       subtitle: "What you need before you can launch",
       competitorAngle:
         "Peerlist launches a project from your personal profile. You verify the profile by workplace or ID, add the project, complete every required field, and launch it on a Monday. Company profiles can't launch, and SEO agencies can't launch for clients.",
-      launchNestsAngle: `On LaunchNests the product is the listing. You submit its URL, tag the tools it is built with and launch in the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week), or pick any upcoming week with ${PREMIUM_PRICE} Premium.`,
+      launchNestsAngle: `On LaunchNests the product is the listing. You submit its URL, tag the tools it is built with and launch in the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week), or pick ${PAID_WEEK_CHOICE} with ${PREMIUM_PRICE} Premium.`,
       practicalTakeaway:
         "Peerlist suits a maker building a personal reputation. LaunchNests suits a product that should be found on its own, including one launched by a company.",
     },
@@ -249,7 +250,7 @@ export const PEERLIST_COMPARISON: PlatformComparison = {
         stepNumber: 3,
         title: "Launch on LaunchNests",
         timing: "Next open week",
-        action: `Submit for free, or choose any week with ${PREMIUM_PRICE} Premium. Tag the tools your product is built with.`,
+        action: `Submit for free, or choose ${PAID_WEEK_CHOICE} with ${PREMIUM_PRICE} Premium. Tag the tools your product is built with.`,
         outcome:
           "A weekly launch, then permanent category, tech-stack and Markdown pages.",
       },

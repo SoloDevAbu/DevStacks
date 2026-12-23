@@ -2,7 +2,7 @@ import {
   getCachedUpcomingLaunchesSnapshot,
   type UpcomingLaunchWeek,
 } from "@/db/queries/launches/upcoming"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { listNames } from "@/utils/text"
 
 const DECEMBER_MONTH_INDEX = 11
@@ -62,7 +62,7 @@ export const buildDecemberFreeSlotCallout = (
     return {
       lead,
       availability:
-        `December free slots on LaunchNests are currently full — check the upcoming schedule for the next open week or choose any week on Premium (${PLANS[TIER.PREMIUM].price}).`,
+        `December free slots on LaunchNests are currently full — check the upcoming schedule for the next open week or choose ${PAID_WEEK_CHOICE} on Premium (${PLANS[TIER.PREMIUM].price}).`,
     }
   }
 

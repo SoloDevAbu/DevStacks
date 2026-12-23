@@ -1,4 +1,5 @@
 import type { PlatformComparison } from "@/types/comparison"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
@@ -168,7 +169,7 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
       subtitle: "What the first paid plan includes",
       competitorAngle:
         "Smol Launch Premium is $19 per launch. You pick any open week, skip the badge and votes, and keep a verified listing. It adds no ranking points. The $99 Maker Pass covers every launch for a year.",
-      launchNestsAngle: `LaunchNests Premium is ${PREMIUM_PRICE} once per product. You pick any upcoming week and get a permanent dofollow link, plus ${PROMOTED_PLACEMENT}. Votes still decide the weekly winners.`,
+      launchNestsAngle: `LaunchNests Premium is ${PREMIUM_PRICE} once per product. You pick ${PAID_WEEK_CHOICE} and get a permanent dofollow link, plus ${PROMOTED_PLACEMENT}. Votes still decide the weekly winners.`,
       practicalTakeaway:
         "These two plans are close in price. Choose by audience, and by whether you prefer a board with no paid placement in the ranking or a permanent dofollow link in writing.",
     },
@@ -243,7 +244,7 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
         stepNumber: 2,
         title: "Launch on LaunchNests",
         timing: "Next open week",
-        action: `Submit for free, or choose any week with ${PREMIUM_PRICE} Premium. Tag the tools your product is built with.`,
+        action: `Submit for free, or choose ${PAID_WEEK_CHOICE} with ${PREMIUM_PRICE} Premium. Tag the tools your product is built with.`,
         outcome:
           "A weekly launch, then permanent category, tech-stack and Markdown pages.",
       },

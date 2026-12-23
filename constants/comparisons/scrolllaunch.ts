@@ -1,6 +1,6 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -104,7 +104,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       label: "Paid dofollow & extras",
       competitorValue:
         "Premium $39: always dofollow, ~1,800-word blog story, 4+ dofollow backlinks",
-      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick any week, AI-written launch profile, ${PROMOTED_PLACEMENT}; ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}): the same, shown before ${PREMIUM_PLAN.name}`,
+      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick ${PAID_WEEK_CHOICE}, AI-written launch profile, ${PROMOTED_PLACEMENT}; ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}): the same, shown before ${PREMIUM_PLAN.name}`,
     },
     {
       key: "ads",
@@ -217,7 +217,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
         title: "Submit to LaunchNests",
         timing: "Week 1",
         action:
-          `List your product and its tech stack on LaunchNests (free in the next open week, or ${PREMIUM_PLAN.price} Premium to pick any week).`,
+          `List your product and its tech stack on LaunchNests (free in the next open week, or ${PREMIUM_PLAN.price} Premium to pick ${PAID_WEEK_CHOICE}).`,
         outcome:
           "Permanent directory profile, stack links, and AI-readable Markdown copy.",
       },

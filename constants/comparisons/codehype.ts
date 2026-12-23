@@ -1,4 +1,5 @@
 import type { PlatformComparison } from "@/types/comparison"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import {
   LAUNCHNESTS_ANGLES,
@@ -144,7 +145,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
       competitorAngle:
         "Free launches on CodeHype join a 14-day queue. Plus ($15) lets you pick your launch date, and every launch still goes through human review.",
       launchNestsAngle:
-        "Free LaunchNests launches go into an upcoming week that still has free slots, and Premium lets you pick any upcoming week. Every submission is reviewed.",
+        `Free LaunchNests launches go into an upcoming week that still has free slots, and Premium lets you pick ${PAID_WEEK_CHOICE}. Every submission is reviewed.`,
       practicalTakeaway: "Similar waits; neither takes months.",
     },
     {

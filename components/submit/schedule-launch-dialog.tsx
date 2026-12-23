@@ -88,7 +88,7 @@ export const ScheduleLaunchDialog = ({
     if (!week) {
       return releasedWeek
         ? `${formatWeekDates(releasedWeek)} has no free spots left. Pick a week with free spots to launch for free.`
-        : "Pick a week to continue. Paid plans can launch in any week, full or not."
+        : "Pick a week to continue. Paid plans can launch in any week listed, full or not."
     }
     if (!isWeekFull || creditTier) return null
     const { name: planName, price } = PLANS[isPaid ? tier : TIER.PREMIUM]

@@ -10,7 +10,7 @@ import {
 import type { LaunchWeekSummary } from "@/lib/launches/launch-archive"
 import type { UpcomingLaunchesSnapshot } from "@/db/queries/launches/upcoming"
 import type { DecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { decodeSlug } from "@/utils/slug"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
 import { toIsoDate } from "@/utils/date"
@@ -595,7 +595,7 @@ export const formatFreeSlotFactLine = (
     return `> As of ${asOfDateLabel}: week ${nextWeek.isoWeek} free slots are full; next open week is week ${nextOpenWeek.isoWeek} (${nextOpenWeek.freeSlotsRemaining} free ${slotWord} left); launches go live Monday 00:00 UTC (${SITE_CONFIG.url}${ROUTES.UPCOMING}).`
   }
 
-  return `> As of ${asOfDateLabel}: free launch slots in week ${nextWeek.isoWeek} are full; check ${SITE_CONFIG.url}${ROUTES.UPCOMING} for later weeks or launch any week on Premium (${PLANS[TIER.PREMIUM].price}).`
+  return `> As of ${asOfDateLabel}: free launch slots in week ${nextWeek.isoWeek} are full; check ${SITE_CONFIG.url}${ROUTES.UPCOMING} for later weeks or launch in ${PAID_WEEK_CHOICE} on Premium (${PLANS[TIER.PREMIUM].price}).`
 }
 
 export const formatLaunchWeekHeading = (snapshot: LaunchWeekSnapshot): string =>

@@ -16,7 +16,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { UpgradeWeekField } from "@/components/shared/upgrade-week-field"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
-import { PLANS, TIER, type PaidTier } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER, type PaidTier } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { useSession } from "@/lib/auth/client"
 import { useUserSubmissions } from "@/hooks/ads/use-user-submissions"
@@ -128,7 +128,7 @@ export const SelectListingUpgradeModal = ({
                 </span>
                 <p className="text-xs text-slate-600">
                   Fill in your launch with {plan.name} selected. You sign in and
-                  pick any upcoming week before you pay. To upgrade a listing
+                  pick {PAID_WEEK_CHOICE} before you pay. To upgrade a listing
                   you already have, sign in and open your dashboard.
                 </p>
               </div>

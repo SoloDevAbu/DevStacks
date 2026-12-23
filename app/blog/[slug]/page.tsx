@@ -19,6 +19,7 @@ import { BlogContextLinks } from "@/components/blog/blog-context-links"
 import { loadBlogPost } from "@/lib/blog/load-blog"
 import { getBlogPreviewState } from "@/lib/blog/preview-state"
 import { BlogRowItem } from "@/components/blog/blog-row-item"
+import { PLANS, TIER } from "@/constants/plans"
 import { BLOG_ARTICLE_LABEL } from "@/constants/blog"
 import { SITE_CONFIG } from "@/constants/site"
 import { getBlogStaticParams } from "@/lib/catalog/static-params"
@@ -464,10 +465,10 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <p className={comparisonSectionSubtitle}>
                     Submit your project to {SITE_CONFIG.name} to index and get
                     cited across modern AI answer engines including ChatGPT,
-                    Perplexity, Claude, Gemini, and Grok. Unlock permanent
-                    Do-Follow SEO backlinks by embedding our verified launch
-                    badge or upgrading to a Premium listing, complete with
-                    in-depth technical architecture spotlights.
+                    Perplexity, Claude, Gemini, and Grok. Get a Do-Follow link
+                    while our launch badge stays on your site, or a permanent
+                    one with a {PLANS[TIER.PREMIUM].name} listing, which also
+                    comes with an AI-written launch story.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">

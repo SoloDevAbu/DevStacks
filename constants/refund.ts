@@ -1,7 +1,12 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { PLANS, TIER } from "@/constants/plans"
-import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
+import {
+  LAUNCH_GOES_LIVE_RULE,
+  LISTING_REFUND_RULE,
+} from "@/constants/listing-refund"
+
+const ABUSE_ITEM_NUMBER = 8
 
 export interface RefundItem {
   id: string
@@ -56,8 +61,9 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
         title: `${PREMIUM.name} and ${PREMIUM_PLUS.name} listings`,
         content: `${LISTING_REFUND_RULE} The rule is the same for both plans.`,
         bulletPoints: [
-          "A launch goes live when we have approved the listing and its launch week has started. Launch weeks start on Monday at 00:00 UTC.",
-          "Before that you can ask for a full refund for any reason. If we reject your submission, you get a full refund too.",
+          LAUNCH_GOES_LIVE_RULE,
+          `Before that you can ask for a full refund for any reason. The only exception is fraud or abuse, as described in section ${ABUSE_ITEM_NUMBER}.`,
+          "If we reject your submission, you can fix it and send it again, or ask for a full refund.",
           "After the launch goes live there is no refund, except for duplicate charges, our mistakes or where the law requires one.",
           "If you paid for a plan and have not used it on a listing yet, nothing is live, so you can still get a full refund.",
         ],
@@ -121,7 +127,7 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
     items: [
       {
         id: "fraud-and-policy-violations",
-        number: 8,
+        number: ABUSE_ITEM_NUMBER,
         title: "Fraud, Bot Manipulation & Policy Violations",
         content: `Refund exceptions and satisfaction guarantees do not apply if an account or sponsored listing is suspended or terminated for violating ${SITE_CONFIG.name}'s Terms of Service or community integrity standards:`,
         bulletPoints: [

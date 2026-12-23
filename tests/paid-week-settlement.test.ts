@@ -23,7 +23,7 @@ import {
   readRefundsDue,
   withFailingLaunchUpdate,
 } from "./helpers/test-database"
-import { AD_SLOTS_PER_WEEK } from "@/constants/ads"
+import { AD_BOOKING_DISCOUNT_IN_CENTS, AD_SLOTS_PER_WEEK } from "@/constants/ads"
 import type { Tier } from "@/constants/plans"
 import { shiftWeek, getCurrentWeek, getISOWeekRange } from "@/utils/iso-weeks"
 
@@ -618,6 +618,41 @@ describe("listing settlement", { skip: SKIP_WITHOUT_DATABASE }, () => {
 
       await sendRefund(paymentId)
       assert.equal((await readListing(database.sql, itemId)).tier, "free")
+    })
+
+    const setupDiscountedAd = async (tierBonus: Tier) => {
+      const { itemId, paymentId } = await setup()
+      await sendPayment("succeeded", paymentId)
+      const discount = AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
+      const adId = await insertAd(database.sql, { userId, productId: itemId, tierBonus, discount })
+      const adPayment = await insertPayment(database.sql, { userId, itemId, adId, tier: tierBonus })
+      const readTier = async () => (await readListing(database.sql, itemId)).tier
+      return { paymentId, adPayment, readTier }
+    }
+
+    test("an ad discounted for the plan a listing has doesn't keep that plan after its refund", async () => {
+      const first = await setupDiscountedAd("premium")
+      await sendPayment("succeeded", first.adPayment, adEvent)
+      await sendRefund(first.paymentId)
+      assert.equal(await first.readTier(), "free")
+      await sendRefund(first.adPayment)
+      assert.equal(await first.readTier(), "free")
+
+      const second = await setupDiscountedAd("premium")
+      await sendPayment("succeeded", second.adPayment, adEvent)
+      await sendRefund(second.adPayment)
+      assert.equal(await second.readTier(), "premium")
+      await sendRefund(second.paymentId)
+      assert.equal(await second.readTier(), "free")
+    })
+
+    test("a discounted ad that raised the plan keeps what it raised", async () => {
+      const { paymentId, adPayment, readTier } = await setupDiscountedAd("premium+")
+      await sendPayment("succeeded", adPayment, adEvent)
+      await sendRefund(paymentId)
+      assert.equal(await readTier(), "premium+")
+      await sendRefund(adPayment)
+      assert.equal(await readTier(), "free")
     })
 
     test("a $19 Premium+ checkout from before the price change still gives the plan", async () => {

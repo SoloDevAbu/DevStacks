@@ -1,6 +1,6 @@
 import type { PlatformComparison } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
-import { PLANS, TIER } from "@/constants/plans"
+import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -100,7 +100,7 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
       label: "Paid launch perks",
       competitorValue:
         "Premium ($39/launch): skip queue, guaranteed backlink, showcase between 3rd and 4th place",
-      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick any week, verified badge, AI-written launch profile`,
+      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick ${PAID_WEEK_CHOICE}, verified badge, AI-written launch profile`,
     },
     {
       key: "featured",
@@ -134,7 +134,7 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
       subtitle: "Comparing the free queue and paid skip-the-line tiers",
       competitorAngle:
         "TinyLaunch's Standard Launch is free and enters the standard launch queue; Premium Launch ($39/launch) skips the queue, guarantees a backlink, and shows your product in turn between 3rd and 4th place.",
-      launchNestsAngle: `LaunchNests free launches enter the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots/week), and ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} one-time) lets you pick any upcoming Monday launch week with a permanent dofollow link.`,
+      launchNestsAngle: `LaunchNests free launches enter the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots/week), and ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} one-time) lets you pick ${PAID_WEEK_CHOICE} with a permanent dofollow link.`,
       practicalTakeaway: `For a guaranteed backlink without waiting in a queue, LaunchNests ${PREMIUM_PLAN.name} is ${PREMIUM_PLAN.price} compared with $39 on TinyLaunch.`,
     },
     {
@@ -221,7 +221,7 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
         stepNumber: 2,
         title: "Launch on LaunchNests",
         timing: "Next open week",
-        action: `Submit on LaunchNests (free in the next open week or ${PREMIUM_PLAN.price} Premium to choose any week) and tag the developer tools in your stack.`,
+        action: `Submit on LaunchNests (free in the next open week or ${PREMIUM_PLAN.price} Premium to choose ${PAID_WEEK_CHOICE}) and tag the developer tools in your stack.`,
         outcome:
           "Weekly launch cohort plus permanent category, tech-stack and Markdown pages.",
       },

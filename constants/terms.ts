@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { AD_TIER_BONUS } from "@/constants/ads"
 import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
 
 export interface TermItem {
@@ -106,7 +107,7 @@ export const TERMS_CATEGORIES: TermCategory[] = [
     id: "sponsorships-seo-and-ai",
     title: "Sponsorships, SEO & AI Protocols",
     description:
-      "Advertising terms, Do-Follow backlink policies, machine-readable twins, and MCP server rules.",
+      "Advertising terms, link policies, machine-readable twins, and MCP server rules.",
     headerThemeKey: "protocols",
     items: [
       {
@@ -116,7 +117,7 @@ export const TERMS_CATEGORIES: TermCategory[] = [
         content: `${SITE_CONFIG.name} offers optional paid sidebar sponsorships and promotional placements ("Sponsorships"). Sponsorship slots can be booked instantly through our self-serve checkout powered by Dodo Payments or arranged via direct communication (email or X / Twitter DM) as outlined on our Pricing page (${ROUTES.PRICING}).`,
         bulletPoints: [
           "Paid placements are clearly labeled as sponsored across the Service.",
-          "Sponsorships include a verified sponsor badge and a direct Do-Follow backlink to the advertiser's landing page for the duration of the paid period.",
+          "Sponsorships include a link to your site, marked as sponsored, while the ad runs.",
           "Sponsorship slots are time-bound (weekly or monthly) and non-transferable unless agreed in writing.",
           `Refunds and cancellations for sponsorships and for the paid listing plans follow our Refund Policy (${ROUTES.REFUND}).`,
         ],
@@ -128,7 +129,7 @@ export const TERMS_CATEGORIES: TermCategory[] = [
         content: `Every approved listing on ${SITE_CONFIG.name} receives a canonical public directory page (${SITE_CONFIG.url}/tools/[slug] or ${SITE_CONFIG.url}/products/[slug]) indexed by search engines with Server-Side Rendered (SSR) HTML and structured JSON-LD schema.`,
         bulletPoints: [
           "Standard directory indexing: Free listings receive permanent search indexation. Outbound links on free listings are No-Follow unless the maker displays the LaunchNests badge on their site. Listings upgraded during the First 50 launch promotion (which ended on November 20, 2026) keep their complimentary lifetime Verified status.",
-          "Sponsorship backlinks: Paid sponsorships receive persistent, sitewide Do-Follow backlinks for the duration of the placement.",
+          `Sponsorship links: The link in an ad is marked as sponsored, so it is not a Do-Follow link. A booking of ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks also upgrades your listing to a paid plan, and the link on the listing's own page is then a permanent Do-Follow link.`,
           "No performance guarantee: We do not guarantee specific Domain Authority (DA/DR) increases, search engine rankings, indexing latency, or referral traffic volumes.",
           "Comment links prohibited: Community comments may not be used to acquire backlinks (see Section 7).",
         ],

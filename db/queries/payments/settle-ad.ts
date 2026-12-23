@@ -191,12 +191,11 @@ export const settleAdPayment = ({
     }
 
     const unpaidTier = await getUnpaidTier(tx, payment.id, ref)
-    await recordPlanGrant(tx, payment.id, { granted: true, unpaidTier })
-    return {
-      outcome: "applied",
-      upgrade: await applyListingBonusTier(tx, { ...ref, tier }),
-      refundDue: null,
-    }
+    const upgrade = await applyListingBonusTier(tx, { ...ref, tier })
+    // A booking discounted for a plan the listing already had has not paid for that plan.
+    const granted = upgrade !== null || ad.discountAmount === 0
+    await recordPlanGrant(tx, payment.id, { granted, unpaidTier })
+    return { outcome: "applied", upgrade, refundDue: null }
   })
 
 // The payment is checked under its lock, so a late failure can't pause an ad that was paid for. A

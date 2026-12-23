@@ -1,4 +1,5 @@
 import type { PlatformComparison } from "@/types/comparison"
+import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import {
   LAUNCHNESTS_ANGLES,
@@ -133,7 +134,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
       subtitle: "When a free launch actually happens",
       competitorAngle:
         "Uneed's free line is moderated and assigns a date at least 50 days out. Fast-track ($19.99) launches in about 14 days, and Skip the line ($39.99) lets you pick the date. Uneed can pause the free line: it was closed when we checked on December 9, 2026 and open again on December 22.",
-      launchNestsAngle: `LaunchNests has ${MAX_FREE_LAUNCHES_PER_WEEK} free launch slots each week. When you submit you choose from the upcoming weeks that still have free slots, and Premium (${PREMIUM_PRICE}) lets you pick any upcoming week. Every submission is reviewed before it goes live.`,
+      launchNestsAngle: `LaunchNests has ${MAX_FREE_LAUNCHES_PER_WEEK} free launch slots each week. When you submit you choose from the upcoming weeks that still have free slots, and Premium (${PREMIUM_PRICE}) lets you pick ${PAID_WEEK_CHOICE}. Every submission is reviewed before it goes live.`,
       practicalTakeaway:
         "If you want a free launch soon, book an open LaunchNests week now and treat Uneed's free line as a launch two months from now.",
     },
@@ -164,7 +165,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
       competitorAngle:
         "Uneed: free line; Fast-track $19.99; Skip the line $39.99; Relaunch $15; Uneed Pro $99/year or monthly (+3 vote multiplier and one free relaunch a month). Uneed also sells public reviews ($197), newsletter sponsoring ($249), and directory submission ($249).",
       launchNestsAngle:
-        `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose any upcoming week, permanent dofollow link, an AI-written launch profile and ${PROMOTED_PLACEMENT}); Premium+ ${PREMIUM_PLUS_PRICE} one-time (the same, shown before Premium listings). There is no subscription.`,
+        `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose ${PAID_WEEK_CHOICE}, permanent dofollow link, an AI-written launch profile and ${PROMOTED_PLACEMENT}); Premium+ ${PREMIUM_PLUS_PRICE} one-time (the same, shown before Premium listings). There is no subscription.`,
       practicalTakeaway:
         `Uneed has more paid options and a much larger audience to sell to. LaunchNests is simpler. Premium (${PREMIUM_PRICE}) costs less than Fast-track ($19.99); Premium+ (${PREMIUM_PLUS_PRICE}) costs more than Fast-track but less than Skip the line ($39.99).`,
     },
