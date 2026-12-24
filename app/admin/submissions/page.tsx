@@ -138,6 +138,7 @@ export default async function AdminSubmissionsPage({
                 <TableCell className="max-w-xs">
                   <Link
                     href={ROUTES.ADMIN_SUBMISSION(row.itemType, row.id)}
+                    prefetch={false}
                     className="flex flex-col gap-0.5"
                   >
                     <span className={adminCellTitle}>{row.name}</span>

@@ -33,7 +33,11 @@ export const StoryReviewRow = ({ story }: { story: StorySummary }) => {
   return (
     <div className={adminStoryRow}>
       <div className="flex min-w-0 flex-col gap-2">
-        <Link href={ROUTES.ADMIN_SUBMISSION(itemType, itemId)} className={adminCellTitle}>
+        <Link
+          href={ROUTES.ADMIN_SUBMISSION(itemType, itemId)}
+          prefetch={false}
+          className={adminCellTitle}
+        >
           {story.name}
         </Link>
         <div className="flex flex-wrap items-center gap-2">

@@ -74,7 +74,7 @@ export default async function AdminLaunchesPage({
             variant="outline"
             size="sm"
             nativeButton={false}
-            render={<Link href={weekHref(shiftWeek(isoYear, isoWeek, -1))} />}
+            render={<Link href={weekHref(shiftWeek(isoYear, isoWeek, -1))} prefetch={false} />}
           >
             ← Previous week
           </Button>
@@ -82,7 +82,7 @@ export default async function AdminLaunchesPage({
             variant="outline"
             size="sm"
             nativeButton={false}
-            render={<Link href={ROUTES.ADMIN_LAUNCHES} />}
+            render={<Link href={ROUTES.ADMIN_LAUNCHES} prefetch={false} />}
           >
             This week
           </Button>
@@ -90,7 +90,7 @@ export default async function AdminLaunchesPage({
             variant="outline"
             size="sm"
             nativeButton={false}
-            render={<Link href={weekHref(shiftWeek(isoYear, isoWeek, 1))} />}
+            render={<Link href={weekHref(shiftWeek(isoYear, isoWeek, 1))} prefetch={false} />}
           >
             Next week →
           </Button>
@@ -118,6 +118,7 @@ export default async function AdminLaunchesPage({
                 <TableCell>
                   <Link
                     href={ROUTES.ADMIN_SUBMISSION(row.itemType, row.itemId)}
+                    prefetch={false}
                     className={adminCellTitle}
                   >
                     {row.name}

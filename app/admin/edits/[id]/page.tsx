@@ -60,6 +60,7 @@ export default async function AdminEditDetailPage({
         {isPending && <RevisionReviewActions id={revision.id} />}
         <Link
           href={getListingPath({ itemKind: revision.itemType, slug: liveItem.slug })}
+          prefetch={false}
           target="_blank"
           className={inlineTextLink}
         >
@@ -67,11 +68,12 @@ export default async function AdminEditDetailPage({
         </Link>
         <Link
           href={ROUTES.ADMIN_SUBMISSION(revision.itemType, liveItem.id)}
+          prefetch={false}
           className={inlineTextLink}
         >
           Full listing →
         </Link>
-        <Link href={ROUTES.ADMIN_EDITS} className={inlineTextLink}>
+        <Link href={ROUTES.ADMIN_EDITS} prefetch={false} className={inlineTextLink}>
           ← Back to edits
         </Link>
       </div>

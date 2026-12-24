@@ -98,7 +98,11 @@ export default async function AdminEditsPage({
             {rows.map((row) => (
               <TableRow key={row.id}>
                 <TableCell>
-                  <Link href={ROUTES.ADMIN_EDIT(row.id)} className={adminCellTitle}>
+                  <Link
+                    href={ROUTES.ADMIN_EDIT(row.id)}
+                    prefetch={false}
+                    className={adminCellTitle}
+                  >
                     {row.name}
                   </Link>
                 </TableCell>
