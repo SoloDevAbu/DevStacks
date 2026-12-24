@@ -39,6 +39,7 @@ export const NGINX_ALTERNATIVES: CuratedAlternatives = {
     {
       name: "Traefik",
       websiteUrl: "https://traefik.io/traefik",
+      toolSlug: "traefik",
       bestFor:
         "A cloud-native reverse proxy and Kubernetes ingress that configures routes from Docker and Kubernetes labels.",
       license: "Open Source",
