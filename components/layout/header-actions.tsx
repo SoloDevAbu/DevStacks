@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { IntentLink } from "@/components/shared/intent-link"
 import { ROUTES } from "@/constants/routes"
 import { useSession, signOut } from "@/lib/auth/client"
 import { useAuthModal } from "@/hooks/auth/use-auth-modal"
@@ -73,7 +74,7 @@ export const HeaderActions = () => {
         <Button
           className="hidden rounded-lg px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98] md:inline-flex"
           nativeButton={false}
-          render={<Link href={ROUTES.SUBMIT} />}
+          render={<IntentLink href={ROUTES.SUBMIT} />}
         >
           <PlusCircle className="mr-1.5 size-3.5" />
           New Launch
@@ -143,7 +144,7 @@ export const HeaderActions = () => {
             <DropdownMenuGroup>
               <DropdownMenuItem
                 className="cursor-pointer text-xs"
-                render={<Link href={ROUTES.SUBMIT} />}
+                render={<IntentLink href={ROUTES.SUBMIT} />}
               >
                 <PlusCircle className="mr-2 size-3.5" />
                 New Launch
@@ -171,7 +172,7 @@ export const HeaderActions = () => {
       <Button
         className="hidden rounded-lg px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98] md:inline-flex"
         nativeButton={false}
-        render={<Link href={ROUTES.SUBMIT} />}
+        render={<IntentLink href={ROUTES.SUBMIT} />}
       >
         <PlusCircle className="mr-1.5 size-3.5" />
         New Launch

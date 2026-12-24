@@ -3,10 +3,8 @@ import { payments } from "@/db/schema"
 import type { Payment, NewPayment } from "@/db/schema"
 import type { DbClient } from "@/db/queries/listings/check-url"
 import type { LaunchItemType } from "@/constants/launches"
-import {
-  parseRequestedWeek,
-  type RequestedWeek,
-} from "@/utils/launches/paid-week"
+import type { RequestedWeek } from "@/utils/launches/paid-week"
+import { parseRequestedWeek } from "@/utils/payments/requested-week"
 import { eq, desc, and, inArray } from "drizzle-orm"
 
 export type PaymentStatus =

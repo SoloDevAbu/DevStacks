@@ -8,6 +8,7 @@ import { ProductLogo } from "@/components/shared/product-logo"
 import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { useActiveAds } from "@/hooks/ads/use-active-ads"
 import { useIntersectionObserver } from "@/hooks/shared/use-intersection-observer"
+import { useMediaQuery } from "@/hooks/shared/use-media-query"
 import { recordAdImpression, type ActiveAdDto } from "@/lib/api/ads"
 import {
   sponsorCard,
@@ -16,6 +17,7 @@ import {
 } from "@/utils/styles"
 import { CreateAdDialog } from "@/components/ads/create-ad-dialog"
 import { AD_PLACEMENT } from "@/constants/ads"
+import { RIGHT_SIDEBAR_MEDIA_QUERY } from "@/constants/breakpoints"
 import { TIER, type Tier } from "@/constants/plans"
 import { getFaviconUrl } from "@/utils/urls"
 import { cn } from "@/lib/utils"
@@ -128,7 +130,11 @@ const ActiveAdItem = ({ ad }: { ad: ActiveAdDto }) => {
 }
 
 export const SidebarAdCard = () => {
-  const { data: ads = [], isLoading } = useActiveAds(AD_PLACEMENT.SIDEBAR)
+  const isSidebarVisible = useMediaQuery(RIGHT_SIDEBAR_MEDIA_QUERY)
+  const { data: ads = [], isPending } = useActiveAds(
+    AD_PLACEMENT.SIDEBAR,
+    isSidebarVisible
+  )
   const [dialogOpen, setDialogOpen] = useState(false)
 
   const isAdLimitReached = ads.length >= 3
@@ -148,7 +154,7 @@ export const SidebarAdCard = () => {
     },
   })
 
-  if (isLoading) {
+  if (isPending) {
     return (
       <div className="flex flex-col gap-2.5">
         <div className="h-36 w-full animate-pulse rounded-none border border-dashed border-slate-200 bg-slate-50/50" />

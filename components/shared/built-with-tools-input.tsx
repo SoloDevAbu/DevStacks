@@ -48,7 +48,7 @@ export const BuiltWithToolsInput = ({
 
   const { data: popularToolsData = [] } = useTools(
     { sortBy: "builds", limit: 8 },
-    { enabled: !hasSearchQuery }
+    { enabled: isOpen && !hasSearchQuery }
   )
 
   useEffect(() => {

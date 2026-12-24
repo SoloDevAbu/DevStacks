@@ -23,9 +23,9 @@ import {
 import {
   highestTier,
   isTierUpgrade,
-  parseRequestedWeek,
   resolvePaidLaunchWeek,
 } from "@/utils/launches/paid-week"
+import { parseRequestedWeek } from "@/utils/payments/requested-week"
 import type { ISOWeekInfo } from "@/utils/iso-weeks"
 import type { LaunchItemType } from "@/constants/launches"
 import { SUBMISSION_STATUS } from "@/constants/moderation"

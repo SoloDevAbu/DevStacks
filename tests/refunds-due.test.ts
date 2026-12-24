@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { REFUND_DUE_KIND } from "@/constants/payments"
-import { parseRequestedWeek } from "@/utils/launches/paid-week"
+import { parseRequestedWeek } from "@/utils/payments/requested-week"
 import {
   parseRefundsDue,
   withRefundClosed,

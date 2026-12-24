@@ -3,9 +3,9 @@ import assert from "node:assert/strict"
 import {
   highestTier,
   isTierUpgrade,
-  parseRequestedWeek,
   resolvePaidLaunchWeek,
 } from "@/utils/launches/paid-week"
+import { parseRequestedWeek } from "@/utils/payments/requested-week"
 import { checkoutRequestSchema } from "@/lib/validation/payment"
 import {
   ROUTES,

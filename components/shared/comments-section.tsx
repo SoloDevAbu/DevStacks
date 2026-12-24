@@ -10,13 +10,14 @@ import { Spinner } from "@/components/ui/spinner"
 import { GoogleIcon } from "@/components/shared/google-icon"
 import { useSession } from "@/lib/auth/client"
 import { useHasMounted } from "@/hooks/shared/use-has-mounted"
+import { useIntersectionObserver } from "@/hooks/shared/use-intersection-observer"
 import { useAuthModal } from "@/components/auth/auth-modal-provider"
 import {
   useItemComments,
   useCreateItemComment,
 } from "@/hooks/comments/use-item-comments"
 import { formatCommentTime } from "@/utils/date"
-import { containsLink } from "@/lib/validation/comment"
+import { containsLink } from "@/utils/comments/contains-link"
 import {
   INITIAL_COMMENTS_LIMIT,
   COMMENTS_LOAD_MORE_STEP,
@@ -38,6 +39,9 @@ import {
 } from "@/utils/styles"
 import { cn } from "@/lib/utils"
 
+// Far enough ahead that the list is usually ready by the time it scrolls into view.
+const COMMENTS_PRELOAD_MARGIN = "400px"
+
 interface CommentsSectionProps {
   entityType: "tool" | "product"
   slug: string
@@ -57,7 +61,18 @@ export const CommentsSection = ({
   const [visibleCount, setVisibleCount] = useState(INITIAL_COMMENTS_LIMIT)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  const { data: comments = [], isLoading } = useItemComments(entityType, slug)
+  const [isListNear, setIsListNear] = useState(false)
+  const listRef = useIntersectionObserver({
+    enabled: !isListNear,
+    rootMargin: COMMENTS_PRELOAD_MARGIN,
+    onIntersect: () => setIsListNear(true),
+  })
+
+  const { data: comments = [], isPending: isLoadingComments } = useItemComments(
+    entityType,
+    slug,
+    isListNear
+  )
   const { mutate: createComment, isPending } = useCreateItemComment(
     entityType,
     slug
@@ -240,8 +255,8 @@ export const CommentsSection = ({
       </div>
 
       {/* Comments List */}
-      <div className={commentListContainer}>
-        {isLoading ? (
+      <div ref={listRef} className={commentListContainer}>
+        {isLoadingComments ? (
           <div className="flex items-center justify-center p-8">
             <Spinner className="size-5 text-slate-400" />
           </div>

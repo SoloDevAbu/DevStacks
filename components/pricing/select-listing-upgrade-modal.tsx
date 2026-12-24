@@ -44,7 +44,10 @@ export const SelectListingUpgradeModal = ({
   const user = session?.user
   const plan = PLANS[targetTier]
 
-  const { data: submissions, isLoading } = useUserSubmissions(true)
+  const { data: submissions, isPending } = useUserSubmissions(
+    true,
+    isOpen && Boolean(user)
+  )
   const checkoutMutation = useCheckout()
   const [selectedItem, setSelectedItem] = useState<UserSubmissionDto | null>(
     null
@@ -143,7 +146,7 @@ export const SelectListingUpgradeModal = ({
                 Continue with {plan.name} →
               </Button>
             </div>
-          ) : isLoading ? (
+          ) : isPending ? (
             <div className="flex items-center justify-center py-12">
               <Spinner className="size-6 text-blue-600" />
             </div>

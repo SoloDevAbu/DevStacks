@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useSyncExternalStore } from "react"
-import Link from "next/link"
 import { Menu, PlusCircle, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
@@ -14,6 +13,7 @@ import {
 } from "@/components/ui/sheet"
 import { HeaderLogo } from "@/components/layout/header-logo"
 import { LeftSidebar } from "@/components/layout/left-sidebar"
+import { IntentLink } from "@/components/shared/intent-link"
 import { useSearchCommand } from "@/hooks/shared/use-search-command"
 import { ROUTES } from "@/constants/routes"
 import type { QuickStack } from "@/constants/navigation"
@@ -86,7 +86,7 @@ export const MobileNav = ({ quickStacks }: MobileNavProps) => {
           <Button
             className="h-9 w-full justify-center rounded-lg px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-slate-800 active:scale-[0.98]"
             nativeButton={false}
-            render={<Link href={ROUTES.SUBMIT} />}
+            render={<IntentLink href={ROUTES.SUBMIT} />}
             onClick={() => setOpen(false)}
           >
             <PlusCircle className="mr-1.5 size-3.5" />

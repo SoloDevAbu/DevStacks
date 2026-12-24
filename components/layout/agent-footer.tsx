@@ -3,6 +3,7 @@ import Image from "next/image"
 import { Bot, Sparkles } from "lucide-react"
 import { HeaderLogo } from "@/components/layout/header-logo"
 import { HoverOutline } from "@/components/shared/hover-outline"
+import { IntentLink } from "@/components/shared/intent-link"
 import { AI_PROVIDERS } from "@/constants/ai-providers"
 import { AI_PROMPTS } from "@/lib/prompts"
 import { ROUTES } from "@/constants/routes"
@@ -170,9 +171,9 @@ export const AgentFooter = () => (
               <ul aria-labelledby={headingId} className="flex flex-col gap-2">
                 {column.links.map((link) => (
                   <li key={link.href}>
-                    <Link href={link.href} className={siteFooterLink}>
+                    <IntentLink href={link.href} className={siteFooterLink}>
                       {link.label}
-                    </Link>
+                    </IntentLink>
                   </li>
                 ))}
               </ul>
@@ -193,33 +194,33 @@ export const AgentFooter = () => (
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] sm:gap-x-3.5 sm:text-xs">
-        <Link
+        <IntentLink
           href={ROUTES.FAQ}
           className="text-slate-500 underline-offset-4 transition-colors hover:text-slate-900 hover:underline"
         >
           FAQs
-        </Link>
+        </IntentLink>
         <span className="text-slate-300 select-none">·</span>
-        <Link
+        <IntentLink
           href={ROUTES.PRIVACY}
           className="text-slate-500 underline-offset-4 transition-colors hover:text-slate-900 hover:underline"
         >
           Privacy Policy
-        </Link>
+        </IntentLink>
         <span className="text-slate-300 select-none">·</span>
-        <Link
+        <IntentLink
           href={ROUTES.TERMS}
           className="text-slate-500 underline-offset-4 transition-colors hover:text-slate-900 hover:underline"
         >
           Terms of Service
-        </Link>
+        </IntentLink>
         <span className="text-slate-300 select-none">·</span>
-        <Link
+        <IntentLink
           href={ROUTES.REFUND}
           className="text-slate-500 underline-offset-4 transition-colors hover:text-slate-900 hover:underline"
         >
           Refund Policy
-        </Link>
+        </IntentLink>
       </div>
     </div>
   </footer>

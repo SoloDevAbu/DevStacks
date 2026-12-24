@@ -1,16 +1,19 @@
 "use client"
 
-import Link from "next/link"
 import {
   SidebarLaunchRow,
   SidebarLaunchSkeleton,
 } from "@/components/layout/sidebar-launch-row"
+import { IntentLink } from "@/components/shared/intent-link"
+import { RIGHT_SIDEBAR_MEDIA_QUERY } from "@/constants/breakpoints"
 import { ROUTES } from "@/constants/routes"
 import { usePreviousWeekWinners } from "@/hooks/launches/use-previous-week-winners"
+import { useMediaQuery } from "@/hooks/shared/use-media-query"
 import { sidebarHeading } from "@/utils/styles"
 
 export const SidebarWeeklyWinners = () => {
-  const { data, isLoading } = usePreviousWeekWinners()
+  const isSidebarVisible = useMediaQuery(RIGHT_SIDEBAR_MEDIA_QUERY)
+  const { data, isPending } = usePreviousWeekWinners(isSidebarVisible)
   const winners = data?.winners ?? []
 
   return (
@@ -18,12 +21,12 @@ export const SidebarWeeklyWinners = () => {
       <div className="flex items-center justify-between px-1">
         <p className={sidebarHeading}>Past Week&apos;s Winners</p>
         {data ? (
-          <Link
+          <IntentLink
             href={ROUTES.LAUNCH_WEEK(data.year, data.week)}
             className="font-mono text-[10px] font-medium text-indigo-600 hover:underline"
           >
             {data.weekLabel} →
-          </Link>
+          </IntentLink>
         ) : (
           <span className="font-mono text-[10px] font-medium text-slate-400">
             TOP 3
@@ -31,7 +34,7 @@ export const SidebarWeeklyWinners = () => {
         )}
       </div>
 
-      {isLoading ? (
+      {isPending ? (
         <SidebarLaunchSkeleton />
       ) : winners.length === 0 ? (
         <div className="border border-dashed border-slate-200/80 p-3.5 text-center">

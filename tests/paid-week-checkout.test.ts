@@ -12,7 +12,7 @@ import {
 } from "./helpers/test-database"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
-import { parseRequestedWeek } from "@/utils/launches/paid-week"
+import { parseRequestedWeek } from "@/utils/payments/requested-week"
 import { getCurrentWeek, getUpcomingLaunchWeeks, shiftWeek } from "@/utils/iso-weeks"
 
 interface ProviderCall {

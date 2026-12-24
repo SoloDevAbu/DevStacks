@@ -71,12 +71,16 @@ export const CreateAdDialog = ({
   onOpenChange,
   defaultPlacement = AD_PLACEMENT.SIDEBAR,
 }: CreateAdDialogProps) => {
-  const { data: session } = useSession()
+  const { data: session, isPending: isSessionPending } = useSession()
+  const isSignedIn = Boolean(session?.user)
   const { mutate: initiateCheckout, isPending } = useCheckout()
-  const { data: submissions = [], isLoading: loadingSubmissions } =
-    useUserSubmissions()
-  const { data: availability = [], isLoading: loadingAvailability } =
-    useWeekAvailability(defaultPlacement)
+  const { data: submissions = [], isPending: isSubmissionsPending } =
+    useUserSubmissions(false, open && isSignedIn)
+  const { data: availability = [], isPending: loadingAvailability } =
+    useWeekAvailability(defaultPlacement, open)
+  // A signed-out visitor's list never loads, so its pending state must not keep the spinner up.
+  const loadingSubmissions =
+    isSessionPending || (isSignedIn && isSubmissionsPending)
 
   const [step, setStep] = useState<DialogStep>("select-product")
   const [selectedSubmission, setSelectedSubmission] =
