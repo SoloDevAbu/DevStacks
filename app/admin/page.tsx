@@ -53,7 +53,7 @@ export default async function AdminOverviewPage() {
       <AdminPageHeader title="Overview" description="What needs attention right now." />
       <div className={adminStatGrid}>
         {stats.map((stat) => (
-          <Link key={stat.label} href={stat.href} className={adminStatCell}>
+          <Link key={stat.label} href={stat.href} prefetch={false} className={adminStatCell}>
             <span className={monoLabel}>{stat.label}</span>
             <span className={adminStatValue}>{stat.value}</span>
             {stat.meta && <span className={mutedText}>{stat.meta}</span>}
@@ -63,7 +63,7 @@ export default async function AdminOverviewPage() {
       <section className={adminSection}>
         <div className={adminSectionHeader}>
           <h2 className={monoLabel}>Recent admin activity</h2>
-          <Link href={ROUTES.ADMIN_AUDIT} className={inlineTextLink}>
+          <Link href={ROUTES.ADMIN_AUDIT} prefetch={false} className={inlineTextLink}>
             Full audit log →
           </Link>
         </div>

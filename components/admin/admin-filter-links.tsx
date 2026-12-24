@@ -36,6 +36,7 @@ export const AdminFilterLinks = ({
         <Link
           key={option.value}
           href={buildPageHref(basePath, 1, { ...params, [paramKey]: option.value })}
+          prefetch={false}
           aria-current={isActive ? "page" : undefined}
           className={cn(
             adminFilterLink,

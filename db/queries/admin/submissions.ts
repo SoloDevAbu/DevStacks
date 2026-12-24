@@ -5,7 +5,9 @@ import {
   DuplicateListingUrlError,
   findActiveListingByUrl,
 } from "@/db/queries/listings/check-url"
+import { recordAdminAction } from "@/db/queries/admin/audit"
 import { normalizeCanonicalUrl } from "@/utils/urls"
+import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
 import {
   ADMIN_FILTER_ANY,
   ADMIN_PAGE_SIZE,
@@ -18,6 +20,12 @@ import type { LaunchItemType } from "@/constants/launches"
 
 export const ADMIN_ITEM_TYPE_FILTER_ALL = ADMIN_FILTER_ANY
 export type AdminItemTypeFilter = LaunchItemType | typeof ADMIN_ITEM_TYPE_FILTER_ALL
+
+const AUDIT_ACTION_BY_STATUS = {
+  [SUBMISSION_STATUS.APPROVED]: ADMIN_AUDIT_ACTION.SUBMISSION_APPROVED,
+  [SUBMISSION_STATUS.REJECTED]: ADMIN_AUDIT_ACTION.SUBMISSION_REJECTED,
+  [SUBMISSION_STATUS.PENDING]: ADMIN_AUDIT_ACTION.SUBMISSION_RESET,
+} as const
 
 const listingTable = (itemType: LaunchItemType) =>
   itemType === "tool" ? tools : products
@@ -247,6 +255,17 @@ export const updateSubmissionStatus = async ({
       .where(
         itemType === "tool" ? eq(launches.toolId, id) : eq(launches.productId, id)
       )
+
+    await recordAdminAction(
+      {
+        adminId: reviewerId,
+        action: AUDIT_ACTION_BY_STATUS[status],
+        targetType: itemType,
+        targetId: id,
+        metadata: { name: row.name, slug: row.slug, reviewNote: reviewNote ?? null },
+      },
+      tx
+    )
 
     return row
   })

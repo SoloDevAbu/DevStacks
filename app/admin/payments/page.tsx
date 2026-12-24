@@ -112,6 +112,7 @@ export default async function AdminPaymentsPage({
           here.{" "}
           <Link
             href={buildPageHref(ROUTES.ADMIN_PAYMENTS, 1, { refund: ADMIN_REFUND_DUE_VALUE })}
+            prefetch={false}
             className={inlineTextLink}
           >
             Show them →
