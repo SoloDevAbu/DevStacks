@@ -113,10 +113,10 @@ export default async function AdminSubmissionDetailPage({
           id={item.id}
           status={item.status}
         />
-        <Link href={publicPath} target="_blank" className={inlineTextLink}>
+        <Link href={publicPath} prefetch={false} target="_blank" className={inlineTextLink}>
           Public page ↗
         </Link>
-        <Link href={ROUTES.ADMIN_SUBMISSIONS} className={inlineTextLink}>
+        <Link href={ROUTES.ADMIN_SUBMISSIONS} prefetch={false} className={inlineTextLink}>
           ← Back to queue
         </Link>
       </div>
@@ -193,7 +193,7 @@ export default async function AdminSubmissionDetailPage({
         <section className={adminSection}>
           <div className={adminSectionHeader}>
             <h2 className={monoLabel}>Launch story</h2>
-            <Link href={ROUTES.ADMIN_STORIES} className={smallTextLink}>
+            <Link href={ROUTES.ADMIN_STORIES} prefetch={false} className={smallTextLink}>
               All stories to review →
             </Link>
           </div>

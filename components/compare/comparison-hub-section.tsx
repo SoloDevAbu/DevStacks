@@ -1,7 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
+import { IntentLink } from "@/components/shared/intent-link"
 import { ROUTES } from "@/constants/routes"
 import {
   comparisonSectionSubtitle,
@@ -40,7 +40,7 @@ export const ComparisonHubSection = ({
           {toolName} compared head to head with {links.length} alternatives.
         </p>
       </div>
-      <Link
+      <IntentLink
         href={ROUTES.ALTERNATIVES(toolSlug)}
         className={sectionHeaderCtaButton}
       >
@@ -48,17 +48,17 @@ export const ComparisonHubSection = ({
         <span className="text-slate-400" aria-hidden="true">
           →
         </span>
-      </Link>
+      </IntentLink>
     </div>
     <div className="relative">
       <CornerBrackets />
       <ul className={dashedLinkGrid}>
         {links.map(({ slug, title, verdict }) => (
           <li key={slug}>
-            <Link href={ROUTES.COMPARE(slug)} className={dashedLinkGridItem}>
+            <IntentLink href={ROUTES.COMPARE(slug)} className={dashedLinkGridItem}>
               <span className={dashedLinkTitle}>{title} →</span>
               <span className={dashedLinkMeta}>{verdict}</span>
-            </Link>
+            </IntentLink>
           </li>
         ))}
       </ul>

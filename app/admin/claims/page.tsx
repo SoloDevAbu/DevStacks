@@ -105,6 +105,7 @@ export default async function AdminClaimsPage({
                   <div className="flex flex-col gap-0.5">
                     <Link
                       href={ROUTES.ADMIN_SUBMISSION(row.itemType, row.itemId)}
+                      prefetch={false}
                       className={adminCellTitle}
                     >
                       {row.listingName}
