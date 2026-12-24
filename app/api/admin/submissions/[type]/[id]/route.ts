@@ -2,7 +2,6 @@ import { NextResponse, after } from "next/server"
 import { withAdmin } from "@/lib/auth/with-admin"
 import { updateSubmissionStatus } from "@/db/queries/admin/submissions"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
-import { recordAdminAction } from "@/db/queries/admin/audit"
 import { findSoonerOffer } from "@/db/queries/launches/sooner-offers"
 import { getUserContact } from "@/db/queries/users/get-profile"
 import { revalidateCatalog } from "@/lib/cache/revalidate"
@@ -14,17 +13,10 @@ import { sendModerationEmail } from "@/lib/email/moderation"
 import { listingItemTypeSchema, submissionReviewSchema } from "@/lib/validation/admin"
 import { getListingPath } from "@/utils/urls"
 import { ROUTES } from "@/constants/routes"
-import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
 import { LISTING_URL_CONFLICT_CODE } from "@/constants/claims"
 import { MODERATION_EMAIL_KIND } from "@/constants/email"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { isPaidTier } from "@/constants/plans"
-
-const AUDIT_ACTION_BY_STATUS = {
-  [SUBMISSION_STATUS.APPROVED]: ADMIN_AUDIT_ACTION.SUBMISSION_APPROVED,
-  [SUBMISSION_STATUS.REJECTED]: ADMIN_AUDIT_ACTION.SUBMISSION_REJECTED,
-  [SUBMISSION_STATUS.PENDING]: ADMIN_AUDIT_ACTION.SUBMISSION_RESET,
-} as const
 
 const EMAIL_KIND_BY_STATUS = {
   [SUBMISSION_STATUS.APPROVED]: MODERATION_EMAIL_KIND.SUBMISSION_APPROVED,
@@ -70,14 +62,6 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
       }
       throw err
     }
-
-    await recordAdminAction({
-      adminId: admin.id,
-      action: AUDIT_ACTION_BY_STATUS[status],
-      targetType: itemType.data,
-      targetId: id,
-      metadata: { name: item.name, slug: item.slug, reviewNote: reviewNote ?? null },
-    })
 
     const [maker, story] = await Promise.all([
       item.submitterId ? getUserContact(item.submitterId) : null,
