@@ -1,9 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
-import { getFaviconUrl, getDuckDuckGoFaviconUrl } from "@/utils/urls"
+import { getLogoSources } from "@/utils/images"
 
 export interface ProductLogoProps {
   text: string
@@ -28,26 +28,13 @@ export const ProductLogo = ({
   websiteUrl,
   alt,
 }: ProductLogoProps) => {
-  const primarySrc =
-    imageUrl?.trim() || (websiteUrl ? getFaviconUrl(websiteUrl) : null)
-
-  const [currentSrc, setCurrentSrc] = useState<string | null>(primarySrc)
-  const [hasFailed, setHasFailed] = useState(false)
-
-  useEffect(() => {
-    setCurrentSrc(primarySrc)
-    setHasFailed(false)
-  }, [primarySrc])
+  const [failedSources, setFailedSources] = useState<string[]>([])
+  const currentSrc = getLogoSources(imageUrl, websiteUrl).find(
+    (source) => !failedSources.includes(source)
+  )
 
   const handleError = () => {
-    if (websiteUrl && currentSrc && !currentSrc.includes("duckduckgo.com")) {
-      const ddgUrl = getDuckDuckGoFaviconUrl(websiteUrl)
-      if (ddgUrl && ddgUrl !== currentSrc) {
-        setCurrentSrc(ddgUrl)
-        return
-      }
-    }
-    setHasFailed(true)
+    if (currentSrc) setFailedSources((failed) => [...failed, currentSrc])
   }
 
   const isSmall = Boolean(
@@ -55,7 +42,7 @@ export const ProductLogo = ({
     /\b(size-[4-9]|w-[4-9]|h-[4-9]|size-10|w-10|h-10)\b/.test(className)
   )
 
-  if (currentSrc && !hasFailed) {
+  if (currentSrc) {
     return (
       <div
         className={cn(

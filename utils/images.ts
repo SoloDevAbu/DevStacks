@@ -1,4 +1,37 @@
+import { IS_PRODUCTION_SITE } from "@/constants/site"
 import { STORAGE_CONFIG } from "@/constants/storage"
+import { getDuckDuckGoFaviconUrl, getFaviconUrl } from "@/utils/urls"
+
+const { BUCKET_NAME, LOGO } = STORAGE_CONFIG
+
+const STORED_RASTER_LOGO_RE = new RegExp(
+  `^https://[a-z0-9-]+\\.supabase\\.co/storage/v1/object/public/${BUCKET_NAME}/${LOGO.FOLDER}/[^?#]+\\.(png|jpe?g|webp)$`,
+  "i"
+)
+
+const LOGO_THUMBNAIL_PREFIX = `/cdn-cgi/image/width=${LOGO.THUMBNAIL_SIZE_PX},height=${LOGO.THUMBNAIL_SIZE_PX},fit=scale-down,format=auto/`
+
+// Cloudflare resizes these on the live domain only, so other builds keep the original file.
+export const getLogoThumbnailUrl = (url: string): string =>
+  IS_PRODUCTION_SITE && STORED_RASTER_LOGO_RE.test(url)
+    ? `${LOGO_THUMBNAIL_PREFIX}${url}`
+    : url
+
+// Addresses to try in order: each one is the fallback for the one before it.
+export const getLogoSources = (
+  imageUrl?: string | null,
+  websiteUrl?: string | null
+): string[] => {
+  const logoUrl = imageUrl?.trim() || getFaviconUrl(websiteUrl)
+  if (!logoUrl) return []
+
+  const sources = [
+    getLogoThumbnailUrl(logoUrl),
+    logoUrl,
+    getDuckDuckGoFaviconUrl(websiteUrl),
+  ].filter((source): source is string => Boolean(source))
+  return [...new Set(sources)]
+}
 
 export interface ImageDimensionsResult {
   valid: boolean

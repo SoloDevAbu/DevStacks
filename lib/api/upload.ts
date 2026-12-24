@@ -1,4 +1,5 @@
 import axios from "axios"
+import { STORAGE_CONFIG } from "@/constants/storage"
 import { apiClient } from "@/lib/api/axios-instance"
 
 export type UploadKind = "logo" | "screenshot"
@@ -37,6 +38,7 @@ export const uploadFileToStorage = async (
     await axios.put(uploadUrl, file, {
       headers: {
         "Content-Type": file.type,
+        "Cache-Control": STORAGE_CONFIG.UPLOAD_CACHE_CONTROL,
       },
       onUploadProgress: (progressEvent) => {
         if (options?.onProgress && progressEvent.total) {
