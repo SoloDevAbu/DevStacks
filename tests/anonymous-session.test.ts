@@ -1,5 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import { betterAuth } from "better-auth"
+import { memoryAdapter } from "better-auth/adapters/memory"
 import { getCookies } from "better-auth/cookies"
 import { SESSION_CHECK_PATH, SESSION_COOKIE_NAME_PART } from "@/constants/auth"
 import { withAnonymousSession } from "@/lib/auth/anonymous-session"
@@ -62,3 +64,51 @@ test("every other request reaches the app", async () => {
     assert.equal(body, APP_ANSWER, `${method} ${path}`)
   }
 })
+
+for (const origin of [ORIGIN, "http://localhost:3000"]) {
+  test(`a signed-in user on ${origin} stays signed in`, async () => {
+    const auth = betterAuth({
+      database: memoryAdapter({
+        user: [],
+        session: [],
+        account: [],
+        verification: [],
+      }),
+      baseURL: origin,
+      secret: "test-secret-that-is-only-used-in-this-test",
+      emailAndPassword: { enabled: true },
+      session: { cookieCache: { enabled: true } },
+    })
+    const handler = withAnonymousSession<undefined>((request) =>
+      auth.handler(request)
+    )
+    const call = (path: string, init?: RequestInit) =>
+      handler(new Request(`${origin}${path}`, init), undefined, {
+        waitUntil: () => undefined,
+      })
+
+    const signedUp = await call("/api/auth/sign-up/email", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({
+        name: "Test Maker",
+        email: "maker@example.com",
+        password: "only-for-this-test",
+      }),
+    })
+    assert.equal(signedUp.status, 200)
+
+    const cookie = signedUp.headers
+      .getSetCookie()
+      .map((value) => value.split(";")[0])
+      .join("; ")
+    const signedIn = await call(SESSION_CHECK_PATH, { headers: { cookie } })
+    const session = (await signedIn.json()) as { user: { email: string } }
+    assert.equal(session.user.email, "maker@example.com")
+
+    const signedOut = await auth.handler(
+      new Request(`${origin}${SESSION_CHECK_PATH}`)
+    )
+    assert.equal(await signedOut.text(), "null")
+  })
+}
