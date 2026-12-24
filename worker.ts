@@ -7,7 +7,12 @@ import { CRON, ROLLOVER_MARKER_PREFIX } from "./constants/cron"
 import { ROUTES } from "./constants/routes"
 import { SITE_CONFIG } from "./constants/site"
 import { getCurrentWeek } from "./utils/iso-weeks"
-import { isInternalIsrRevalidation, withEdgeCache } from "./lib/cache/edge-cache"
+import { withAnonymousSession } from "./lib/auth/anonymous-session"
+import {
+  isInternalIsrRevalidation,
+  withEdgeCache,
+  type FetchHandler,
+} from "./lib/cache/edge-cache"
 import { runCronRoutes } from "./lib/cron/run-routes"
 
 interface MarkerBucket {
@@ -70,7 +75,7 @@ const runRollover = async (env: CronEnv, isRetry: boolean) => {
   if (succeeded) await bucket?.put(marker, new Date().toISOString())
 }
 
-type WorkerFetch = ReturnType<typeof withEdgeCache<CronEnv>>
+type WorkerFetch = FetchHandler<CronEnv>
 
 let isolateId: string | undefined
 
@@ -169,7 +174,9 @@ const withQueueLog = (service: SelfReference): SelfReference => ({
 })
 
 const worker = {
-  fetch: withRefreshLog(withEdgeCache(openNextHandler.fetch)),
+  fetch: withRefreshLog(
+    withAnonymousSession(withEdgeCache(openNextHandler.fetch))
+  ),
   scheduled: (event: ScheduledEvent, env: CronEnv, ctx: ScheduledContext) => {
     if (event.cron === CRON.BADGE_CHECK) {
       ctx.waitUntil(
