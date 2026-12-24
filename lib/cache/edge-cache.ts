@@ -18,7 +18,7 @@ interface ExecutionContext {
   waitUntil: (promise: Promise<unknown>) => void
 }
 
-type FetchHandler<Env> = (
+export type FetchHandler<Env> = (
   request: Request,
   env: Env,
   ctx: ExecutionContext
