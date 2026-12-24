@@ -13,6 +13,27 @@ export const EDGE_HTML_CACHE = {
   ORIGIN_CACHE_CONTROL_HEADER: "x-edge-origin-cache-control",
 } as const
 
+// Every stored copy is keyed by its build, because a page only works with the JS and CSS files of
+// the build that rendered it, and a deploy removes the previous build's files. Visitors cannot
+// reach a key directly: a request that carries BUILD_PARAM bypasses the cache.
+export const EDGE_CACHE_KEY = {
+  BUILD_PARAM: "__build",
+  FALLBACK_BUILD_ID: "no-build-id",
+} as const
+
+// A refresh that was killed part way never releases its lock, so older locks are ignored.
+export const EDGE_REFRESH_LOCK_MS = 30_000
+
+// Answers that mean the page itself is gone or has moved, so its stored copy must go too. Any other
+// failure is treated as temporary and keeps the copy.
+export const EDGE_CACHE_GONE_STATUSES = [
+  301, 302, 303, 307, 308, 404, 410,
+] as const
+
+// Cloudflare serves existing files here without running the Worker, so a request that arrives is for
+// a file that does not exist.
+export const STATIC_ASSET_PREFIX = "/_next/static/"
+
 // Campaign and click-tracking parameters never change the rendered page, so they are dropped from
 // the cache key. Any other query parameter (search, filters, pagination) still bypasses the cache.
 export const EDGE_HTML_CACHE_IGNORED_PARAMS = [
@@ -34,11 +55,11 @@ export const EDGE_HTML_CACHE_IGNORED_PARAMS = [
 
 export const EDGE_HTML_CACHE_IGNORED_PARAM_PREFIXES = ["utm_", "mc_"] as const
 
-// Public JSON endpoints the layout fetches on every page view (sidebar ad and featured launches).
-// Their answer depends only on the query string, so each query variant is cached for FRESH_SECONDS
-// (matching their own s-maxage) and served stale while it refreshes.
+// Public JSON endpoints the layout fetches on every page view (sidebar ad, featured launches and
+// last week's winners). Their answer depends only on the query string, so each query variant is
+// cached for FRESH_SECONDS and served stale while it refreshes.
 export const EDGE_API_CACHE = {
-  PATHS: ["/api/ads", "/api/launches/premium"],
+  PATHS: ["/api/ads", "/api/launches/premium", "/api/launches/winners"],
   FRESH_SECONDS: 300,
 } as const
 
