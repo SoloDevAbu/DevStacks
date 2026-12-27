@@ -21,15 +21,18 @@ const DAY_MS = 24 * 60 * 60 * 1000
 
 const DEFAULT_SORTS: readonly string[] = ["likes", "upvotes"]
 
+export const isDefaultSort = (sortBy?: string): boolean =>
+  !sortBy || DEFAULT_SORTS.includes(sortBy)
+
 // One rule for the first page and "Load more": paid listings lead the default sort only. A search
-// or an explicitly chosen sort returns exactly the order the visitor asked for.
+// is ordered by best match, and an explicitly chosen sort by exactly what the visitor asked for.
 export const usesPaidPlacement = ({
   q,
   sortBy,
 }: {
   q?: string
   sortBy?: string
-}): boolean => !q?.trim() && (!sortBy || DEFAULT_SORTS.includes(sortBy))
+}): boolean => !q?.trim() && isDefaultSort(sortBy)
 
 export const getPaidPlacementStart = (now: Date = new Date()) =>
   new Date(now.getTime() - PAID_PLACEMENT_DAYS * DAY_MS)

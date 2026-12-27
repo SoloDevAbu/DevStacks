@@ -6,11 +6,14 @@ import {
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { ITEM_KIND } from "@/constants/items"
 import { SITE_CONFIG } from "@/constants/site"
+import { searchListings } from "@/db/queries/search/listings"
 import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { ROUTES } from "@/constants/routes"
 import { AI_PROMPTS } from "@/lib/prompts"
 import {
+  countProducts,
   getProducts,
   getCachedProducts,
   getCachedProductsStats,
@@ -151,19 +154,31 @@ export const ProductsDirectory = async ({
 
   const hasTextQuery = Boolean(q && q.trim())
 
-  const [initialProducts, stats, categories] = await Promise.all([
-    (hasTextQuery ? getProducts : getCachedProducts)({
-      category,
-      q,
-      pricing: pricing && pricing.toLowerCase() !== "all" ? pricing : undefined,
-      sortBy: sortBy === "upvotes" ? "likes" : sortBy,
-      limit: pageSize,
-      page: currentPage,
-      promotedFirst: usesPaidPlacement({ q, sortBy }),
-    }).catch(() => []),
-    getCachedProductsStats().catch(() => ({ totalCount: 0, totalLikes: 0 })),
-    getCachedProductCategories().catch(() => []),
-  ])
+  const filters = {
+    category,
+    q,
+    pricing: pricing && pricing.toLowerCase() !== "all" ? pricing : undefined,
+  }
+  const showsUpcoming = hasTextQuery && !category && currentPage === 1
+
+  const [initialProducts, stats, categories, searchCount, upcomingMatches] =
+    await Promise.all([
+      (hasTextQuery ? getProducts : getCachedProducts)({
+        ...filters,
+        sortBy: sortBy === "upvotes" ? "likes" : sortBy,
+        limit: pageSize,
+        page: currentPage,
+        promotedFirst: usesPaidPlacement({ q, sortBy }),
+      }).catch(() => []),
+      getCachedProductsStats().catch(() => ({ totalCount: 0, totalLikes: 0 })),
+      getCachedProductCategories().catch(() => []),
+      hasTextQuery ? countProducts(filters).catch(() => 0) : 0,
+      showsUpcoming
+        ? searchListings(ITEM_KIND.PRODUCT, q!, { upcomingOnly: true }).catch(
+            () => []
+          )
+        : [],
+    ])
 
   const matchedCategory = category
     ? categories.find(
@@ -173,11 +188,9 @@ export const ProductsDirectory = async ({
       )
     : undefined
 
-  const effectiveTotalCount = matchedCategory
-    ? matchedCategory.count
-    : hasTextQuery
-      ? (initialProducts?.length ?? 0)
-      : stats.totalCount
+  const effectiveTotalCount = hasTextQuery
+    ? Math.max(searchCount, initialProducts.length)
+    : (matchedCategory?.count ?? stats.totalCount)
 
   const totalPages = Math.max(1, Math.ceil(effectiveTotalCount / pageSize))
 
@@ -212,7 +225,11 @@ export const ProductsDirectory = async ({
       <div className="relative flex min-h-full flex-col bg-slate-50/50">
         <ProductsHero
           heading={
-            category ? `${category} Products & Software` : "Products Directory"
+            hasTextQuery
+              ? `Products matching “${q}”`
+              : category
+                ? `${category} Products & Software`
+                : "Products Directory"
           }
           description={
             category
@@ -231,6 +248,7 @@ export const ProductsDirectory = async ({
           initialPage={currentPage}
           totalPages={totalPages}
           initialProducts={initialProducts as DbProduct[]}
+          upcomingMatches={upcomingMatches}
           totalCount={effectiveTotalCount}
         />
       </div>

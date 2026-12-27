@@ -6,11 +6,14 @@ import {
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { ITEM_KIND } from "@/constants/items"
 import { SITE_CONFIG } from "@/constants/site"
+import { searchListings } from "@/db/queries/search/listings"
 import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
 import { ROUTES } from "@/constants/routes"
 import { AI_PROMPTS } from "@/lib/prompts"
 import {
+  countTools,
   getTools,
   getCachedTools,
   getCachedToolsStats,
@@ -151,19 +154,31 @@ export const ToolsDirectory = async ({
 
   const hasTextQuery = Boolean(q && q.trim())
 
-  const [initialTools, stats, categories] = await Promise.all([
-    (hasTextQuery ? getTools : getCachedTools)({
-      category,
-      q,
-      pricing: pricing && pricing.toLowerCase() !== "all" ? pricing : undefined,
-      sortBy,
-      limit: pageSize,
-      page: currentPage,
-      promotedFirst: usesPaidPlacement({ q, sortBy }),
-    }).catch(() => []),
-    getCachedToolsStats().catch(() => ({ totalCount: 0, totalBuilds: 0 })),
-    getCachedToolCategories().catch(() => []),
-  ])
+  const filters = {
+    category,
+    q,
+    pricing: pricing && pricing.toLowerCase() !== "all" ? pricing : undefined,
+  }
+  const showsUpcoming = hasTextQuery && !category && currentPage === 1
+
+  const [initialTools, stats, categories, searchCount, upcomingMatches] =
+    await Promise.all([
+      (hasTextQuery ? getTools : getCachedTools)({
+        ...filters,
+        sortBy,
+        limit: pageSize,
+        page: currentPage,
+        promotedFirst: usesPaidPlacement({ q, sortBy }),
+      }).catch(() => []),
+      getCachedToolsStats().catch(() => ({ totalCount: 0, totalBuilds: 0 })),
+      getCachedToolCategories().catch(() => []),
+      hasTextQuery ? countTools(filters).catch(() => 0) : 0,
+      showsUpcoming
+        ? searchListings(ITEM_KIND.TOOL, q!, { upcomingOnly: true }).catch(
+            () => []
+          )
+        : [],
+    ])
 
   const matchedCategory = category
     ? categories.find(
@@ -173,11 +188,9 @@ export const ToolsDirectory = async ({
       )
     : undefined
 
-  const effectiveTotalCount = matchedCategory
-    ? matchedCategory.count
-    : hasTextQuery
-      ? (initialTools?.length ?? 0)
-      : stats.totalCount
+  const effectiveTotalCount = hasTextQuery
+    ? Math.max(searchCount, initialTools.length)
+    : (matchedCategory?.count ?? stats.totalCount)
 
   const totalPages = Math.max(1, Math.ceil(effectiveTotalCount / pageSize))
 
@@ -213,7 +226,11 @@ export const ToolsDirectory = async ({
       <div className="relative flex min-h-full flex-col bg-slate-50/50">
         <ToolsHero
           heading={
-            category ? `${category} Tools & APIs` : "Developer Tools Directory"
+            hasTextQuery
+              ? `Tools matching “${q}”`
+              : category
+                ? `${category} Tools & APIs`
+                : "Developer Tools Directory"
           }
           description={
             category
@@ -232,6 +249,7 @@ export const ToolsDirectory = async ({
           initialPage={currentPage}
           totalPages={totalPages}
           initialTools={toolsList}
+          upcomingMatches={upcomingMatches}
           totalCount={effectiveTotalCount}
           totalBuilds={stats.totalBuilds}
         />

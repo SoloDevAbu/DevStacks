@@ -21,10 +21,12 @@ export const ProductList = ({
   products,
   showMedals = false,
   showTrendingBadge = false,
+  searchQuery,
 }: {
   products: DbProduct[]
   showMedals?: boolean
   showTrendingBadge?: boolean
+  searchQuery?: string
 }) => {
   if (products.length === 0) {
     return (
@@ -33,7 +35,11 @@ export const ProductList = ({
           <PackageSearch className="size-5" />
         </EmptyMedia>
         <EmptyHeader>
-          <EmptyTitle>No products found</EmptyTitle>
+          <EmptyTitle>
+            {searchQuery
+              ? `No products match “${searchQuery}”`
+              : "No products found"}
+          </EmptyTitle>
           <EmptyDescription>
             No developer products found here. Be the first to submit yours!
           </EmptyDescription>

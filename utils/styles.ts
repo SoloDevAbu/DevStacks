@@ -1379,6 +1379,12 @@ export const upcomingListingLink =
 export const upcomingScheduledBanner =
   "border-b border-dashed border-amber-300 bg-amber-50/60 px-6 py-3 text-xs text-amber-950 md:px-8 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between"
 
+export const upcomingBadge =
+  "shrink-0 border-amber-300 bg-amber-50 px-1 py-0 text-[10px] text-amber-800"
+
+export const upcomingMatchRow =
+  "flex flex-wrap items-center gap-3 border-b border-dashed border-border bg-white px-6 py-3 md:px-8"
+
 export const comparisonCalloutBanner =
   "relative w-full max-w-3xl border border-dashed border-border bg-slate-50/60 px-4 py-3 text-left text-xs leading-relaxed text-slate-700 sm:px-5 sm:text-sm"
 

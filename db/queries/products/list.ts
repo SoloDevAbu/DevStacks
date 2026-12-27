@@ -6,7 +6,8 @@ import { CACHE_TAGS, CACHE_REVALIDATE_SECONDS } from "@/constants/cache"
 import type { DbProduct, ProductBuiltWith } from "@/types/entities"
 import type { Tier } from "@/constants/plans"
 import { launchedByNow } from "@/lib/catalog/visibility"
-import { buildPaidPlacement } from "@/lib/rankings/placement"
+import { buildPaidPlacement, isDefaultSort } from "@/lib/rankings/placement"
+import { buildListingMatch } from "@/lib/search/listing-match"
 
 export type ProductListFilters = {
   q?: string
@@ -23,43 +24,22 @@ export type ProductListFilters = {
 
 const PRICING_VALUES = ["Free", "Freemium", "Paid", "Open Source"] as const
 
-export const getProducts = async ({
+const buildProductFilter = ({
   q,
   category,
   tag,
   platform,
   pricing,
   tier,
-  page = 1,
-  limit = 20,
-  sortBy = "likes",
-  promotedFirst = false,
-}: ProductListFilters = {}): Promise<DbProduct[]> => {
-  const safePage = Math.max(1, page)
-  const safeLimit = Math.min(5000, Math.max(1, limit))
-  const offset = (safePage - 1) * safeLimit
-
+}: ProductListFilters) => {
   const conditions = [
     eq(products.status, "approved"),
     launchedByNow(products),
     eq(products.isDeleted, false),
   ]
 
-  if (q && q.trim()) {
-    const pattern = `%${q.trim()}%`
-    conditions.push(
-      or(
-        ilike(products.name, pattern),
-        ilike(products.tagline, pattern),
-        ilike(products.description, pattern),
-        ilike(products.keywords, pattern),
-        ilike(products.problemStatement, pattern),
-        ilike(products.solution, pattern),
-        ilike(products.targetAudience, pattern),
-        ilike(categories.name, pattern)
-      )!
-    )
-  }
+  const match = q ? buildListingMatch(products, q) : null
+  if (match) conditions.push(match.condition)
 
   if (category && category.trim() && category.toLowerCase() !== "all") {
     const trimmedCat = category.trim()
@@ -94,6 +74,23 @@ export const getProducts = async ({
   if (tier && tier.trim() && tier.toLowerCase() !== "all") {
     conditions.push(eq(products.tier, tier.trim() as Tier))
   }
+
+  return { where: and(...conditions), match }
+}
+
+export const getProducts = async (
+  filters: ProductListFilters = {}
+): Promise<DbProduct[]> => {
+  const {
+    page = 1,
+    limit = 20,
+    sortBy = "likes",
+    promotedFirst = false,
+  } = filters
+  const { where, match } = buildProductFilter(filters)
+  const safePage = Math.max(1, page)
+  const safeLimit = Math.min(5000, Math.max(1, limit))
+  const offset = (safePage - 1) * safeLimit
 
   const orderMap = {
     likes: desc(products.likesCount),
@@ -143,8 +140,12 @@ export const getProducts = async ({
     .from(products)
     .leftJoin(categories, eq(products.categoryId, categories.id))
     .leftJoin(users, eq(products.submitterId, users.id))
-    .where(and(...conditions))
-    .orderBy(...(placement ? [placement.order] : []), ...organicOrder)
+    .where(where)
+    .orderBy(
+      ...(placement ? [placement.order] : []),
+      ...(match && isDefaultSort(sortBy) ? [match.rank] : []),
+      ...organicOrder
+    )
     .limit(safeLimit)
     .offset(offset)
 
@@ -178,6 +179,16 @@ export const getProducts = async ({
     ...row,
     builtWithTools: toolsMap.get(row.id) ?? [],
   })) as unknown as DbProduct[]
+}
+
+export const countProducts = async (filters: ProductListFilters): Promise<number> => {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(products)
+    .leftJoin(categories, eq(products.categoryId, categories.id))
+    .where(buildProductFilter(filters).where)
+
+  return Number(row?.count ?? 0)
 }
 
 export const getProductSlugsForStatic = async (

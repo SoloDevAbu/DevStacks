@@ -6,7 +6,8 @@ import { CACHE_TAGS, CACHE_REVALIDATE_SECONDS } from "@/constants/cache"
 import type { DbTool } from "@/types/entities"
 import type { Tier } from "@/constants/plans"
 import { launchedByNow } from "@/lib/catalog/visibility"
-import { buildPaidPlacement } from "@/lib/rankings/placement"
+import { buildPaidPlacement, isDefaultSort } from "@/lib/rankings/placement"
+import { buildListingMatch } from "@/lib/search/listing-match"
 
 export type ToolListFilters = {
   q?: string
@@ -23,43 +24,22 @@ export type ToolListFilters = {
 
 const PRICING_VALUES = ["Free", "Freemium", "Paid", "Open Source"] as const
 
-export const getTools = async ({
+const buildToolFilter = ({
   q,
   category,
   tag,
   platform,
   pricing,
   tier,
-  page = 1,
-  limit = 20,
-  sortBy = "upvotes",
-  promotedFirst = false,
-}: ToolListFilters = {}): Promise<DbTool[]> => {
-  const safePage = Math.max(1, page)
-  const safeLimit = Math.min(5000, Math.max(1, limit))
-  const offset = (safePage - 1) * safeLimit
-
+}: ToolListFilters) => {
   const conditions = [
     eq(tools.status, "approved"),
     launchedByNow(tools),
     eq(tools.isDeleted, false),
   ]
 
-  if (q && q.trim()) {
-    const pattern = `%${q.trim()}%`
-    conditions.push(
-      or(
-        ilike(tools.name, pattern),
-        ilike(tools.tagline, pattern),
-        ilike(tools.description, pattern),
-        ilike(tools.keywords, pattern),
-        ilike(tools.problemStatement, pattern),
-        ilike(tools.solution, pattern),
-        ilike(tools.targetAudience, pattern),
-        ilike(categories.name, pattern)
-      )!
-    )
-  }
+  const match = q ? buildListingMatch(tools, q) : null
+  if (match) conditions.push(match.condition)
 
   if (category && category.trim() && category.toLowerCase() !== "all") {
     const trimmedCat = category.trim()
@@ -94,6 +74,23 @@ export const getTools = async ({
   if (tier && tier.trim() && tier.toLowerCase() !== "all") {
     conditions.push(eq(tools.tier, tier.trim() as Tier))
   }
+
+  return { where: and(...conditions), match }
+}
+
+export const getTools = async (
+  filters: ToolListFilters = {}
+): Promise<DbTool[]> => {
+  const {
+    page = 1,
+    limit = 20,
+    sortBy = "upvotes",
+    promotedFirst = false,
+  } = filters
+  const { where, match } = buildToolFilter(filters)
+  const safePage = Math.max(1, page)
+  const safeLimit = Math.min(5000, Math.max(1, limit))
+  const offset = (safePage - 1) * safeLimit
 
   const orderMap = {
     upvotes: desc(tools.upvotesCount),
@@ -142,12 +139,26 @@ export const getTools = async ({
     .from(tools)
     .leftJoin(categories, eq(tools.categoryId, categories.id))
     .leftJoin(users, eq(tools.submitterId, users.id))
-    .where(and(...conditions))
-    .orderBy(...(placement ? [placement.order] : []), ...organicOrder)
+    .where(where)
+    .orderBy(
+      ...(placement ? [placement.order] : []),
+      ...(match && isDefaultSort(sortBy) ? [match.rank] : []),
+      ...organicOrder
+    )
     .limit(safeLimit)
     .offset(offset)
 
   return rows as unknown as DbTool[]
+}
+
+export const countTools = async (filters: ToolListFilters): Promise<number> => {
+  const [row] = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(tools)
+    .leftJoin(categories, eq(tools.categoryId, categories.id))
+    .where(buildToolFilter(filters).where)
+
+  return Number(row?.count ?? 0)
 }
 
 export const getToolSlugsForStatic = async (

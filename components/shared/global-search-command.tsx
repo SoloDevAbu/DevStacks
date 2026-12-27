@@ -6,7 +6,6 @@ import { trackSearch } from "@/lib/analytics/events"
 import { Search, Wrench, Package, TrendingUp, CreditCard } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
-import { Badge } from "@/components/ui/badge"
 import {
   Command,
   CommandDialog,
@@ -17,25 +16,17 @@ import {
   CommandItem,
   CommandSeparator,
 } from "@/components/ui/command"
-import { ProductLogo } from "@/components/shared/product-logo"
-import { VerifiedBadge } from "@/components/shared/verified-badge"
-import { ItemTypeBadge } from "@/components/shared/item-type-badge"
-import { useProducts } from "@/hooks/products/use-products"
-import { useTools } from "@/hooks/tools/use-tools"
+import { SearchResultItem } from "@/components/shared/search-result-item"
+import { useSearchListings } from "@/hooks/search/use-search-listings"
 import { useDebounce } from "@/hooks/shared/use-debounce"
 import {
   SearchCommandContext,
   useSearchCommand,
 } from "@/hooks/shared/use-search-command"
 import { ROUTES } from "@/constants/routes"
-import { ITEM_KIND } from "@/constants/items"
-import {
-  pricingBadgeColor,
-  navbarSearchButton,
-  commandFooter,
-} from "@/utils/styles"
-import type { Tier, Pricing } from "@/constants/plans"
+import { navbarSearchButton, commandFooter } from "@/utils/styles"
 import { cn } from "@/lib/utils"
+import { buildPageHref } from "@/utils/pagination"
 
 export { useSearchCommand }
 
@@ -76,17 +67,9 @@ export const SearchCommandProvider = ({
 
   const hasQuery = debouncedSearch.length > 0
 
-  const { data: tools = [], isLoading: isToolsLoading } = useTools(
-    { q: debouncedSearch, limit: 5 },
-    { enabled: hasQuery }
-  )
-
-  const { data: products = [], isLoading: isProductsLoading } = useProducts(
-    { q: debouncedSearch, limit: 5 },
-    { enabled: hasQuery }
-  )
-
-  const isLoading = hasQuery && (isToolsLoading || isProductsLoading)
+  const { data: results, isLoading } = useSearchListings(debouncedSearch)
+  const tools = results?.tools ?? []
+  const products = results?.products ?? []
 
   const lastTrackedQueryRef = useRef("")
 
@@ -108,7 +91,25 @@ export const SearchCommandProvider = ({
     router.push(url)
   }
 
-  const hasResults = tools.length > 0 || products.length > 0
+  // The group holding the closest match comes first, so an exact name is always at the top.
+  const resultGroups = [
+    {
+      heading: "Tools",
+      listings: tools,
+      icon: Wrench,
+      allHref: ROUTES.TOOLS,
+    },
+    {
+      heading: "Products",
+      listings: products,
+      icon: Package,
+      allHref: ROUTES.PRODUCTS,
+    },
+  ]
+    .filter(({ listings }) => listings.length > 0)
+    .sort((a, b) => a.listings[0].matchRank - b.listings[0].matchRank)
+
+  const hasResults = resultGroups.length > 0
 
   return (
     <SearchCommandContext.Provider
@@ -149,151 +150,41 @@ export const SearchCommandProvider = ({
               </CommandEmpty>
             ) : null}
 
-            {hasQuery && !isLoading && (
+            {hasResults && (
               <>
-                {tools.length > 0 && (
-                  <CommandGroup heading="Developer Tools">
-                    {tools.map((tool) => (
-                      <CommandItem
-                        key={`tool-${tool.id}`}
-                        value={`tool-${tool.slug}`}
-                        onSelect={() => handleSelect(ROUTES.TOOL(tool.slug))}
-                        className="flex cursor-pointer items-center gap-2.5 px-2.5 py-2"
-                      >
-                        <ProductLogo
-                          text={tool.name.slice(0, 2).toUpperCase()}
-                          imageUrl={tool.logoUrl}
-                          websiteUrl={tool.websiteUrl}
-                          alt={tool.name}
-                          className="size-7 shrink-0 rounded-md border border-slate-200 text-xs shadow-2xs"
-                        />
-                        <div className="flex min-w-0 flex-1 flex-col">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate font-semibold text-slate-900">
-                              {tool.name}
-                            </span>
-                            <VerifiedBadge
-                              tier={tool.tier as Tier}
-                              className="size-3.5 shrink-0"
-                            />
-                            {tool.pricing && (
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  "px-1 py-0 text-[10px]",
-                                  pricingBadgeColor(tool.pricing as Pricing)
-                                )}
-                              >
-                                {tool.pricing}
-                              </Badge>
-                            )}
-                          </div>
-                          {tool.tagline && (
-                            <p className="truncate text-[11px] text-muted-foreground">
-                              {tool.tagline}
-                            </p>
-                          )}
-                        </div>
-                        <ItemTypeBadge
-                          kind={ITEM_KIND.TOOL}
-                          className="shrink-0 text-[10px]"
-                        />
-                      </CommandItem>
+                {resultGroups.map(({ heading, listings }) => (
+                  <CommandGroup key={heading} heading={heading}>
+                    {listings.map((listing) => (
+                      <SearchResultItem
+                        key={listing.id}
+                        listing={listing}
+                        onSelect={handleSelect}
+                      />
                     ))}
                   </CommandGroup>
-                )}
-
-                {products.length > 0 && (
-                  <CommandGroup heading="Products">
-                    {products.map((product) => (
-                      <CommandItem
-                        key={`prod-${product.id}`}
-                        value={`prod-${product.slug}`}
-                        onSelect={() =>
-                          handleSelect(ROUTES.PRODUCT(product.slug))
-                        }
-                        className="flex cursor-pointer items-center gap-2.5 px-2.5 py-2"
-                      >
-                        <ProductLogo
-                          text={product.name.slice(0, 2).toUpperCase()}
-                          imageUrl={product.logoUrl}
-                          websiteUrl={product.websiteUrl}
-                          alt={product.name}
-                          className="size-7 shrink-0 rounded-md border border-slate-200 text-xs shadow-2xs"
-                        />
-                        <div className="flex min-w-0 flex-1 flex-col">
-                          <div className="flex items-center gap-1.5">
-                            <span className="truncate font-semibold text-slate-900">
-                              {product.name}
-                            </span>
-                            <VerifiedBadge
-                              tier={product.tier as Tier}
-                              className="size-3.5 shrink-0"
-                            />
-                            {product.pricing && (
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  "px-1 py-0 text-[10px]",
-                                  pricingBadgeColor(product.pricing as Pricing)
-                                )}
-                              >
-                                {product.pricing}
-                              </Badge>
-                            )}
-                          </div>
-                          {product.tagline && (
-                            <p className="truncate text-[11px] text-muted-foreground">
-                              {product.tagline}
-                            </p>
-                          )}
-                        </div>
-                        <ItemTypeBadge
-                          kind={ITEM_KIND.PRODUCT}
-                          className="shrink-0 text-[10px]"
-                        />
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
-                )}
+                ))}
 
                 <CommandSeparator />
 
                 <CommandGroup heading="Search Directory">
-                  <CommandItem
-                    value={`search-all-tools-${debouncedSearch}`}
-                    onSelect={() =>
-                      handleSelect(
-                        `${ROUTES.TOOLS}?q=${encodeURIComponent(debouncedSearch)}`
-                      )
-                    }
-                    className="flex cursor-pointer items-center gap-2 px-2.5 py-2"
-                  >
-                    <Wrench className="size-3.5 text-slate-500" />
-                    <span>
-                      View all tools matching &ldquo;{debouncedSearch}&rdquo;
-                    </span>
-                    <span className="ml-auto font-mono text-[10px] text-muted-foreground">
-                      Tools
-                    </span>
-                  </CommandItem>
-                  <CommandItem
-                    value={`search-all-products-${debouncedSearch}`}
-                    onSelect={() =>
-                      handleSelect(
-                        `${ROUTES.PRODUCTS}?q=${encodeURIComponent(debouncedSearch)}`
-                      )
-                    }
-                    className="flex cursor-pointer items-center gap-2 px-2.5 py-2"
-                  >
-                    <Package className="size-3.5 text-slate-500" />
-                    <span>
-                      View all products matching &ldquo;{debouncedSearch}&rdquo;
-                    </span>
-                    <span className="ml-auto font-mono text-[10px] text-muted-foreground">
-                      Products
-                    </span>
-                  </CommandItem>
+                  {resultGroups.map(({ heading, icon: Icon, allHref }) => (
+                    <CommandItem
+                      key={heading}
+                      value={`search-all-${heading}`}
+                      onSelect={() =>
+                        handleSelect(
+                          buildPageHref(allHref, 1, { q: debouncedSearch })
+                        )
+                      }
+                      className="flex cursor-pointer items-center gap-2 px-2.5 py-2"
+                    >
+                      <Icon className="size-3.5 text-slate-500" />
+                      <span>
+                        View all {heading.toLowerCase()} matching &ldquo;
+                        {debouncedSearch}&rdquo;
+                      </span>
+                    </CommandItem>
+                  ))}
                 </CommandGroup>
               </>
             )}

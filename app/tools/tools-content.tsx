@@ -6,6 +6,9 @@ import { Sparkles } from "lucide-react"
 import { ToolList } from "@/components/shared/tool-list"
 import type { DbTool } from "@/types/entities"
 import { useInfiniteTools } from "@/hooks/tools/use-tools"
+import { ClearSearchLink } from "@/components/shared/clear-search-link"
+import { UpcomingMatches } from "@/components/shared/upcoming-matches"
+import type { SearchListing } from "@/db/queries/search/listings"
 import { LoadMoreButton } from "@/components/shared/load-more-button"
 import { buildPageHref } from "@/utils/pagination"
 import {
@@ -24,6 +27,7 @@ interface ToolsDirectoryContentProps {
   initialPage?: number
   totalPages?: number
   initialTools?: DbTool[]
+  upcomingMatches?: SearchListing[]
   totalCount?: number
   totalBuilds?: number
 }
@@ -36,6 +40,7 @@ export const ToolsDirectoryContent = ({
   initialPage = 1,
   totalPages,
   initialTools = [],
+  upcomingMatches = [],
   totalCount,
   totalBuilds,
 }: ToolsDirectoryContentProps) => {
@@ -127,6 +132,12 @@ export const ToolsDirectoryContent = ({
     q: initialQuery,
   })
 
+  const clearSearchHref = buildPageHref(ROUTES.TOOLS, 1, {
+    category: selectedCategory,
+    pricing: selectedPricing,
+    sortBy: sortBy !== "upvotes" ? sortBy : undefined,
+  })
+
   return (
     <div className="flex w-full flex-1 flex-col">
       {/* Full width telemetry bar */}
@@ -134,9 +145,12 @@ export const ToolsDirectoryContent = ({
         <div>
           Showing <span className="font-semibold text-slate-900">{currentCount}</span> of{" "}
           <span className="font-semibold text-slate-900">{total}</span>
+          {initialQuery && <> for &ldquo;{initialQuery}&rdquo;</>}
         </div>
 
-        {totalBuilds !== undefined && totalBuilds > 0 && (
+        {initialQuery && <ClearSearchLink href={clearSearchHref} />}
+
+        {!initialQuery && totalBuilds !== undefined && totalBuilds > 0 && (
           <div className="flex items-center gap-1.5 font-medium text-slate-700">
             <Sparkles className="size-3.5 text-amber-500" />
             <span>
@@ -147,6 +161,7 @@ export const ToolsDirectoryContent = ({
       </div>
 
       <ToolsFilterBar
+        isSearch={Boolean(initialQuery)}
         selectedCategory={selectedCategory}
         onSelectCategory={handleCategoryChange}
         selectedPricing={selectedPricing}
@@ -156,7 +171,14 @@ export const ToolsDirectoryContent = ({
       />
 
       <div className="flex w-full flex-1 flex-col pb-8">
-        <ToolList tools={displayedTools} showMedals />
+        <UpcomingMatches listings={upcomingMatches} />
+        {(displayedTools.length > 0 || upcomingMatches.length === 0) && (
+          <ToolList
+            tools={displayedTools}
+            showMedals={!initialQuery}
+            searchQuery={initialQuery}
+          />
+        )}
         <LoadMoreButton
           href={nextPageHref}
           onLoadMore={fetchNextPage}
