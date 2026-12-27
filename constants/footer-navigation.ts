@@ -1,4 +1,5 @@
 import { getAllComparisons } from "@/constants/comparisons"
+import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { ROUTES } from "@/constants/routes"
 
 // Kept apart from navigation.ts, which the client sidebar imports: this list pulls in the copy of
@@ -15,10 +16,11 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: "This Week's Launches", href: ROUTES.HOME },
       { label: "Upcoming Launches", href: ROUTES.UPCOMING },
       { label: "Trending", href: ROUTES.TRENDING },
-      { label: "Tools Directory", href: ROUTES.TOOLS },
-      { label: "Tool Categories", href: ROUTES.TOOL_CATEGORIES },
-      { label: "Products Directory", href: ROUTES.PRODUCTS },
+      { label: "Products", href: ROUTES.PRODUCTS },
+      { label: "Tools", href: ROUTES.TOOLS },
+      { label: "All Categories", href: ROUTES.CATEGORIES },
       { label: "Product Categories", href: ROUTES.PRODUCT_CATEGORIES },
+      { label: "Tool Categories", href: ROUTES.TOOL_CATEGORIES },
       {
         label: "Building Blocks",
         href: ROUTES.DISCOVER_POPULAR_BUILDING_BLOCKS,
@@ -44,6 +46,10 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: "Launch Stories", href: ROUTES.BLOG },
       { label: "Launch & AI Visibility Guides", href: ROUTES.GUIDES },
+      {
+        label: "2026 Launch Data",
+        href: ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA),
+      },
       {
         label: "Where to Launch Dev Tools",
         href: ROUTES.GUIDE_LAUNCH_DEVTOOLS,

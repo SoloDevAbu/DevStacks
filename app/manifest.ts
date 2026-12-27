@@ -37,7 +37,7 @@ const manifest = (): MetadataRoute.Manifest => {
         description: "Explore the top trending developer tools and products",
       },
       {
-        name: "Tools Directory",
+        name: "Tools",
         url: "/tools",
         description: "Browse APIs, databases, and developer infrastructure",
       },

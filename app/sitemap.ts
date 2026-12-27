@@ -55,6 +55,12 @@ const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
       priority: 0.9,
     },
     {
+      url: normalizeSitemapUrl(ROUTES.CATEGORIES),
+      lastModified: now,
+      changeFrequency: "daily",
+      priority: 0.85,
+    },
+    {
       url: normalizeSitemapUrl(ROUTES.TOOL_CATEGORIES),
       lastModified: now,
       changeFrequency: "daily",

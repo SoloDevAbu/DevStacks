@@ -9,10 +9,11 @@ import { AppLayoutShell } from "@/components/layout/app-layout-shell"
 import { LeftSidebar } from "@/components/layout/left-sidebar"
 import { RightSidebar } from "@/components/layout/right-sidebar"
 import { AgentFooter } from "@/components/layout/agent-footer"
-import { getCachedNavToolCategories } from "@/db/queries/categories/list"
-import { QUICK_STACK_COUNT } from "@/constants/navigation"
+import { getCachedNavCategories } from "@/db/queries/categories/list"
+import { POPULAR_CATEGORY_COUNT } from "@/constants/navigation"
 import { Providers } from "@/app/providers"
 import { IS_PRODUCTION_SITE, SITE_CONFIG } from "@/constants/site"
+import { getMainCategoryPath } from "@/utils/urls"
 
 import {
   organizationSchema,
@@ -116,12 +117,12 @@ const fontSans = Geist({
 
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" })
 
-const getQuickStacks = async () => {
-  const categories = await getCachedNavToolCategories().catch(() => [])
-  return [...categories]
-    .sort((a, b) => b.count - a.count)
-    .slice(0, QUICK_STACK_COUNT)
-    .map(({ name, slug }) => ({ name, slug }))
+const getPopularCategories = async () => {
+  const categories = await getCachedNavCategories().catch(() => [])
+  return categories.slice(0, POPULAR_CATEGORY_COUNT).map((category) => ({
+    name: category.name,
+    href: getMainCategoryPath(category),
+  }))
 }
 
 const RootLayout = async ({
@@ -129,7 +130,7 @@ const RootLayout = async ({
 }: Readonly<{
   children: React.ReactNode
 }>) => {
-  const quickStacks = await getQuickStacks()
+  const popularCategories = await getPopularCategories()
   const orgSchema = organizationSchema()
   const webSchema = websiteSchema()
   const siteGraph = buildEntityGraph([orgSchema, webSchema])
@@ -172,7 +173,7 @@ const RootLayout = async ({
               {/* Top Center */}
               <div className="flex w-full items-center justify-between gap-4 px-4 lg:px-6">
                 <div className="flex items-center gap-2 lg:hidden">
-                  <MobileNav quickStacks={quickStacks} />
+                  <MobileNav popularCategories={popularCategories} />
                   <HeaderLogo hideTextOnMobile />
                 </div>
                 <div className="hidden w-full items-center justify-between gap-4 md:flex">
@@ -192,7 +193,7 @@ const RootLayout = async ({
 
             {/* --- BOTTOM ROW (Content) --- */}
             <AppLayoutShell
-              left={<LeftSidebar quickStacks={quickStacks} />}
+              left={<LeftSidebar popularCategories={popularCategories} />}
               right={<RightSidebar />}
               footer={<AgentFooter />}
             >

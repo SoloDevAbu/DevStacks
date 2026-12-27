@@ -31,6 +31,7 @@ Never write these class strings inline.
 | 2 / 3 column dashed grids | `dashedGrid2`, `dashedGrid3`, `dashedGridCell`, `dashedCellTitle` |
 | Stacked dashed list (FAQ, checks) | `dashedFrame`, `dashedFrameRow` |
 | Link lists | `dashedRowGrid` / `dashedRowCell` / `dashedRowItem` (sidebar pages), `dashedLinkGrid` / `dashedLinkGridItem` (full width), `dashedLinkTitle`, `dashedLinkMeta`, `compareLinkList` / `compareLinkPill` (inline chips) |
+| Category rows with product and tool counts | `categoryRow`, `mainCategoryLink`, `categoryCountRow`, `categoryCountLink` |
 | Info rows on a launch week page | `launchWeekInfoRow`, `launchWeekInfoLinks`, `launchWeekWinnerItem` |
 | Bullets | `bulletList`, `bulletItem`, `bulletDot` |
 | Inline links | `comparisonInlineLink`, `inlineTextLink` |

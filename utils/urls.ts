@@ -210,6 +210,18 @@ export const getCategoryPath = (
     : ROUTES.PRODUCT_CATEGORIES
 }
 
+// A category has a product page and a tool page. Links that name the category alone open whichever
+// page has more listings.
+export const getMainCategoryPath = ({
+  slug,
+  toolCount,
+  productCount,
+}: {
+  slug: string
+  toolCount: number
+  productCount: number
+}): string => getCategoryPath(toolCount > productCount ? "tool" : "product", slug)
+
 // User-submitted profile links and third-party assistant links pass no ranking signal.
 export const UGC_LINK_REL = "noopener noreferrer nofollow ugc"
 export const NOFOLLOW_LINK_REL = "noopener noreferrer nofollow"

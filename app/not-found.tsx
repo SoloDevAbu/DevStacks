@@ -26,13 +26,13 @@ export const metadata: Metadata = {
 
 const QUICK_EXPLORE_LINKS = [
   {
-    title: "Tools Directory",
+    title: "Tools",
     description: "Explore developer APIs, infrastructure, SDKs, and databases.",
     href: ROUTES.TOOLS,
     icon: Wrench,
   },
   {
-    title: "Products Showcase",
+    title: "Products",
     description:
       "Discover verified software built by developers and indie teams.",
     href: ROUTES.PRODUCTS,

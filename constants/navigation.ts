@@ -2,15 +2,13 @@ import {
   Home,
   Wrench,
   Package,
-  TrendingUp,
   Users,
   BookOpen,
   LayoutGrid,
   CalendarClock,
-  BarChart3,
+  Tag,
   type LucideIcon,
 } from "lucide-react"
-import { GUIDE_SLUGS } from "@/constants/guides/slugs"
 import { ROUTES } from "@/constants/routes"
 
 export type NavItemBadge = {
@@ -36,55 +34,32 @@ export const SIDEBAR_NAV: NavSection[] = [
     items: [
       { name: "Home", icon: Home, href: ROUTES.HOME },
       { name: "Products", icon: Package, href: ROUTES.PRODUCTS },
-      {
-        name: "Tools Directory",
-        icon: Wrench,
-        href: ROUTES.TOOLS,
-      },
-      {
-        name: "Categories",
-        icon: LayoutGrid,
-        href: ROUTES.TOOL_CATEGORIES,
-      },
-      {
-        name: "Trending",
-        icon: TrendingUp,
-        href: ROUTES.TRENDING,
-        badge: { text: "HOT", variant: "hot" },
-      },
-      {
-        name: "Upcoming",
-        icon: CalendarClock,
-        href: ROUTES.UPCOMING,
-      },
+      { name: "Tools", icon: Wrench, href: ROUTES.TOOLS },
+      { name: "Categories", icon: LayoutGrid, href: ROUTES.CATEGORIES },
+      { name: "Upcoming", icon: CalendarClock, href: ROUTES.UPCOMING },
+    ],
+  },
+  {
+    label: "Community",
+    items: [
+      { name: "Makers", icon: Users, href: ROUTES.MAKERS },
       {
         name: "Launch Stories",
         icon: BookOpen,
         href: ROUTES.BLOG,
         badge: { text: "NEW", variant: "new" },
       },
-      {
-        name: "2026 Launch Data",
-        icon: BarChart3,
-        href: ROUTES.GUIDE(GUIDE_SLUGS.LAUNCH_DATA),
-      },
     ],
   },
   {
-    label: "Community",
-    items: [
-      {
-        name: "Makers",
-        icon: Users,
-        href: ROUTES.MAKERS,
-      },
-    ],
+    label: "For makers",
+    items: [{ name: "Pricing", icon: Tag, href: ROUTES.PRICING }],
   },
 ]
 
-export const QUICK_STACK_COUNT = 6
+export const POPULAR_CATEGORY_COUNT = 6
 
-export type QuickStack = { name: string; slug: string }
+export type PopularCategory = { name: string; href: string }
 
 export const FEATURED_SPOTLIGHT = {
   name: "Supernova",
