@@ -1,3 +1,4 @@
+import type { FreeReason } from "@/constants/free-reason"
 import { defineRelations, sql } from "drizzle-orm"
 import {
   boolean,
@@ -936,6 +937,35 @@ export const feedbacks = pgTable(
     index("feedbacks_user_id_idx").on(t.userId),
     index("feedbacks_type_idx").on(t.type),
     index("feedbacks_created_at_idx").on(t.createdAt),
+  ]
+)
+
+// ---------------------------------------------------------------------------
+// free_launch_reasons — one row each time a maker is asked why they stayed on the free plan.
+// A row with no answer means they skipped the question.
+// ---------------------------------------------------------------------------
+
+export const freeLaunchReasons = pgTable(
+  "free_launch_reasons",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    reasons: text("reasons")
+      .array()
+      .$type<FreeReason>()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    details: text("details"),
+    askedAt: timestamp("asked_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("free_launch_reasons_user_id_asked_at_idx").on(t.userId, t.askedAt),
+    index("free_launch_reasons_answered_at_idx").on(t.answeredAt),
   ]
 )
 

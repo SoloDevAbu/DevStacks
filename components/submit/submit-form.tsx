@@ -1300,8 +1300,12 @@ export const SubmitForm = ({
     if (!soonerOffer) return
     const { listing, offered } = soonerOffer
     trackSoonerOffer("sooner_offer_declined", listing.type, offered)
+  }
+
+  const closeSoonerOffer = () => {
+    if (!soonerOffer) return
     setSoonerOffer(null)
-    showBadgeFor(listing)
+    showBadgeFor(soonerOffer.listing)
   }
 
   const typeLabel = activeType === "product" ? "Product" : "Tool"
@@ -2396,6 +2400,7 @@ export const SubmitForm = ({
           isOpeningCheckout={pendingChoice !== null}
           onAccept={acceptSoonerOffer}
           onDecline={declineSoonerOffer}
+          onClose={closeSoonerOffer}
         />
       )}
 

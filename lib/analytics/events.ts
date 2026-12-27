@@ -289,6 +289,7 @@ export type LaunchFunnelEvent =
   | "sooner_offer_shown"
   | "sooner_offer_accepted"
   | "sooner_offer_declined"
+  | "free_reason_sent"
 
 export interface LaunchFunnelParams {
   itemType?: LaunchItemType

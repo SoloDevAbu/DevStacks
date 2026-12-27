@@ -17,7 +17,7 @@ export interface PrivacyCategory {
   items: PrivacyItem[]
 }
 
-export const PRIVACY_LAST_UPDATED = "December 22, 2026"
+export const PRIVACY_LAST_UPDATED = "December 27, 2026"
 
 export const PRIVACY_CATEGORIES: PrivacyCategory[] = [
   {
@@ -45,7 +45,7 @@ export const PRIVACY_CATEGORIES: PrivacyCategory[] = [
           "Payment & Sponsorship Data: Transaction IDs, sponsorship tiers, and invoice statuses. Credit card numbers, CVVs, and banking credentials are handled directly by our PCI-DSS compliant payment processor (Dodo Payments) and never touch our servers.",
           "Technical & Edge Logs: Device type, browser user-agent, IP address, edge geolocation (country and region derived from IP), and HTTP access logs. Server logs are automatically purged within 30 days.",
           "Analytics Data: Aggregated page views, referral sources, and device categories collected via Vercel Analytics and Google Analytics (GA4) to understand platform usage trends without selling personal data.",
-          `Communications: Direct inquiries sent to ${SITE_CONFIG.supportEmail} or questions regarding listing reviews.`,
+          `Communications: Direct inquiries sent to ${SITE_CONFIG.supportEmail} questions regarding listing reviews, and optional answers you give in our feedback forms, such as why you chose a free launch.`,
         ],
       },
       {
