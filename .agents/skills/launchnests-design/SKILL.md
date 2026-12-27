@@ -33,11 +33,12 @@ Never write these class strings inline.
 | Link lists | `dashedRowGrid` / `dashedRowCell` / `dashedRowItem` (sidebar pages), `dashedLinkGrid` / `dashedLinkGridItem` (full width), `dashedLinkTitle`, `dashedLinkMeta`, `compareLinkList` / `compareLinkPill` (inline chips) |
 | Category rows with product and tool counts | `categoryRow`, `mainCategoryLink`, `categoryCountRow`, `categoryCountLink` |
 | Info rows on a launch week page | `launchWeekInfoRow`, `launchWeekInfoLinks`, `launchWeekWinnerItem` |
+| Rows inside a `PageSection` | `pageRow`, `pageRowTitle`, `pageRowText`, `pageHeaderMeta`, `inlineCode` |
 | Bullets | `bulletList`, `bulletItem`, `bulletDot` |
 | Inline links | `comparisonInlineLink`, `inlineTextLink` |
 | Free-tool widgets | `freeToolWidget`, `freeToolForm`, `freeToolResult`, `freeToolScore`, `freeToolStatusBadge`, `freeToolReport`, `freeToolPanelHeader`, `freeToolCodeBlock`, `freeToolCtaRow`, `freeToolCheckTitle`, `freeToolCheckDetail` |
 
-Shared building blocks: `FramedGrid`, `ComparisonLinkGrid`, `CornerBrackets`, `PageBreadcrumb`, `PageHeader`, `AskAiBar`, `SiteUrlForm` and `FreeToolCheckList` / `CheckStatusBadge` (free-tool inputs and pass/warn/fail lists).
+Shared building blocks: `FramedGrid`, `ComparisonLinkGrid`, `CornerBrackets`, `PageBreadcrumb`, `PageHeader`, `PageSection` (titled section; `flush` for edge-to-edge rows), `DashedTable`, `CtaLinks`, `AskAiBar`, `SiteUrlForm` and `FreeToolCheckList` / `CheckStatusBadge` (free-tool inputs and pass/warn/fail lists).
 
 If a pattern you need isn't here, add a named constant to `utils/styles.ts` and update this table. Don't inline it.
 
