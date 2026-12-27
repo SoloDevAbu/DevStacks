@@ -74,14 +74,6 @@ export type AdminRevisionRow = Awaited<
   ReturnType<typeof getAdminRevisions>
 >["rows"][number]
 
-export const countPendingRevisions = async () => {
-  const [row] = await db
-    .select({ value: count() })
-    .from(listingRevisions)
-    .where(eq(listingRevisions.status, SUBMISSION_STATUS.PENDING))
-  return row?.value ?? 0
-}
-
 const loadLiveFaqs = async (itemType: "tool" | "product", itemId: string) => {
   const table = itemType === "tool" ? toolFaqs : productFaqs
   const column = itemType === "tool" ? toolFaqs.toolId : productFaqs.productId

@@ -69,7 +69,6 @@ const selectListingRows = (
       slug: table.slug,
       name: table.name,
       tagline: table.tagline,
-      logoUrl: table.logoUrl,
       tier: table.tier,
       status: table.status,
       launchYear: table.launchYear,
@@ -77,13 +76,9 @@ const selectListingRows = (
       awaitingPayment: isAwaitingPayment(itemType),
       createdAt: table.createdAt,
       submitterEmail: users.email,
-      submitterName: users.name,
-      blogStatus: blogs.status,
-      blogGenerationStatus: blogs.generationStatus,
     })
     .from(table)
     .leftJoin(users, eq(table.submitterId, users.id))
-    .leftJoin(blogs, eq(table.id, itemType === "tool" ? blogs.toolId : blogs.productId))
     .where(where)
     .orderBy(desc(table.createdAt))
     .limit(limit)
@@ -179,13 +174,11 @@ export type AdminSubmissionDetail = NonNullable<
   Awaited<ReturnType<typeof getAdminSubmissionDetail>>
 >
 
-export const countPendingSubmissions = async () => {
-  const [toolCount, productCount] = await Promise.all([
-    countListings("tool", listingConditions("tool", SUBMISSION_STATUS.PENDING)),
-    countListings("product", listingConditions("product", SUBMISSION_STATUS.PENDING)),
-  ])
-  return toolCount + productCount
-}
+export const pendingListingCount = (itemType: LaunchItemType) =>
+  db.$count(
+    listingTable(itemType),
+    listingConditions(itemType, SUBMISSION_STATUS.PENDING)
+  )
 
 export const updateSubmissionStatus = async ({
   itemType,

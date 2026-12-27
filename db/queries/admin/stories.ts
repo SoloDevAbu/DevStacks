@@ -1,12 +1,10 @@
 import { cache } from "react"
 import { db } from "@/db"
 import { blogs, products, tools, type Blog } from "@/db/schema"
-import { and, eq, inArray, isNull, ne, notInArray, or } from "drizzle-orm"
+import { and, eq, inArray, isNull, ne, not, notInArray, or, sql } from "drizzle-orm"
 import { recordAdminAction } from "@/db/queries/admin/audit"
-import {
-  getStoryApprovals,
-  storyOf,
-} from "@/db/queries/blogs/story-state"
+import { storyOf } from "@/db/queries/blogs/story-address"
+import { getStoryApprovals } from "@/db/queries/blogs/story-state"
 import type { StoryListingRef } from "@/db/queries/blogs/story-source"
 import {
   getStoryReviewReason,
@@ -15,9 +13,10 @@ import {
   isBeingWritten,
   isReleased,
   resolvePublicStatus,
+  STORY_SPEC,
 } from "@/lib/ai/story-spec"
 import { isSeededListing } from "@/lib/catalog/seeded"
-import { isApprovedListing, isBlogLive } from "@/lib/catalog/visibility"
+import { blogIsLive, isApprovedListing, isBlogLive } from "@/lib/catalog/visibility"
 import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
 import {
   STORY_REVIEW_REASON,
@@ -98,7 +97,27 @@ export const summarizeStory = (
   }
 }
 
-const selectCandidates = (itemType: LaunchItemType) => {
+// Whitespace-separated pieces also count list marks and dashes, so this many above the minimum is
+// long enough whatever countWords makes of them.
+const LONG_ENOUGH_PIECES = Math.ceil(
+  STORY_SPEC[TIER.PREMIUM_PLUS].minWords * 1.25
+)
+
+const CODE_HTML_OR_TABLE = "```|~~~|[<|]"
+
+// Live, finished and clearly long enough: getStoryReviewReason has nothing to say about these.
+// Leaving them out here keeps every published story's text from being loaded and parsed on each
+// admin page. Code, HTML and tables can hide many pieces from countWords, so those texts, like the
+// ones near the minimum, are still counted exactly.
+const isSettled = (now: Date) =>
+  and(
+    eq(blogs.generationStatus, "completed"),
+    blogIsLive(now),
+    sql`${blogs.content} !~ ${CODE_HTML_OR_TABLE}`,
+    sql`array_length(regexp_split_to_array(${blogs.content}, '\\s+'), 1) >= ${LONG_ENOUGH_PIECES}`
+  )!
+
+const selectCandidates = (itemType: LaunchItemType, now: Date) => {
   const table = itemType === "tool" ? tools : products
   return db
     .select({
@@ -124,7 +143,7 @@ const selectCandidates = (itemType: LaunchItemType) => {
               isNull(blogs.id),
               inArray(blogs.status, ["draft", "scheduled"]),
               ne(blogs.generationStatus, "completed"),
-              eq(table.tier, TIER.PREMIUM_PLUS)
+              and(eq(table.tier, TIER.PREMIUM_PLUS), not(isSettled(now)))
             )
           ),
           // After a refund the listing is free but its story stays where it was.
@@ -147,36 +166,49 @@ const needsReview = ({
   blog: Blog | null
 }): boolean => !isSeededListing(listing) || Boolean(blog && isReleased(blog))
 
-// Shared by the admin menu count and the page itself within one request.
-export const getStoriesToReview = cache(async (): Promise<StorySummary[]> => {
+// Shared by the admin menu count and the stories page within one request.
+const loadStoriesInReview = cache(async () => {
+  const now = new Date()
   const [toolRows, productRows] = await Promise.all([
-    selectCandidates("tool"),
-    selectCandidates("product"),
+    selectCandidates("tool", now),
+    selectCandidates("product", now),
   ])
   const rows = [
     ...toolRows.map((row) => ({ ...row, itemType: "tool" as const })),
     ...productRows.map((row) => ({ ...row, itemType: "product" as const })),
   ].filter(needsReview)
   const approvals = await getStoryApprovals(rows.map(({ listing }) => listing.id))
-  const now = new Date()
 
-  return rows
-    .flatMap(({ itemType, listing, blog }) => {
-      const summary = summarizeStory(
-        itemType,
-        listing,
-        blog,
-        approvals.get(listing.id),
-        now
-      )
-      return summary.reason ? [{ ...summary, reason: summary.reason }] : []
-    })
+  const stories = rows.flatMap((row) => {
+    const approvedTier = approvals.get(row.listing.id)
+    const { tier } = row.listing
+    const reason = getStoryReviewReason(
+      row.blog,
+      tier,
+      isApprovedForPlan(approvedTier, tier),
+      now
+    )
+    return reason ? [{ ...row, approvedTier, reason }] : []
+  })
+  return { stories, now }
+})
+
+export const countStoriesToReview = async (): Promise<number> =>
+  (await loadStoriesInReview()).stories.length
+
+export const getStoriesToReview = async (): Promise<StorySummary[]> => {
+  const { stories, now } = await loadStoriesInReview()
+  return stories
+    .map(({ itemType, listing, blog, approvedTier, reason }) => ({
+      ...summarizeStory(itemType, listing, blog, approvedTier, now),
+      reason,
+    }))
     .sort(
       (a, b) =>
         REASON_ORDER.indexOf(a.reason) - REASON_ORDER.indexOf(b.reason) ||
         (a.launchDate?.getTime() ?? 0) - (b.launchDate?.getTime() ?? 0)
     )
-})
+}
 
 type StoryActionResult =
   | { success: true; blog: Blog; listingSlug: string }

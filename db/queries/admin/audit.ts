@@ -18,25 +18,32 @@ export const recordAdminAction = async (
   await client.insert(adminAuditLog).values(entry)
 }
 
+const selectAdminActions = () =>
+  db
+    .select({
+      id: adminAuditLog.id,
+      action: adminAuditLog.action,
+      targetType: adminAuditLog.targetType,
+      targetId: adminAuditLog.targetId,
+      metadata: adminAuditLog.metadata,
+      createdAt: adminAuditLog.createdAt,
+      adminEmail: users.email,
+      adminName: users.name,
+    })
+    .from(adminAuditLog)
+    .innerJoin(users, eq(adminAuditLog.adminId, users.id))
+    .orderBy(desc(adminAuditLog.createdAt))
+
+// Without the total, which only the paged audit log needs.
+export const getRecentAdminActions = (limit: number) =>
+  selectAdminActions().limit(limit)
+
 export const getAdminAuditLog = async ({
   page = 1,
   pageSize = ADMIN_PAGE_SIZE,
 }: { page?: number; pageSize?: number } = {}) => {
   const [rows, [total]] = await Promise.all([
-    db
-      .select({
-        id: adminAuditLog.id,
-        action: adminAuditLog.action,
-        targetType: adminAuditLog.targetType,
-        targetId: adminAuditLog.targetId,
-        metadata: adminAuditLog.metadata,
-        createdAt: adminAuditLog.createdAt,
-        adminEmail: users.email,
-        adminName: users.name,
-      })
-      .from(adminAuditLog)
-      .innerJoin(users, eq(adminAuditLog.adminId, users.id))
-      .orderBy(desc(adminAuditLog.createdAt))
+    selectAdminActions()
       .limit(pageSize)
       .offset((page - 1) * pageSize),
     db.select({ value: count() }).from(adminAuditLog),
