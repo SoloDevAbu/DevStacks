@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import { Layers, ChevronDown, X, ArrowUpRight } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
@@ -40,41 +40,12 @@ export const CategoryCommandFilter = ({
 }: CategoryCommandFilterProps) => {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
-  const [isMac, setIsMac] = useState(false)
 
   const debouncedSearch = useDebounce(search, 250)
   const { data: categories = [], isLoading } = useCategories(
     debouncedSearch,
     type
   )
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const isPlatformMac =
-        navigator.platform?.toUpperCase().indexOf("MAC") >= 0 ||
-        navigator.userAgent?.toUpperCase().indexOf("MAC") >= 0
-      setIsMac(isPlatformMac)
-    }
-  }, [])
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const isTargetInput = (e.target as HTMLElement)?.matches(
-        "input, textarea, [contenteditable]"
-      )
-
-      if (
-        (e.key.toLowerCase() === "f" && (e.metaKey || e.ctrlKey)) ||
-        (e.key === "/" && !isTargetInput)
-      ) {
-        e.preventDefault()
-        setOpen((prev) => !prev)
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown)
-    return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [])
 
   const handleSelect = (catName: string | null) => {
     onSelectCategory(catName)
@@ -126,14 +97,7 @@ export const CategoryCommandFilter = ({
           )}
 
           {isAllSelected && (
-            <>
-              <div className="ml-1 hidden items-center gap-1 sm:flex">
-                <Kbd className="h-4.5 border border-slate-200 bg-slate-50 px-1.5 text-[10px] font-semibold text-slate-500">
-                  {isMac ? "⌘F" : "Ctrl+F"}
-                </Kbd>
-              </div>
-              <ChevronDown className="size-3 text-slate-400" />
-            </>
+            <ChevronDown className="size-3 text-slate-400" />
           )}
         </Button>
         <HoverOutline />

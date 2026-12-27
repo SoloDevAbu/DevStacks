@@ -21,10 +21,12 @@ export const ToolList = ({
   tools,
   showMedals = false,
   showTrendingBadge = false,
+  searchQuery,
 }: {
   tools: DbTool[]
   showMedals?: boolean
   showTrendingBadge?: boolean
+  searchQuery?: string
 }) => {
   if (tools.length === 0) {
     return (
@@ -33,7 +35,11 @@ export const ToolList = ({
           <PackageSearch className="size-5" />
         </EmptyMedia>
         <EmptyHeader>
-          <EmptyTitle>No tools found</EmptyTitle>
+          <EmptyTitle>
+            {searchQuery
+              ? `No tools match “${searchQuery}”`
+              : "No tools found"}
+          </EmptyTitle>
           <EmptyDescription>
             No developer tools found in this directory. List yours to be
             discovered by thousands of builders!

@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import type { Metadata, Viewport } from "next"
 import { HeaderLogo } from "@/components/layout/header-logo"
 import { HeaderNav } from "@/components/layout/header-nav"
+import { HeaderSearchButton } from "@/components/layout/header-search-button"
 import { HeaderActions } from "@/components/layout/header-actions"
 import { HeaderAdvertise } from "@/components/layout/header-advertise"
 import { MobileNav } from "@/components/layout/mobile-nav"
@@ -179,7 +180,8 @@ const RootLayout = async ({
                   <HeaderNav />
                   <HeaderActions />
                 </div>
-                <div className="shrink-0 md:hidden">
+                <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+                  <HeaderSearchButton />
                   <HeaderActions />
                 </div>
               </div>

@@ -14,6 +14,7 @@ interface ProductsFilterBarProps {
   onSelectPricing: (pricing: string) => void
   sortBy: ProductSortOption
   onSortChange: (sort: ProductSortOption) => void
+  isSearch?: boolean
 }
 
 export const ProductsFilterBar = ({
@@ -23,6 +24,7 @@ export const ProductsFilterBar = ({
   onSelectPricing,
   sortBy,
   onSortChange,
+  isSearch = false,
 }: ProductsFilterBarProps) => {
   return (
     <div className="flex flex-col gap-2.5 border-b border-dashed border-border bg-white px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 md:px-8">
@@ -52,10 +54,12 @@ export const ProductsFilterBar = ({
                 ? "bg-amber-50 text-amber-700 shadow-2xs"
                 : "text-slate-500 hover:text-slate-900"
             )}
-            title="Sort by community upvotes"
+            title={
+              isSearch ? "Closest match first" : "Sort by community upvotes"
+            }
           >
-            <ArrowBigUp className="size-3.5" />
-            <span>Upvoted</span>
+            {!isSearch && <ArrowBigUp className="size-3.5" />}
+            <span>{isSearch ? "Best match" : "Upvoted"}</span>
           </button>
 
           <button

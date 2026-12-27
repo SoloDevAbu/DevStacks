@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation"
 import { ProductList } from "@/components/shared/product-list"
 import type { DbProduct } from "@/types/entities"
 import { useInfiniteProducts } from "@/hooks/products/use-products"
+import { ClearSearchLink } from "@/components/shared/clear-search-link"
+import { UpcomingMatches } from "@/components/shared/upcoming-matches"
+import type { SearchListing } from "@/db/queries/search/listings"
 import { LoadMoreButton } from "@/components/shared/load-more-button"
 import { buildPageHref } from "@/utils/pagination"
 import {
@@ -23,6 +26,7 @@ interface ProductsDirectoryContentProps {
   initialPage?: number
   totalPages?: number
   initialProducts?: DbProduct[]
+  upcomingMatches?: SearchListing[]
   totalCount?: number
 }
 
@@ -34,6 +38,7 @@ export const ProductsDirectoryContent = ({
   initialPage = 1,
   totalPages,
   initialProducts = [],
+  upcomingMatches = [],
   totalCount,
 }: ProductsDirectoryContentProps) => {
   const router = useRouter()
@@ -125,6 +130,12 @@ export const ProductsDirectoryContent = ({
     q: initialQuery,
   })
 
+  const clearSearchHref = buildPageHref(ROUTES.PRODUCTS, 1, {
+    category: selectedCategory,
+    pricing: selectedPricing,
+    sortBy: sortBy !== "upvotes" ? sortBy : undefined,
+  })
+
   return (
     <div className="flex w-full flex-1 flex-col">
       {/* Full width telemetry bar */}
@@ -132,10 +143,14 @@ export const ProductsDirectoryContent = ({
         <div>
           Showing <span className="font-semibold text-slate-900">{currentCount}</span> of{" "}
           <span className="font-semibold text-slate-900">{total}</span>
+          {initialQuery && <> for &ldquo;{initialQuery}&rdquo;</>}
         </div>
+
+        {initialQuery && <ClearSearchLink href={clearSearchHref} />}
       </div>
 
       <ProductsFilterBar
+        isSearch={Boolean(initialQuery)}
         selectedCategory={selectedCategory}
         onSelectCategory={handleCategoryChange}
         selectedPricing={selectedPricing}
@@ -145,7 +160,14 @@ export const ProductsDirectoryContent = ({
       />
 
       <div className="flex w-full flex-1 flex-col pb-8">
-        <ProductList products={displayedProducts} showMedals />
+        <UpcomingMatches listings={upcomingMatches} />
+        {(displayedProducts.length > 0 || upcomingMatches.length === 0) && (
+          <ProductList
+            products={displayedProducts}
+            showMedals={!initialQuery}
+            searchQuery={initialQuery}
+          />
+        )}
         <LoadMoreButton
           href={nextPageHref}
           onLoadMore={fetchNextPage}
