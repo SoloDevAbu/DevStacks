@@ -1,10 +1,12 @@
 "use client"
 
+import { Fragment, type ReactNode } from "react"
 import { FeedCard, type FeedItem } from "@/components/shared/feed-card"
 import { RANKING_MODE, type RankingMode } from "@/constants/rankings"
 import { useDebounce } from "@/hooks/shared/use-debounce"
 import { useFlipList } from "@/hooks/shared/use-flip-list"
 import { useUserInteractions } from "@/hooks/users/use-user-interactions"
+import { getFeedAdIndex } from "@/utils/ads/feed-slot"
 import {
   applyPaidPlacement,
   calculatePopularScore,
@@ -27,6 +29,7 @@ interface RankedFeedListProps {
   mode: RankingMode
   showMedals?: boolean
   promotedFirst?: boolean
+  adSlot?: ReactNode
 }
 
 export const RankedFeedList = ({
@@ -34,6 +37,7 @@ export const RankedFeedList = ({
   mode,
   showMedals,
   promotedFirst = false,
+  adSlot,
 }: RankedFeedListProps) => {
   const { getProductLikes, getToolUpvotes } = useUserInteractions()
 
@@ -75,12 +79,17 @@ export const RankedFeedList = ({
     ? applyPaidPlacement(voteOrderedItems)
     : voteOrderedItems
 
+  const adIndex = getFeedAdIndex(orderedItems.length)
+
   return (
     <ol ref={listRef} className="flex flex-col">
       {orderedItems.map((item, index) => (
-        <li key={item.id} data-flip-id={item.id}>
-          <FeedCard item={item} index={index} showMedals={showMedals} />
-        </li>
+        <Fragment key={item.id}>
+          <li data-flip-id={item.id}>
+            <FeedCard item={item} index={index} showMedals={showMedals} />
+          </li>
+          {adSlot && index + 1 === adIndex ? <li>{adSlot}</li> : null}
+        </Fragment>
       ))}
     </ol>
   )

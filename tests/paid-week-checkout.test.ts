@@ -10,6 +10,7 @@ import {
   insertUser,
   readListing,
 } from "./helpers/test-database"
+import { AD_MAX_WEEKS_PER_PRODUCT, AD_PLACEMENT } from "@/constants/ads"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import { parseRequestedWeek } from "@/utils/payments/requested-week"
@@ -39,6 +40,7 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
       DODO_PAYMENTS_API_KEY: "test-only",
       DODO_PAYMENTS_ENVIRONMENT: "test_mode",
       DODO_PRODUCT_PREMIUM_LISTING: "prod_premium",
+      DODO_PRODUCT_SIDEBAR_AD_WEEKLY: "prod_sidebar_ad",
       DODO_PRODUCT_PREMIUM_PLUS_LISTING: "prod_plus_old",
       DODO_PRODUCT_PREMIUM_PLUS_LISTING_29: "prod_plus_29",
     })
@@ -109,6 +111,26 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
       assert.equal((await post({ itemId, tier: "premium" })).status, 200)
     } finally {
       process.env.DODO_PRODUCT_PREMIUM_PLUS_LISTING_29 = "prod_plus_29"
+    }
+  })
+
+  test("a paid 6-week booking raises the listing to Premium from the feed and Premium+ from the sidebar", async () => {
+    const { settleAdPayment } = await import("@/db/queries/payments/settle-ad")
+    const selectedWeeks = getUpcomingLaunchWeeks(undefined, AD_MAX_WEEKS_PER_PRODUCT).map(({ isoYear, isoWeek }) => ({ isoYear, isoWeek }))
+    const cases = [
+      { placement: AD_PLACEMENT.FEED, from: "free", tier: "premium", amount: 5400 },
+      { placement: AD_PLACEMENT.SIDEBAR, from: "free", tier: "premium+", amount: 9000 },
+      { placement: AD_PLACEMENT.FEED, from: "premium+", tier: "premium+", amount: 3900 },
+    ] as const
+
+    for (const { placement, from, tier, amount } of cases) {
+      const productId = await insertListing(database.sql, { userId, ...current, tier: from, status: "approved" })
+      const result = await post({ paymentType: "ad", itemType: undefined, tier: undefined, placement, productId, selectedWeeks })
+      assert.equal(result.status, 200, JSON.stringify(result.body))
+      const [payment] = await database.sql`SELECT id, amount FROM payments WHERE product_id = ${productId}`
+      assert.equal(payment.amount, amount)
+      assert.equal((await settleAdPayment({ paymentId: payment.id })).outcome, "applied")
+      assert.equal((await readListing(database.sql, productId)).tier, tier)
     }
   })
 

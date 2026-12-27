@@ -1,24 +1,30 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { CornerBrackets } from "@/components/shared/corner-brackets"
 import { ProductLogo } from "@/components/shared/product-logo"
 import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { useActiveAds } from "@/hooks/ads/use-active-ads"
-import { useIntersectionObserver } from "@/hooks/shared/use-intersection-observer"
+import { useAdImpressions } from "@/hooks/ads/use-ad-impressions"
 import { useMediaQuery } from "@/hooks/shared/use-media-query"
-import { recordAdImpression, type ActiveAdDto } from "@/lib/api/ads"
+import type { ActiveAdDto } from "@/lib/api/ads"
 import {
   sponsorCard,
   activeSponsorCardBg,
   tierShimmerGradient,
 } from "@/utils/styles"
 import { CreateAdDialog } from "@/components/ads/create-ad-dialog"
-import { AD_PLACEMENT } from "@/constants/ads"
+import {
+  AD_LABEL,
+  AD_PLACEMENT,
+  AD_SLOTS_PER_WEEK,
+  DEFAULT_AD_CTA,
+} from "@/constants/ads"
 import { RIGHT_SIDEBAR_MEDIA_QUERY } from "@/constants/breakpoints"
 import { TIER, type Tier } from "@/constants/plans"
+import { getAdClickUrl, SPONSORED_LINK_REL } from "@/utils/ads/links"
 import { getFaviconUrl } from "@/utils/urls"
 import { cn } from "@/lib/utils"
 
@@ -77,7 +83,7 @@ const ActiveAdItem = ({ ad }: { ad: ActiveAdDto }) => {
                 : "bg-indigo-100/80 text-indigo-800"
           )}
         >
-          Sponsored
+          {AD_LABEL}
         </span>
       </div>
 
@@ -116,13 +122,13 @@ const ActiveAdItem = ({ ad }: { ad: ActiveAdDto }) => {
         nativeButton={false}
         render={
           <a
-            href={`/api/ads/${ad.id}/click`}
+            href={getAdClickUrl(ad.id)}
             target="_blank"
-            rel="sponsored noopener noreferrer"
+            rel={SPONSORED_LINK_REL}
           />
         }
       >
-        <span>{ad.ctaText || "Learn More"}</span>
+        <span>{ad.ctaText || DEFAULT_AD_CTA}</span>
         <ArrowUpRight className="size-3.5" />
       </Button>
     </div>
@@ -137,22 +143,9 @@ export const SidebarAdCard = () => {
   )
   const [dialogOpen, setDialogOpen] = useState(false)
 
-  const isAdLimitReached = ads.length >= 3
+  const isAdLimitReached = ads.length >= AD_SLOTS_PER_WEEK
 
-  // Impressions count only once the ads are actually on screen; the sidebar is hidden below xl.
-  const recordedAdIds = useRef(new Set<string>())
-  const impressionRef = useIntersectionObserver({
-    enabled: ads.length > 0,
-    rootMargin: "0px",
-    onIntersect: () => {
-      ads.forEach((ad) => {
-        if (ad?.id && !recordedAdIds.current.has(ad.id)) {
-          recordedAdIds.current.add(ad.id)
-          recordAdImpression(ad.id)
-        }
-      })
-    },
-  })
+  const impressionRef = useAdImpressions(ads)
 
   if (isPending) {
     return (

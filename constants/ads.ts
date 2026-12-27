@@ -1,3 +1,5 @@
+import { TIER, type Tier } from "@/constants/plans"
+
 export const AD_PLACEMENT = {
   SIDEBAR: "sidebar",
   FEED: "feed",
@@ -36,6 +38,30 @@ export const AD_TIER_BONUS = {
   PREMIUM_THRESHOLD: 4,
   PREMIUM_PLUS_THRESHOLD: 6,
 } as const
+
+export interface AdBonus {
+  minWeeks: number
+  tier: Tier
+}
+
+// The plan a booking adds to the advertised listing, from the fewest weeks to the most. A feed week
+// costs less, so the feed never includes Premium+.
+export const AD_BONUSES: Record<AdPlacement, readonly AdBonus[]> = {
+  [AD_PLACEMENT.SIDEBAR]: [
+    { minWeeks: AD_TIER_BONUS.PREMIUM_THRESHOLD, tier: TIER.PREMIUM },
+    { minWeeks: AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD, tier: TIER.PREMIUM_PLUS },
+  ],
+  [AD_PLACEMENT.FEED]: [
+    { minWeeks: AD_TIER_BONUS.PREMIUM_THRESHOLD, tier: TIER.PREMIUM },
+  ],
+}
+
+// The feed ad comes after this many launches, so it takes the 4th row.
+export const FEED_AD_AFTER_ITEMS = 3
+
+export const AD_LABEL = "Sponsored"
+
+export const DEFAULT_AD_CTA = "Learn More"
 
 // Taken off an ad booking when the listing already has the plan the booking would add. These are ad
 // discounts, deliberately set apart from the plan prices in constants/plans.ts.

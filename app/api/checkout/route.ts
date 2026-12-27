@@ -5,14 +5,12 @@ import {
   AD_PRICING,
   AD_SLOTS_PER_WEEK,
   AD_MAX_WEEKS_PER_PRODUCT,
-  AD_TIER_BONUS,
-  AD_BOOKING_DISCOUNT_IN_CENTS,
   AD_TRACKING_RATE_LIMIT,
   type AdPlacement,
   getAdDodoProductId,
 } from "@/constants/ads"
 import { LAUNCH_PACK, getPackDodoProductId } from "@/constants/launch-pack"
-import { PLANS, TIER, type Tier, getPlanDodoProductId } from "@/constants/plans"
+import { PLANS, type Tier, getPlanDodoProductId } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -34,6 +32,7 @@ import { LaunchSlotError } from "@/db/queries/launches/book"
 import { resolveListingPurchase } from "@/db/queries/payments/listing-purchase"
 import { lockAndCountAdSlots } from "@/db/queries/ads/slots"
 import { createDodoCheckoutSession } from "@/lib/payments/dodo"
+import { getAdBonusTier, getAdDiscountInCents } from "@/utils/ads/bonus"
 import type { RequestedWeek } from "@/utils/launches/paid-week"
 import { buildPackPurchase } from "@/utils/payments/pack"
 import { getISOWeekRange } from "@/utils/iso-weeks"
@@ -226,31 +225,14 @@ export const POST = async (req: NextRequest) => {
           const weekCount = selectedWeeks.length
           const subtotalInCents = weekCount * pricing.pricePerWeekInCents
 
-          let tierBonusApplied: Tier | null = null
-          if (weekCount >= AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD) {
-            tierBonusApplied = TIER.PREMIUM_PLUS
-          } else if (weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD) {
-            tierBonusApplied = TIER.PREMIUM
-          }
-
-          let discountInCents = 0
-          const itemTier = await getItemCurrentTier(toolId, productId, tx)
-
-          if (tierBonusApplied && itemTier) {
-            if (itemTier === TIER.PREMIUM_PLUS) {
-              discountInCents =
-                weekCount >= AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD
-                  ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM_PLUS
-                  : weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD
-                    ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
-                    : 0
-            } else if (itemTier === TIER.PREMIUM) {
-              discountInCents =
-                weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD
-                  ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
-                  : 0
-            }
-          }
+          const tierBonusApplied = getAdBonusTier(
+            placement as AdPlacement,
+            weekCount
+          )
+          const discountInCents = getAdDiscountInCents(
+            tierBonusApplied,
+            await getItemCurrentTier(toolId, productId, tx)
+          )
 
           const totalInCents = Math.max(0, subtotalInCents - discountInCents)
 
@@ -266,7 +248,7 @@ export const POST = async (req: NextRequest) => {
               totalWeeks: weekCount,
               totalAmount: totalInCents,
               discountAmount: discountInCents,
-              tierBonusApplied: tierBonusApplied as Tier | undefined,
+              tierBonusApplied,
             },
             tx
           )

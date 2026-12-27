@@ -1,6 +1,10 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
-import { AD_TIER_BONUS } from "@/constants/ads"
+import {
+  AD_SLOTS_PER_WEEK,
+  AD_TIER_BONUS,
+  FEED_AD_AFTER_ITEMS,
+} from "@/constants/ads"
 import { LAUNCH_GOES_LIVE_RULE } from "@/constants/listing-refund"
 import { PLANS, TIER } from "@/constants/plans"
 import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
@@ -90,7 +94,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `Where do sponsored placements appear on the site?`,
-        answer: `Sponsored units appear in prime viewing locations: the persistent navigation sidebar visible across all directory browsing pages, tool detail pages, product showcase profiles, and category-filtered views. This guarantees continuous visibility without disrupting developer browsing experiences.`,
+        answer: `Sidebar ads appear in the right sidebar on desktop, across the directory, tool and product pages. Feed ads appear in the launch feed on the home page and the weekly launch pages, right after the first ${FEED_AD_AFTER_ITEMS} launches. Up to ${AD_SLOTS_PER_WEEK} feed sponsors a week take turns in that spot.`,
       },
       {
         question: `What is included in a sponsored listing?`,
@@ -98,7 +102,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `Do sponsored listings include a dofollow backlink?`,
-        answer: `The link in an ad is marked as sponsored, so it is not a Do-Follow link. ${PLANS[TIER.PREMIUM].name} and ${PLANS[TIER.PREMIUM_PLUS].name} listings have a permanent Do-Follow link on their own listing page, and booking ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks of ads upgrades your listing to one of these plans.`,
+        answer: `The link in an ad is marked as sponsored, so it is not a Do-Follow link. ${PLANS[TIER.PREMIUM].name} and ${PLANS[TIER.PREMIUM_PLUS].name} listings have a permanent Do-Follow link on their own listing page, and booking ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks of ads upgrades your listing to ${PLANS[TIER.PREMIUM].name}. ${AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD} weeks in the sidebar upgrades it to ${PLANS[TIER.PREMIUM_PLUS].name}.`,
       },
       {
         question: `How do I reserve a sponsorship slot?`,

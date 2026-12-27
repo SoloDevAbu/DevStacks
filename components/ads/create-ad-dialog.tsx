@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useMemo } from "react"
+import { useState } from "react"
 import Link from "next/link"
 import {
   Dialog,
@@ -19,17 +19,22 @@ import {
   AD_PLACEMENT,
   AD_PRICING,
   AD_MAX_WEEKS_PER_PRODUCT,
-  AD_TIER_BONUS,
-  AD_BOOKING_DISCOUNT_IN_CENTS,
+  AD_SLOTS_PER_WEEK,
+  DEFAULT_AD_CTA,
   type AdPlacement,
 } from "@/constants/ads"
-import { TIER, type Tier } from "@/constants/plans"
+import { PLANS } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { useSession, signIn } from "@/lib/auth/client"
 import { useUserSubmissions } from "@/hooks/ads/use-user-submissions"
 import { useWeekAvailability } from "@/hooks/ads/use-week-availability"
 import type { UserSubmissionDto } from "@/lib/api/ads"
+import {
+  getAdBonusTier,
+  getAdDiscountInCents,
+  getNextAdBonus,
+} from "@/utils/ads/bonus"
 import { formatWeekLabel, formatWeekRangeShort } from "@/utils/iso-weeks"
 import {
   weekPickerGrid,
@@ -86,7 +91,7 @@ export const CreateAdDialog = ({
   const [selectedSubmission, setSelectedSubmission] =
     useState<UserSubmissionDto | null>(null)
   const [selectedWeeks, setSelectedWeeks] = useState<SelectedWeek[]>([])
-  const [ctaText, setCtaText] = useState("Learn More")
+  const [ctaText, setCtaText] = useState<string>(DEFAULT_AD_CTA)
 
   const placement = defaultPlacement
   const pricing = AD_PRICING[placement]
@@ -95,7 +100,7 @@ export const CreateAdDialog = ({
     setStep("select-product")
     setSelectedSubmission(null)
     setSelectedWeeks([])
-    setCtaText("Learn More")
+    setCtaText(DEFAULT_AD_CTA)
   }
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -103,34 +108,14 @@ export const CreateAdDialog = ({
     onOpenChange(isOpen)
   }
 
-  // Tier bonus logic
   const weekCount = selectedWeeks.length
-  const tierBonusApplied = useMemo((): Tier | null => {
-    if (weekCount >= AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD)
-      return TIER.PREMIUM_PLUS
-    if (weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD) return TIER.PREMIUM
-    return null
-  }, [weekCount])
-
-  // Discount for existing tier holders
-  const discountInCents = useMemo(() => {
-    if (!selectedSubmission || !tierBonusApplied) return 0
-    const currentTier = selectedSubmission.tier
-
-    if (currentTier === TIER.PREMIUM_PLUS) {
-      return weekCount >= AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD
-        ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM_PLUS
-        : weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD
-          ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
-          : 0
-    }
-    if (currentTier === TIER.PREMIUM) {
-      return weekCount >= AD_TIER_BONUS.PREMIUM_THRESHOLD
-        ? AD_BOOKING_DISCOUNT_IN_CENTS.HAS_PREMIUM
-        : 0
-    }
-    return 0
-  }, [selectedSubmission, tierBonusApplied, weekCount])
+  const bonusTier = getAdBonusTier(placement, weekCount)
+  const nextBonus = getNextAdBonus(placement, weekCount)
+  const weeksToNextBonus = nextBonus ? nextBonus.minWeeks - weekCount : 0
+  const discountInCents = getAdDiscountInCents(
+    bonusTier,
+    selectedSubmission?.tier ?? null
+  )
 
   const subtotalInCents = weekCount * pricing.pricePerWeekInCents
   const totalInCents = Math.max(0, subtotalInCents - discountInCents)
@@ -173,18 +158,9 @@ export const CreateAdDialog = ({
           ? selectedSubmission.id
           : undefined,
       selectedWeeks,
-      ctaText: ctaText || "Learn More",
+      ctaText: ctaText || DEFAULT_AD_CTA,
     })
   }
-
-  const weeksUntilPremium = Math.max(
-    0,
-    AD_TIER_BONUS.PREMIUM_THRESHOLD - weekCount
-  )
-  const weeksUntilPremiumPlus = Math.max(
-    0,
-    AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD - weekCount
-  )
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -433,7 +409,7 @@ export const CreateAdDialog = ({
                             </Badge>
                           ) : (
                             <span className="text-[9px] font-medium text-slate-400">
-                              {week.slotsRemaining}/{3}
+                              {week.slotsRemaining}/{AD_SLOTS_PER_WEEK}
                             </span>
                           )}
                         </div>
@@ -450,15 +426,17 @@ export const CreateAdDialog = ({
             {/* Promotional Tier Banner */}
             {weekCount > 0 && (
               <>
-                {tierBonusApplied === TIER.PREMIUM_PLUS ? (
+                {bonusTier ? (
                   <div className={promoBannerSuccess}>
                     <Gift className="mt-0.5 size-4 shrink-0" />
                     <div>
                       <span className="font-bold">
-                        🌟 Premium+ upgrade included!
+                        {PLANS[bonusTier].name} upgrade included!
                       </span>
                       <p className="mt-0.5 text-[11px] opacity-80">
-                        Your listing will be upgraded to Premium+ automatically.
+                        {nextBonus
+                          ? `Select ${weeksToNextBonus} more ${weeksToNextBonus > 1 ? "weeks" : "week"} for ${PLANS[nextBonus.tier].name}.`
+                          : `Your listing will be upgraded to ${PLANS[bonusTier].name} automatically.`}
                       </p>
                       {discountInCents > 0 && (
                         <p className="mt-0.5 text-[11px] font-semibold">
@@ -468,37 +446,16 @@ export const CreateAdDialog = ({
                       )}
                     </div>
                   </div>
-                ) : tierBonusApplied === TIER.PREMIUM ? (
-                  <div className={promoBannerSuccess}>
-                    <Gift className="mt-0.5 size-4 shrink-0" />
-                    <div>
-                      <span className="font-bold">
-                        ✅ Premium upgrade included!
-                      </span>
-                      <p className="mt-0.5 text-[11px] opacity-80">
-                        Select {weeksUntilPremiumPlus} more week
-                        {weeksUntilPremiumPlus > 1 ? "s" : ""} for Premium+.
-                      </p>
-                      {discountInCents > 0 && (
-                        <p className="mt-0.5 text-[11px] font-semibold">
-                          ${(discountInCents / 100).toFixed(0)} discount applied
-                          (existing tier)
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                ) : (
+                ) : nextBonus ? (
                   <div className={promoBanner}>
                     <Sparkles className="mt-0.5 size-4 shrink-0" />
-                    <div>
-                      <span className="font-bold">
-                        Select {weeksUntilPremium} more week
-                        {weeksUntilPremium > 1 ? "s" : ""} to unlock a FREE
-                        Premium listing upgrade 🎉
-                      </span>
-                    </div>
+                    <span className="font-bold">
+                      Select {weeksToNextBonus} more week
+                      {weeksToNextBonus > 1 ? "s" : ""} to unlock a FREE{" "}
+                      {PLANS[nextBonus.tier].name} listing upgrade 🎉
+                    </span>
                   </div>
-                )}
+                ) : null}
               </>
             )}
 
@@ -615,15 +572,11 @@ export const CreateAdDialog = ({
                   </div>
                 )}
 
-                {tierBonusApplied && (
+                {bonusTier && (
                   <div className="flex items-center gap-1.5 text-xs text-indigo-600">
                     <Gift className="size-3" />
                     <span className="font-semibold">
-                      Free{" "}
-                      {tierBonusApplied === TIER.PREMIUM_PLUS
-                        ? "Premium+"
-                        : "Premium"}{" "}
-                      upgrade
+                      Free {PLANS[bonusTier].name} upgrade
                     </span>
                   </div>
                 )}
