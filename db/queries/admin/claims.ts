@@ -36,14 +36,6 @@ const toolOwners = alias(users, "tool_owners")
 const claimantAccounts = alias(users, "claimant_accounts")
 const resolvers = alias(users, "resolvers")
 
-export const countPendingClaims = async () => {
-  const [row] = await db
-    .select({ value: count() })
-    .from(listingClaims)
-    .where(eq(listingClaims.status, CLAIM_STATUS.PENDING))
-  return row?.value ?? 0
-}
-
 export const getAdminClaims = async ({
   status = CLAIM_STATUS.PENDING,
   page = 1,

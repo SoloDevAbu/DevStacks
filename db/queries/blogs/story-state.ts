@@ -2,6 +2,7 @@ import { db } from "@/db"
 import { adminAuditLog, blogs, products, tools, type Blog } from "@/db/schema"
 import { and, asc, eq, inArray, ne, sql } from "drizzle-orm"
 import type { DbClient } from "@/db/queries/listings/check-url"
+import { storyOf } from "@/db/queries/blogs/story-address"
 import type { StoryListingRef } from "@/db/queries/blogs/story-source"
 import type { GeneratedBlogData } from "@/lib/ai/blog-generator"
 import {
@@ -20,16 +21,6 @@ import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { isPaidTier, type PaidTier } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { slugify } from "@/utils/slug"
-
-export const storyOf = ({ itemType, itemId }: StoryListingRef) =>
-  itemType === "tool" ? eq(blogs.toolId, itemId) : eq(blogs.productId, itemId)
-
-export const getStoryAddress = async (ref: StoryListingRef) => {
-  const [story] = await db.select().from(blogs).where(storyOf(ref)).limit(1)
-  return story && hasStoryText(story)
-    ? { slug: story.slug, isLive: isBlogLive(story) }
-    : null
-}
 
 // The blogs table has no approval column, so the action log is the record of who approved a story
 // and under which plan. It separates one from a story that was scheduled without a review. Moving

@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache"
 import { after } from "next/server"
 import type { SettledListing } from "@/db/queries/payments/settle-listing"
-import { getUserContact } from "@/db/queries/users/get-profile"
+import { getUserContact } from "@/db/queries/users/get-user-contact"
 import { generateAndSaveLaunchBlog } from "@/lib/ai/launch-blog-service"
 import { revalidateCatalog, revalidateUpcoming } from "@/lib/cache/revalidate"
 import { hasLaunched } from "@/lib/catalog/visibility"

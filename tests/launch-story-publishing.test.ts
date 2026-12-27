@@ -21,6 +21,7 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
   const database = await createStoryDatabase()
   const { sql } = database
   const { getStoriesToReview, moveStoryToReview, publishStory } = await import("@/db/queries/admin/stories")
+  const { getStoryAddress } = await import("@/db/queries/blogs/story-address")
   const { getAdminPendingCounts } = await import("@/db/queries/admin/overview")
   const {
     getBlogBySlug,
@@ -223,6 +224,61 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
     const after = await getStoriesToReview()
     assert.ok(!after.some(({ itemId }) => itemId === refunded.itemId))
     assert.equal((await publish(refundedDraft)).success, false)
+  })
+
+  await t.test("a live Premium+ story is listed only while it is too short", async () => {
+    const live = { status: "published" }
+    const words = (count: number) => Array(count).fill("word").join(" ")
+    const short = [
+      { ...live, content: words(1100) },
+      { ...live, content: `${words(300)}\n\n\`\`\`\n${words(2000)}\n\`\`\`` },
+      { ...live, content: `${words(300)}\n\n${"<br> ".repeat(2000)}` },
+    ]
+    const listed = await Promise.all(short.map((story) => draftFor({}, story)))
+    for (const count of [1300, 1600]) await draftFor({}, { ...live, content: words(count) })
+    await draftFor({}, { status: "scheduled", publishedAt: LAST_WEEK, content: words(1600) })
+    const cutOff = await draftFor(
+      {},
+      { ...live, generationStatus: "failed", content: words(1600) }
+    )
+
+    const entries = await getStoriesToReview()
+    assert.deepEqual(
+      new Map(entries.map(({ itemId, reason }) => [itemId, reason])),
+      new Map([
+        ...listed.map(({ itemId }) => [itemId, "short"] as const),
+        [cutOff.itemId, "failed"],
+      ])
+    )
+    assert.equal((await getAdminPendingCounts()).stories, 4)
+  })
+
+  await t.test("a story's address says whether it is live, and a placeholder has none", async () => {
+    const addressOf = ({ itemId }: { itemId: string }) =>
+      getStoryAddress({ itemType: "product", itemId })
+    const live = await draftFor({}, { status: "published" })
+    const draft = await draftFor()
+    const waiting = await draftFor({}, { status: "scheduled", publishedAt: NEXT_WEEK })
+    const placeholder = await draftFor({}, { content: BLOG_PLACEHOLDER_CONTENT })
+
+    assert.deepEqual(await addressOf(live), { slug: live.slug, isLive: true })
+    assert.deepEqual(await addressOf(draft), { slug: draft.slug, isLive: false })
+    assert.deepEqual(await addressOf(waiting), { slug: waiting.slug, isLive: false })
+    assert.equal(await addressOf(placeholder), null)
+  })
+
+  await t.test("the menu counts pending listings of both kinds", async () => {
+    const listing = { userId, tier: "free", launchDate: NEXT_WEEK, status: "pending" } as const
+    await insertListing(sql, listing)
+    await insertListing(sql, { ...listing, itemType: "tool" })
+    await insertListing(sql, { ...listing, isDeleted: true })
+    await insertListing(sql, { ...listing, status: "approved" })
+    assert.deepEqual(await getAdminPendingCounts(), {
+      submissions: 2,
+      stories: 0,
+      edits: 0,
+      claims: 0,
+    })
   })
 
   await t.test("a seeded tool with no public story is not listed or counted", async () => {
