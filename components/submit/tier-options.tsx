@@ -3,6 +3,7 @@
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
+import { PlanName } from "@/components/shared/plan-name"
 import { PLANS, TIER, TIER_CHOICE_ORDER, type Tier } from "@/constants/plans"
 import { cn } from "@/lib/utils"
 import {
@@ -73,11 +74,10 @@ export const TierOptions = ({
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={cn("text-sm font-bold", tierAccentText[tier])}
-                  >
-                    {plan.name}
-                  </span>
+                  <PlanName
+                    tier={tier}
+                    className={cn("text-sm", tierAccentText[tier])}
+                  />
                   <Badge variant="outline" className={plan.badgeClass}>
                     {hasCredit ? "Credit ready" : plan.badgeLabel}
                   </Badge>

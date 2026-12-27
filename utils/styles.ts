@@ -26,17 +26,15 @@ export const tierShimmerGradient = (tier: Tier) =>
 
 export const pricingBadgeColor = (pricing: Pricing) => PRICING_COLORS[pricing]
 
-export const medalBadge = (rank: number) =>
-  cn(
-    "flex items-center justify-center font-bold transition-transform group-hover:scale-105",
-    rank === 1
-      ? "size-6.5 rounded-full bg-linear-to-b from-amber-300 via-amber-400 to-yellow-500 text-xs text-amber-950 shadow-xs ring-1 ring-amber-400/80"
-      : rank === 2
-        ? "size-6.5 rounded-full bg-linear-to-b from-slate-100 via-slate-200 to-slate-400 text-xs text-slate-800 shadow-xs ring-1 ring-slate-300"
-        : rank === 3
-          ? "size-6.5 rounded-full bg-linear-to-b from-amber-600 via-orange-600 to-orange-700 text-xs text-white shadow-xs ring-1 ring-orange-500/80"
-          : "w-5 text-center text-xs font-semibold text-slate-400"
-  )
+export const rankMedal =
+  "h-9 w-7 shrink-0 transition-transform group-hover:scale-105"
+export const rankMedalCompact = "h-6 w-5"
+export const medalRibbon = "fill-blue-600"
+export const medalRibbonFold = "fill-blue-800"
+export const rankNumber =
+  "w-5 shrink-0 text-center text-xs font-semibold text-slate-400"
+
+export const planName = "inline-flex items-center gap-1 font-bold"
 
 export const directoryCard =
   "group relative z-0 cursor-pointer rounded-none p-0 transition-colors"

@@ -4,6 +4,7 @@ import { ChevronUp } from "lucide-react"
 import type { FeedItem } from "@/components/shared/feed-card"
 import { IntentLink } from "@/components/shared/intent-link"
 import { ProductLogo } from "@/components/shared/product-logo"
+import { RankMark } from "@/components/shared/rank-mark"
 import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TIER, type Tier } from "@/constants/plans"
@@ -11,7 +12,7 @@ import { ROUTES } from "@/constants/routes"
 import { cn } from "@/lib/utils"
 import { getFaviconUrl } from "@/utils/urls"
 import {
-  medalBadge,
+  rankMedalCompact,
   sidebarLaunchRow,
   sidebarLaunchRowBorder,
   sidebarLaunchVotes,
@@ -72,14 +73,7 @@ export const SidebarLaunchRow = ({
 
       <div className="relative z-10 flex min-w-0 items-center gap-2">
         {rank !== undefined && (
-          <span
-            className={cn(
-              medalBadge(rank),
-              "size-5 shrink-0 text-[10px] font-bold"
-            )}
-          >
-            {rank}
-          </span>
+          <RankMark rank={rank} className={rankMedalCompact} />
         )}
         <ProductLogo
           text={item.name.slice(0, 2).toUpperCase()}
