@@ -4,7 +4,7 @@ import { PLANS, TIER } from "@/constants/plans"
 import {
   LISTING_REFUND_RULE,
   REFUND_EXCEPTIONS,
-  REJECTED_LISTING_REFUND,
+  REFUND_MINUS_FEES,
 } from "@/constants/listing-refund"
 
 const ABUSE_ITEM_NUMBER = 8
@@ -63,10 +63,10 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
         content: `${LISTING_REFUND_RULE} The rule is the same for both plans.`,
         bulletPoints: [
           "The rule applies from the moment you submit, whether or not the launch has gone live. It also applies when you upgrade a listing you submitted earlier.",
-          `If we reject your submission, you can fix it and send it again, or ask for a refund. In that case ${REJECTED_LISTING_REFUND}. The only exception is fraud or abuse, as described in section ${ABUSE_ITEM_NUMBER}.`,
+          `If we reject your submission, you can fix it and send it again, or ask for a refund. In that case ${REFUND_MINUS_FEES}. The only exception is fraud or abuse, as described in section ${ABUSE_ITEM_NUMBER}.`,
           "If you were charged twice or charged by mistake, tell us and we refund that charge.",
           "Until the launch goes live, you can move it to another launch week from your dashboard.",
-          "If you paid for a plan and have not used it on a listing yet, you can still get a full refund.",
+          `If you paid for a plan and have not used it on a listing yet, you can still ask for a refund. In that case too, ${REFUND_MINUS_FEES}.`,
         ],
       },
       {

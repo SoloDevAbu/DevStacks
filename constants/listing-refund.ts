@@ -12,7 +12,7 @@ export const LISTING_REFUND_NOTE =
 export const LIVE_LISTING_NOTE =
   "This listing is already live, so its paid features start at once."
 
-export const REJECTED_LISTING_REFUND =
+export const REFUND_MINUS_FEES =
   "we refund what you paid, minus any GST, other tax or fees that the payment provider keeps"
 
-export const LISTING_REFUND_RULE = `Once you submit a listing with a paid plan, there is no refund, ${REFUND_EXCEPTIONS}. If we reject the listing, ${REJECTED_LISTING_REFUND}.`
+export const LISTING_REFUND_RULE = `Once you submit a listing with a paid plan, there is no refund, ${REFUND_EXCEPTIONS}. If we reject the listing, ${REFUND_MINUS_FEES}.`
