@@ -1,5 +1,5 @@
 import { SUBMISSION_STATUS } from "@/constants/moderation"
-import { SOONER_OFFER_MIN_LEAD_HOURS } from "@/constants/launches"
+import { REVIEW_LEAD_HOURS } from "@/constants/launches"
 import { TIER, isPaidTier, type Tier } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
 import type { LaunchWeekSlot } from "@/lib/api/launches"
@@ -36,13 +36,13 @@ export const hasWeekStarted = (
   now: Date = new Date()
 ): boolean => getISOWeekRange(year, week).startDate <= now
 
-// Every listing needs a human review, so weeks starting very soon are never suggested.
-export const hasEnoughLead = (
+// True when the week may start before the listing's review is done.
+export const startsBeforeReview = (
   { year, week }: SubmitWeek,
   now: Date = new Date()
 ): boolean =>
-  getISOWeekRange(year, week).startDate.getTime() - now.getTime() >=
-  SOONER_OFFER_MIN_LEAD_HOURS * 60 * 60 * 1000
+  getISOWeekRange(year, week).startDate.getTime() - now.getTime() <
+  REVIEW_LEAD_HOURS * 60 * 60 * 1000
 
 export const isSameWeek = (
   a: SubmitWeek | null | undefined,
@@ -105,6 +105,16 @@ export const isLiveListing = (
     (!saved || hasWeekStarted(saved, now))
   )
 }
+
+// A maker can move a launch until it is live. A listing that awaits payment has no date to move yet.
+export const canChangeLaunchWeek = (
+  listing: ListingSchedule & { awaitingPayment?: boolean },
+  now?: Date
+): boolean =>
+  !listing.awaitingPayment &&
+  listing.status !== SUBMISSION_STATUS.REJECTED &&
+  getSavedWeek(listing) !== null &&
+  !isLiveListing(listing, now)
 
 // The week a listing that isn't live will get if it is paid for now. It follows the payment
 // webhook, so buyers can be told before they pay. A week too far ahead for checkout to accept

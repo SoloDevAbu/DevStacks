@@ -5,7 +5,6 @@ import type { LaunchWeekSlot } from "@/lib/api/launches"
 import { getISOWeekRange, getUpcomingLaunchWeeks } from "@/utils/iso-weeks"
 import {
   getSavedWeek,
-  hasEnoughLead,
   hasWeekStarted,
   isFreeWeekFull,
   type ListingSchedule,
@@ -51,7 +50,6 @@ export const getSoonerWeeks = (
   return getUpcomingLaunchWeeks(now)
     .filter(({ startDate }) => startDate < bookedStart)
     .map(({ isoYear, isoWeek }) => ({ year: isoYear, week: isoWeek }))
-    .filter((week) => hasEnoughLead(week, now))
 }
 
 // The one rule behind every "launch sooner" offer: the earliest week before the booked one that a

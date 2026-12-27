@@ -1,5 +1,5 @@
 import { apiClient } from "@/lib/api/axios-instance"
-import type { BookFreeWeekInput } from "@/lib/validation/launch"
+import type { ChangeLaunchWeekInput } from "@/lib/validation/launch"
 import type { FreeLaunchLimit } from "@/utils/launches/free-limit"
 import type { FeedItem } from "@/components/shared/feed-card"
 
@@ -60,6 +60,6 @@ export const fetchFreeLaunchLimit = async (): Promise<FreeLaunchLimit> => {
   return data.data
 }
 
-export const bookFreeWeek = async (input: BookFreeWeekInput): Promise<void> => {
-  await apiClient.post("/launches/free-week", input)
+export const changeLaunchWeek = async (input: ChangeLaunchWeekInput): Promise<void> => {
+  await apiClient.post("/launches/week", input)
 }

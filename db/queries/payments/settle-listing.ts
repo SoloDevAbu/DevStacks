@@ -189,7 +189,7 @@ const updateListing = async (
 
 // Drafts wait for the owner's review and archived posts were withdrawn, so neither may be given a
 // publication date here.
-const moveLaunchBlog = async (
+export const moveLaunchBlog = async (
   client: DbClient,
   { itemType, itemId }: ListingRef,
   publishedAt: Date

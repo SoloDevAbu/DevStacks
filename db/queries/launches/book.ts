@@ -115,6 +115,7 @@ export const resolveAndValidateLaunchSlot = async ({
   tier,
   requireExplicitSlot = false,
   awaitsPayment = false,
+  isAlreadyWaiting = false,
   now,
   client = db,
 }: {
@@ -125,6 +126,8 @@ export const resolveAndValidateLaunchSlot = async ({
   requireExplicitSlot?: boolean
   // The maker is about to pay, so the week is noted without taking a free spot in it.
   awaitsPayment?: boolean
+  // The launch already counts towards its maker's limit, so moving it can't exceed that.
+  isAlreadyWaiting?: boolean
   now?: Date
   client?: SlotClient
 }): Promise<LaunchSlotResolution> => {
@@ -140,7 +143,9 @@ export const resolveAndValidateLaunchSlot = async ({
   const isFree = assignedTier === TIER.FREE
 
   if (isFree && !awaitsPayment) {
-    await lockMakerAndCheckLimit(submitterId, client, now)
+    if (!isAlreadyWaiting) {
+      await lockMakerAndCheckLimit(submitterId, client, now)
+    }
     if (!(await lockWeekAndCheckFreeSpot(target, client))) {
       throw new LaunchSlotError(
         `Free launch slots for Week ${target.launchWeek} are full (${MAX_FREE_LAUNCHES_PER_WEEK}/${MAX_FREE_LAUNCHES_PER_WEEK} taken). Please select a later week or upgrade to Premium.`,

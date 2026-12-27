@@ -1,15 +1,16 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
 import { LaunchSlotError } from "@/db/queries/launches/book"
-import { bookFreeWeek } from "@/db/queries/launches/free-week"
-import { revalidateUpcoming } from "@/lib/cache/revalidate"
+import { changeLaunchWeek } from "@/db/queries/launches/change-week"
+import { revalidateCatalog, revalidateUpcoming } from "@/lib/cache/revalidate"
+import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
-import { bookFreeWeekSchema } from "@/lib/validation/launch"
+import { changeLaunchWeekSchema } from "@/lib/validation/launch"
 
 export const POST = async (req: NextRequest) => {
   try {
     const limited = await enforceIpRateLimit(req, {
-      scope: "launches-free-week",
+      scope: "launches-week",
       limit: 10,
       windowMs: 60_000,
     })
@@ -20,15 +21,27 @@ export const POST = async (req: NextRequest) => {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const parsed = bookFreeWeekSchema.safeParse(
+    const parsed = changeLaunchWeekSchema.safeParse(
       await req.json().catch(() => null)
     )
     if (!parsed.success) {
       return NextResponse.json({ error: "Validation failed" }, { status: 422 })
     }
 
-    await bookFreeWeek({ ...parsed.data, userId: session.user.id })
-    revalidateUpcoming()
+    const { listing, blogSlug } = await changeLaunchWeek({
+      ...parsed.data,
+      userId: session.user.id,
+    })
+    // Nothing public shows a listing before it is approved.
+    if (listing.status === SUBMISSION_STATUS.APPROVED) {
+      revalidateCatalog({
+        ...(parsed.data.itemType === "tool"
+          ? { toolSlug: listing.slug }
+          : { productSlug: listing.slug }),
+        blogSlug,
+      })
+      revalidateUpcoming()
+    }
     return NextResponse.json({ data: { booked: true } })
   } catch (error) {
     if (error instanceof LaunchSlotError) {
@@ -37,9 +50,9 @@ export const POST = async (req: NextRequest) => {
         { status: error.status }
       )
     }
-    console.error("Failed to book a free week:", error)
+    console.error("Failed to change a launch week:", error)
     return NextResponse.json(
-      { error: "Failed to book a free week" },
+      { error: "Failed to change the launch week" },
       { status: 500 }
     )
   }

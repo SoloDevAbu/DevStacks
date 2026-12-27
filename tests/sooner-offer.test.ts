@@ -1,6 +1,5 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { SOONER_OFFER_MIN_LEAD_HOURS } from "@/constants/launches"
 import { TIER } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
 import { getUpcomingLaunchWeeks } from "@/utils/iso-weeks"
@@ -55,7 +54,10 @@ for (const [reason, overrides] of [
   ["rejected", { status: "rejected" }],
   ["deleted", { isDeleted: true }],
   ["live", { status: "approved", launchYear: 2026, launchWeek: 52 }],
-  ["long past its week", { status: "approved", launchYear: 2026, launchWeek: 40 }],
+  [
+    "long past its week",
+    { status: "approved", launchYear: 2026, launchWeek: 40 },
+  ],
   ["without a week", { launchYear: null, launchWeek: null }],
 ] as const) {
   test(`a listing that is ${reason} gets no offer and needs no availability`, () => {
@@ -83,19 +85,16 @@ test("the week 53 to week 1 change keeps its order", () => {
   assert.deepEqual(offer({}, [W1, W2]), W1)
 })
 
-test("a week starting in less than 48 hours is skipped for the next one", () => {
+test("a week is offered until the moment it starts", () => {
   const monday = Date.UTC(2026, 11, 28)
-  const lead = SOONER_OFFER_MIN_LEAD_HOURS * 60 * 60 * 1000
-  assert.equal(SOONER_OFFER_MIN_LEAD_HOURS, 48)
-  assert.deepEqual(offer({}, [W53, W1], new Date(monday - lead)), W53)
-  assert.deepEqual(offer({}, [W53, W1], new Date(monday - lead + 1)), W1)
-  assert.equal(offer({}, [W53], new Date(monday - lead + 1)), null)
+  assert.deepEqual(offer({}, [W53, W1], new Date(monday - 1)), W53)
+  assert.deepEqual(offer({}, [W53, W1], new Date(monday)), W1)
 })
 
 test("just before and after Monday 00:00 UTC", () => {
   const before = new Date("2027-01-03T23:59:59.999Z")
   const after = new Date("2027-01-04T00:00:00.000Z")
-  assert.deepEqual(offer({}, [W1, W2], before), W2)
+  assert.deepEqual(offer({}, [W1, W2], before), W1)
   assert.deepEqual(offer({}, [W1, W2], after), W2)
 
   const bookedForW1 = { status: "approved", launchYear: 2027, launchWeek: 1 }

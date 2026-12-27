@@ -8,7 +8,10 @@ import {
   listingStatusLine,
   listingStatusLineButton,
 } from "@/utils/dashboard/styles"
-import { formatWeekDates } from "@/utils/launches/week-choice"
+import {
+  canChangeLaunchWeek,
+  formatWeekDates,
+} from "@/utils/launches/week-choice"
 import type { ListingRevisionSummary } from "@/db/queries/revisions"
 
 export interface ListingStatusSource extends ListingRevisionSummary {
@@ -17,6 +20,8 @@ export interface ListingStatusSource extends ListingRevisionSummary {
   goesLiveAt: string | null
   awaitingPayment: boolean
   soonerWeek: SubmitWeek | null
+  launchYear: number | null
+  launchWeek: number | null
 }
 
 const offerPlan = PLANS[TIER.PREMIUM]
@@ -70,13 +75,13 @@ export const ListingStatusLine = ({
   editHref,
   onLaunchSooner,
   onCompletePayment,
-  onPickFreeWeek,
+  onChangeWeek,
 }: {
   listing: ListingStatusSource
   editHref: string
   onLaunchSooner: () => void
   onCompletePayment: () => void
-  onPickFreeWeek: () => void
+  onChangeWeek: () => void
 }) => {
   const state = describe(listing)
   if (!state) return null
@@ -105,26 +110,39 @@ export const ListingStatusLine = ({
             size="sm"
             variant="outline"
             className={listingStatusLineButton}
-            onClick={onPickFreeWeek}
+            onClick={onChangeWeek}
           >
             Pick a free week
           </Button>
         </div>
       )}
       {listing.soonerWeek && (
-        <>
-          <p>
-            {`You can launch sooner: free spots for ${formatWeekDates(listing.soonerWeek)} are full, but ${offerPlan.name} (${offerPlan.price} ${offerPlan.period}) can still book that week.`}
-          </p>
+        <p>
+          {`You can launch sooner: free spots for ${formatWeekDates(listing.soonerWeek)} are full, but ${offerPlan.name} (${offerPlan.price} ${offerPlan.period}) can still book that week.`}
+        </p>
+      )}
+      {canChangeLaunchWeek(listing) && (
+        <div className="flex flex-wrap gap-2">
+          {listing.soonerWeek && (
+            <Button
+              type="button"
+              size="sm"
+              className={listingStatusLineButton}
+              onClick={onLaunchSooner}
+            >
+              Launch {formatWeekDates(listing.soonerWeek)}
+            </Button>
+          )}
           <Button
             type="button"
             size="sm"
+            variant="outline"
             className={listingStatusLineButton}
-            onClick={onLaunchSooner}
+            onClick={onChangeWeek}
           >
-            Launch {formatWeekDates(listing.soonerWeek)}
+            Change launch week
           </Button>
-        </>
+        </div>
       )}
     </div>
   )

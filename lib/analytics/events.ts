@@ -279,6 +279,7 @@ export type LaunchFunnelEvent =
   | "schedule_dialog_open"
   | "full_week_click"
   | "launch_free"
+  | "launch_week_changed"
   | "launch_paid_click"
   | "launch_payment_retry"
   | "sooner_offer_shown"

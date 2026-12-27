@@ -3,9 +3,9 @@ export const LAUNCH_HORIZON_WEEKS = 8
 // A launch waits until its week starts. Paid launches don't count towards this.
 export const MAX_FREE_LAUNCHES_WAITING = 3
 
-// An earlier paid week is suggested only this long before it starts, because a pending listing still
-// needs a human review. Buyers can still pick a closer week themselves.
-export const SOONER_OFFER_MIN_LEAD_HOURS = 48
+// Every listing needs a human review, so a maker who picks a week starting sooner than this is told that
+// the launch may go live late.
+export const REVIEW_LEAD_HOURS = 48
 
 // After a maker opens a checkout, the listing stays free until the payment is confirmed. No offer is
 // made this long, so nobody is asked to pay twice.

@@ -6,7 +6,7 @@ import { PLANS, TIER, type Tier } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
 import type { LaunchWeekSlot } from "@/lib/api/launches"
 import { getISOWeek } from "@/utils/iso-weeks"
-import { formatWeekDates, hasEnoughLead } from "@/utils/launches/week-choice"
+import { formatWeekDates } from "@/utils/launches/week-choice"
 
 export interface FreeLaunchLimit {
   waiting: number
@@ -38,21 +38,13 @@ export interface EarliestWeeks {
   paid: SubmitWeek | null
 }
 
-// The dates shown side by side. Both skip a week that starts too soon to be reviewed, unless it is the
-// only free one left.
-export const getEarliestWeeks = (
-  weeks: WeekSlots,
-  now: Date = new Date()
-): EarliestWeeks => {
-  const all = weeks.map(({ isoYear, isoWeek, isFreeFull }) => ({
-    week: { year: isoYear, week: isoWeek },
-    isFreeFull,
-  }))
-  const reviewable = all.filter(({ week }) => hasEnoughLead(week, now))
-  const isFree = ({ isFreeFull }: { isFreeFull: boolean }) => !isFreeFull
+// The dates shown side by side: the first week that Free and the paid plans can each book.
+export const getEarliestWeeks = (weeks: WeekSlots): EarliestWeeks => {
+  const toWeek = (slot: WeekSlots[number] | undefined): SubmitWeek | null =>
+    slot ? { year: slot.isoYear, week: slot.isoWeek } : null
   return {
-    free: (reviewable.find(isFree) ?? all.find(isFree))?.week ?? null,
-    paid: reviewable[0]?.week ?? null,
+    free: toWeek(weeks.find(({ isFreeFull }) => !isFreeFull)),
+    paid: toWeek(weeks[0]),
   }
 }
 

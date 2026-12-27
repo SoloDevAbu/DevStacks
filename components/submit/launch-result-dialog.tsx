@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import { FreeWeekDialog } from "@/components/shared/free-week-dialog"
+import { LaunchWeekDialog } from "@/components/shared/launch-week-dialog"
 import {
   LISTING_REFUND_RULE,
   LIVE_LISTING_REFUND_RULE,
@@ -318,8 +318,8 @@ export const LaunchResultDialog = ({
 
   if (isPickingFreeWeek && listing) {
     return (
-      <FreeWeekDialog
-        item={{ id: itemId, name, itemType }}
+      <LaunchWeekDialog
+        item={{ id: itemId, name, itemType, awaitingPayment: true }}
         place={LAUNCH_FUNNEL_PLACE.LAUNCH_RESULT}
         onClose={() => setIsPickingFreeWeek(false)}
         onBooked={showBadge}

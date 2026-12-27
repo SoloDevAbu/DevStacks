@@ -36,7 +36,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { ProductLogo } from "@/components/shared/product-logo"
-import { FreeWeekDialog } from "@/components/shared/free-week-dialog"
+import { LaunchWeekDialog } from "@/components/shared/launch-week-dialog"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { BadgeStatusNotice } from "@/components/shared/badge-status-notice"
 import { EmbedBadgeDialog } from "@/components/shared/embed-badge-dialog"
@@ -85,7 +85,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
   const [upgradingTool, setUpgradingTool] = useState<UserDashboardTool | null>(
     null
   )
-  const [freeWeekTool, setFreeWeekTool] =
+  const [weekTool, setWeekTool] =
     useState<UserDashboardTool | null>(null)
   const [offeredWeek, setOfferedWeek] = useState<SubmitWeek | null>(null)
   const [badgeTool, setBadgeTool] = useState<UserDashboardTool | null>(null)
@@ -389,7 +389,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                   editHref={ROUTES.DASHBOARD_TOOL_EDIT(tool.slug)}
                   onLaunchSooner={() => openUpgrade(tool, tool.soonerWeek)}
                   onCompletePayment={() => openUpgrade(tool, null)}
-                  onPickFreeWeek={() => setFreeWeekTool(tool)}
+                  onChangeWeek={() => setWeekTool(tool)}
                 />
 
                 <StoredFieldsNotice
@@ -476,17 +476,26 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
         />
       )}
 
-      {freeWeekTool && (
-        <FreeWeekDialog
+      {weekTool && (
+        <LaunchWeekDialog
           item={{
-            id: freeWeekTool.id,
-            name: freeWeekTool.name,
+            id: weekTool.id,
+            name: weekTool.name,
+            tier: weekTool.tier,
+            status: weekTool.status,
+            launchYear: weekTool.launchYear,
+            launchWeek: weekTool.launchWeek,
+            awaitingPayment: weekTool.awaitingPayment,
             itemType: "tool",
           }}
           place={LAUNCH_FUNNEL_PLACE.DASHBOARD}
-          onClose={() => setFreeWeekTool(null)}
+          onClose={() => setWeekTool(null)}
+          onUpgrade={(week) => {
+            setWeekTool(null)
+            openUpgrade(weekTool, week)
+          }}
           onBooked={() => {
-            setFreeWeekTool(null)
+            setWeekTool(null)
             router.refresh()
           }}
         />

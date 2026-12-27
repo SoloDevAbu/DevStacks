@@ -4,6 +4,7 @@ import {
   LISTING_REFUND_RULE,
   LIVE_LISTING_REFUND_RULE,
 } from "@/constants/listing-refund"
+import { SUBMISSION_STATUS } from "@/constants/moderation"
 import type { PaidTier } from "@/constants/plans"
 import type { LaunchFunnelPlace, LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
@@ -72,6 +73,7 @@ export const UpgradeWeekField = ({
           tier={tier}
           itemType={itemType}
           place={place}
+          isReviewed={listing.status === SUBMISSION_STATUS.APPROVED}
         />
       </>
     )}

@@ -36,7 +36,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { ProductLogo } from "@/components/shared/product-logo"
-import { FreeWeekDialog } from "@/components/shared/free-week-dialog"
+import { LaunchWeekDialog } from "@/components/shared/launch-week-dialog"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { BadgeStatusNotice } from "@/components/shared/badge-status-notice"
 import { EmbedBadgeDialog } from "@/components/shared/embed-badge-dialog"
@@ -83,7 +83,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
   )
   const [upgradingProduct, setUpgradingProduct] =
     useState<UserDashboardProduct | null>(null)
-  const [freeWeekProduct, setFreeWeekProduct] =
+  const [weekProduct, setWeekProduct] =
     useState<UserDashboardProduct | null>(null)
   const [offeredWeek, setOfferedWeek] = useState<SubmitWeek | null>(null)
   const [badgeProduct, setBadgeProduct] = useState<UserDashboardProduct | null>(
@@ -391,7 +391,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                   editHref={ROUTES.DASHBOARD_PRODUCT_EDIT(product.slug)}
                   onLaunchSooner={() => openUpgrade(product, product.soonerWeek)}
                   onCompletePayment={() => openUpgrade(product, null)}
-                  onPickFreeWeek={() => setFreeWeekProduct(product)}
+                  onChangeWeek={() => setWeekProduct(product)}
                 />
 
                 <StoredFieldsNotice
@@ -478,17 +478,26 @@ export const ProductsList = ({ products }: ProductsListProps) => {
         />
       )}
 
-      {freeWeekProduct && (
-        <FreeWeekDialog
+      {weekProduct && (
+        <LaunchWeekDialog
           item={{
-            id: freeWeekProduct.id,
-            name: freeWeekProduct.name,
+            id: weekProduct.id,
+            name: weekProduct.name,
+            tier: weekProduct.tier,
+            status: weekProduct.status,
+            launchYear: weekProduct.launchYear,
+            launchWeek: weekProduct.launchWeek,
+            awaitingPayment: weekProduct.awaitingPayment,
             itemType: "product",
           }}
           place={LAUNCH_FUNNEL_PLACE.DASHBOARD}
-          onClose={() => setFreeWeekProduct(null)}
+          onClose={() => setWeekProduct(null)}
+          onUpgrade={(week) => {
+            setWeekProduct(null)
+            openUpgrade(weekProduct, week)
+          }}
           onBooked={() => {
-            setFreeWeekProduct(null)
+            setWeekProduct(null)
             router.refresh()
           }}
         />
