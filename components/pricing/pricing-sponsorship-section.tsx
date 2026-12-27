@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import Link from "next/link"
 import {
   Megaphone,
@@ -19,10 +19,13 @@ import { CreateAdDialog } from "@/components/ads/create-ad-dialog"
 import {
   AD_PLACEMENT,
   AD_PRICING,
-  AD_TIER_BONUS,
+  AD_BONUSES,
+  AD_MAX_WEEKS_PER_PRODUCT,
+  AD_SLOTS_PER_WEEK,
+  FEED_AD_AFTER_ITEMS,
   type AdPlacement,
 } from "@/constants/ads"
-import { PLANS, TIER } from "@/constants/plans"
+import { PLANS } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import {
   pricingSection,
@@ -36,6 +39,21 @@ import {
   pricingFeatureList,
   pricingBonusBox,
 } from "@/utils/styles"
+
+const AdBonusBox = ({ placement }: { placement: AdPlacement }) => (
+  <div className={pricingBonusBox}>
+    <Gift className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
+    <span>
+      {AD_BONUSES[placement].map(({ minWeeks, tier }) => (
+        <Fragment key={tier}>
+          Book {minWeeks}
+          {minWeeks < AD_MAX_WEEKS_PER_PRODUCT ? "+" : ""} weeks →{" "}
+          <strong>Free {PLANS[tier].name}</strong> upgrade.{" "}
+        </Fragment>
+      ))}
+    </span>
+  </div>
+)
 
 export const PricingSponsorshipSection = () => {
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -117,15 +135,7 @@ export const PricingSponsorshipSection = () => {
                 </li>
               </ul>
 
-              <div className={pricingBonusBox}>
-                <Gift className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
-                <span>
-                  Book {AD_TIER_BONUS.PREMIUM_THRESHOLD}+ weeks →{" "}
-                  <strong>Free Premium</strong> upgrade. Book{" "}
-                  {AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD} weeks →{" "}
-                  <strong>Free Premium+</strong> upgrade.
-                </span>
-              </div>
+              <AdBonusBox placement={AD_PLACEMENT.SIDEBAR} />
             </div>
 
             <Button
@@ -151,8 +161,8 @@ export const PricingSponsorshipSection = () => {
                 Discovery Feed Placement
               </h3>
               <p className="mt-1 text-xs text-slate-500">
-                Seamless native card injected directly between organic directory
-                listings
+                Native card in the launch feed on the home page and every weekly
+                launch page
               </p>
 
               <div
@@ -170,8 +180,9 @@ export const PricingSponsorshipSection = () => {
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 size-3.5 shrink-0 text-emerald-600" />
                   <span>
-                    <strong>In-Stream Discovery:</strong> Displayed prominently
-                    among the newest trending developer tools and products.
+                    <strong>In-Stream Discovery:</strong> Shown right after the
+                    first {FEED_AD_AFTER_ITEMS} launches. Up to{" "}
+                    {AD_SLOTS_PER_WEEK} sponsors a week take turns in this spot.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -190,15 +201,7 @@ export const PricingSponsorshipSection = () => {
                 </li>
               </ul>
 
-              <div className={pricingBonusBox}>
-                <Gift className="mt-0.5 size-3.5 shrink-0 text-amber-600" />
-                <span>
-                  Book {AD_TIER_BONUS.PREMIUM_THRESHOLD}+ weeks →{" "}
-                  <strong>Free Premium</strong> upgrade. Book{" "}
-                  {AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD} weeks →{" "}
-                  <strong>Free Premium+</strong> upgrade.
-                </span>
-              </div>
+              <AdBonusBox placement={AD_PLACEMENT.FEED} />
             </div>
 
             <Button

@@ -781,6 +781,24 @@ export const itemTypeBadge = (kind: ItemKind) =>
       : "border-violet-200/80 bg-violet-50/80 text-violet-700 hover:bg-violet-100/80"
   )
 
+export const feedAdCard = "relative -mt-px rounded-none bg-slate-50 p-0"
+
+export const feedAdPlaceholder =
+  "-mt-px h-24 animate-pulse border-y border-dashed border-border bg-slate-50 sm:h-28"
+
+export const feedAdTitleRow = "flex min-w-0 items-center gap-1.5 sm:gap-2"
+
+export const feedAdTitle =
+  "flex min-w-0 items-center gap-1.5 truncate text-sm font-bold text-slate-900 transition-colors sm:text-base"
+
+export const feedAdText = "line-clamp-2 text-xs text-slate-500 sm:text-sm"
+
+export const feedAdEmptyLogo =
+  "flex items-center justify-center border-dashed border-slate-300 bg-white font-mono text-xs font-bold text-slate-400 sm:text-xs"
+
+export const feedAdButton =
+  "h-8 max-w-28 shrink-0 rounded-none bg-white px-2 text-xs font-semibold sm:max-w-48 sm:px-3"
+
 export const promotedBadge =
   "flex shrink-0 items-center rounded-none border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-slate-600 uppercase"
 

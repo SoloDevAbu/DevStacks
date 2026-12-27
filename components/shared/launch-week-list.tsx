@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { FeedAdSlot } from "@/components/ads/feed-ad-slot"
 import type { FeedItem } from "@/components/shared/feed-card"
 import { RankedFeedList } from "@/components/shared/ranked-feed-list"
 import { RANKING_MODE } from "@/constants/rankings"
@@ -35,5 +36,6 @@ export const LaunchWeekList = ({
       mode={RANKING_MODE.COMMUNITY}
       showMedals
       promotedFirst={promotedFirst}
+      adSlot={<FeedAdSlot />}
     />
   )
