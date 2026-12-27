@@ -781,23 +781,37 @@ export const itemTypeBadge = (kind: ItemKind) =>
       : "border-violet-200/80 bg-violet-50/80 text-violet-700 hover:bg-violet-100/80"
   )
 
-export const feedAdCard = "relative -mt-px rounded-none bg-slate-50 p-0"
+export const feedAdCard =
+  "group relative -mt-px rounded-none bg-linear-to-r from-indigo-50/80 via-white to-violet-50/60 p-0"
 
 export const feedAdPlaceholder =
-  "-mt-px h-24 animate-pulse border-y border-dashed border-border bg-slate-50 sm:h-28"
+  "-mt-px h-[89px] animate-pulse border-y border-dashed border-border bg-indigo-50/40 sm:h-[115px]"
 
-export const feedAdTitleRow = "flex min-w-0 items-center gap-1.5 sm:gap-2"
+export const feedAdRankLabel =
+  "hidden w-6 shrink-0 text-center font-mono text-[10px] font-bold tracking-wider text-indigo-500 uppercase sm:block"
 
 export const feedAdTitle =
-  "flex min-w-0 items-center gap-1.5 truncate text-sm font-bold text-slate-900 transition-colors sm:text-base"
+  "flex min-w-0 items-center gap-1.5 text-sm font-bold text-slate-900 transition-colors sm:text-base"
 
-export const feedAdText = "line-clamp-2 text-xs text-slate-500 sm:text-sm"
+export const feedAdText = "line-clamp-1 text-xs text-slate-500 sm:text-sm"
+
+export const feedAdDetail =
+  "mt-0.5 flex min-w-0 items-center gap-2 text-[11px] font-medium text-slate-500 sm:mt-1.5 sm:text-xs"
+
+export const feedAdLabel =
+  "shrink-0 bg-indigo-100/80 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wide text-indigo-700 uppercase"
 
 export const feedAdEmptyLogo =
-  "flex items-center justify-center border-dashed border-slate-300 bg-white font-mono text-xs font-bold text-slate-400 sm:text-xs"
+  "flex items-center justify-center border-dashed border-indigo-300 bg-white font-light text-indigo-400"
 
 export const feedAdButton =
-  "h-8 max-w-28 shrink-0 rounded-none bg-white px-2 text-xs font-semibold sm:max-w-48 sm:px-3"
+  "h-8 max-w-28 shrink-0 rounded-none px-2.5 text-xs font-semibold sm:max-w-48 sm:px-4"
+
+export const feedAdButtonPrimary =
+  "bg-indigo-600 text-white hover:bg-indigo-700"
+
+export const feedAdButtonOutline =
+  "border-indigo-200 bg-white text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50"
 
 export const promotedBadge =
   "flex shrink-0 items-center rounded-none border-slate-300 bg-white px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-slate-600 uppercase"
