@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { CreateAdDialog } from "@/components/ads/create-ad-dialog"
@@ -25,45 +24,38 @@ import {
   cardLogo,
   directoryCardContent,
   feedAdButton,
+  feedAdButtonOutline,
+  feedAdButtonPrimary,
   feedAdCard,
+  feedAdDetail,
   feedAdEmptyLogo,
+  feedAdLabel,
   feedAdPlaceholder,
+  feedAdRankLabel,
   feedAdText,
   feedAdTitle,
-  feedAdTitleRow,
-  promotedBadge,
 } from "@/utils/styles"
-import { getFaviconUrl } from "@/utils/urls"
+import { getCleanDomain, getFaviconUrl } from "@/utils/urls"
 
 interface FeedAdRowProps {
   logo: ReactNode
   title: ReactNode
   text: string
-  isSponsored?: boolean
+  detail: ReactNode
   action: ReactNode
 }
 
-const FeedAdRow = ({
-  logo,
-  title,
-  text,
-  isSponsored = false,
-  action,
-}: FeedAdRowProps) => (
+const FeedAdRow = ({ logo, title, text, detail, action }: FeedAdRowProps) => (
   <Card className={feedAdCard}>
     <CardContent className={directoryCardContent}>
-      <div className="hidden w-6 shrink-0 sm:block" />
+      <span className={feedAdRankLabel} aria-hidden="true">
+        Ad
+      </span>
       {logo}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <div className={feedAdTitleRow}>
-          {title}
-          {isSponsored ? (
-            <Badge variant="outline" className={promotedBadge}>
-              {AD_LABEL}
-            </Badge>
-          ) : null}
-        </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
+        {title}
         <p className={feedAdText}>{text}</p>
+        <div className={feedAdDetail}>{detail}</div>
       </div>
       {action}
     </CardContent>
@@ -104,11 +96,16 @@ const BookedFeedAd = ({ ad }: { ad: ActiveAdDto }) => {
           </a>
         }
         text={ad.tagline}
-        isSponsored
+        detail={
+          <>
+            <span className={feedAdLabel}>{AD_LABEL}</span>
+            <span className="truncate">{getCleanDomain(ad.websiteUrl)}</span>
+          </>
+        }
         action={
           <Button
             variant="outline"
-            className={feedAdButton}
+            className={cn(feedAdButton, feedAdButtonOutline)}
             nativeButton={false}
             render={<a {...linkProps} />}
           >
@@ -131,15 +128,26 @@ const OpenFeedAd = () => {
       <FeedAdRow
         logo={
           <div className={cn(cardLogo, feedAdEmptyLogo)} aria-hidden="true">
-            Ad
+            +
           </div>
         }
         title={<p className={feedAdTitle}>Your product here</p>}
-        text={`$${AD_PRICING[AD_PLACEMENT.FEED].pricePerWeek} a week. ${AD_TIER_BONUS.PREMIUM_THRESHOLD}+ weeks include a free ${PLANS[TIER.PREMIUM].name} upgrade.`}
+        text="Be seen by builders."
+        detail={
+          <>
+            <span className={feedAdLabel}>
+              ${AD_PRICING[AD_PLACEMENT.FEED].pricePerWeek}/week
+            </span>
+            <span className="truncate">
+              <span className="hidden sm:inline">Free </span>
+              {PLANS[TIER.PREMIUM].name} at {AD_TIER_BONUS.PREMIUM_THRESHOLD}+
+              weeks
+            </span>
+          </>
+        }
         action={
           <Button
-            variant="outline"
-            className={feedAdButton}
+            className={cn(feedAdButton, feedAdButtonPrimary)}
             onClick={() => setDialogOpen(true)}
           >
             Book spot
