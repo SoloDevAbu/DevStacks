@@ -123,6 +123,7 @@ export const ROUTES = {
   SHOWCASE: "/submit?type=product",
   SHOWCASE_TOOL: (toolSlug: string) =>
     `/submit?type=product&tool=${encodeURIComponent(toolSlug)}`,
+  CATEGORIES: "/categories",
   PRODUCTS: "/products",
   PRODUCT: (slug: string) => `/products/${slug}`,
   PRODUCT_CATEGORIES: "/products/categories",

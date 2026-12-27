@@ -249,10 +249,12 @@ const CategoryProductsPage = async (props: ProductCategoryPageProps) => {
               {stats.toolCount > 0 && (
                 <Badge
                   variant="outline"
+                  render={<Link href={ROUTES.TOOL_CATEGORY(category.slug)} />}
                   className="border-slate-300 bg-slate-50 px-2.5 py-1 text-slate-800"
                 >
                   <Hammer className="mr-1.5 size-3.5 text-emerald-600" />
-                  {stats.toolCount} Building Block Tools
+                  {stats.toolCount} {category.name}{" "}
+                  {stats.toolCount === 1 ? "Tool" : "Tools"} →
                 </Badge>
               )}
 

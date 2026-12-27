@@ -16,10 +16,10 @@ import { LeftSidebar } from "@/components/layout/left-sidebar"
 import { IntentLink } from "@/components/shared/intent-link"
 import { useSearchCommand } from "@/hooks/shared/use-search-command"
 import { ROUTES } from "@/constants/routes"
-import type { QuickStack } from "@/constants/navigation"
+import type { PopularCategory } from "@/constants/navigation"
 
 interface MobileNavProps {
-  quickStacks: QuickStack[]
+  popularCategories: PopularCategory[]
 }
 
 const emptySubscribe = () => () => {}
@@ -28,7 +28,7 @@ const getIsMacSnapshot = () =>
   navigator.platform?.toUpperCase().includes("MAC") ||
   navigator.userAgent?.toUpperCase().includes("MAC")
 
-export const MobileNav = ({ quickStacks }: MobileNavProps) => {
+export const MobileNav = ({ popularCategories }: MobileNavProps) => {
   const [open, setOpen] = useState(false)
   const isMac = useSyncExternalStore(
     emptySubscribe,
@@ -92,19 +92,10 @@ export const MobileNav = ({ quickStacks }: MobileNavProps) => {
             <PlusCircle className="mr-1.5 size-3.5" />
             New Launch
           </Button>
-          <Button
-            variant="outline"
-            className="h-9 w-full"
-            nativeButton={false}
-            render={<IntentLink href={ROUTES.PRICING} />}
-            onClick={() => setOpen(false)}
-          >
-            Pricing
-          </Button>
         </div>
 
         <div className="flex-1 p-2" onClick={() => setOpen(false)}>
-          <LeftSidebar quickStacks={quickStacks} />
+          <LeftSidebar popularCategories={popularCategories} />
         </div>
       </SheetContent>
     </Sheet>

@@ -317,7 +317,7 @@ export const toolFilterButton =
   "relative z-10 h-7.5 gap-1.5 rounded-lg px-2.5 text-xs transition-colors"
 
 export const sidebarContainer =
-  "flex h-full flex-col overflow-hidden p-3.5 xl:p-5 2xl:p-6 [@media(max-height:720px)]:p-2.5 select-none"
+  "flex h-full flex-col overflow-y-auto scrollbar-none p-3.5 xl:p-5 2xl:p-6 [@media(max-height:720px)]:p-2.5 select-none"
 
 export const sidebarNavGroup =
   "flex flex-col gap-3.5 xl:gap-5 [@media(max-height:720px)]:gap-2"
@@ -348,10 +348,10 @@ export const sidebarBadgeNew =
 export const sidebarBadgeNeutral =
   "rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 border border-slate-200"
 
-export const quickStackChip =
+export const categoryChip =
   "inline-flex items-center gap-1 rounded-md border border-slate-200/80 bg-white px-2 py-0.5 xl:py-1 text-[11px] font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50 transition-colors shadow-2xs"
 
-export const quickStackChipActive =
+export const categoryChipActive =
   "border-indigo-200 bg-indigo-50 font-semibold text-indigo-700"
 
 export const sidebarPromoWrapper =
@@ -1249,6 +1249,20 @@ export const dashedLinkTitle =
 
 export const dashedLinkMeta =
   "line-clamp-2 text-xs leading-relaxed text-slate-500"
+
+export const categoryRow =
+  "flex h-full flex-col gap-1.5 border-b border-dashed border-border px-6 py-4 md:px-8"
+
+export const mainCategoryLink =
+  "text-sm font-bold text-slate-900 transition-colors hover:text-indigo-600"
+
+export const categoryCountRow = "flex flex-wrap items-center gap-x-4 gap-y-1"
+
+export const categoryCountLink =
+  "text-xs text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-indigo-600 hover:decoration-indigo-600"
+
+export const emptyListNotice =
+  "border-b border-dashed border-border px-6 py-16 text-center text-xs text-slate-500"
 
 export const compareLinkList = "flex flex-wrap gap-2"
 

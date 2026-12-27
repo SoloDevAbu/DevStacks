@@ -14,6 +14,11 @@ export type DbCategoryItem = {
   count: number
 }
 
+export type CombinedCategoryItem = DbCategoryItem & {
+  toolCount: number
+  productCount: number
+}
+
 export const getToolCategories = async (
   query?: string
 ): Promise<DbCategoryItem[]> => {
@@ -80,24 +85,25 @@ export const getProductCategories = async (
 
 export const getAllCategories = async (
   query?: string
-): Promise<DbCategoryItem[]> => {
+): Promise<CombinedCategoryItem[]> => {
   const [toolCats, prodCats] = await Promise.all([
     getToolCategories(query),
     getProductCategories(query),
   ])
 
-  const map = new Map<string, DbCategoryItem>()
+  const map = new Map<string, CombinedCategoryItem>()
 
   for (const tc of toolCats) {
-    map.set(tc.id, { ...tc })
+    map.set(tc.id, { ...tc, toolCount: tc.count, productCount: 0 })
   }
 
   for (const pc of prodCats) {
     const existing = map.get(pc.id)
     if (existing) {
       existing.count += pc.count
+      existing.productCount = pc.count
     } else {
-      map.set(pc.id, { ...pc })
+      map.set(pc.id, { ...pc, toolCount: 0, productCount: pc.count })
     }
   }
 
@@ -242,10 +248,10 @@ export const getCachedToolCategories = unstable_cache(
 )
 
 // Untagged on purpose: the root layout reads this on every page, so a tag here would let any category
-// change expire the whole site. The left sidebar's quick stacks can lag a day behind.
-export const getCachedNavToolCategories = unstable_cache(
-  async () => getToolCategories(),
-  ["nav-tool-categories"],
+// change expire the whole site. The left sidebar's popular categories can lag a day behind.
+export const getCachedNavCategories = unstable_cache(
+  async () => getAllCategories(),
+  ["nav-categories"],
   { revalidate: CACHE_REVALIDATE_SECONDS.CATEGORIES }
 )
 

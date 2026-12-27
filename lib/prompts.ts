@@ -7,6 +7,7 @@ export const AI_PROMPTS = {
   pricing: `What are the listing, verification, and sponsorship plans available on ${SITE_CONFIG.name} to promote developer tools and products?`,
   weeklyLaunches: `What developer tools and products launched this week on ${SITE_CONFIG.name}? Show me what the community voted for most.`,
   popularBuildingBlocks: `What are the most popular building blocks and tools developers use on ${SITE_CONFIG.name}?`,
+  categories: `Which categories of software products and developer tools are listed on ${SITE_CONFIG.name}, and which have the most listings?`,
   tools: `What developer tools, APIs, and infrastructure are listed in the directory on ${SITE_CONFIG.name}?`,
   products: `What developer tools and software products are listed in the directory on ${SITE_CONFIG.name}?`,
   submit: `How can I submit my developer tool, API, or software product to ${SITE_CONFIG.name}, and what are the discoverability, SEO, and AI engine benefits?`,

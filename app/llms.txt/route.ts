@@ -120,6 +120,7 @@ ${formatPreviousWeeksSection(launchWeeks, launchWeek, AI_SURFACE_ARCHIVE_WEEKS)}
 
 - [Homepage](${SITE_CONFIG.url}/): Trending tools, fresh launches, and ecosystem highlights.
 - [Upcoming Launches](${SITE_CONFIG.url}${ROUTES.UPCOMING}): View-only schedule of approved future product and developer tool launches with weekly free-slot availability (markdown twin at ${ROUTES.UPCOMING}.md).
+- [All Categories](${SITE_CONFIG.url}${ROUTES.CATEGORIES}): Every category with its product and developer tool counts, linking to the product and tool page of each.
 - [Tools](${SITE_CONFIG.url}/tools): Complete developer tools and APIs directory, filterable by category and pricing model.
 - [Tool Categories Directory](${SITE_CONFIG.url}${ROUTES.TOOL_CATEGORIES}): Complete directory of developer tool categories, APIs, and infrastructure layers.
 - [Products](${SITE_CONFIG.url}/products): Live developer software directory with declared tech stacks.

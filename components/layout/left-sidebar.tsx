@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import {
   SIDEBAR_NAV,
   type NavItemBadge,
-  type QuickStack,
+  type PopularCategory,
 } from "@/constants/navigation"
 import { ROUTES } from "@/constants/routes"
 import { CREATOR_SOCIALS } from "@/constants/site"
@@ -30,8 +30,8 @@ import {
   sidebarBadgeHot,
   sidebarBadgeNew,
   sidebarBadgeNeutral,
-  quickStackChip,
-  quickStackChipActive,
+  categoryChip,
+  categoryChipActive,
   sidebarPromoWrapper,
   sidebarPromoCard,
   sidebarSocialsWrapper,
@@ -49,10 +49,10 @@ const renderBadge = (badge?: NavItemBadge) => {
 }
 
 interface LeftSidebarProps {
-  quickStacks: QuickStack[]
+  popularCategories: PopularCategory[]
 }
 
-export const LeftSidebar = ({ quickStacks }: LeftSidebarProps) => {
+export const LeftSidebar = ({ popularCategories }: LeftSidebarProps) => {
   const pathname = usePathname()
 
   return (
@@ -98,26 +98,21 @@ export const LeftSidebar = ({ quickStacks }: LeftSidebarProps) => {
           </div>
         ))}
 
-        {/* Popular Stacks Quick-Filter */}
         <div className="flex flex-col gap-1.5 xl:gap-2">
-          <p className={sidebarHeading}>Popular Stacks</p>
+          <p className={sidebarHeading}>Popular Categories</p>
           <div className="flex flex-wrap gap-1 xl:gap-1.5">
-            {quickStacks.map((stack) => {
-              const stackHref = ROUTES.TOOL_CATEGORY(stack.slug)
-              const isStackActive = pathname === stackHref
-              return (
-                <IntentLink
-                  key={stack.slug}
-                  href={stackHref}
-                  className={cn(
-                    quickStackChip,
-                    isStackActive && quickStackChipActive
-                  )}
-                >
-                  {stack.name}
-                </IntentLink>
-              )
-            })}
+            {popularCategories.map(({ name, href }) => (
+              <IntentLink
+                key={href}
+                href={href}
+                className={cn(
+                  categoryChip,
+                  pathname === href && categoryChipActive
+                )}
+              >
+                {name}
+              </IntentLink>
+            ))}
           </div>
         </div>
       </div>
