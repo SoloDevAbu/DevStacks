@@ -178,6 +178,7 @@ export const ROUTES = {
   ADMIN_LAUNCHES: "/admin/launches",
   ADMIN_PAYMENTS: "/admin/payments",
   ADMIN_ADS: "/admin/ads",
+  ADMIN_FREE_REASONS: "/admin/free-reasons",
   ADMIN_AUDIT: "/admin/audit",
   COMPARE_HUB: "/compare",
   GLOSSARY: "/glossary",

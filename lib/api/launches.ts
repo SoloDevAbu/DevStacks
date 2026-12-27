@@ -1,6 +1,10 @@
 import { apiClient } from "@/lib/api/axios-instance"
 import type { Tier } from "@/constants/plans"
-import type { ApplyPackLaunchInput, ChangeLaunchWeekInput } from "@/lib/validation/launch"
+import type {
+  ApplyPackLaunchInput,
+  ChangeLaunchWeekInput,
+  FreeReasonInput,
+} from "@/lib/validation/launch"
 import type { FreeLaunchLimit } from "@/utils/launches/free-limit"
 import type { FeedItem } from "@/components/shared/feed-card"
 
@@ -89,4 +93,15 @@ export const applyPackLaunch = async (
   input: ApplyPackLaunchInput
 ): Promise<void> => {
   await apiClient.post("/launches/pack", input)
+}
+
+export const fetchCanAskFreeReason = async (): Promise<boolean> => {
+  const { data } = await apiClient.get<{ data: { canAsk: boolean } }>(
+    "/launches/free-reason"
+  )
+  return data.data.canAsk
+}
+
+export const saveFreeReason = async (input: FreeReasonInput): Promise<void> => {
+  await apiClient.post("/launches/free-reason", input)
 }

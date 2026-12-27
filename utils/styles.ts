@@ -853,6 +853,9 @@ export const launchPackDialogRow = "border-t border-b-0 px-0 pb-0 md:px-0"
 
 export const launchOfferTitle = "text-sm font-bold text-slate-900"
 
+export const freeReasonOption =
+  "text-xs font-normal text-slate-700 cursor-pointer"
+
 export const launchOfferText = "text-xs leading-relaxed text-slate-600"
 
 export const embedModalContainer =

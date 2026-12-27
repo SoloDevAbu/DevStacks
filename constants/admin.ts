@@ -82,6 +82,7 @@ export const ADMIN_NAV: readonly AdminNavSection[] = [
     items: [
       { label: "Payments", href: ROUTES.ADMIN_PAYMENTS },
       { label: "Ads", href: ROUTES.ADMIN_ADS },
+      { label: "Why free?", href: ROUTES.ADMIN_FREE_REASONS },
     ],
   },
   {

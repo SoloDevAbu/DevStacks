@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { FREE_REASONS, FREE_REASON_DETAILS_MAX } from "@/constants/free-reason"
 import { LAUNCH_ITEM_TYPE } from "@/constants/launches"
 
 export const changeLaunchWeekSchema = z.object({
@@ -19,3 +20,14 @@ export const applyPackLaunchSchema = changeLaunchWeekSchema
   })
 
 export type ApplyPackLaunchInput = z.infer<typeof applyPackLaunchSchema>
+
+// No reasons and no details means the maker was asked and has not answered.
+export const freeReasonSchema = z.object({
+  reasons: z
+    .array(z.enum(FREE_REASONS))
+    .max(FREE_REASONS.length)
+    .transform((reasons) => [...new Set(reasons)]),
+  details: z.string().trim().max(FREE_REASON_DETAILS_MAX),
+})
+
+export type FreeReasonInput = z.infer<typeof freeReasonSchema>
