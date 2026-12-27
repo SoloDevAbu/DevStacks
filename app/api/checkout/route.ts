@@ -38,8 +38,16 @@ import { lockAndCountAdSlots } from "@/db/queries/ads/slots"
 import { createDodoCheckoutSession } from "@/lib/payments/dodo"
 import { isPubliclyVisible } from "@/lib/catalog/visibility"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { isAwaitingPayment } from "@/db/queries/launches/awaiting-payment"
 import { isTierUpgrade, type RequestedWeek } from "@/utils/launches/paid-week"
-import { getISOWeekRange, isFutureWeek } from "@/utils/iso-weeks"
+import {
+  getBookedWeek,
+  getPaidLaunchWeek,
+  getSavedWeek,
+  isBookableWeek,
+  isSameWeek,
+} from "@/utils/launches/week-choice"
+import { getISOWeekRange } from "@/utils/iso-weeks"
 import { db } from "@/db"
 import { tools, products } from "@/db/schema"
 import { eq, and } from "drizzle-orm"
@@ -472,6 +480,7 @@ export const POST = async (req: NextRequest) => {
     }
 
     let requestedWeek: RequestedWeek | null = null
+    let bookedWeek: RequestedWeek | null = null
 
     // Verify ownership and eligibility of the item being upgraded (if itemId provided)
     if (itemId && itemType) {
@@ -485,6 +494,7 @@ export const POST = async (req: NextRequest) => {
           tier: table.tier,
           launchYear: table.launchYear,
           launchWeek: table.launchWeek,
+          awaitingPayment: isAwaitingPayment(itemType),
         })
         .from(table)
         .where(and(eq(table.id, itemId), eq(table.isDeleted, false)))
@@ -514,6 +524,7 @@ export const POST = async (req: NextRequest) => {
       }
 
       const isLive = isPubliclyVisible(listing)
+      bookedWeek = getBookedWeek(listing)
 
       // A live listing keeps its week after payment, so say so before taking the money.
       if (launchWeek && isLive) {
@@ -530,18 +541,21 @@ export const POST = async (req: NextRequest) => {
       // pricing upgrades don't ask for one, so the choice from the abandoned checkout still counts.
       if (!launchWeek && !isLive) {
         const earlierChoice = await getUnpaidRequestedWeek({ itemType, itemId })
-        if (
-          earlierChoice &&
-          isFutureWeek(earlierChoice.year, earlierChoice.week)
-        ) {
+        if (isBookableWeek(earlierChoice)) {
           requestedWeek = earlierChoice
+        } else if (listing.awaitingPayment) {
+          requestedWeek = getPaidLaunchWeek({ saved: getSavedWeek(listing) })
         }
       }
     }
 
     if (launchYear && launchWeek) {
+      const wantedWeek = { year: launchYear, week: launchWeek }
       try {
-        resolveTargetLaunchWeek({ launchYear, launchWeek })
+        // An upgrade may keep the week it is booked in after booking for that week closes.
+        if (!isSameWeek(wantedWeek, bookedWeek)) {
+          resolveTargetLaunchWeek({ launchYear, launchWeek })
+        }
       } catch (slotError) {
         if (!(slotError instanceof LaunchSlotError)) throw slotError
         return NextResponse.json(
@@ -549,7 +563,7 @@ export const POST = async (req: NextRequest) => {
           { status: slotError.status }
         )
       }
-      requestedWeek = { year: launchYear, week: launchWeek }
+      requestedWeek = wantedWeek
     }
 
     let payment

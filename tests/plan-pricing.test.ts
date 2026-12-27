@@ -12,8 +12,8 @@ import { GET as getRefundMarkdown } from "@/app/refund.md/route"
 import { PricingTiersSection } from "@/components/pricing/pricing-tiers-section"
 import { STORY_WORDS } from "@/constants/blog"
 import {
+  LISTING_REFUND_NOTE,
   LISTING_REFUND_RULE,
-  LIVE_LISTING_REFUND_RULE,
 } from "@/constants/listing-refund"
 import { PLANS, TIER, getPlanDodoProductId } from "@/constants/plans"
 import {
@@ -159,7 +159,7 @@ test("the pricing page and its Markdown copy show $29 and none of the old promis
     assert.ok(text.includes(`about ${STORY_WORDS.STANDARD} words`))
     assert.match(text, /1,200 words or more, written with AI and reviewed by our team before it is published/)
   }
-  assert.ok(page.includes(LISTING_REFUND_RULE.replaceAll("'", "&#x27;")))
+  assert.ok(page.includes(LISTING_REFUND_NOTE.replaceAll("'", "&#x27;")))
   assert.ok(page.includes('href="/refund"'))
   assert.ok(markdown.includes(LISTING_REFUND_RULE))
   assert.ok((pricingMetadata.description ?? "").length <= 155)
@@ -187,5 +187,6 @@ test("the refund policy states one rule, one date and no unfilled placeholder", 
   assert.ok(markdown.includes(`updated: "${REFUND_UPDATED_ON}"`))
   assert.equal(new Date(`${REFUND_LAST_UPDATED} UTC`).toISOString().slice(0, 10), REFUND_UPDATED_ON)
   assert.deepEqual(ALL_REFUND_ITEMS.map(({ number }) => number), ALL_REFUND_ITEMS.map((_, index) => index + 1))
-  assert.match(LIVE_LISTING_REFUND_RULE, /already live.*can't be refunded/)
+  assert.match(LISTING_REFUND_RULE, /no refund.*duplicate charges.*reject.*minus any GST/)
+  assert.doesNotMatch(page + markdown, /before (your|the) launch goes live|for any reason/)
 })

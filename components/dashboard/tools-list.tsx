@@ -470,6 +470,7 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
             status: upgradingTool.status,
             launchYear: upgradingTool.launchYear,
             launchWeek: upgradingTool.launchWeek,
+            awaitingPayment: upgradingTool.awaitingPayment,
             itemType: "tool",
           }}
           offeredWeek={offeredWeek}

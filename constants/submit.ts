@@ -1,6 +1,7 @@
 import { Package, Wrench } from "lucide-react"
 import { BADGE_CHECK } from "@/constants/badges"
 import {
+  BOOKING_CLOSES_AT,
   MAX_FREE_LAUNCHES_PER_WEEK,
   MAX_FREE_LAUNCHES_WAITING,
 } from "@/constants/launches"
@@ -140,7 +141,7 @@ export const SUBMISSION_FAQS: SubmissionFaq[] = [
   },
   {
     question: `How do I submit my product or developer tool to ${SITE_CONFIG.name}?`,
-    answer: `Go to ${SITE_CONFIG.url}${ROUTES.SUBMIT}, choose product or developer tool, and paste your website URL to autofill the form or type it in yourself. Then sign in with Google and pick a launch week. We review every submission before it goes live.`,
+    answer: `Go to ${SITE_CONFIG.url}${ROUTES.SUBMIT}, choose product or developer tool, and paste your website URL to autofill the form or type it in yourself. Then sign in with Google and pick a launch week. Booking for a week closes the ${BOOKING_CLOSES_AT} before it. We review every submission before it goes live.`,
   },
   {
     question: "Should I submit a product or a developer tool?",

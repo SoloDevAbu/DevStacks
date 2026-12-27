@@ -472,6 +472,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
             status: upgradingProduct.status,
             launchYear: upgradingProduct.launchYear,
             launchWeek: upgradingProduct.launchWeek,
+            awaitingPayment: upgradingProduct.awaitingPayment,
             itemType: "product",
           }}
           offeredWeek={offeredWeek}

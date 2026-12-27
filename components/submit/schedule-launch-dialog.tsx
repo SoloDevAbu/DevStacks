@@ -15,7 +15,7 @@ import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
 import { PLANS, TIER, isPaidTier, type Tier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE, type LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
-import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
+import { RefundNote } from "@/components/shared/refund-note"
 import type { EarliestWeeks } from "@/utils/launches/free-limit"
 import { isTierUpgrade } from "@/utils/launches/paid-week"
 import { formatWeekDates } from "@/utils/launches/week-choice"
@@ -190,7 +190,7 @@ export const ScheduleLaunchDialog = ({
           )}
 
           {primaryChoice === "pay" && (
-            <p className={launchChoiceNote}>{LISTING_REFUND_RULE}</p>
+            <RefundNote />
           )}
 
           {hasPremiumOnlyFields && (

@@ -13,10 +13,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { LaunchWeekDialog } from "@/components/shared/launch-week-dialog"
-import {
-  LISTING_REFUND_RULE,
-  LIVE_LISTING_REFUND_RULE,
-} from "@/constants/listing-refund"
+import { RefundNote } from "@/components/shared/refund-note"
 import { PLANS, TIER, isPaidTier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import {
@@ -174,6 +171,7 @@ export const LaunchResultDialog = ({
       status: listing?.status,
       launchYear: saved?.year,
       launchWeek: saved?.week,
+      awaitingPayment: listing?.awaitingPayment,
     },
   })
 
@@ -350,9 +348,7 @@ export const LaunchResultDialog = ({
                 isAwaitingPayment: Boolean(listing?.awaitingPayment),
               })}
             </p>
-            <p className={launchChoiceNote}>
-              {payment.week ? LISTING_REFUND_RULE : LIVE_LISTING_REFUND_RULE}
-            </p>
+            <RefundNote isLive={!payment.week} />
           </>
         )}
 

@@ -85,16 +85,16 @@ test("the week 53 to week 1 change keeps its order", () => {
   assert.deepEqual(offer({}, [W1, W2]), W1)
 })
 
-test("a week is offered until the moment it starts", () => {
-  const monday = Date.UTC(2026, 11, 28)
-  assert.deepEqual(offer({}, [W53, W1], new Date(monday - 1)), W53)
-  assert.deepEqual(offer({}, [W53, W1], new Date(monday)), W1)
+test("a week is offered until its booking closes on Sunday at 17:30 UTC", () => {
+  const closesAt = Date.UTC(2026, 11, 27, 17, 30)
+  assert.deepEqual(offer({}, [W53, W1], new Date(closesAt - 1)), W53)
+  assert.deepEqual(offer({}, [W53, W1], new Date(closesAt)), W1)
 })
 
 test("just before and after Monday 00:00 UTC", () => {
   const before = new Date("2027-01-03T23:59:59.999Z")
   const after = new Date("2027-01-04T00:00:00.000Z")
-  assert.deepEqual(offer({}, [W1, W2], before), W1)
+  assert.deepEqual(offer({}, [W1, W2], before), W2)
   assert.deepEqual(offer({}, [W1, W2], after), W2)
 
   const bookedForW1 = { status: "approved", launchYear: 2027, launchWeek: 1 }

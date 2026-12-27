@@ -1253,7 +1253,7 @@ export const SubmitForm = ({
       setSoonerOffer(null)
       showBadgeFor(listing)
       toast.info(
-        `${formatWeekDates(offered)} has already started`,
+        `Booking for ${formatWeekDates(offered)} has closed`,
         `You keep your free launch, ${formatWeekDates(booked)}.`
       )
       return

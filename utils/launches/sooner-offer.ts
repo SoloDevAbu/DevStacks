@@ -13,7 +13,6 @@ import {
 export interface OfferListing extends ListingSchedule {
   tier?: string | null
   isDeleted?: boolean | null
-  awaitingPayment?: boolean
 }
 
 type WeekSlots = readonly Pick<

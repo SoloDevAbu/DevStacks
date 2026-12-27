@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
+import { RefundNote } from "@/components/shared/refund-note"
 import { PLANS, TIER } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
 import { describeGoLive, formatWeekDates } from "@/utils/launches/week-choice"
@@ -75,7 +75,7 @@ export const SoonerOfferDialog = ({
           <p className={launchChoiceNote}>
             If you don&apos;t finish paying, you keep {bookedDates} for free.
           </p>
-          <p className={launchChoiceNote}>{LISTING_REFUND_RULE}</p>
+          <RefundNote />
         </div>
 
         <DialogFooter className="mt-2 flex-col-reverse gap-2 sm:flex-row sm:justify-end">

@@ -142,6 +142,31 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
     assert.equal("launchWeek" in started, false)
   })
 
+  test("after booking closes, checkout keeps a booked week and refuses it for anyone else", async (t) => {
+    // Sunday 18:15 UTC before the target week, 45 minutes after its booking closed.
+    t.mock.timers.enable({ apis: ["Date"], now: target.startDate.getTime() - 5.75 * 60 * 60 * 1000 })
+    const closed = { year: target.isoYear, week: target.isoWeek }
+    const open = shiftWeek(closed.year, closed.week, 1)
+    const wants = { tier: "premium", launchYear: closed.year, launchWeek: closed.week }
+    const readWeek = async (itemId: string) => {
+      const [payment] = await database.sql`SELECT metadata FROM payments WHERE product_id = ${itemId}`
+      return parseRequestedWeek(payment.metadata)
+    }
+
+    const booked = await insertListing(database.sql, { userId, ...closed })
+    assert.equal((await post({ itemId: booked, ...wants })).status, 200)
+    assert.deepEqual(await readWeek(booked), closed)
+
+    const later = await insertListing(database.sql, { userId, ...open })
+    assert.equal((await post({ itemId: later, ...wants })).status, 400)
+
+    const unpaid = await insertListing(database.sql, { userId, ...closed })
+    await database.sql`UPDATE launches SET launch_status = 'cancelled' WHERE product_id = ${unpaid}`
+    assert.equal((await post({ itemId: unpaid, ...wants })).status, 400)
+    assert.equal((await post({ itemId: unpaid, tier: "premium" })).status, 200)
+    assert.deepEqual(await readWeek(unpaid), open)
+  })
+
   test("without a week, an unpaid choice is reused unless it started, was paid over, or the listing is live", async () => {
     const next = shiftWeek(current.year, current.week, 1)
     const wanted = { year: target.isoYear, week: target.isoWeek }

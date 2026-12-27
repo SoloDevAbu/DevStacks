@@ -37,7 +37,6 @@ interface LaunchWeekDialogProps {
     name: string
     tier?: Tier | null
     itemType: LaunchItemType
-    awaitingPayment?: boolean
   }
   place: LaunchFunnelPlace
   onClose: () => void

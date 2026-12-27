@@ -3,6 +3,11 @@ export const LAUNCH_HORIZON_WEEKS = 8
 // A launch waits until its week starts. Paid launches don't count towards this.
 export const MAX_FREE_LAUNCHES_WAITING = 3
 
+// Booking for a week closes on the Sunday before it at 17:30 UTC (23:00 in India), which leaves time to
+// review what was booked last. Launches that are already booked keep the week.
+export const BOOKING_CLOSES_HOURS_BEFORE_START = 6.5
+export const BOOKING_CLOSES_AT = "Sunday at 17:30 UTC"
+
 // Every listing needs a human review, so a maker who picks a week starting sooner than this is told that
 // the launch may go live late.
 export const REVIEW_LEAD_HOURS = 48
