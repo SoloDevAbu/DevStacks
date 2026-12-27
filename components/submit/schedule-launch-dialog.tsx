@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import {
   Dialog,
   DialogContent,
@@ -39,6 +40,9 @@ interface ScheduleLaunchDialogProps {
   tier: Tier | null
   onSelectTier: (tier: Tier) => void
   creditTier?: Tier
+  // Set when the credit is one launch from a pack.
+  packLaunchesLeft?: number
+  packOffer?: ReactNode
   earliest: EarliestWeeks | null
   freeBlockNote: string | null
   isAwaitingCredit: boolean
@@ -63,6 +67,8 @@ export const ScheduleLaunchDialog = ({
   tier,
   onSelectTier,
   creditTier,
+  packLaunchesLeft,
+  packOffer,
   earliest,
   freeBlockNote,
   isAwaitingCredit,
@@ -81,7 +87,9 @@ export const ScheduleLaunchDialog = ({
       ? "pay"
       : "free"
   const primaryLabel = {
-    credit: `Launch with your ${PLANS[creditTier ?? TIER.PREMIUM].name} credit`,
+    credit: packLaunchesLeft
+      ? `Use 1 of ${packLaunchesLeft} pack launches`
+      : `Launch with your ${PLANS[creditTier ?? TIER.PREMIUM].name} credit`,
     pay: `Pay ${PLANS[tier ?? TIER.PREMIUM].price} & launch`,
     free: tier ? "Launch for free" : "Choose a plan",
   }[primaryChoice]
@@ -181,6 +189,7 @@ export const ScheduleLaunchDialog = ({
               {freeBlockNote}
             </p>
           )}
+          {freeBlockNote && !creditTier && !isAwaitingCredit && packOffer}
 
           {creditTier && tier && isTierUpgrade(creditTier, tier) && (
             <p role="status" className={launchChoiceNote}>

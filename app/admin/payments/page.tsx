@@ -16,6 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { ROUTES } from "@/constants/routes"
+import { LAUNCH_PACK } from "@/constants/launch-pack"
 import { PLANS } from "@/constants/plans"
 import {
   ADMIN_PAYMENT_REFUND_OPTIONS,
@@ -142,7 +143,9 @@ export default async function AdminPaymentsPage({
                 <TableCell>
                   {row.paymentType === "ad"
                     ? "Ad placement"
-                    : `${row.tier ? (PLANS[row.tier]?.name ?? row.tier) : "Listing"} upgrade`}
+                    : row.isPack
+                      ? LAUNCH_PACK.name
+                      : `${row.tier ? (PLANS[row.tier]?.name ?? row.tier) : "Listing"} upgrade`}
                   {row.listingName && <span className={adminCellMeta}> · {row.listingName}</span>}
                 </TableCell>
                 <TableCell className="tabular-nums">{formatCents(row.amount, row.currency)}</TableCell>

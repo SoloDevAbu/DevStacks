@@ -1,5 +1,6 @@
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { LAUNCH_PACK } from "@/constants/launch-pack"
 import { PLANS, TIER } from "@/constants/plans"
 import {
   LISTING_REFUND_RULE,
@@ -67,6 +68,7 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
           "If you were charged twice or charged by mistake, tell us and we refund that charge.",
           "Until the launch goes live, you can move it to another launch week from your dashboard.",
           `If you paid for a plan and have not used it on a listing yet, you can still ask for a refund. In that case too, ${REFUND_MINUS_FEES}.`,
+          `The same goes for a pack of ${LAUNCH_PACK.name} while none of its launches is used. After you use one, the pack is not refunded, ${REFUND_EXCEPTIONS}. Unused launches end ${LAUNCH_PACK.validMonths} months after you buy the pack.`,
         ],
       },
       {

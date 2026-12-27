@@ -850,6 +850,37 @@ export const payments = pgTable(
 )
 
 // ---------------------------------------------------------------------------
+// launch_packs — several paid launches bought at once. Each launch taken from a pack gets its own
+// payments row with an amount of 0, so listings and refunds read plans from one place.
+// ---------------------------------------------------------------------------
+
+export const launchPacks = pgTable(
+  "launch_packs",
+  {
+    paymentId: uuid("payment_id")
+      .primaryKey()
+      .references(() => payments.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tier: tierEnum("tier").notNull(),
+    launchesTotal: integer("launches_total").notNull(),
+    launchesUsed: integer("launches_used").notNull().default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index("launch_packs_user_id_idx").on(t.userId),
+    check(
+      "launch_packs_used_chk",
+      sql`${t.launchesUsed} BETWEEN 0 AND ${t.launchesTotal}`
+    ),
+  ]
+)
+
+// ---------------------------------------------------------------------------
 // external_link_visits — tracks outbound clicks & visitor attribution
 // ---------------------------------------------------------------------------
 
@@ -1393,6 +1424,7 @@ export type NewAdWeek = typeof adWeeks.$inferInsert
 
 export type Payment = typeof payments.$inferSelect
 export type NewPayment = typeof payments.$inferInsert
+export type LaunchPack = typeof launchPacks.$inferSelect
 
 export type Launch = typeof launches.$inferSelect
 export type NewLaunch = typeof launches.$inferInsert

@@ -1,13 +1,43 @@
-import { payments } from "@/db/schema"
+import { launchPacks, payments } from "@/db/schema"
 import { LaunchSlotError } from "@/db/queries/launches/book"
+import type { Payment } from "@/db/schema"
+import type { RequestedWeek } from "@/utils/launches/paid-week"
 import type { DbClient } from "@/db/queries/listings/check-url"
 import type { Tier } from "@/constants/plans"
 import type { LaunchItemType } from "@/constants/launches"
-import { and, eq } from "drizzle-orm"
+import { and, eq, sql } from "drizzle-orm"
+
+const listingColumn = (itemType: LaunchItemType, itemId: string) =>
+  itemType === "tool" ? { toolId: itemId } : { productId: itemId }
 
 export interface ListingCredit {
   id: string
   tier: Tier
+  // The credit is one launch from a pack, so taking it leaves the rest of the pack.
+  isFromPack: boolean
+}
+
+const lockPackLaunch = async (
+  paymentId: string,
+  client: DbClient,
+  now: Date
+): Promise<ListingCredit | null> => {
+  const [pack] = await client
+    .select()
+    .from(launchPacks)
+    .where(eq(launchPacks.paymentId, paymentId))
+    .for("update")
+  if (!pack) return null
+  if (pack.launchesUsed >= pack.launchesTotal) {
+    throw new LaunchSlotError(
+      "Every launch in this pack has been used.",
+      409
+    )
+  }
+  if (pack.expiresAt <= now) {
+    throw new LaunchSlotError("This launch pack has expired.", 409)
+  }
+  return { id: paymentId, tier: pack.tier, isFromPack: true }
 }
 
 // Must run inside the transaction that creates the listing: the row lock makes a second request
@@ -16,10 +46,12 @@ export const lockListingCredit = async ({
   paymentId,
   userId,
   client,
+  now = new Date(),
 }: {
   paymentId?: string
   userId?: string | null
   client: DbClient
+  now?: Date
 }): Promise<ListingCredit | null> => {
   if (!paymentId || !userId) return null
 
@@ -41,32 +73,75 @@ export const lockListingCredit = async ({
     )
     .for("update")
 
-  if (!payment?.tier) return null
+  if (!payment) return null
+  if (!payment.tier) return lockPackLaunch(payment.id, client, now)
   if (payment.toolId || payment.productId) {
     throw new LaunchSlotError(
       "This launch credit has already been used for another listing.",
       409
     )
   }
-  return { id: payment.id, tier: payment.tier }
+  return { id: payment.id, tier: payment.tier, isFromPack: false }
+}
+
+// Takes one launch from a pack and records it as the listing's own payment. The caller holds the
+// pack's lock from lockListingCredit.
+export const takePackLaunch = async ({
+  credit,
+  userId,
+  itemType,
+  itemId,
+  requestedWeek,
+  client,
+}: {
+  credit: ListingCredit
+  userId: string
+  itemType: LaunchItemType
+  itemId: string
+  requestedWeek?: RequestedWeek | null
+  client: DbClient
+}): Promise<Payment> => {
+  await client
+    .update(launchPacks)
+    .set({ launchesUsed: sql`${launchPacks.launchesUsed} + 1` })
+    .where(eq(launchPacks.paymentId, credit.id))
+  const [payment] = await client
+    .insert(payments)
+    .values({
+      userId,
+      paymentType: "listing",
+      tier: credit.tier,
+      ...listingColumn(itemType, itemId),
+      amount: 0,
+      status: "succeeded",
+      metadata: JSON.stringify({
+        packPaymentId: credit.id,
+        ...(requestedWeek && { requestedWeek }),
+      }),
+    })
+    .returning()
+  return payment
 }
 
 export const attachListingCredit = async ({
-  creditId,
+  credit,
+  userId,
   itemType,
   itemId,
   client,
 }: {
-  creditId: string
+  credit: ListingCredit
+  userId: string
   itemType: LaunchItemType
   itemId: string
   client: DbClient
 }): Promise<void> => {
+  if (credit.isFromPack) {
+    await takePackLaunch({ credit, userId, itemType, itemId, client })
+    return
+  }
   await client
     .update(payments)
-    .set({
-      ...(itemType === "tool" ? { toolId: itemId } : { productId: itemId }),
-      updatedAt: new Date(),
-    })
-    .where(eq(payments.id, creditId))
+    .set({ ...listingColumn(itemType, itemId), updatedAt: new Date() })
+    .where(eq(payments.id, credit.id))
 }

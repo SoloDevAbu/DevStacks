@@ -24,7 +24,9 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { LAUNCH_PACK, LAUNCH_PACK_TERMS } from "@/constants/launch-pack"
 import {
+  PACK_RETURN_PARAM,
   ROUTES,
   SUBMIT_LAUNCH_PARAMS,
   SUBMIT_PREPAID_PARAMS,
@@ -47,7 +49,8 @@ const CheckoutStatusDialogInner = () => {
   const customMessage = searchParams.get("message") || searchParams.get("error")
 
   const status = getCheckoutReturnStatus(searchParams)
-  const purchasedTier = getPurchasedTier(searchParams)
+  const isPack = searchParams.has(PACK_RETURN_PARAM)
+  const purchasedTier = isPack ? null : getPurchasedTier(searchParams)
   const isFailed = status === "failed"
   const isCancelled = status === "cancelled"
   const isSucceeded = status === "succeeded"
@@ -62,6 +65,12 @@ const CheckoutStatusDialogInner = () => {
       trackPurchase({
         transactionId: paymentId,
         currency: "USD",
+        ...(isPack && {
+          paymentType: "pack",
+          itemName: LAUNCH_PACK.name,
+          tier: LAUNCH_PACK.tier,
+          value: LAUNCH_PACK.priceInCents / 100,
+        }),
         ...(purchasedTier && {
           paymentType: "listing",
           tier: purchasedTier,
@@ -69,7 +78,7 @@ const CheckoutStatusDialogInner = () => {
         }),
       })
     }
-  }, [isSucceeded, paymentId, purchasedTier])
+  }, [isSucceeded, paymentId, purchasedTier, isPack])
 
   const clearParamsAndNavigate = useCallback(
     (targetPath?: string) => {
@@ -81,7 +90,10 @@ const CheckoutStatusDialogInner = () => {
       params.delete("message")
       params.delete("error")
       // Without a payment there is no credit to wait for on /submit.
-      if (!isSucceeded) params.delete(SUBMIT_PREPAID_PARAMS.UNLOCKED)
+      if (!isSucceeded) {
+        params.delete(SUBMIT_PREPAID_PARAMS.UNLOCKED)
+        params.delete(PACK_RETURN_PARAM)
+      }
 
       const nextQuery = params.toString()
       const destination = targetPath ?? pathname
@@ -242,8 +254,9 @@ const CheckoutStatusDialogInner = () => {
                 Payment Successful!
               </DialogTitle>
               <DialogDescription className="text-xs text-slate-600">
-                Thank you for supporting {SITE_CONFIG.name}. Your campaign /
-                upgrade is being activated across our developer directory.
+                {isPack
+                  ? `Your ${LAUNCH_PACK.name} are on their way. ${LAUNCH_PACK_TERMS}`
+                  : `Thank you for supporting ${SITE_CONFIG.name}. Your campaign / upgrade is being activated across our developer directory.`}
               </DialogDescription>
             </DialogHeader>
 

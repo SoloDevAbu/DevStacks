@@ -23,6 +23,7 @@ export const useSubmitProduct = () => {
       queryClient.invalidateQueries({ queryKey: ["products"] })
       queryClient.invalidateQueries({ queryKey: ["feed"] })
       queryClient.invalidateQueries({ queryKey: ["user-listing-credit"] })
+      queryClient.invalidateQueries({ queryKey: ["launch-pack"] })
       queryClient.invalidateQueries({ queryKey: ["launch-availability"] })
       queryClient.invalidateQueries({ queryKey: FREE_LAUNCH_LIMIT_KEY })
       queryClient.invalidateQueries({ queryKey: ["user-submissions"] })

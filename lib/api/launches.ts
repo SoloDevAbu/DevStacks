@@ -1,5 +1,6 @@
 import { apiClient } from "@/lib/api/axios-instance"
-import type { ChangeLaunchWeekInput } from "@/lib/validation/launch"
+import type { Tier } from "@/constants/plans"
+import type { ApplyPackLaunchInput, ChangeLaunchWeekInput } from "@/lib/validation/launch"
 import type { FreeLaunchLimit } from "@/utils/launches/free-limit"
 import type { FeedItem } from "@/components/shared/feed-card"
 
@@ -62,4 +63,30 @@ export const fetchFreeLaunchLimit = async (): Promise<FreeLaunchLimit> => {
 
 export const changeLaunchWeek = async (input: ChangeLaunchWeekInput): Promise<void> => {
   await apiClient.post("/launches/week", input)
+}
+
+export interface LaunchPackBalanceDto {
+  nextPaymentId: string
+  tier: Tier
+  left: number
+  total: number
+  expiresAt: string
+}
+
+export interface LaunchPackStatus {
+  isOnSale: boolean
+  balance: LaunchPackBalanceDto | null
+}
+
+export const fetchLaunchPack = async (): Promise<LaunchPackStatus> => {
+  const { data } = await apiClient.get<{ data: LaunchPackStatus }>(
+    "/launches/pack"
+  )
+  return data.data
+}
+
+export const applyPackLaunch = async (
+  input: ApplyPackLaunchInput
+): Promise<void> => {
+  await apiClient.post("/launches/pack", input)
 }

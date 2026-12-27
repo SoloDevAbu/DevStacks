@@ -7,7 +7,14 @@ import {
   tools,
   type Payment,
 } from "@/db/schema"
+import { LaunchSlotError } from "@/db/queries/launches/book"
 import type { DbClient } from "@/db/queries/listings/check-url"
+import { openPurchasedPack } from "@/db/queries/payments/launch-packs"
+import {
+  lockListingCredit,
+  takePackLaunch,
+} from "@/db/queries/payments/listing-credit"
+import { resolveListingPurchase } from "@/db/queries/payments/listing-purchase"
 import {
   closeRefundDue,
   lockPayment,
@@ -282,73 +289,133 @@ export const settleListingPayment = ({
       })
       .where(eq(payments.id, paymentId))
 
-    const ref = getListingRef(payment)
-    if (!ref) return { outcome: "credit", refundDue: null }
+    return applyListingPayment(tx, { payment, dodoPaymentId, now })
+  })
 
-    const current = await lockListing(tx, ref)
-    if (!current || current.isDeleted) {
-      const refundDue = await recordRefundDue(tx, payment, {
+// Gives a paid plan and its launch week to the listing. The payment is already marked as paid.
+const applyListingPayment = async (
+  tx: DbClient,
+  {
+    payment,
+    dodoPaymentId,
+    now,
+  }: { payment: Payment; dodoPaymentId?: string; now: Date }
+): Promise<ListingSettlement> => {
+  const ref = getListingRef(payment)
+  if (!ref) {
+    await openPurchasedPack(tx, payment, now)
+    return { outcome: "credit", refundDue: null }
+  }
+
+  const current = await lockListing(tx, ref)
+  if (!current || current.isDeleted) {
+    const refundDue = await recordRefundDue(tx, payment, {
+      chargeId: dodoPaymentId,
+      reason: "the listing was deleted",
+    })
+    await recordPlanGrant(tx, payment.id, NO_PLAN_GRANTED)
+    return { outcome: "listing-unavailable", refundDue }
+  }
+
+  const others = await getOtherSucceededPayments(tx, payment.id, ref)
+  // Events can arrive out of order. The week from the newest checkout is the buyer's latest choice.
+  const hasNewerWeekChoice = others.some(
+    (other) =>
+      other.createdAt > payment.createdAt &&
+      parseRequestedWeek(other.metadata) !== null
+  )
+
+  const week = resolvePaidLaunchWeek({
+    requested: hasNewerWeekChoice ? null : parseRequestedWeek(payment.metadata),
+    saved:
+      current.launchYear && current.launchWeek
+        ? { year: current.launchYear, week: current.launchWeek }
+        : null,
+    isPublic: isApprovedListing(current) && hasLaunched(current, now),
+    now,
+  })
+
+  const listing = await updateListing(
+    tx,
+    ref,
+    highestTier(current.tier, payment.tier),
+    week
+  )
+  const blogSlug = week
+    ? await moveLaunchBlog(tx, ref, week.startDate)
+    : undefined
+  if (isRaisedToPremiumPlus(current.tier, listing.tier)) {
+    await holdUnapprovedStory(tx, ref, now)
+  }
+
+  const doubt = findPurchaseDoubt(current, payment)
+  const refundDue = doubt
+    ? await recordRefundDue(tx, payment, {
         chargeId: dodoPaymentId,
-        reason: "the listing was deleted",
+        kind: REFUND_DUE_KIND.CHECK,
+        reason: doubt,
       })
-      await recordPlanGrant(tx, payment.id, NO_PLAN_GRANTED)
-      return { outcome: "listing-unavailable", refundDue }
-    }
+    : null
+  if (!doubt) await closeRefundDue(tx, payment, dodoPaymentId)
+  await recordPlanGrant(tx, payment.id, {
+    granted: true,
+    unpaidTier: findUnpaidTier(current.tier, others),
+  })
 
-    const others = await getOtherSucceededPayments(tx, payment.id, ref)
-    // Events can arrive out of order. The week from the newest checkout is the buyer's latest choice.
-    const hasNewerWeekChoice = others.some(
-      (other) =>
-        other.createdAt > payment.createdAt &&
-        parseRequestedWeek(other.metadata) !== null
-    )
+  return {
+    outcome: "applied",
+    itemType: ref.itemType,
+    listing,
+    blogSlug,
+    refundDue,
+  }
+}
 
-    const week = resolvePaidLaunchWeek({
-      requested: hasNewerWeekChoice
-        ? null
-        : parseRequestedWeek(payment.metadata),
-      saved:
-        current.launchYear && current.launchWeek
-          ? { year: current.launchYear, week: current.launchWeek }
-          : null,
-      isPublic: isApprovedListing(current) && hasLaunched(current, now),
+// Pays for a listing with one launch from the maker's pack.
+export const applyPackLaunch = ({
+  packPaymentId,
+  userId,
+  itemType,
+  itemId,
+  launchYear,
+  launchWeek,
+  now = new Date(),
+}: ListingRef & {
+  packPaymentId: string
+  userId: string
+  launchYear?: number
+  launchWeek?: number
+  now?: Date
+}): Promise<ListingSettlement> =>
+  db.transaction(async (tx) => {
+    const credit = await lockListingCredit({
+      paymentId: packPaymentId,
+      userId,
+      client: tx,
       now,
     })
-
-    const listing = await updateListing(
-      tx,
-      ref,
-      highestTier(current.tier, payment.tier),
-      week
-    )
-    const blogSlug = week
-      ? await moveLaunchBlog(tx, ref, week.startDate)
-      : undefined
-    if (isRaisedToPremiumPlus(current.tier, listing.tier)) {
-      await holdUnapprovedStory(tx, ref, now)
+    if (!credit?.isFromPack) {
+      throw new LaunchSlotError("Launch pack not found.", 404)
     }
-
-    const doubt = findPurchaseDoubt(current, payment)
-    const refundDue = doubt
-      ? await recordRefundDue(tx, payment, {
-          chargeId: dodoPaymentId,
-          kind: REFUND_DUE_KIND.CHECK,
-          reason: doubt,
-        })
-      : null
-    if (!doubt) await closeRefundDue(tx, payment, dodoPaymentId)
-    await recordPlanGrant(tx, payment.id, {
-      granted: true,
-      unpaidTier: findUnpaidTier(current.tier, others),
+    await lockListing(tx, { itemType, itemId })
+    const requestedWeek = await resolveListingPurchase({
+      userId,
+      itemType,
+      itemId,
+      tier: credit.tier,
+      launchYear,
+      launchWeek,
+      client: tx,
     })
-
-    return {
-      outcome: "applied",
-      itemType: ref.itemType,
-      listing,
-      blogSlug,
-      refundDue,
-    }
+    const payment = await takePackLaunch({
+      credit,
+      userId,
+      itemType,
+      itemId,
+      requestedWeek,
+      client: tx,
+    })
+    return applyListingPayment(tx, { payment, now })
   })
 
 // The plan the listing holds without any payment, read before the payment being settled adds its own.

@@ -39,7 +39,7 @@ export interface OutboundClickParams {
 export interface BeginCheckoutParams {
   value?: number
   currency?: string
-  paymentType: "ad" | "listing"
+  paymentType: "ad" | "listing" | "pack"
   itemName: string
   placement?: string
   tier?: string
@@ -50,6 +50,7 @@ export interface PurchaseParams {
   value?: number
   currency?: string
   paymentType?: string
+  itemName?: string
   tier?: string
 }
 
@@ -249,6 +250,7 @@ export const trackPurchase = ({
   currency = "USD",
   paymentType,
   tier,
+  itemName = `Listing Upgrade (${tier})`,
 }: PurchaseParams) =>
   whenAnalyticsReady(() => {
     if (!transactionId || isPurchaseTracked(transactionId)) return
@@ -262,7 +264,7 @@ export const trackPurchase = ({
       items: tier
         ? [
             {
-              item_name: `Listing Upgrade (${tier})`,
+              item_name: itemName,
               item_category: paymentType,
               item_variant: tier,
               price: value,
@@ -282,6 +284,8 @@ export type LaunchFunnelEvent =
   | "launch_week_changed"
   | "launch_paid_click"
   | "launch_payment_retry"
+  | "launch_pack_click"
+  | "launch_pack_used"
   | "sooner_offer_shown"
   | "sooner_offer_accepted"
   | "sooner_offer_declined"

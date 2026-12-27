@@ -94,14 +94,17 @@ export const getPaymentByCheckoutSessionId = async (
 
 // The week asked for in an abandoned checkout. Only the listing's newest payment counts: once a
 // later one was paid, its week is the buyer's choice and an older attempt must not bring back another.
-export const getUnpaidRequestedWeek = async ({
-  itemType,
-  itemId,
-}: {
-  itemType: LaunchItemType
-  itemId: string
-}): Promise<RequestedWeek | null> => {
-  const [latest] = await db
+export const getUnpaidRequestedWeek = async (
+  {
+    itemType,
+    itemId,
+  }: {
+    itemType: LaunchItemType
+    itemId: string
+  },
+  client: DbClient = db
+): Promise<RequestedWeek | null> => {
+  const [latest] = await client
     .select({ status: payments.status, metadata: payments.metadata })
     .from(payments)
     .where(

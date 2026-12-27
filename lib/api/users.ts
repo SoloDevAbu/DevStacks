@@ -1,6 +1,7 @@
 import { apiClient } from "@/lib/api/axios-instance"
 import type { Tier } from "@/constants/plans"
 import type { LaunchItemType } from "@/constants/launches"
+import type { LaunchPackBalanceDto } from "@/lib/api/launches"
 import type { ListingPremiumFields } from "@/utils/submit/premium-fields"
 
 export type UserInteractionsData = {
@@ -49,8 +50,7 @@ export const checkUsernameAvailability = async (
 export interface UserListingCreditDto {
   id: string
   tier: Tier
-  amount: number
-  createdAt: string
+  pack: LaunchPackBalanceDto | null
 }
 
 export const fetchUserListingCredit = async (): Promise<UserListingCreditDto | null> => {
