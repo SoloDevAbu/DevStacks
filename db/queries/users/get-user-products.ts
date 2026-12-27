@@ -5,6 +5,7 @@ import type { DbProduct } from "@/types/entities"
 import { hasLaunched } from "@/lib/catalog/visibility"
 import { formatLaunchStart } from "@/utils/iso-weeks"
 import { getLatestRevisionSummaries, type ListingRevisionSummary } from "@/db/queries/revisions"
+import { isAwaitingPayment } from "@/db/queries/launches/awaiting-payment"
 import { findSoonerOffers } from "@/db/queries/launches/sooner-offers"
 import type { SubmitWeek } from "@/constants/routes"
 
@@ -14,6 +15,8 @@ export interface UserDashboardProduct extends DbProduct, ListingRevisionSummary 
   launchWeek: number | null
   // Set while an approved or pending listing is booked into a week that hasn't started.
   goesLiveAt: string | null
+  // Created by "Pay & launch" and not paid for yet, so it has no launch date.
+  awaitingPayment: boolean
   // An earlier week this free listing could launch in by paying. Null when there is no offer.
   soonerWeek: SubmitWeek | null
   externalVisitsCount: number
@@ -45,6 +48,7 @@ export const getUserProducts = async (
       reviewNote: products.reviewNote,
       launchYear: products.launchYear,
       launchWeek: products.launchWeek,
+      awaitingPayment: isAwaitingPayment("product"),
       logoUrl: products.logoUrl,
       websiteUrl: products.websiteUrl,
       githubUrl: products.githubUrl,
@@ -98,8 +102,9 @@ export const getUserProducts = async (
     reviewNote: p.reviewNote,
     launchYear: p.launchYear,
     launchWeek: p.launchWeek,
+    awaitingPayment: p.awaitingPayment,
     goesLiveAt:
-      p.launchYear && p.launchWeek && !hasLaunched(p)
+      !p.awaitingPayment && p.launchYear && p.launchWeek && !hasLaunched(p)
         ? formatLaunchStart(p.launchYear, p.launchWeek)
         : null,
     soonerWeek: soonerOffers.get(p.id) ?? null,

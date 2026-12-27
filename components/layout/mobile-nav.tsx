@@ -92,6 +92,15 @@ export const MobileNav = ({ quickStacks }: MobileNavProps) => {
             <PlusCircle className="mr-1.5 size-3.5" />
             New Launch
           </Button>
+          <Button
+            variant="outline"
+            className="h-9 w-full"
+            nativeButton={false}
+            render={<IntentLink href={ROUTES.PRICING} />}
+            onClick={() => setOpen(false)}
+          >
+            Pricing
+          </Button>
         </div>
 
         <div className="flex-1 p-2" onClick={() => setOpen(false)}>

@@ -88,6 +88,14 @@ export const ROUTES = {
       [SUBMIT_PREPAID_PARAMS.PAYMENT_ID]: paymentId,
       [SUBMIT_ENTRY_PARAMS.TIER]: tier,
     })}`,
+  DASHBOARD_UPGRADE_RETURN: (
+    itemId: string,
+    itemType: "product" | "tool",
+    tier: string
+  ) =>
+    `/dashboard/${itemType === "tool" ? "tools" : "products"}?${new URLSearchParams(
+      { upgraded: "true", id: itemId, [SUBMIT_ENTRY_PARAMS.TIER]: tier }
+    )}`,
   SUBMIT_LAUNCH_RESULT: (
     itemId: string,
     itemType: "product" | "tool",

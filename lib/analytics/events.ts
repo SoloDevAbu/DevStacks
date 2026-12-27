@@ -50,6 +50,7 @@ export interface PurchaseParams {
   value?: number
   currency?: string
   paymentType?: string
+  tier?: string
 }
 
 const PURCHASE_STORAGE_KEY = "launchnests_tracked_purchases"
@@ -74,6 +75,19 @@ const dispatchGAEvent = (
   } catch (error) {
     console.debug("Failed to dispatch GA4 event", error)
   }
+}
+
+// Google Analytics starts after the page's first effects, and drops anything sent before that.
+const whenAnalyticsReady = (send: () => void, checks = 0) => {
+  if (typeof window === "undefined") return
+  if ("gtag" in window || checks >= ANALYTICS_MAX_CHECKS) {
+    send()
+    return
+  }
+  window.setTimeout(
+    () => whenAnalyticsReady(send, checks + 1),
+    ANALYTICS_CHECK_MS
+  )
 }
 
 export const trackLogin = (method = "google") => {
@@ -234,18 +248,31 @@ export const trackPurchase = ({
   value,
   currency = "USD",
   paymentType,
-}: PurchaseParams) => {
-  if (!transactionId || isPurchaseTracked(transactionId)) return
+  tier,
+}: PurchaseParams) =>
+  whenAnalyticsReady(() => {
+    if (!transactionId || isPurchaseTracked(transactionId)) return
 
-  dispatchGAEvent("purchase", {
-    transaction_id: transactionId,
-    currency,
-    value: typeof value === "number" ? value : undefined,
-    payment_type: paymentType || undefined,
+    dispatchGAEvent("purchase", {
+      transaction_id: transactionId,
+      currency,
+      value,
+      payment_type: paymentType,
+      tier,
+      items: tier
+        ? [
+            {
+              item_name: `Listing Upgrade (${tier})`,
+              item_category: paymentType,
+              item_variant: tier,
+              price: value,
+            },
+          ]
+        : undefined,
+    })
+
+    markPurchaseTracked(transactionId)
   })
-
-  markPurchaseTracked(transactionId)
-}
 
 export type LaunchFunnelEvent =
   | "tier_selected"
@@ -263,19 +290,6 @@ export interface LaunchFunnelParams {
   tier?: string
   week?: SubmitWeek | null
   place?: LaunchFunnelPlace
-}
-
-// Google Analytics starts after the page's first effects, and drops anything sent before that.
-const whenAnalyticsReady = (send: () => void, checks = 0) => {
-  if (typeof window === "undefined") return
-  if ("gtag" in window || checks >= ANALYTICS_MAX_CHECKS) {
-    send()
-    return
-  }
-  window.setTimeout(
-    () => whenAnalyticsReady(send, checks + 1),
-    ANALYTICS_CHECK_MS
-  )
 }
 
 export const trackLaunchFunnel = (

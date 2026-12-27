@@ -112,7 +112,7 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
     }
   })
 
-  test("the form's checkout request moves a parked listing to the week the buyer wanted", async () => {
+  test("the form's checkout request books an unpaid listing into a week without free spots", async () => {
     const wantedWeek = { year: target.isoYear, week: target.isoWeek }
     for (let i = 0; i < MAX_FREE_LAUNCHES_PER_WEEK; i++) {
       await insertListing(database.sql, { userId, ...wantedWeek })
@@ -127,9 +127,8 @@ describe("listing checkout and confirmation email", { skip: SKIP_WITHOUT_DATABAS
       submitterId: userId,
       ...chosen,
       requireExplicitSlot: true,
-      fallbackToOpenWeek: true,
+      awaitsPayment: true,
     })
-    assert.notEqual(parked.launchWeek, target.isoWeek)
 
     const request = buildListingCheckout({ tier: "premium", itemType: "product", itemId: parked.id, wantedWeek })
     assert.equal((await post(request)).status, 200)

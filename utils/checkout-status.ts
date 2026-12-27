@@ -1,3 +1,7 @@
+import { SUBMIT_ENTRY_PARAMS, SUBMIT_LAUNCH_PARAMS } from "@/constants/routes"
+import { isPaidTier, type PaidTier } from "@/constants/plans"
+import { parseTierParam } from "@/utils/submit/entry"
+
 export type CheckoutReturnStatus = "succeeded" | "failed" | "cancelled"
 
 interface ReadableParams {
@@ -14,6 +18,15 @@ export const getCheckoutReturnStatus = (
     return "failed"
   if (status === "cancelled" || status === "canceled") return "cancelled"
   return null
+}
+
+// The plan a listing checkout was for. Its return URL names it; an ad checkout's doesn't.
+export const getPurchasedTier = (params: ReadableParams): PaidTier | null => {
+  const tier = parseTierParam(
+    params.get(SUBMIT_LAUNCH_PARAMS.TIER) ??
+      params.get(SUBMIT_ENTRY_PARAMS.TIER)
+  )
+  return isPaidTier(tier) ? tier : null
 }
 
 export const CHECKOUT_RETURN_PARAMS = ["status", "payment_id", "error"] as const

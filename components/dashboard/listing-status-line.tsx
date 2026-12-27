@@ -15,12 +15,16 @@ export interface ListingStatusSource extends ListingRevisionSummary {
   status?: string | null
   reviewNote: string | null
   goesLiveAt: string | null
+  awaitingPayment: boolean
   soonerWeek: SubmitWeek | null
 }
 
 const offerPlan = PLANS[TIER.PREMIUM]
 
 type Tone = "rejected" | "pending" | "scheduled"
+
+const isPayable = ({ awaitingPayment, status }: ListingStatusSource) =>
+  awaitingPayment && status === SUBMISSION_STATUS.PENDING
 
 const describe = (listing: ListingStatusSource) => {
   if (listing.status === SUBMISSION_STATUS.REJECTED) {
@@ -30,6 +34,9 @@ const describe = (listing: ListingStatusSource) => {
       note: listing.reviewNote,
       cta: LISTING_STATUS_MESSAGE.FIX_AND_RESUBMIT,
     }
+  }
+  if (isPayable(listing)) {
+    return { tone: "pending" as Tone, message: LISTING_STATUS_MESSAGE.AWAITING_PAYMENT }
   }
   if (listing.status === SUBMISSION_STATUS.PENDING) {
     const booked = listing.goesLiveAt
@@ -62,10 +69,14 @@ export const ListingStatusLine = ({
   listing,
   editHref,
   onLaunchSooner,
+  onCompletePayment,
+  onPickFreeWeek,
 }: {
   listing: ListingStatusSource
   editHref: string
   onLaunchSooner: () => void
+  onCompletePayment: () => void
+  onPickFreeWeek: () => void
 }) => {
   const state = describe(listing)
   if (!state) return null
@@ -78,6 +89,27 @@ export const ListingStatusLine = ({
         <Button size="sm" className={listingStatusLineButton} render={<Link href={editHref} />}>
           {state.cta}
         </Button>
+      )}
+      {isPayable(listing) && (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            size="sm"
+            className={listingStatusLineButton}
+            onClick={onCompletePayment}
+          >
+            Complete payment
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className={listingStatusLineButton}
+            onClick={onPickFreeWeek}
+          >
+            Pick a free week
+          </Button>
+        </div>
       )}
       {listing.soonerWeek && (
         <>

@@ -1,6 +1,9 @@
 import { Package, Wrench } from "lucide-react"
 import { BADGE_CHECK } from "@/constants/badges"
-import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import {
+  MAX_FREE_LAUNCHES_PER_WEEK,
+  MAX_FREE_LAUNCHES_WAITING,
+} from "@/constants/launches"
 import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
@@ -129,7 +132,7 @@ export const SUBMISSION_STEPS: SubmissionStep[] = [
 export const SUBMISSION_FAQS: SubmissionFaq[] = [
   {
     question: `Is it free to submit to ${SITE_CONFIG.name}?`,
-    answer: `Yes. A free launch gets a full launch week and a permanent listing, and there are ${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week. ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) and ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}) are optional one-time upgrades.`,
+    answer: `Yes. A free launch gets a full launch week and a permanent listing, and there are ${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week. You can have ${MAX_FREE_LAUNCHES_WAITING} free launches waiting at a time. ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) and ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}) are optional one-time upgrades.`,
   },
   {
     question: "Will I get a dofollow link to my site?",

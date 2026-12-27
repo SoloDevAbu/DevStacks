@@ -36,6 +36,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { ProductLogo } from "@/components/shared/product-logo"
+import { FreeWeekDialog } from "@/components/shared/free-week-dialog"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { BadgeStatusNotice } from "@/components/shared/badge-status-notice"
 import { EmbedBadgeDialog } from "@/components/shared/embed-badge-dialog"
@@ -43,6 +44,7 @@ import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
+import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
 import {
   DASHBOARD_STATUS_FILTER,
@@ -80,6 +82,8 @@ export const ProductsList = ({ products }: ProductsListProps) => {
     DASHBOARD_STATUS_FILTER.ALL
   )
   const [upgradingProduct, setUpgradingProduct] =
+    useState<UserDashboardProduct | null>(null)
+  const [freeWeekProduct, setFreeWeekProduct] =
     useState<UserDashboardProduct | null>(null)
   const [offeredWeek, setOfferedWeek] = useState<SubmitWeek | null>(null)
   const [badgeProduct, setBadgeProduct] = useState<UserDashboardProduct | null>(
@@ -386,6 +390,8 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                   listing={product}
                   editHref={ROUTES.DASHBOARD_PRODUCT_EDIT(product.slug)}
                   onLaunchSooner={() => openUpgrade(product, product.soonerWeek)}
+                  onCompletePayment={() => openUpgrade(product, null)}
+                  onPickFreeWeek={() => setFreeWeekProduct(product)}
                 />
 
                 <StoredFieldsNotice
@@ -469,6 +475,22 @@ export const ProductsList = ({ products }: ProductsListProps) => {
             itemType: "product",
           }}
           offeredWeek={offeredWeek}
+        />
+      )}
+
+      {freeWeekProduct && (
+        <FreeWeekDialog
+          item={{
+            id: freeWeekProduct.id,
+            name: freeWeekProduct.name,
+            itemType: "product",
+          }}
+          place={LAUNCH_FUNNEL_PLACE.DASHBOARD}
+          onClose={() => setFreeWeekProduct(null)}
+          onBooked={() => {
+            setFreeWeekProduct(null)
+            router.refresh()
+          }}
         />
       )}
 

@@ -1,25 +1,33 @@
 "use client"
 
-import { Check } from "lucide-react"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
-import { PLANS, TIER_ORDER, type Tier } from "@/constants/plans"
+import { PLANS, TIER, TIER_CHOICE_ORDER, type Tier } from "@/constants/plans"
 import { cn } from "@/lib/utils"
+import {
+  describeEarliestLaunch,
+  type EarliestWeeks,
+} from "@/utils/launches/free-limit"
 import {
   submitTierFullWidthGrid,
   submitTierFullWidthColumn,
   submitTierDialogGrid,
   submitTierDialogCard,
+  submitTierDisabled,
   tierAccentText,
-  tierCheckIcon,
+  tierHighlightDot,
+  tierLaunchDate,
 } from "@/utils/styles"
 
 interface TierOptionsProps {
-  value: Tier
+  value: Tier | null
   onChange: (tier: Tier) => void
   creditTier?: Tier
   tiers?: readonly Tier[]
+  // Leave out where the launch week is chosen or explained another way.
+  earliest?: EarliestWeeks | null
+  isFreeBlocked?: boolean
   variant?: "section" | "dialog"
   idPrefix: string
 }
@@ -28,7 +36,9 @@ export const TierOptions = ({
   value,
   onChange,
   creditTier,
-  tiers = TIER_ORDER,
+  tiers = TIER_CHOICE_ORDER,
+  earliest,
+  isFreeBlocked = false,
   variant = "section",
   idPrefix,
 }: TierOptionsProps) => {
@@ -46,7 +56,7 @@ export const TierOptions = ({
         const isSelected = value === tier
         const hasCredit = creditTier === tier
         const itemId = `${idPrefix}-tier-${tier}`
-        const features = isDialog ? plan.features.slice(1, 4) : plan.features
+        const isDisabled = isFreeBlocked && tier === TIER.FREE
 
         return (
           <Label
@@ -56,7 +66,8 @@ export const TierOptions = ({
               "items-stretch leading-normal",
               isDialog
                 ? submitTierDialogCard(isSelected, tier)
-                : submitTierFullWidthColumn(isSelected, tier)
+                : submitTierFullWidthColumn(isSelected, tier),
+              isDisabled && submitTierDisabled
             )}
           >
             <div className="flex items-start justify-between gap-3">
@@ -86,22 +97,24 @@ export const TierOptions = ({
                   </span>
                 </div>
               </div>
-              <RadioGroupItem id={itemId} value={tier} className="mt-1" />
+              <RadioGroupItem
+                id={itemId}
+                value={tier}
+                disabled={isDisabled}
+                className="mt-1"
+              />
             </div>
 
-            {!isDialog && (
-              <p className="text-[11px] text-slate-500">{plan.tagline}</p>
+            {earliest && (
+              <p className={tierLaunchDate}>
+                {describeEarliestLaunch(tier, earliest)}
+              </p>
             )}
 
             <ul className="flex flex-col gap-1.5 text-xs text-slate-600">
-              {features.map((feature) => (
+              {plan.highlights.map((feature) => (
                 <li key={feature} className="flex items-start gap-2">
-                  <Check
-                    className={cn(
-                      "mt-0.5 size-3.5 shrink-0",
-                      tierCheckIcon[tier]
-                    )}
-                  />
+                  <span aria-hidden="true" className={tierHighlightDot[tier]} />
                   <span>{feature}</span>
                 </li>
               ))}

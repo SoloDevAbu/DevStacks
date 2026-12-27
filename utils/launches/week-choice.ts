@@ -1,4 +1,5 @@
 import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { SOONER_OFFER_MIN_LEAD_HOURS } from "@/constants/launches"
 import { TIER, isPaidTier, type Tier } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
 import type { LaunchWeekSlot } from "@/lib/api/launches"
@@ -34,6 +35,14 @@ export const hasWeekStarted = (
   { year, week }: SubmitWeek,
   now: Date = new Date()
 ): boolean => getISOWeekRange(year, week).startDate <= now
+
+// Every listing needs a human review, so weeks starting very soon are never suggested.
+export const hasEnoughLead = (
+  { year, week }: SubmitWeek,
+  now: Date = new Date()
+): boolean =>
+  getISOWeekRange(year, week).startDate.getTime() - now.getTime() >=
+  SOONER_OFFER_MIN_LEAD_HOURS * 60 * 60 * 1000
 
 export const isSameWeek = (
   a: SubmitWeek | null | undefined,
@@ -73,16 +82,16 @@ export const needsPaidPlan = ({
   creditTier,
   isFreeFull,
 }: {
-  tier: Tier
+  tier: Tier | null
   creditTier?: Tier
   isFreeFull: boolean
 }): boolean => isFreeFull && !creditTier && !isPaidTier(tier)
 
 export const getTierForWeek = (choice: {
-  tier: Tier
+  tier: Tier | null
   creditTier?: Tier
   isFreeFull: boolean
-}): Tier => (needsPaidPlan(choice) ? TIER.PREMIUM : choice.tier)
+}): Tier | null => (needsPaidPlan(choice) ? TIER.PREMIUM : choice.tier)
 
 // Browser-safe twin of isPubliclyVisible in lib/catalog/visibility.ts, which imports the database
 // schema. A live listing keeps its week when it is upgraded.

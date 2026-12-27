@@ -71,6 +71,8 @@ export const LISTING_STATUS_MESSAGE = {
   REJECTED: "Not approved yet. Fix these points, then resubmit:",
   REJECTED_EDIT: "Your last edit wasn't approved. The live version is unchanged:",
   PENDING: "In review. A human checks every listing before it goes live.",
+  AWAITING_PAYMENT:
+    "Waiting for payment. It has no launch date and won't be reviewed until you pay or pick a free week.",
   PENDING_EDIT: "Edit in review. The live version stays up until it's approved.",
   SCHEDULED: "Approved and scheduled. Not live yet; it goes live",
   PENDING_SCHEDULED: "Booked to go live",

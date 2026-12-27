@@ -8,7 +8,7 @@ import {
   insertUser,
   readListing,
 } from "./helpers/test-database"
-import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import { MAX_FREE_LAUNCHES_PER_WEEK, MAX_FREE_LAUNCHES_WAITING } from "@/constants/launches"
 import { getUpcomingLaunchWeeks } from "@/utils/iso-weeks"
 
 describe("booking a launch week", { skip: SKIP_WITHOUT_DATABASE }, () => {
@@ -16,31 +16,41 @@ describe("booking a launch week", { skip: SKIP_WITHOUT_DATABASE }, () => {
   let createProduct: typeof import("@/db/queries/products/create").createProduct
   let createTool: typeof import("@/db/queries/tools/create").createTool
   let countFree: typeof import("@/db/queries/launches/availability").countFreeLaunchesBooked
+  let getWaiting: typeof import("@/db/queries/launches/availability").getWaitingFreeLaunchDates
+  let bookFree: typeof import("@/db/queries/launches/free-week").bookFreeWeek
+  let updateStatus: typeof import("@/db/queries/admin/submissions").updateSubmissionStatus
+  let getUserProducts: typeof import("@/db/queries/users/get-user-products").getUserProducts
   let settle: typeof import("@/db/queries/payments/settle-listing").settleListingPayment
   let userId: string
+  let otherId: string
   let counter = 0
 
-  const [first, second, third] = getUpcomingLaunchWeeks()
+  const weeks = getUpcomingLaunchWeeks()
+  const [first, second, third] = weeks
 
   before(async () => {
     database = await createTestDatabase()
     ;({ createProduct } = await import("@/db/queries/products/create"))
     ;({ createTool } = await import("@/db/queries/tools/create"))
-    ;({ countFreeLaunchesBooked: countFree } = await import("@/db/queries/launches/availability"))
+    ;({ countFreeLaunchesBooked: countFree, getWaitingFreeLaunchDates: getWaiting } = await import("@/db/queries/launches/availability"))
+    ;({ bookFreeWeek: bookFree } = await import("@/db/queries/launches/free-week"))
+    ;({ updateSubmissionStatus: updateStatus } = await import("@/db/queries/admin/submissions"))
+    ;({ getUserProducts } = await import("@/db/queries/users/get-user-products"))
     ;({ settleListingPayment: settle } = await import("@/db/queries/payments/settle-listing"))
   })
   after(() => database?.drop())
   beforeEach(async () => {
     await database.reset()
     userId = await insertUser(database.sql)
+    otherId = await insertUser(database.sql)
   })
 
   const fill = async ({ isoYear, isoWeek }: typeof first, count = MAX_FREE_LAUNCHES_PER_WEEK) => {
     for (let i = 0; i < count; i++) {
-      await insertListing(database.sql, { userId, year: isoYear, week: isoWeek })
+      await insertListing(database.sql, { userId: otherId, year: isoYear, week: isoWeek })
     }
   }
-  const submission = (extra: { fallbackToOpenWeek?: boolean; paymentId?: string } = {}) => ({
+  const submission = (extra: { awaitsPayment?: boolean; paymentId?: string } = {}) => ({
     name: `Item ${++counter}`,
     tagline: "A useful tagline",
     description: "A useful description",
@@ -61,30 +71,93 @@ describe("booking a launch week", { skip: SKIP_WITHOUT_DATABASE }, () => {
     assert.equal(await free(first), MAX_FREE_LAUNCHES_PER_WEEK)
   })
 
-  test("awaiting payment, a full week falls back to the next open one and the payment moves it", async () => {
+  test("awaiting payment, a listing takes no free spot until the payment books its week", async () => {
     await fill(first)
-    await fill(second)
-
-    const product = await createProduct(submission({ fallbackToOpenWeek: true }))
-    assert.deepEqual([product.launchYear, product.launchWeek, product.tier], [third.isoYear, third.isoWeek, "free"])
-    assert.equal(await free(third), 1)
-
-    const paymentId = await insertPayment(database.sql, {
-      userId,
-      itemId: product.id,
-      requestedWeek: { year: first.isoYear, week: first.isoWeek },
-    })
-    await settle({ paymentId })
-
-    const row = await readListing(database.sql, product.id)
-    assert.deepEqual([row.tier, row.year, row.week], ["premium", first.isoYear, first.isoWeek])
+    const product = await createProduct(submission({ awaitsPayment: true }))
+    const tool = await createTool(submission({ awaitsPayment: true }))
+    for (const listing of [product, tool]) {
+      assert.deepEqual([listing.launchYear, listing.launchWeek, listing.tier], [first.isoYear, first.isoWeek, "free"])
+    }
+    assert.equal((await readListing(database.sql, product.id)).launchStatus, "cancelled")
     assert.equal(await free(first), MAX_FREE_LAUNCHES_PER_WEEK)
-    assert.equal(await free(third), 0)
+    assert.deepEqual(await getWaiting(userId), [])
+
+    for (const requestedWeek of [{ year: second.isoYear, week: second.isoWeek }, undefined]) {
+      const listing = requestedWeek ? product : tool
+      const itemType = requestedWeek ? "product" : "tool"
+      const paymentId = await insertPayment(database.sql, { userId, itemId: listing.id, itemType, requestedWeek })
+      await settle({ paymentId })
+      const row = await readListing(database.sql, listing.id, itemType)
+      const week = requestedWeek ?? { year: first.isoYear, week: first.isoWeek }
+      assert.deepEqual(
+        [row.tier, row.week, row.launchTier, row.launchWeek, row.launchStatus],
+        ["premium", week.week, "premium", week.week, "scheduled"]
+      )
+    }
+    assert.equal(await free(first), MAX_FREE_LAUNCHES_PER_WEEK)
   })
 
-  test("awaiting payment, an open week is booked as asked", async () => {
-    const tool = await createTool(submission({ fallbackToOpenWeek: true }))
-    assert.deepEqual([tool.launchYear, tool.launchWeek], [first.isoYear, first.isoWeek])
+  test("an unpaid listing can't be approved until its maker books a free week", async () => {
+    const product = await createProduct(submission({ awaitsPayment: true }))
+    const booked = await createProduct(submission())
+    const approve = (id: string) =>
+      updateStatus({ itemType: "product", id, status: "approved", reviewerId: otherId })
+    await assert.rejects(approve(product.id), /waiting for payment/)
+    assert.equal((await approve(booked.id)).status, "approved")
+
+    const dashboard = await getUserProducts(userId)
+    const find = (id: string) => dashboard.find((listing) => listing.id === id)
+    assert.deepEqual([find(product.id)?.awaitingPayment, find(product.id)?.goesLiveAt], [true, null])
+    assert.equal(find(booked.id)?.awaitingPayment, false)
+
+    const request = { itemType: "product" as const, itemId: product.id, launchYear: second.isoYear, launchWeek: second.isoWeek }
+    await assert.rejects(bookFree({ ...request, userId: otherId }), /not owned by you/)
+    await fill(second)
+    await assert.rejects(bookFree({ ...request, userId }), isConflict)
+    await bookFree({ ...request, launchYear: third.isoYear, launchWeek: third.isoWeek, userId })
+    const row = await readListing(database.sql, product.id)
+    assert.deepEqual([row.week, row.launchWeek, row.launchStatus, row.tier], [third.isoWeek, third.isoWeek, "scheduled", "free"])
+    assert.equal(await free(third), 1)
+    await assert.rejects(bookFree({ ...request, userId }), /not waiting for payment/)
+    assert.equal((await approve(product.id)).status, "approved")
+    await database.sql`DELETE FROM admin_audit_log`
+  })
+
+  test("a maker can have three free launches waiting, and paying is never limited", async () => {
+    const week = (index: number) => ({ launchYear: weeks[index].isoYear, launchWeek: weeks[index].isoWeek })
+    const results = await Promise.allSettled(
+      [0, 1, 2, 3, 4].map((index) => createProduct({ ...submission(), ...week(index) }))
+    )
+    assert.equal(results.filter(({ status }) => status === "fulfilled").length, MAX_FREE_LAUNCHES_WAITING)
+    for (const result of results) {
+      if (result.status === "rejected") {
+        assert.equal(isConflict(result.reason), true)
+        assert.match(result.reason.message, /3 free launches waiting, and the limit is 3/)
+      }
+    }
+
+    const held = await createTool(submission({ awaitsPayment: true }))
+    await assert.rejects(
+      bookFree({ itemType: "tool", itemId: held.id, userId, ...week(5) }),
+      /the limit is 3/
+    )
+    const paymentId = await insertPayment(database.sql, { userId, status: "succeeded" })
+    assert.equal((await createTool(submission({ paymentId }))).tier, "premium")
+    await createProduct({ ...submission(), submitterId: otherId })
+
+    await database.sql`UPDATE launches SET start_date = now() - interval '1 day'
+      WHERE id = (SELECT id FROM launches WHERE submitter_id = ${userId} AND tier = 'free' AND launch_status = 'scheduled' LIMIT 1)`
+    assert.equal((await createProduct({ ...submission(), ...week(5) })).tier, "free")
+  })
+
+  test("bookings already over the limit stay, and only new free ones are refused", async () => {
+    for (let i = 0; i < 5; i++) {
+      await insertListing(database.sql, { userId, year: third.isoYear, week: third.isoWeek })
+    }
+    const read = () => database.sql`SELECT * FROM launches ORDER BY id`
+    const before = await read()
+    await assert.rejects(createProduct(submission()), /You have 5 free launches waiting/)
+    assert.deepEqual(await read(), before)
   })
 
   test("simultaneous submissions never exceed the free limit", async () => {
@@ -93,13 +166,13 @@ describe("booking a launch week", { skip: SKIP_WITHOUT_DATABASE }, () => {
     const results = await Promise.allSettled([
       createProduct(submission()),
       createTool(submission()),
-      createProduct(submission({ fallbackToOpenWeek: true })),
-      createTool(submission({ fallbackToOpenWeek: true })),
+      createProduct(submission({ awaitsPayment: true })),
+      createTool(submission({ awaitsPayment: true })),
     ])
 
     assert.equal(await free(first), MAX_FREE_LAUNCHES_PER_WEEK)
     const booked = results.filter((result) => result.status === "fulfilled").length
-    assert.equal((await free(first)) + (await free(second)), MAX_FREE_LAUNCHES_PER_WEEK - 1 + booked)
+    assert.equal(booked, 3)
     for (const result of results) {
       if (result.status === "rejected") assert.equal(isConflict(result.reason), true)
     }

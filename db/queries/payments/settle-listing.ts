@@ -27,7 +27,7 @@ import {
 } from "@/utils/launches/paid-week"
 import { parseRequestedWeek } from "@/utils/payments/requested-week"
 import type { ISOWeekInfo } from "@/utils/iso-weeks"
-import type { LaunchItemType } from "@/constants/launches"
+import { LAUNCH_STATUS, type LaunchItemType } from "@/constants/launches"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { REFUND_DUE_KIND } from "@/constants/payments"
 import { TIER, type Tier } from "@/constants/plans"
@@ -140,6 +140,10 @@ const updateListing = async (
 ): Promise<SettledListing> => {
   const table = listingTable(itemType)
   const updatedAt = new Date()
+  const isThisLaunch =
+    itemType === "tool"
+      ? eq(launches.toolId, itemId)
+      : eq(launches.productId, itemId)
 
   const [listing] = await client
     .update(table)
@@ -165,14 +169,20 @@ const updateListing = async (
         isoWeek: week.isoWeek,
         startDate: week.startDate,
         endDate: week.endDate,
-        launchStatus: "scheduled" as const,
+        launchStatus: LAUNCH_STATUS.SCHEDULED,
       }),
     })
-    .where(
-      itemType === "tool"
-        ? eq(launches.toolId, itemId)
-        : eq(launches.productId, itemId)
-    )
+    .where(isThisLaunch)
+
+  // A listing that awaited payment may already be saved in the week it was paid for.
+  if (tier !== TIER.FREE) {
+    await client
+      .update(launches)
+      .set({ launchStatus: LAUNCH_STATUS.SCHEDULED })
+      .where(
+        and(isThisLaunch, eq(launches.launchStatus, LAUNCH_STATUS.CANCELLED))
+      )
+  }
 
   return listing
 }

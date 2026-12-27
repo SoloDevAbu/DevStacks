@@ -1,6 +1,7 @@
 import { NextResponse, after } from "next/server"
 import { withAdmin } from "@/lib/auth/with-admin"
 import { updateSubmissionStatus } from "@/db/queries/admin/submissions"
+import { AwaitingPaymentError } from "@/db/queries/launches/awaiting-payment"
 import { DuplicateListingUrlError } from "@/db/queries/listings/check-url"
 import { findSoonerOffer } from "@/db/queries/launches/sooner-offers"
 import { getUserContact } from "@/db/queries/users/get-profile"
@@ -50,6 +51,9 @@ export const PATCH = withAdmin<{ type: string; id: string }>(
         reviewerId: admin.id,
       })
     } catch (err) {
+      if (err instanceof AwaitingPaymentError) {
+        return NextResponse.json({ error: err.message }, { status: 409 })
+      }
       if (err instanceof DuplicateListingUrlError) {
         return NextResponse.json(
           {

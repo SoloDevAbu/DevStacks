@@ -1,3 +1,7 @@
+import {
+  AwaitingPaymentError,
+  isAwaitingPayment,
+} from "@/db/queries/launches/awaiting-payment"
 import { db } from "@/db"
 import { tools, products, users, launches, blogs, payments } from "@/db/schema"
 import { eq, or, ilike, and, desc, count, sql, type SQL } from "drizzle-orm"
@@ -70,6 +74,7 @@ const selectListingRows = (
       status: table.status,
       launchYear: table.launchYear,
       launchWeek: table.launchWeek,
+      awaitingPayment: isAwaitingPayment(itemType),
       createdAt: table.createdAt,
       submitterEmail: users.email,
       submitterName: users.name,
@@ -206,6 +211,7 @@ export const updateSubmissionStatus = async ({
         status: table.status,
         websiteUrl: table.websiteUrl,
         submitterId: table.submitterId,
+        awaitingPayment: isAwaitingPayment(itemType, tx),
       })
       .from(table)
       .where(and(eq(table.id, id), eq(table.isDeleted, false)))
@@ -213,6 +219,10 @@ export const updateSubmissionStatus = async ({
 
     if (!current) {
       throw new Error(`${itemType} with id "${id}" not found.`)
+    }
+
+    if (status === SUBMISSION_STATUS.APPROVED && current.awaitingPayment) {
+      throw new AwaitingPaymentError()
     }
 
     const normalizedWebsiteUrl = normalizeCanonicalUrl(current.websiteUrl)

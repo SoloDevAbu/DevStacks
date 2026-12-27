@@ -28,6 +28,7 @@ export interface UserSubmissionDto {
   status?: string
   launchYear?: number | null
   launchWeek?: number | null
+  awaitingPayment?: boolean
   badgeVerified?: boolean
 }
 

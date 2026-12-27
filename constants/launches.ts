@@ -1,7 +1,7 @@
 export const MAX_FREE_LAUNCHES_PER_WEEK = 25
 export const LAUNCH_HORIZON_WEEKS = 8
-// How far ahead a listing awaiting payment may be parked when its chosen week has no free spot.
-export const CHECKOUT_FALLBACK_HORIZON_WEEKS = 26
+// A launch waits until its week starts. Paid launches don't count towards this.
+export const MAX_FREE_LAUNCHES_WAITING = 3
 
 // An earlier paid week is suggested only this long before it starts, because a pending listing still
 // needs a human review. Buyers can still pick a closer week themselves.
@@ -19,6 +19,8 @@ export const LAUNCH_ITEM_TYPE = {
 export type LaunchItemType =
   (typeof LAUNCH_ITEM_TYPE)[keyof typeof LAUNCH_ITEM_TYPE]
 
+// "cancelled" means the launch holds no spot. A listing that isn't deleted has it only while it awaits
+// payment, from "Pay & launch" until the payment arrives or its maker books a free week instead.
 export const LAUNCH_STATUS = {
   SCHEDULED: "scheduled",
   LIVE: "live",

@@ -3,22 +3,27 @@
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { PAID_PLACEMENT_SCOPE } from "@/constants/placement"
-import { PLANS, TIER, type Tier } from "@/constants/plans"
+import type { Tier } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
-import { submitSectionHeaderTier } from "@/utils/styles"
+import type { EarliestWeeks } from "@/utils/launches/free-limit"
+import { freeBlockNote, submitSectionHeaderTier } from "@/utils/styles"
 import { TierOptions } from "./tier-options"
 
 interface TierSelectorProps {
-  selectedTier: Tier
+  selectedTier: Tier | null
   onSelectTier: (tier: Tier) => void
   creditTier?: Tier
+  earliest: EarliestWeeks | null
+  // Why Free can't be chosen now. Null when it can.
+  blockNote: string | null
 }
 
 export const TierSelector = ({
   selectedTier,
   onSelectTier,
   creditTier,
+  earliest,
+  blockNote,
 }: TierSelectorProps) => (
   <section aria-labelledby="launch-tier-heading" className="flex flex-col">
     <div className={submitSectionHeaderTier}>
@@ -27,14 +32,11 @@ export const TierSelector = ({
           id="launch-tier-heading"
           className="text-base font-bold text-slate-900"
         >
-          Launch Tier
+          Choose your launch plan
         </h2>
         <p className="text-xs text-slate-500">
-          Launching is free. Upgrade for a permanent Do-Follow backlink, a
-          verified badge, an AI-written launch story and promoted{" "}
-          {PAID_PLACEMENT_SCOPE}. {PLANS[TIER.PREMIUM_PLUS].name} is shown before{" "}
-          {PLANS[TIER.PREMIUM].name} and gets a longer story that our team
-          reviews. You can change this before you schedule.
+          Launching is free. Paid plans can launch in any week, full or not.
+          You can change this before you schedule.
         </p>
       </div>
 
@@ -56,10 +58,18 @@ export const TierSelector = ({
       </Button>
     </div>
 
+    {blockNote && (
+      <p role="status" className={freeBlockNote}>
+        {blockNote}
+      </p>
+    )}
+
     <TierOptions
       value={selectedTier}
       onChange={onSelectTier}
       creditTier={creditTier}
+      earliest={earliest}
+      isFreeBlocked={blockNote !== null}
       idPrefix="form"
     />
   </section>

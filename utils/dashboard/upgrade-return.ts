@@ -1,3 +1,4 @@
+import { SUBMIT_ENTRY_PARAMS } from "@/constants/routes"
 import {
   getCheckoutReturnStatus,
   isPaymentUnconfirmed,
@@ -5,7 +6,11 @@ import {
 
 export const UPGRADED_PARAM = "upgraded"
 
-export const UPGRADE_RETURN_PARAMS = [UPGRADED_PARAM, "id"] as const
+export const UPGRADE_RETURN_PARAMS = [
+  UPGRADED_PARAM,
+  "id",
+  SUBMIT_ENTRY_PARAMS.TIER,
+] as const
 
 export interface UpgradeReturnNotice {
   type: "success" | "info"

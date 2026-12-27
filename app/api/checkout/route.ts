@@ -605,9 +605,9 @@ export const POST = async (req: NextRequest) => {
       const origin = req.nextUrl.origin || SITE_CONFIG.url
       const returnUrl = !itemId
         ? `${origin}${ROUTES.SUBMIT_PREPAID_RETURN(payment.id, tier)}`
-        : returnToSubmit && itemType
-          ? `${origin}${ROUTES.SUBMIT_LAUNCH_RESULT(itemId, itemType, tier, requestedWeek ?? undefined)}`
-          : `${origin}/dashboard/${itemType === "tool" ? "tools" : "products"}?upgraded=true&id=${itemId}`
+        : !itemType || !returnToSubmit
+          ? `${origin}${ROUTES.DASHBOARD_UPGRADE_RETURN(itemId, itemType ?? "product", tier)}`
+          : `${origin}${ROUTES.SUBMIT_LAUNCH_RESULT(itemId, itemType, tier, requestedWeek ?? undefined)}`
 
       const dodoSession = await createDodoCheckoutSession({
         productCart: [productCartItem],

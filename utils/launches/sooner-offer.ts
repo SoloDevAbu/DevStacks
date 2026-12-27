@@ -1,11 +1,11 @@
 import { SUBMISSION_STATUS } from "@/constants/moderation"
-import { SOONER_OFFER_MIN_LEAD_HOURS } from "@/constants/launches"
 import { isPaidTier } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
 import type { LaunchWeekSlot } from "@/lib/api/launches"
 import { getISOWeekRange, getUpcomingLaunchWeeks } from "@/utils/iso-weeks"
 import {
   getSavedWeek,
+  hasEnoughLead,
   hasWeekStarted,
   isFreeWeekFull,
   type ListingSchedule,
@@ -14,14 +14,13 @@ import {
 export interface OfferListing extends ListingSchedule {
   tier?: string | null
   isDeleted?: boolean | null
+  awaitingPayment?: boolean
 }
 
 type WeekSlots = readonly Pick<
   LaunchWeekSlot,
   "isoYear" | "isoWeek" | "isFreeFull"
 >[]
-
-const MIN_LEAD_MS = SOONER_OFFER_MIN_LEAD_HOURS * 60 * 60 * 1000
 
 // The booked week of a listing that could still launch sooner by paying. A booked week in the
 // future also means the listing isn't live.
@@ -32,6 +31,7 @@ const getMovableWeek = (
   if (
     isPaidTier(listing.tier) ||
     listing.isDeleted ||
+    listing.awaitingPayment ||
     listing.status === SUBMISSION_STATUS.REJECTED
   ) {
     return null
@@ -49,12 +49,9 @@ export const getSoonerWeeks = (
   if (!booked) return []
   const bookedStart = getISOWeekRange(booked.year, booked.week).startDate
   return getUpcomingLaunchWeeks(now)
-    .filter(
-      ({ startDate }) =>
-        startDate < bookedStart &&
-        startDate.getTime() - now.getTime() >= MIN_LEAD_MS
-    )
+    .filter(({ startDate }) => startDate < bookedStart)
     .map(({ isoYear, isoWeek }) => ({ year: isoYear, week: isoWeek }))
+    .filter((week) => hasEnoughLead(week, now))
 }
 
 // The one rule behind every "launch sooner" offer: the earliest week before the booked one that a

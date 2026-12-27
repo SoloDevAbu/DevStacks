@@ -16,6 +16,7 @@ import { PLANS, TIER, isPaidTier, type Tier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE, type LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
 import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
+import type { EarliestWeeks } from "@/utils/launches/free-limit"
 import { isTierUpgrade } from "@/utils/launches/paid-week"
 import { formatWeekDates } from "@/utils/launches/week-choice"
 import { launchChoiceNote, scheduleModalContainer } from "@/utils/styles"
@@ -35,9 +36,11 @@ interface ScheduleLaunchDialogProps {
   // The full week that was cleared because the maker went back to Free.
   releasedWeek: SubmitWeek | null
   onSelectWeek: (week: SubmitWeek, isFreeFull: boolean) => void
-  tier: Tier
+  tier: Tier | null
   onSelectTier: (tier: Tier) => void
   creditTier?: Tier
+  earliest: EarliestWeeks | null
+  freeBlockNote: string | null
   isAwaitingCredit: boolean
   isCheckingCredit: boolean
   onCheckCredit: () => void
@@ -60,6 +63,8 @@ export const ScheduleLaunchDialog = ({
   tier,
   onSelectTier,
   creditTier,
+  earliest,
+  freeBlockNote,
   isAwaitingCredit,
   isCheckingCredit,
   onCheckCredit,
@@ -76,13 +81,16 @@ export const ScheduleLaunchDialog = ({
       ? "pay"
       : "free"
   const primaryLabel = {
-    credit: `Launch with your ${PLANS[creditTier ?? tier].name} credit`,
-    pay: `Pay ${PLANS[tier].price} & launch`,
-    free: "Launch for free",
+    credit: `Launch with your ${PLANS[creditTier ?? TIER.PREMIUM].name} credit`,
+    pay: `Pay ${PLANS[tier ?? TIER.PREMIUM].price} & launch`,
+    free: tier ? "Launch for free" : "Choose a plan",
   }[primaryChoice]
 
   const canLaunch = (choice: LaunchChoice) =>
-    !isBusy && week !== null && !(choice === "free" && isWeekFull)
+    !isBusy &&
+    week !== null &&
+    (choice !== "free" ||
+      (tier !== null && !isWeekFull && freeBlockNote === null))
 
   const getWeekNote = (): string | null => {
     if (!week) {
@@ -142,7 +150,7 @@ export const ScheduleLaunchDialog = ({
               onSelectWeek={onSelectWeek}
               itemType={type}
               place={LAUNCH_FUNNEL_PLACE.SUBMIT_DIALOG}
-              tier={creditTier ?? tier}
+              tier={creditTier ?? tier ?? undefined}
               hasCredit={Boolean(creditTier)}
             />
             <p
@@ -161,12 +169,20 @@ export const ScheduleLaunchDialog = ({
               value={tier}
               onChange={onSelectTier}
               creditTier={creditTier}
+              earliest={earliest}
+              isFreeBlocked={freeBlockNote !== null}
               variant="dialog"
               idPrefix="dialog"
             />
           </div>
 
-          {creditTier && isTierUpgrade(creditTier, tier) && (
+          {freeBlockNote && !creditTier && (
+            <p role="status" className={launchChoiceNote}>
+              {freeBlockNote}
+            </p>
+          )}
+
+          {creditTier && tier && isTierUpgrade(creditTier, tier) && (
             <p role="status" className={launchChoiceNote}>
               Your credit launches this with {PLANS[creditTier].name}. You can
               upgrade to {PLANS[tier].name} from your dashboard after that.
