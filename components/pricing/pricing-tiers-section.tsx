@@ -16,6 +16,7 @@ import { AD_TIER_BONUS } from "@/constants/ads"
 import { LISTING_REFUND_NOTE } from "@/constants/listing-refund"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import { LaunchPackOffer } from "@/components/shared/launch-pack-offer"
+import { PlanName } from "@/components/shared/plan-name"
 import { ROUTES } from "@/constants/routes"
 import { SelectListingUpgradeModal } from "./select-listing-upgrade-modal"
 import {
@@ -58,9 +59,7 @@ export const PricingTiersSection = () => {
           <CornerBrackets />
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">
-                {PLANS[TIER.FREE].name}
-              </span>
+              <PlanName tier={TIER.FREE} className="text-xs text-slate-700" />
               <Badge variant="outline" className="text-[10px]">
                 {PLANS[TIER.FREE].badgeLabel}
               </Badge>
@@ -108,9 +107,7 @@ export const PricingTiersSection = () => {
           <CornerBrackets />
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-blue-900">
-                {PLANS[TIER.PREMIUM].name}
-              </span>
+              <PlanName tier={TIER.PREMIUM} className="text-xs text-blue-900" />
               <Badge className="bg-blue-600 text-[10px] text-white shadow-2xs hover:bg-blue-700">
                 {PLANS[TIER.PREMIUM].badgeLabel}
               </Badge>
@@ -173,9 +170,7 @@ export const PricingTiersSection = () => {
           <CornerBrackets />
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-amber-900">
-                {PLANS[TIER.PREMIUM_PLUS].name}
-              </span>
+              <PlanName tier={TIER.PREMIUM_PLUS} className="text-xs text-amber-900" />
               <Badge className="bg-amber-600 text-[10px] text-white shadow-2xs hover:bg-amber-700">
                 {PLANS[TIER.PREMIUM_PLUS].badgeLabel}
               </Badge>

@@ -20,6 +20,7 @@ import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { ProductLogo } from "@/components/shared/product-logo"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
 import { PromotedBadge } from "@/components/shared/promoted-badge"
+import { RankMark } from "@/components/shared/rank-mark"
 import { ITEM_KIND } from "@/constants/items"
 import { TIER, type Tier, type Pricing } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
@@ -32,7 +33,6 @@ import {
   upvoteButtonInactive,
   directoryCard,
   directoryCardContent,
-  medalBadge,
   promotedRowTypeBadge,
   toolBuildsBadge,
   cardCommentIcon,
@@ -149,7 +149,7 @@ export const ToolCard = ({
         {/* Index or Medal indicator */}
         <div className="hidden w-6 shrink-0 sm:flex sm:items-center sm:justify-center">
           {showMedals ? (
-            <div className={medalBadge(rank)}>{rank}</div>
+            <RankMark rank={rank} />
           ) : (
             <div className="w-5 text-center text-xs font-semibold text-slate-400">
               {rank}
