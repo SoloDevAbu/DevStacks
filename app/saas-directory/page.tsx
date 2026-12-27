@@ -1,43 +1,42 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, ChevronRight, HelpCircle } from "lucide-react"
 import {
   getCachedProducts,
   getCachedProductsStats,
 } from "@/db/queries/products/list"
 import { getCachedProductCategories } from "@/db/queries/categories/list"
 import { ProductCard } from "@/components/shared/product-card"
-import { Button } from "@/components/ui/button"
-import { CornerBrackets } from "@/components/shared/corner-brackets"
-import { ReadyToShowcaseCta } from "@/components/shared/ready-to-showcase-cta"
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table"
+import { CategoryFaqSection } from "@/components/shared/category-faqs"
+import { CtaLinks } from "@/components/shared/cta-links"
+import { DashedTable } from "@/components/shared/dashed-table"
+import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
+import { PageHeader } from "@/components/shared/page-header"
+import { PageSection } from "@/components/shared/page-section"
 import {
   breadcrumbSchema,
   collectionPageSchema,
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { cn } from "@/lib/utils"
 import { LAUNCH_GOES_LIVE_RULE } from "@/constants/listing-refund"
 import { SITE_CONFIG } from "@/constants/site"
 import { LAUNCHNESTS_FACTS } from "@/constants/comparisons/launchnests"
 import { ROUTES } from "@/constants/routes"
+import { AI_PROMPTS } from "@/lib/prompts"
 import {
-  comparisonPageContainer,
-  comparisonHeroWrapper,
-  comparisonCategoryPill,
-  comparisonH1,
-  comparisonLeadParagraph,
-  comparisonTrustBar,
-  comparisonSectionTitle,
-  comparisonSectionSubtitle,
-  comparisonTableCard,
+  bulletDot,
+  bulletItem,
+  bulletList,
+  dashedLinkMeta,
+  dashedLinkTitle,
+  dashedRowCell,
+  dashedRowGrid,
+  dashedRowItem,
+  pageHeaderMeta,
+  pageRow,
+  pageRowTitle,
+  sectionFooterLink,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -98,7 +97,6 @@ const DIRECTORY_COMPARISONS = [
     linkType: LAUNCHNESTS_FACTS.linkPolicy,
     techStack: "Two-way 'Built With' graph",
     aiReadiness: "/llms.txt + MCP server",
-    highlight: true,
   },
   {
     platform: "Legacy Review Portals (G2/Capterra)",
@@ -126,6 +124,26 @@ const DIRECTORY_COMPARISONS = [
   },
 ]
 
+const COMPARISON_COLUMNS = [
+  "Platform Type",
+  "Submission Cost",
+  "Discovery Lifespan",
+  "Backlink Type",
+  "Tech Stack",
+  "AI Readiness",
+]
+
+const COMPARISON_ROWS = DIRECTORY_COMPARISONS.map(
+  ({ platform, cost, lifespan, linkType, techStack, aiReadiness }) => [
+    platform,
+    cost,
+    lifespan,
+    linkType,
+    techStack,
+    aiReadiness,
+  ]
+)
+
 const EDITORIAL_APPROVED = [
   "Live, functional SaaS products with active landing pages or sign-up flows.",
   "Developer tools, APIs, libraries, and open-source infrastructure.",
@@ -138,6 +156,11 @@ const EDITORIAL_REJECTED = [
   "Low-quality link farms, spun affiliate pages, or spam aggregators.",
   "Websites with broken SSL certificates or malicious redirects.",
   "Duplicated submissions of identical products under different names.",
+]
+
+const EDITORIAL_STANDARDS = [
+  { title: "Approved", items: EDITORIAL_APPROVED },
+  { title: "Not approved", items: EDITORIAL_REJECTED },
 ]
 
 const FAQS = [
@@ -196,348 +219,131 @@ const SaasDirectoryPage = async () => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedLd) }}
       />
 
-      <div className="flex w-full flex-col overflow-x-clip bg-white">
-        {/* Breadcrumb Navigation */}
-        <nav
-          aria-label="Breadcrumb"
-          className="border-b border-dashed border-border bg-slate-50/50 px-4 py-3 text-xs font-medium text-slate-500 sm:px-6 md:px-8"
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "SaaS Directory" },
+          ]}
+        />
+        <PageHeader
+          heading="Curated SaaS Directory for Modern Software & Indie Tools"
+          description={`Discover SaaS products, indie developer utilities and AI applications. Every product in the ${SITE_CONFIG.name} SaaS Directory is reviewed by hand, ranked by community votes and linked to the tools it is built with.`}
+          aiPrompt={AI_PROMPTS.saasDirectory}
+          askAiLabel="ASK AI ABOUT THIS DIRECTORY"
+          metrics={
+            <>
+              <CtaLinks
+                primary={{
+                  label: "Submit your SaaS for free",
+                  href: ROUTES.SUBMIT_PRODUCT,
+                }}
+                secondary={{
+                  label: "Explore all products",
+                  href: ROUTES.PRODUCTS,
+                }}
+              />
+              <p className={pageHeaderMeta}>
+                <span>{stats.totalCount} products</span>
+                <span>{categories.length} categories</span>
+                <span>Reviewed in 12–24 hours</span>
+              </p>
+            </>
+          }
+        />
+
+        <PageSection
+          id="categories"
+          title="Browse SaaS products by category"
+          flush
         >
-          <div className="mx-auto flex max-w-6xl min-w-0 items-center gap-2">
-            <Link
-              href={ROUTES.HOME}
-              className="flex shrink-0 items-center gap-1 transition-colors hover:text-slate-900"
-            >
-              <ArrowLeft className="size-3 shrink-0" />
-              Home
-            </Link>
-            <ChevronRight
-              className="size-3 shrink-0 text-slate-400"
-              aria-hidden="true"
-            />
-            <span
-              className="truncate font-semibold text-slate-900"
-              aria-current="page"
-            >
-              SaaS Directory
-            </span>
-          </div>
-        </nav>
-
-        {/* Main Content Area */}
-        <div className={comparisonPageContainer}>
-          {/* Hero Section */}
-          <header className={comparisonHeroWrapper}>
-            <div className={comparisonCategoryPill}>
-              <span>Software Catalog · {currentYear}</span>
-            </div>
-
-            <h1 className={comparisonH1}>
-              Curated SaaS Directory for Modern Software & Indie Tools
-            </h1>
-
-            <p className={comparisonLeadParagraph}>
-              Discover verified software-as-a-service (SaaS) products, indie
-              developer utilities, and AI applications. Every product in the{" "}
-              <strong className="font-semibold text-slate-800">
-                {SITE_CONFIG.name} SaaS Directory
-              </strong>{" "}
-              is hand-moderated for quality, transparently ranked by community
-              feedback, and mapped to its underlying developer tech stack.
-            </p>
-
-            <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-3">
-              <Button
-                size="default"
-                nativeButton={false}
-                render={<Link href={ROUTES.SUBMIT_PRODUCT} />}
-                className="w-full text-xs font-semibold sm:w-auto"
-              >
-                Submit Your SaaS — Free
-              </Button>
-              <Button
-                variant="outline"
-                size="default"
-                nativeButton={false}
-                render={<Link href={ROUTES.PRODUCTS} />}
-                className="w-full text-xs font-semibold text-slate-700 sm:w-auto"
-              >
-                Explore All Products
-              </Button>
-            </div>
-
-            <div className={comparisonTrustBar}>
-              <span>{stats.totalCount} Verified Products</span>
-              <span>·</span>
-              <span>{categories.length} Specialized Categories</span>
-              <span>·</span>
-              <span>12–24h Review Turnaround</span>
-              <span>·</span>
-              <span>Permanent Do-Follow Links</span>
-            </div>
-          </header>
-
-          {/* Category Navigation Hub */}
-          <section id="categories" className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                Browse SaaS Products by Category
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                Explore specialized software collections across development,
-                marketing, productivity, and artificial intelligence.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 overflow-hidden rounded-xl border border-dashed border-border bg-white sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {categories.map((cat) => (
+          <ul className={dashedRowGrid}>
+            {categories.map((category) => (
+              <li key={category.id} className={dashedRowCell}>
                 <Link
-                  key={cat.id}
-                  href={ROUTES.PRODUCT_CATEGORY(cat.slug)}
-                  className="group relative flex flex-col justify-between border-r border-b border-dashed border-border p-3.5 transition-colors hover:bg-slate-50/50"
+                  href={ROUTES.PRODUCT_CATEGORY(category.slug)}
+                  className={dashedRowItem}
                 >
-                  <span className="text-xs font-semibold text-slate-900 transition-colors group-hover:text-indigo-600">
-                    {cat.name}
-                  </span>
-                  <span className="mt-2 font-mono text-[11px] text-slate-500">
-                    {cat.count} {cat.count === 1 ? "product" : "products"}
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          {/* Top Rated SaaS Products Feed */}
-          <section id="top-products" className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2 className={comparisonSectionTitle}>
-                  Top Rated SaaS Products
-                </h2>
-                <p className={comparisonSectionSubtitle}>
-                  Ranked by community upvotes and verified developer
-                  architectures.
-                </p>
-              </div>
-              <Link
-                href={ROUTES.PRODUCTS}
-                className="font-mono text-xs font-semibold text-indigo-600 hover:text-indigo-800"
-              >
-                View Full Directory ({stats.totalCount}) →
-              </Link>
-            </div>
-
-            <div className="flex flex-col divide-y divide-dashed divide-border overflow-hidden rounded-xl border border-dashed border-border bg-white shadow-2xs">
-              {products.map((product, idx) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={idx}
-                  showMedals={false}
-                  showTrendingBadge={false}
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* Directory Comparison Matrix */}
-          <section id="directory-comparison" className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                Why Submit Your SaaS to LaunchNests vs Traditional Directories?
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                A direct comparison across submission costs, discovery lifespan,
-                link equity, and autonomous AI search readiness.
-              </p>
-            </div>
-
-            <div className={comparisonTableCard}>
-              <Table
-                containerClassName="overflow-x-auto"
-                className="w-full text-left text-xs"
-              >
-                <TableHeader className="border-b border-dashed border-border bg-slate-50/80">
-                  <TableRow className="border-b border-dashed border-border">
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      Platform Type
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      Submission Cost
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      Discovery Lifespan
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      Backlink Type
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      Tech Stack
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      AI Readiness
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-dashed divide-border text-slate-600">
-                  {DIRECTORY_COMPARISONS.map((row) => (
-                    <TableRow
-                      key={row.platform}
-                      className={
-                        row.highlight
-                          ? "border-b border-dashed border-border bg-indigo-50/20 font-medium"
-                          : "border-b border-dashed border-border hover:bg-slate-50/50"
-                      }
-                    >
-                      <TableCell className="px-4 py-3.5 font-semibold text-slate-900">
-                        {row.platform}
-                      </TableCell>
-                      <TableCell
-                        className={`px-4 py-3.5 text-xs ${
-                          row.highlight
-                            ? "font-semibold text-indigo-700"
-                            : "text-slate-700"
-                        }`}
-                      >
-                        {row.cost}
-                      </TableCell>
-                      <TableCell
-                        className={`px-4 py-3.5 text-xs ${
-                          row.highlight
-                            ? "font-semibold text-indigo-700"
-                            : "text-slate-600"
-                        }`}
-                      >
-                        {row.lifespan}
-                      </TableCell>
-                      <TableCell
-                        className={`px-4 py-3.5 text-xs ${
-                          row.highlight
-                            ? "font-semibold text-emerald-700"
-                            : "text-slate-500"
-                        }`}
-                      >
-                        {row.linkType}
-                      </TableCell>
-                      <TableCell
-                        className={`px-4 py-3.5 text-xs ${
-                          row.highlight
-                            ? "font-semibold text-indigo-700"
-                            : "text-slate-500"
-                        }`}
-                      >
-                        {row.techStack}
-                      </TableCell>
-                      <TableCell
-                        className={`px-4 py-3.5 text-xs ${
-                          row.highlight
-                            ? "font-semibold text-indigo-700"
-                            : "text-slate-500"
-                        }`}
-                      >
-                        {row.aiReadiness}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </section>
-
-          {/* Submission Guidelines & Editorial Standards */}
-          <section id="guidelines" className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                What Gets Approved in the LaunchNests SaaS Directory?
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                To protect our directory authority and maintain high trust with
-                search engine crawlers and users, every listing undergoes human
-                verification.
-              </p>
-            </div>
-
-            <div className="relative grid grid-cols-1 divide-y divide-dashed divide-border overflow-hidden rounded-xl border border-dashed border-border bg-white md:grid-cols-2 md:divide-x md:divide-y-0">
-              <div className="group relative flex flex-col p-6 md:p-8">
-                <CornerBrackets />
-                <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
-                  <span className="font-mono text-xs font-bold tracking-wider text-emerald-700 uppercase">
-                    Editorial Standards
-                  </span>
-                  <span className="font-mono text-[11px] font-semibold text-emerald-600">
-                    APPROVED
-                  </span>
-                </div>
-                <ul className="mt-4 flex flex-col gap-2.5 text-xs text-slate-600 sm:text-sm">
-                  {EDITORIAL_APPROVED.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-emerald-600" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="group relative flex flex-col p-6 md:p-8">
-                <CornerBrackets />
-                <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
-                  <span className="font-mono text-xs font-bold tracking-wider text-rose-700 uppercase">
-                    Editorial Standards
-                  </span>
-                  <span className="font-mono text-[11px] font-semibold text-rose-600">
-                    REJECTED
-                  </span>
-                </div>
-                <ul className="mt-4 flex flex-col gap-2.5 text-xs text-slate-600 sm:text-sm">
-                  {EDITORIAL_REJECTED.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-rose-500" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </section>
-
-          {/* Frequently Asked Questions */}
-          <section id="faqs" className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                Frequently Asked Questions About the SaaS Directory
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                Everything you need to know about listing your software, SEO
-                backlinks, and moderation.
-              </p>
-            </div>
-
-            <div className="flex flex-col divide-y divide-dashed divide-border rounded-xl border border-dashed border-border bg-white shadow-2xs">
-              {FAQS.map((faq, idx) => (
-                <div key={idx} className="flex flex-col gap-2 p-5 sm:p-6">
-                  <div className="flex items-start gap-2.5">
-                    <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
-                    <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                      {faq.question}
-                    </h3>
-                  </div>
-                  <p className="pl-6.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                    {faq.answer}
+                  <h3 className={dashedLinkTitle}>{category.name}</h3>
+                  <p className={dashedLinkMeta}>
+                    {category.count}{" "}
+                    {category.count === 1 ? "product" : "products"}
                   </p>
-                </div>
-              ))}
-            </div>
-          </section>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </PageSection>
 
-          {/* Closing Call to Action */}
-          <ReadyToShowcaseCta
-            title={`Ready to Get Your SaaS Discovered by Developers & Buyers?`}
-            description={`Join hundreds of verified software products cataloged on ${SITE_CONFIG.name}. Start with a free submission today.`}
-            primaryActionLabel="Launch Your SaaS Today"
-            primaryActionHref={ROUTES.SUBMIT_PRODUCT}
-            secondaryActionLabel="View Listing Plans"
-            secondaryActionHref={ROUTES.PRICING}
+        <PageSection
+          id="top-products"
+          title="Top rated SaaS products"
+          description="Ranked by community votes."
+          flush
+        >
+          {products.map((product, index) => (
+            <ProductCard key={product.id} product={product} index={index} />
+          ))}
+          <Link href={ROUTES.PRODUCTS} className={sectionFooterLink}>
+            View all {stats.totalCount} products →
+          </Link>
+        </PageSection>
+
+        <PageSection
+          id="directory-comparison"
+          title={`${SITE_CONFIG.name} compared with traditional directories`}
+          description="Cost, how long a listing lasts, link type and AI readiness."
+          flush
+        >
+          <DashedTable
+            columns={COMPARISON_COLUMNS}
+            rows={COMPARISON_ROWS}
+            highlightRow={0}
+          />
+        </PageSection>
+
+        <PageSection
+          id="guidelines"
+          title="What gets approved"
+          description="A person reviews every listing before it goes live."
+          flush
+        >
+          <div className={dashedRowGrid}>
+            {EDITORIAL_STANDARDS.map(({ title, items }) => (
+              <div key={title} className={dashedRowCell}>
+                <div className={cn(pageRow, "h-full")}>
+                  <h3 className={pageRowTitle}>{title}</h3>
+                  <ul className={bulletList}>
+                    {items.map((item) => (
+                      <li key={item} className={bulletItem}>
+                        <span className={bulletDot} />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
+          </div>
+        </PageSection>
+
+        <div id="faqs">
+          <CategoryFaqSection
+            title="Frequently asked questions about the SaaS directory"
+            description="Listing your software, backlinks and review."
+            faqs={FAQS}
           />
         </div>
+
+        <PageSection
+          title={`List your SaaS on ${SITE_CONFIG.name}`}
+          description="Start with a free submission."
+        >
+          <CtaLinks
+            primary={{ label: "Submit your SaaS", href: ROUTES.SUBMIT_PRODUCT }}
+            secondary={{ label: "Compare plans", href: ROUTES.PRICING }}
+          />
+        </PageSection>
       </div>
     </>
   )

@@ -429,7 +429,10 @@ export default async function MakerPage({ params }: MakerPageProps) {
         </div>
 
         {/* Detailed Description / About */}
-        {(maker.description || makerTopics.length > 0 || maker.tools.length > 0 || maker.products.length > 0) && (
+        {(maker.description ||
+          makerTopics.length > 0 ||
+          maker.tools.length > 0 ||
+          maker.products.length > 0) && (
           <section className="border-b border-dashed border-border px-6 py-8 md:px-8">
             <h2 className="font-mono text-xs font-bold tracking-wider text-slate-400 uppercase">
               About the Maker
@@ -508,8 +511,8 @@ export default async function MakerPage({ params }: MakerPageProps) {
 
             {maker.tools.length > 0 ? (
               <div className="flex flex-col divide-y border border-dashed border-border bg-white">
-                {maker.tools.map((tool) => (
-                  <ToolCard key={tool.id} tool={tool} />
+                {maker.tools.map((tool, index) => (
+                  <ToolCard key={tool.id} tool={tool} index={index} />
                 ))}
               </div>
             ) : (
@@ -545,8 +548,12 @@ export default async function MakerPage({ params }: MakerPageProps) {
 
             {maker.products.length > 0 ? (
               <div className="flex flex-col divide-y border border-dashed border-border bg-white">
-                {maker.products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {maker.products.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    index={index}
+                  />
                 ))}
               </div>
             ) : (

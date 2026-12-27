@@ -2,12 +2,11 @@ import type { Metadata } from "next"
 import { listPublishedBlogs } from "@/db/queries/blogs"
 import { BlogDirectoryContent } from "./blog-content"
 import { SITE_CONFIG } from "@/constants/site"
-import {
-  blogDirectoryContainer,
-  blogDirectoryHero,
-  blogDirectoryTitle,
-  blogDirectorySubtitle,
-} from "@/utils/blog/styles"
+import { blogDirectoryContainer } from "@/utils/blog/styles"
+import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
+import { PageHeader } from "@/components/shared/page-header"
+import { ROUTES } from "@/constants/routes"
+import { AI_PROMPTS } from "@/lib/prompts"
 import {
   safeJsonLd,
   breadcrumbSchema,
@@ -106,14 +105,18 @@ export const BlogDirectory = async ({
       />
 
       <div className={blogDirectoryContainer}>
-        {/* Full-Width Header */}
-        <div className={blogDirectoryHero}>
-          <h1 className={blogDirectoryTitle}>Launch Stories & Dev Tool Deep Dives</h1>
-
-          <p className={blogDirectorySubtitle}>
-            In-depth architectural breakdowns, technical spotlights, and launch stories of developer tools and modern products.
-          </p>
-        </div>
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Launch Stories" },
+          ]}
+        />
+        <PageHeader
+          heading="Launch Stories & Dev Tool Deep Dives"
+          description="In-depth architectural breakdowns, technical spotlights, and launch stories of developer tools and modern products."
+          aiPrompt={AI_PROMPTS.blog}
+          askAiLabel="ASK AI ABOUT LAUNCH STORIES"
+        />
 
         {/* Telemetry Bar, Blog Rows & Infinite Scroll / Load More */}
         <BlogDirectoryContent

@@ -1,41 +1,38 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowLeft, ChevronRight, HelpCircle } from "lucide-react"
 import { getCachedProductsStats } from "@/db/queries/products/list"
 import { getCachedToolsStats } from "@/db/queries/tools/list"
-import { Button } from "@/components/ui/button"
-import { CornerBrackets } from "@/components/shared/corner-brackets"
-import { ReadyToShowcaseCta } from "@/components/shared/ready-to-showcase-cta"
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from "@/components/ui/table"
+import { CategoryFaqSection } from "@/components/shared/category-faqs"
+import { CtaLinks } from "@/components/shared/cta-links"
+import { DashedTable } from "@/components/shared/dashed-table"
+import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
+import { PageHeader } from "@/components/shared/page-header"
+import { PageSection } from "@/components/shared/page-section"
 import {
   breadcrumbSchema,
   buildEntityGraph,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { cn } from "@/lib/utils"
 import { PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
+import { AI_PROMPTS } from "@/lib/prompts"
 import {
   PREMIUM_PLUS_PRICE,
   PREMIUM_PRICE,
 } from "@/constants/comparisons/launchnests"
 import {
-  comparisonPageContainer,
-  comparisonHeroWrapper,
-  comparisonCategoryPill,
-  comparisonH1,
-  comparisonLeadParagraph,
-  comparisonTrustBar,
-  comparisonSectionTitle,
-  comparisonSectionSubtitle,
-  comparisonTableCard,
+  bulletDot,
+  bulletItem,
+  bulletList,
+  dashedRowCell,
+  dashedRowGrid,
+  pageHeaderMeta,
+  pageRow,
+  pageRowText,
+  pageRowTitle,
+  smallTextLink,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -88,77 +85,62 @@ export const metadata: Metadata = {
   },
 }
 
-const DISTRIBUTION_ENGINES = [
+const DISCOVERY_CHANNELS = [
   {
-    number: "01",
-    subtitle: "Weekly Cycles",
-    title: "Weekly Launch Momentum",
+    title: "A full launch week",
     description:
-      "Products compete on community weekly momentum feeds, giving your launch 7 full days of prominent front-page visibility instead of just 24 hours.",
-    actionLabel: "Browse Weekly Launches",
+      "Your launch stays on the homepage for seven days, ranked by community votes, instead of a single day.",
+    actionLabel: "See this week's launches",
     actionHref: ROUTES.HOME,
   },
   {
-    number: "02",
-    subtitle: "Permanent Hubs",
-    title: "Static Category Pages",
+    title: "Permanent category pages",
     description:
-      "Every launch is indexed into static, crawlable category pages ranking on Google for queries like 'AI software', 'developer tools', and 'productivity apps'.",
-    actionLabel: "Explore Categories",
-    actionHref: ROUTES.PRODUCTS,
+      "After launch week, your listing stays on its category page, where people and search engines can still find it.",
+    actionLabel: "Browse categories",
+    actionHref: ROUTES.CATEGORIES,
   },
   {
-    number: "03",
-    subtitle: "Tech Stacks",
-    title: "Relational 'Built With' Graph",
+    title: "Built With links",
     description:
-      "Tag your underlying tech stack. Your product appears on the showcase pages of every tool, database, and API powering your software.",
-    actionLabel: "View Building Blocks",
+      "Tag the tools in your stack, and your product appears on the page of every tool, database and API it uses.",
+    actionLabel: "See popular building blocks",
     actionHref: ROUTES.DISCOVER_POPULAR_BUILDING_BLOCKS,
   },
   {
-    number: "04",
-    subtitle: "AI Feeds",
-    title: "AI Search & MCP Protocol",
+    title: "Readable by AI assistants",
     description:
-      "Native /llms.txt indices, raw Markdown endpoints, and a live MCP server allow coding agents and LLMs to recommend your product in AI chats.",
-    actionLabel: "Inspect /llms.txt Feed",
-    actionHref: "/llms.txt",
+      "Listings are also published in llms.txt, as Markdown pages and through an MCP server, so AI assistants can read them.",
+    actionLabel: "Open llms.txt",
+    actionHref: ROUTES.LLMS_TXT,
   },
 ]
 
-const LAUNCH_PHASES = [
+const LAUNCH_STEPS = [
   {
-    phaseNumber: "01",
-    subtitle: "Pre-Launch Readiness",
-    title: "Foundation & Technical Indexing",
+    title: "1. Before launch week",
     steps: [
-      "Submit your product 1–2 weeks early to establish Google indexing.",
-      "Tag your tech stack to automatically unlock verified 'Built With' links.",
-      "Verify your Open Graph preview cards and high-converting tagline.",
-      "Set up analytics to attribute referral traffic and sign-up conversions.",
+      "Submit one to two weeks early.",
+      "Tag your tech stack to get your Built With links.",
+      "Check your social preview image and tagline.",
+      "Set up analytics so you can see which visits and sign-ups come from the launch.",
     ],
   },
   {
-    phaseNumber: "02",
-    subtitle: "Launch Week Momentum",
-    title: "Community Amplification",
+    title: "2. During launch week",
     steps: [
-      "Share your LaunchNests profile link across Twitter, LinkedIn, and newsletters.",
-      "Engage with early community comments and respond to feedback constructively.",
-      "Coordinate secondary launches on niche dev subreddits and Show HN.",
-      "Embed the LaunchNests badge on your landing page to build social proof.",
+      "Share your LaunchNests page on X, LinkedIn and in your newsletter.",
+      "Reply to early comments and feedback.",
+      "Post on Show HN and in developer subreddits that fit your product.",
+      "Add the LaunchNests badge to your site.",
     ],
   },
   {
-    phaseNumber: "03",
-    subtitle: "Evergreen Growth",
-    title: "Compounding SEO & AI Ingestion",
+    title: "3. After launch week",
     steps: [
-      "Benefit from permanent category ranking without recurring monthly fees.",
-      "Earn natural mentions from builders who discover your product.",
-      "AI assistants (Cursor, ChatGPT) cite your product through /llms.txt.",
-      "Submit major feature updates to trigger re-surfacing in trending feeds.",
+      "Your listing stays on its category page with no monthly fee.",
+      "Builders can keep finding your product through the tools you tagged.",
+      "Keep your listing up to date when you ship something new.",
     ],
   },
 ]
@@ -202,26 +184,43 @@ const PLATFORM_COMPARISON = [
   },
 ]
 
+const COMPARISON_COLUMNS = [
+  "Feature",
+  SITE_CONFIG.name,
+  "Product Hunt",
+  "DevHunt",
+  "Uneed",
+]
+
+const COMPARISON_ROWS = PLATFORM_COMPARISON.map(
+  ({ feature, launchNests, productHunt, devHunt, uneed }) => [
+    feature,
+    launchNests,
+    productHunt,
+    devHunt,
+    uneed,
+  ]
+)
+
 const FAQS = [
   {
     question: "Is LaunchNests free to launch on?",
-    answer:
-      `Yes. Launching a software product or developer tool is free, and every submission is reviewed before it goes live. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing ${PAID_WEEK_CHOICE}, a permanent dofollow link and promoted placement.`,
+    answer: `Yes. Launching a software product or developer tool is free, and every submission is reviewed before it goes live. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing ${PAID_WEEK_CHOICE}, a permanent dofollow link and promoted placement.`,
   },
   {
     question: "Can I launch both SaaS products and developer tools?",
     answer:
-      "Yes. LaunchNests has dedicated pipelines for both. If you are building an end-user SaaS, launch as a product. If you are building an API, library, or database, launch as a tool and developers can tag your tool in their builds.",
+      "Yes. LaunchNests lists both. If you are building an end-user SaaS, launch as a product. If you are building an API, library, or database, launch as a tool and developers can tag your tool in their builds.",
   },
   {
     question: "What makes LaunchNests different from 24-hour launch boards?",
     answer:
-      "Traditional launch boards archive products after 24 hours. LaunchNests keeps your product permanently indexed across static category landing pages, alternative matrices, and relational tech-stack showcases, driving continuous organic traffic month after month.",
+      "On a daily launch board, your product is on the front page for one day. On LaunchNests it gets a full week, then keeps a permanent listing on its category page and on the pages of the tools it is built with.",
   },
   {
     question: "How does the weekly launch cycle work?",
     answer:
-      "Approved products are grouped into weekly launch cohorts. Throughout the week, community members discover, test, upvote, and review your product. The top launches of the week, decided by community votes, earn a badge.",
+      "Approved products launch together each week. Throughout the week, community members discover, test, upvote, and review your product. The top launches of the week, decided by community votes, earn a badge.",
   },
 ]
 
@@ -265,290 +264,110 @@ const ProductLaunchPlatformPage = async () => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedLd) }}
       />
 
-      <div className="flex w-full flex-col overflow-x-clip bg-white">
-        {/* Breadcrumb Navigation */}
-        <nav
-          aria-label="Breadcrumb"
-          className="border-b border-dashed border-border bg-slate-50/50 px-4 py-3 text-xs font-medium text-slate-500 sm:px-6 md:px-8"
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Product Launch Platform" },
+          ]}
+        />
+        <PageHeader
+          heading="Product Launch Platform for SaaS and Developer Tools"
+          description={`Launch your product on ${SITE_CONFIG.name} and get a full week on the homepage, then a permanent listing that people, search engines and AI assistants can keep finding.`}
+          aiPrompt={AI_PROMPTS.productLaunchPlatform}
+          askAiLabel="ASK AI ABOUT LAUNCHING"
+          metrics={
+            <>
+              <CtaLinks
+                primary={{
+                  label: "Launch your product for free",
+                  href: ROUTES.SUBMIT,
+                }}
+                secondary={{
+                  label: "See this week's launches",
+                  href: ROUTES.HOME,
+                }}
+              />
+              <p className={pageHeaderMeta}>
+                <span>{totalCatalogItems} products and tools listed</span>
+                <span>Every submission is reviewed</span>
+              </p>
+            </>
+          }
+        />
+
+        <PageSection
+          id="distribution-engines"
+          title="How people find your product"
+          description="A full launch week first, then three ways people can keep finding you."
+          flush
         >
-          <div className="mx-auto flex max-w-6xl min-w-0 items-center gap-2">
-            <Link
-              href={ROUTES.HOME}
-              className="flex shrink-0 items-center gap-1 transition-colors hover:text-slate-900"
-            >
-              <ArrowLeft className="size-3 shrink-0" />
-              Home
-            </Link>
-            <ChevronRight
-              className="size-3 shrink-0 text-slate-400"
-              aria-hidden="true"
-            />
-            <span
-              className="truncate font-semibold text-slate-900"
-              aria-current="page"
-            >
-              Product Launch Platform
-            </span>
-          </div>
-        </nav>
-
-        {/* Main Content Area */}
-        <div className={comparisonPageContainer}>
-          {/* Hero Section */}
-          <header className={comparisonHeroWrapper}>
-            <div className={comparisonCategoryPill}>
-              <span>Modern Distribution Platform · {currentYear}</span>
-            </div>
-
-            <h1 className={comparisonH1}>
-              The Product Launch Platform Built for Compound Discovery
-            </h1>
-
-            <p className={comparisonLeadParagraph}>
-              Say goodbye to the stressful 24-hour voting sprint.{" "}
-              <strong className="font-semibold text-slate-800">
-                {SITE_CONFIG.name}
-              </strong>{" "}
-              pairs community launch cycles with a perpetual software directory,
-              relational tech-stack graphs, and native integration for
-              autonomous AI search engines like ChatGPT, Claude, and Perplexity.
-            </p>
-
-            <div className="mt-2 flex w-full flex-wrap items-center justify-center gap-3">
-              <Button
-                size="default"
-                nativeButton={false}
-                render={<Link href={ROUTES.SUBMIT} />}
-                className="w-full text-xs font-semibold sm:w-auto"
-              >
-                Launch Your Product — Free
-              </Button>
-              <Button
-                variant="outline"
-                size="default"
-                nativeButton={false}
-                render={<Link href={ROUTES.HOME} />}
-                className="w-full text-xs font-semibold text-slate-700 sm:w-auto"
-              >
-                View Weekly Launches
-              </Button>
-            </div>
-
-            <div className={comparisonTrustBar}>
-              <span>{totalCatalogItems}+ Launches Cataloged</span>
-              <span>·</span>
-              <span>
-                {toolStats.totalBuilds.toLocaleString()} Production Builds
-              </span>
-              <span>·</span>
-              <span>Every Submission Reviewed</span>
-              <span>·</span>
-              <span>Dofollow With a Live Badge or Premium</span>
-            </div>
-          </header>
-
-          {/* 4 Distribution Engines */}
-          <section id="distribution-engines" className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                Four Built-In Distribution Engines
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                Most launch sites stop working the moment your 24-hour launch
-                day ends. LaunchNests activates four continuous channels working
-                for your software year-round.
-              </p>
-            </div>
-
-            <div className="relative grid grid-cols-1 divide-y divide-dashed divide-border overflow-hidden rounded-xl border border-dashed border-border bg-white md:grid-cols-2 md:divide-x md:divide-y-0 lg:grid-cols-4">
-              {DISTRIBUTION_ENGINES.map((engine) => (
-                <div
-                  key={engine.number}
-                  className="group relative flex flex-col justify-between p-6 transition-colors hover:bg-slate-50/30"
-                >
-                  <CornerBrackets />
-                  <div>
-                    <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
-                      <span className="font-mono text-xs font-bold tracking-wider text-indigo-600 uppercase">
-                        Engine {engine.number}
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-500 uppercase">
-                        {engine.subtitle}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-base font-bold text-slate-900">
-                      {engine.title}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                      {engine.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 border-t border-dashed border-slate-100 pt-3">
-                    <Link
-                      href={engine.actionHref}
-                      className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-800"
-                    >
-                      {engine.actionLabel}
-                      <ChevronRight className="size-3" />
-                    </Link>
-                  </div>
+          <ul className={dashedRowGrid}>
+            {DISCOVERY_CHANNELS.map((channel) => (
+              <li key={channel.title} className={dashedRowCell}>
+                <div className={cn(pageRow, "h-full")}>
+                  <h3 className={pageRowTitle}>{channel.title}</h3>
+                  <p className={pageRowText}>{channel.description}</p>
+                  <Link href={channel.actionHref} className={smallTextLink}>
+                    {channel.actionLabel} →
+                  </Link>
                 </div>
-              ))}
+              </li>
+            ))}
+          </ul>
+        </PageSection>
+
+        <PageSection
+          id="launch-blueprint"
+          title="How to plan your launch"
+          description="What to do before, during and after your launch week."
+          flush
+        >
+          {LAUNCH_STEPS.map(({ title, steps }) => (
+            <div key={title} className={pageRow}>
+              <h3 className={pageRowTitle}>{title}</h3>
+              <ul className={bulletList}>
+                {steps.map((step) => (
+                  <li key={step} className={bulletItem}>
+                    <span className={bulletDot} />
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </section>
+          ))}
+        </PageSection>
 
-          {/* The 2026 Product Launch Blueprint */}
-          <section id="launch-blueprint" className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                The 3-Phase Guide to a Successful Product Launch
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                Transform your product launch from a one-day spike into a
-                durable customer acquisition funnel.
-              </p>
-            </div>
+        <PageSection
+          id="platform-comparison"
+          title={`${SITE_CONFIG.name} compared with other launch platforms`}
+          description="Launch length, timing, links and price, side by side."
+          flush
+        >
+          <DashedTable
+            columns={COMPARISON_COLUMNS}
+            rows={COMPARISON_ROWS}
+            highlightColumn={1}
+          />
+        </PageSection>
 
-            <div className="relative grid grid-cols-1 divide-y divide-dashed divide-border overflow-hidden rounded-xl border border-dashed border-border bg-white md:grid-cols-3 md:divide-x md:divide-y-0">
-              {LAUNCH_PHASES.map((phase) => (
-                <div
-                  key={phase.phaseNumber}
-                  className="group relative flex flex-col justify-between p-6 transition-colors hover:bg-slate-50/30 md:p-8"
-                >
-                  <CornerBrackets />
-                  <div>
-                    <div className="flex items-center justify-between border-b border-dashed border-border pb-3">
-                      <span className="font-mono text-xs font-bold tracking-wider text-indigo-600 uppercase">
-                        Phase {phase.phaseNumber}
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-500 uppercase">
-                        {phase.subtitle}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-3 text-base font-bold text-slate-900">
-                      {phase.title}
-                    </h3>
-
-                    <ul className="mt-4 flex flex-col gap-2.5 text-xs text-slate-600">
-                      {phase.steps.map((step, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-slate-900" />
-                          <span>{step}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Launchpad Comparison Matrix */}
-          <section id="platform-comparison" className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                LaunchNests vs Traditional Launch Platforms
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                How LaunchNests compares to legacy 24-hour voting sites across
-                discovery, links, and ecosystem integration.
-              </p>
-            </div>
-
-            <div className={comparisonTableCard}>
-              <Table
-                containerClassName="overflow-x-auto"
-                className="w-full text-left text-xs"
-              >
-                <TableHeader className="border-b border-dashed border-border bg-slate-50/80">
-                  <TableRow className="border-b border-dashed border-border">
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      Feature
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-indigo-900 uppercase">
-                      {SITE_CONFIG.name}
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      Product Hunt
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      DevHunt
-                    </TableHead>
-                    <TableHead className="px-4 py-3.5 font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                      Uneed
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody className="divide-y divide-dashed divide-border text-slate-600">
-                  {PLATFORM_COMPARISON.map((row) => (
-                    <TableRow
-                      key={row.feature}
-                      className="border-b border-dashed border-border hover:bg-slate-50/50"
-                    >
-                      <TableCell className="px-4 py-3.5 font-semibold text-slate-900">
-                        {row.feature}
-                      </TableCell>
-                      <TableCell className="bg-indigo-50/20 px-4 py-3.5 font-semibold text-slate-900">
-                        {row.launchNests}
-                      </TableCell>
-                      <TableCell className="px-4 py-3.5 text-xs text-slate-600">
-                        {row.productHunt}
-                      </TableCell>
-                      <TableCell className="px-4 py-3.5 text-xs text-slate-600">
-                        {row.devHunt}
-                      </TableCell>
-                      <TableCell className="px-4 py-3.5 text-xs text-slate-600">
-                        {row.uneed}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </section>
-
-          {/* Frequently Asked Questions */}
-          <section id="faqs" className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                Frequently Asked Questions
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                Everything you need to know about submission tiers, review
-                timing, and launch eligibility.
-              </p>
-            </div>
-
-            <div className="flex flex-col divide-y divide-dashed divide-border rounded-xl border border-dashed border-border bg-white shadow-2xs">
-              {FAQS.map((faq, idx) => (
-                <div key={idx} className="flex flex-col gap-2 p-5 sm:p-6">
-                  <div className="flex items-start gap-2.5">
-                    <HelpCircle className="mt-0.5 size-4 shrink-0 text-indigo-600" />
-                    <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                      {faq.question}
-                    </h3>
-                  </div>
-                  <p className="pl-6.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                    {faq.answer}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* Closing Call to Action */}
-          <ReadyToShowcaseCta
-            title={`Ready to Launch Your Software on ${SITE_CONFIG.name}?`}
-            description="Get discovered by software engineers, tech founders, and AI search engines. Submit your product in less than 3 minutes."
-            primaryActionLabel="Submit Your Product Free"
-            primaryActionHref={ROUTES.SUBMIT}
-            secondaryActionLabel="View Listing Options"
-            secondaryActionHref={ROUTES.PRICING}
+        <div id="faqs">
+          <CategoryFaqSection
+            title="Frequently asked questions"
+            description="Plans, review and how launch weeks work."
+            faqs={FAQS}
           />
         </div>
+
+        <PageSection
+          title={`Launch your product on ${SITE_CONFIG.name}`}
+          description="Launching is free, and every submission is reviewed before it goes live."
+        >
+          <CtaLinks
+            primary={{ label: "Submit your product", href: ROUTES.SUBMIT }}
+            secondary={{ label: "Compare plans", href: ROUTES.PRICING }}
+          />
+        </PageSection>
       </div>
     </>
   )

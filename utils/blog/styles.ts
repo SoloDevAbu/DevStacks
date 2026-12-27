@@ -1,10 +1,4 @@
 export const blogDirectoryContainer = "w-full flex flex-col min-w-0 bg-white"
-export const blogDirectoryHero =
-  "w-full border-b border-dashed border-border py-10 sm:py-14 px-4 sm:px-6 md:px-8 flex flex-col items-center text-center gap-4 bg-white"
-export const blogDirectoryTitle =
-  "text-2xl sm:text-3xl lg:text-4xl font-black text-slate-800"
-export const blogDirectorySubtitle =
-  "max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed font-normal"
 
 export const blogCardWrapper =
   "group relative flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-slate-300 hover:shadow-md"
@@ -65,13 +59,13 @@ export const previewBanner =
 export const blogListContainer =
   "w-full flex flex-col divide-y divide-dashed divide-border border-b border-dashed border-border bg-white"
 export const blogRowItem =
-  "group/blog w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 sm:gap-8 px-4 sm:px-6 md:px-10 lg:px-12 py-6 sm:py-8 hover:bg-slate-50/40 transition-colors"
+  "group/blog w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 sm:gap-8 px-4 sm:px-6 md:px-8 py-6 hover:bg-slate-50/40 transition-colors"
 export const blogRowLeft = "flex items-start gap-4 sm:gap-6 min-w-0 flex-1"
 export const blogBigLogoWrapper =
-  "relative size-16 sm:size-20 shrink-0 overflow-hidden rounded-xl border border-dashed border-border bg-white p-2 flex items-center justify-center transition-all group-hover/blog:border-slate-400 group-hover/blog:shadow-2xs"
+  "relative size-16 sm:size-20 shrink-0 overflow-hidden border border-dashed border-border bg-white p-2 flex items-center justify-center transition-colors group-hover/blog:border-slate-400"
 export const blogRowContent = "flex flex-col gap-1.5 sm:gap-2 min-w-0 flex-1"
 export const blogRowTitle =
-  "text-base sm:text-lg md:text-xl font-bold tracking-tight text-slate-900 group-hover/blog:text-indigo-600 transition-colors line-clamp-2"
+  "text-sm sm:text-base font-bold text-slate-900 group-hover/blog:text-indigo-600 transition-colors line-clamp-2"
 export const blogRowExcerpt =
   "text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed font-normal"
 export const blogRowMeta =

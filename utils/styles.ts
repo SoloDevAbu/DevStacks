@@ -1259,6 +1259,37 @@ export const categoryCountRow = "flex flex-wrap items-center gap-x-4 gap-y-1"
 export const categoryCountLink =
   "text-xs text-slate-600 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-indigo-600 hover:decoration-indigo-600"
 
+export const pageSectionBody =
+  "flex flex-col gap-3 border-b border-dashed border-border px-6 py-6 md:px-8"
+
+export const pageRow =
+  "flex flex-col gap-1.5 border-b border-dashed border-border px-6 py-5 md:px-8"
+
+export const pageRowTitle = "text-sm font-bold text-slate-900"
+
+export const pageRowText = "text-xs leading-relaxed text-slate-600"
+
+export const pageHeaderMeta =
+  "flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600"
+
+export const inlineCode =
+  "bg-slate-100 px-1 py-0.5 font-mono text-xs text-slate-800"
+
+export const dashedTable =
+  "min-w-[640px] border-b border-dashed border-border text-left"
+
+export const dashedTableRow =
+  "border-b border-dashed border-border hover:bg-slate-50/50"
+
+export const dashedTableHead =
+  "px-3 py-3 font-mono text-[11px] font-bold tracking-wider whitespace-normal text-slate-500 uppercase first:pl-6 last:pr-6 md:first:pl-8 md:last:pr-8"
+
+export const dashedTableCell =
+  "px-3 py-3.5 align-top text-xs leading-relaxed whitespace-normal text-slate-600 first:pl-6 last:pr-6 md:first:pl-8 md:last:pr-8"
+
+export const dashedTableHighlight =
+  "bg-indigo-50/30 font-semibold text-slate-900"
+
 export const emptyListNotice =
   "border-b border-dashed border-border px-6 py-16 text-center text-xs text-slate-500"
 
