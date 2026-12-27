@@ -133,7 +133,8 @@ export const createProduct = async (data: CreateProductInput) => {
 
       if (credit) {
         await attachListingCredit({
-          creditId: credit.id,
+          credit,
+          userId: input.submitterId,
           itemType: "product",
           itemId: created.id,
           client: tx,

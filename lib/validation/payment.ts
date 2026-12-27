@@ -50,9 +50,16 @@ export const checkoutListingSchema = z
     path: ["launchWeek"],
   })
 
+export const checkoutPackSchema = z.object({
+  paymentType: z.literal("pack"),
+  returnToSubmit: z.boolean().optional(),
+  idempotencyKey: z.string().uuid().optional(),
+})
+
 export const checkoutRequestSchema = z.discriminatedUnion("paymentType", [
   checkoutAdSchema,
   checkoutListingSchema,
+  checkoutPackSchema,
 ])
 
 export type CheckoutAdInput = z.infer<typeof checkoutAdSchema>

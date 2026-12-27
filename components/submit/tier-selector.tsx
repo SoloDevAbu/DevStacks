@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -16,6 +17,7 @@ interface TierSelectorProps {
   earliest: EarliestWeeks | null
   // Why Free can't be chosen now. Null when it can.
   blockNote: string | null
+  packOffer?: ReactNode
 }
 
 export const TierSelector = ({
@@ -24,6 +26,7 @@ export const TierSelector = ({
   creditTier,
   earliest,
   blockNote,
+  packOffer,
 }: TierSelectorProps) => (
   <section aria-labelledby="launch-tier-heading" className="flex flex-col">
     <div className={submitSectionHeaderTier}>
@@ -72,5 +75,7 @@ export const TierSelector = ({
       isFreeBlocked={blockNote !== null}
       idPrefix="form"
     />
+
+    {packOffer}
   </section>
 )

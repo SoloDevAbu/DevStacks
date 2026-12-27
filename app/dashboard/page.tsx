@@ -6,6 +6,7 @@ import { getUserDashboardData } from "@/db/queries/users/get-dashboard"
 import { getCurrentUserProfile } from "@/db/queries/users/get-profile"
 import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview"
+import { LaunchPackNotice } from "@/components/dashboard/launch-pack-notice"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 
@@ -37,6 +38,7 @@ const DashboardPage = async () => {
   return (
     <div className="relative flex min-h-full flex-col bg-slate-50/50">
       <DashboardNav activeTab="overview" username={profile?.username} />
+      <LaunchPackNotice userId={session.user.id} />
       <DashboardOverview data={dashboardData} />
     </div>
   )

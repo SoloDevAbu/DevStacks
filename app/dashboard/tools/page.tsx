@@ -7,6 +7,7 @@ import { getCurrentUserProfile } from "@/db/queries/users/get-profile"
 import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 import { DashboardSignInPrompt } from "@/components/dashboard/dashboard-sign-in-prompt"
 import { ToolsList } from "@/components/dashboard/tools-list"
+import { LaunchPackNotice } from "@/components/dashboard/launch-pack-notice"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import {
@@ -53,6 +54,7 @@ const DashboardToolsPage = async ({
   return (
     <div className={dashboardPageContainer}>
       <DashboardNav activeTab="tools" username={profile?.username} />
+      <LaunchPackNotice userId={session.user.id} />
       <ToolsList tools={tools} />
     </div>
   )

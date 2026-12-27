@@ -6,6 +6,7 @@ import {
   hasRefundDue,
   lockPayment,
 } from "@/db/queries/payments/refunds-due"
+import { parsePackPurchase } from "@/utils/payments/pack"
 import { parseRefundsDue } from "@/utils/payments/refunds-due"
 import { and, count, desc, eq, gte, sum, type SQL } from "drizzle-orm"
 import {
@@ -70,6 +71,7 @@ export const getAdminPayments = async ({
     rows: rows.map(({ toolName, productName, metadata, ...row }) => ({
       ...row,
       refundsDue: parseRefundsDue(metadata),
+      isPack: parsePackPurchase(metadata) !== null,
       listingName: toolName ?? productName ?? null,
     })),
     total: total?.value ?? 0,
