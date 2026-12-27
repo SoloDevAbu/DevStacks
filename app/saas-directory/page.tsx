@@ -230,7 +230,7 @@ const SaasDirectoryPage = async () => {
           heading="Curated SaaS Directory for Modern Software & Indie Tools"
           description={`Discover SaaS products, indie developer utilities and AI applications. Every product in the ${SITE_CONFIG.name} SaaS Directory is reviewed by hand, ranked by community votes and linked to the tools it is built with.`}
           aiPrompt={AI_PROMPTS.saasDirectory}
-          askAiLabel="ASK AI ABOUT THIS DIRECTORY"
+          askAiLabel="ASK AI ABOUT SAAS"
           metrics={
             <>
               <CtaLinks
