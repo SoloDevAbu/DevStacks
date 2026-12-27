@@ -1,3 +1,5 @@
+import { BOOKING_CLOSES_HOURS_BEFORE_START } from "@/constants/launches"
+
 export interface ISOWeekInfo {
   isoYear: number
   isoWeek: number
@@ -129,10 +131,15 @@ export const getUpcomingLaunchWeeks = (
   const current = getISOWeek(now)
   const currentRange = getISOWeekRange(current.isoYear, current.isoWeek)
 
-  // Current week is locked once Monday 00:00 UTC begins. Start strictly from next week Monday.
+  // A week that has started can't be booked, and neither can the next one once its booking has closed.
   let cursor = new Date(
     currentRange.startDate.getTime() + 7 * 24 * 60 * 60 * 1000
   )
+  const closesAt =
+    cursor.getTime() - BOOKING_CLOSES_HOURS_BEFORE_START * 60 * 60 * 1000
+  if (now.getTime() >= closesAt) {
+    cursor = new Date(cursor.getTime() + 7 * 24 * 60 * 60 * 1000)
+  }
 
   const weeks: ISOWeekInfo[] = []
   for (let i = 0; i < horizonWeeks; i++) {

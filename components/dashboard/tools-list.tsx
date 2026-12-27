@@ -36,6 +36,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { ProductLogo } from "@/components/shared/product-logo"
+import { LaunchWeekDialog } from "@/components/shared/launch-week-dialog"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { BadgeStatusNotice } from "@/components/shared/badge-status-notice"
 import { EmbedBadgeDialog } from "@/components/shared/embed-badge-dialog"
@@ -44,6 +45,7 @@ import {
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
 import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
+import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
 import {
   DASHBOARD_STATUS_FILTER,
@@ -83,6 +85,8 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
   const [upgradingTool, setUpgradingTool] = useState<UserDashboardTool | null>(
     null
   )
+  const [weekTool, setWeekTool] =
+    useState<UserDashboardTool | null>(null)
   const [offeredWeek, setOfferedWeek] = useState<SubmitWeek | null>(null)
   const [badgeTool, setBadgeTool] = useState<UserDashboardTool | null>(null)
   const [deletingTool, setDeletingTool] = useState<DeleteItemTarget | null>(
@@ -384,6 +388,8 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                   listing={tool}
                   editHref={ROUTES.DASHBOARD_TOOL_EDIT(tool.slug)}
                   onLaunchSooner={() => openUpgrade(tool, tool.soonerWeek)}
+                  onCompletePayment={() => openUpgrade(tool, null)}
+                  onChangeWeek={() => setWeekTool(tool)}
                 />
 
                 <StoredFieldsNotice
@@ -464,9 +470,35 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
             status: upgradingTool.status,
             launchYear: upgradingTool.launchYear,
             launchWeek: upgradingTool.launchWeek,
+            awaitingPayment: upgradingTool.awaitingPayment,
             itemType: "tool",
           }}
           offeredWeek={offeredWeek}
+        />
+      )}
+
+      {weekTool && (
+        <LaunchWeekDialog
+          item={{
+            id: weekTool.id,
+            name: weekTool.name,
+            tier: weekTool.tier,
+            status: weekTool.status,
+            launchYear: weekTool.launchYear,
+            launchWeek: weekTool.launchWeek,
+            awaitingPayment: weekTool.awaitingPayment,
+            itemType: "tool",
+          }}
+          place={LAUNCH_FUNNEL_PLACE.DASHBOARD}
+          onClose={() => setWeekTool(null)}
+          onUpgrade={(week) => {
+            setWeekTool(null)
+            openUpgrade(weekTool, week)
+          }}
+          onBooked={() => {
+            setWeekTool(null)
+            router.refresh()
+          }}
         />
       )}
 

@@ -843,6 +843,9 @@ export const weekPickerError =
 export const launchChoiceNote =
   "border-l border-dashed border-slate-400 pl-3 text-xs leading-relaxed text-slate-600"
 
+export const freeBlockNote =
+  "border-b border-dashed border-border px-6 py-4 text-xs leading-relaxed text-slate-700 md:px-8"
+
 export const launchOfferTitle = "text-sm font-bold text-slate-900"
 
 export const launchOfferText = "text-xs leading-relaxed text-slate-600"
@@ -1078,11 +1081,15 @@ export const tierAccentText: Record<Tier, string> = {
   [TIER.PREMIUM_PLUS]: "text-amber-950",
 }
 
-export const tierCheckIcon: Record<Tier, string> = {
-  [TIER.FREE]: "text-slate-500",
-  [TIER.PREMIUM]: "text-blue-600",
-  [TIER.PREMIUM_PLUS]: "text-amber-600",
+export const tierHighlightDot: Record<Tier, string> = {
+  [TIER.FREE]: "mt-1.5 size-1 shrink-0 rounded-full bg-slate-500",
+  [TIER.PREMIUM]: "mt-1.5 size-1 shrink-0 rounded-full bg-blue-600",
+  [TIER.PREMIUM_PLUS]: "mt-1.5 size-1 shrink-0 rounded-full bg-amber-600",
 }
+
+export const tierLaunchDate = "text-xs font-bold text-slate-900"
+
+export const submitTierDisabled = "cursor-not-allowed opacity-60"
 
 export const submitTierGrid = "grid grid-cols-1 gap-3 sm:grid-cols-3"
 

@@ -2,8 +2,9 @@ import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { PLANS, TIER } from "@/constants/plans"
 import {
-  LAUNCH_GOES_LIVE_RULE,
   LISTING_REFUND_RULE,
+  REFUND_EXCEPTIONS,
+  REFUND_MINUS_FEES,
 } from "@/constants/listing-refund"
 
 const ABUSE_ITEM_NUMBER = 8
@@ -27,14 +28,14 @@ export interface RefundCategory {
 const PREMIUM = PLANS[TIER.PREMIUM]
 const PREMIUM_PLUS = PLANS[TIER.PREMIUM_PLUS]
 
-export const REFUND_UPDATED_ON = "2026-12-22"
+export const REFUND_UPDATED_ON = "2026-12-27"
 
 export const REFUND_LAST_UPDATED = new Intl.DateTimeFormat("en-US", {
   dateStyle: "long",
   timeZone: "UTC",
 }).format(new Date(REFUND_UPDATED_ON))
 
-export const REFUND_SUMMARY = `Free listings cost nothing. ${PREMIUM.name} and ${PREMIUM_PLUS.name} are refunded in full any time before the launch goes live. Sponsorships follow their own cancellation rules.`
+export const REFUND_SUMMARY = `Free listings cost nothing. ${PREMIUM.name} and ${PREMIUM_PLUS.name} listings are not refunded once submitted, ${REFUND_EXCEPTIONS}, or if we reject the listing. Sponsorships follow their own cancellation rules.`
 
 export const REFUND_CATEGORIES: RefundCategory[] = [
   {
@@ -61,11 +62,11 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
         title: `${PREMIUM.name} and ${PREMIUM_PLUS.name} listings`,
         content: `${LISTING_REFUND_RULE} The rule is the same for both plans.`,
         bulletPoints: [
-          LAUNCH_GOES_LIVE_RULE,
-          `Before that you can ask for a full refund for any reason. The only exception is fraud or abuse, as described in section ${ABUSE_ITEM_NUMBER}.`,
-          "If we reject your submission, you can fix it and send it again, or ask for a full refund.",
-          "After the launch goes live there is no refund, except for duplicate charges, our mistakes or where the law requires one.",
-          "If you paid for a plan and have not used it on a listing yet, nothing is live, so you can still get a full refund.",
+          "The rule applies from the moment you submit, whether or not the launch has gone live. It also applies when you upgrade a listing you submitted earlier.",
+          `If we reject your submission, you can fix it and send it again, or ask for a refund. In that case ${REFUND_MINUS_FEES}. The only exception is fraud or abuse, as described in section ${ABUSE_ITEM_NUMBER}.`,
+          "If you were charged twice or charged by mistake, tell us and we refund that charge.",
+          "Until the launch goes live, you can move it to another launch week from your dashboard.",
+          `If you paid for a plan and have not used it on a listing yet, you can still ask for a refund. In that case too, ${REFUND_MINUS_FEES}.`,
         ],
       },
       {
@@ -73,7 +74,7 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
         number: 4,
         title: "Upgrading a listing that is already live",
         content:
-          "When you upgrade a listing that is already live, its paid features start as soon as the payment is confirmed. The rule for a live launch applies from that moment, so the upgrade can't be refunded, except for duplicate charges, our mistakes or where the law requires one. We say this again before you pay.",
+          `When you upgrade a listing that is already live, its paid features start as soon as the payment is confirmed. From that moment the upgrade can't be refunded, ${REFUND_EXCEPTIONS}.`,
       },
       {
         id: "after-a-listing-refund",
@@ -153,7 +154,7 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
           "The email address of the account that paid.",
           "The plan or placement you bought, and the listing it was for.",
           "Date of purchase and invoice / transaction ID.",
-          "The reason for your request. You don't need one for a listing that is not live yet.",
+          "The reason for your request.",
           "Our team reviews all refund requests within 5 business days. Approved refunds are credited directly back to the original payment method.",
         ],
       },

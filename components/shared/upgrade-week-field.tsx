@@ -1,9 +1,7 @@
 import { Label } from "@/components/ui/label"
 import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
-import {
-  LISTING_REFUND_RULE,
-  LIVE_LISTING_REFUND_RULE,
-} from "@/constants/listing-refund"
+import { RefundNote } from "@/components/shared/refund-note"
+import { SUBMISSION_STATUS } from "@/constants/moderation"
 import type { PaidTier } from "@/constants/plans"
 import type { LaunchFunnelPlace, LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
@@ -12,6 +10,7 @@ import {
   getSavedWeek,
   hasWeekStarted,
   isBookableWeek,
+  isBookingClosed,
   isSameWeek,
   type ListingSchedule,
 } from "@/utils/launches/week-choice"
@@ -44,9 +43,10 @@ const describeWeek = (
   if (hasWeekStarted(saved)) {
     return `${formatWeekDates(saved)} has already started. After payment, it launches ${dates}.`
   }
-  const reach = isBookableWeek(saved)
-    ? ""
-    : " Its current week is further ahead than paid launches can be booked."
+  const reach =
+    isBookableWeek(saved) || isBookingClosed(saved)
+      ? ""
+      : " Its current week is further ahead than paid launches can be booked."
   return `Booked for ${formatWeekDates(saved)} now. Payment moves it to ${dates}.${reach}`
 }
 
@@ -72,14 +72,16 @@ export const UpgradeWeekField = ({
           tier={tier}
           itemType={itemType}
           place={place}
+          isReviewed={listing.status === SUBMISSION_STATUS.APPROVED}
         />
       </>
     )}
     <p role="status" className={launchChoiceNote}>
-      {describeWeek(getSavedWeek(listing), week)}
+      {describeWeek(
+        listing.awaitingPayment ? null : getSavedWeek(listing),
+        week
+      )}
     </p>
-    <p className={launchChoiceNote}>
-      {week ? LISTING_REFUND_RULE : LIVE_LISTING_REFUND_RULE}
-    </p>
+    <RefundNote isLive={!week} />
   </div>
 )

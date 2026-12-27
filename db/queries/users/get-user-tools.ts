@@ -5,6 +5,7 @@ import type { DbTool } from "@/types/entities"
 import { hasLaunched } from "@/lib/catalog/visibility"
 import { formatLaunchStart } from "@/utils/iso-weeks"
 import { getLatestRevisionSummaries, type ListingRevisionSummary } from "@/db/queries/revisions"
+import { isAwaitingPayment } from "@/db/queries/launches/awaiting-payment"
 import { findSoonerOffers } from "@/db/queries/launches/sooner-offers"
 import type { SubmitWeek } from "@/constants/routes"
 
@@ -14,6 +15,8 @@ export interface UserDashboardTool extends DbTool, ListingRevisionSummary {
   launchWeek: number | null
   // Set while an approved or pending listing is booked into a week that hasn't started.
   goesLiveAt: string | null
+  // Created by "Pay & launch" and not paid for yet, so it has no launch date.
+  awaitingPayment: boolean
   // An earlier week this free listing could launch in by paying. Null when there is no offer.
   soonerWeek: SubmitWeek | null
   externalVisitsCount: number
@@ -46,6 +49,7 @@ export const getUserTools = async (
       reviewNote: tools.reviewNote,
       launchYear: tools.launchYear,
       launchWeek: tools.launchWeek,
+      awaitingPayment: isAwaitingPayment("tool"),
       logoUrl: tools.logoUrl,
       websiteUrl: tools.websiteUrl,
       githubUrl: tools.githubUrl,
@@ -99,8 +103,9 @@ export const getUserTools = async (
     reviewNote: t.reviewNote,
     launchYear: t.launchYear,
     launchWeek: t.launchWeek,
+    awaitingPayment: t.awaitingPayment,
     goesLiveAt:
-      t.launchYear && t.launchWeek && !hasLaunched(t)
+      !t.awaitingPayment && t.launchYear && t.launchWeek && !hasLaunched(t)
         ? formatLaunchStart(t.launchYear, t.launchWeek)
         : null,
     soonerWeek: soonerOffers.get(t.id) ?? null,

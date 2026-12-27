@@ -1,7 +1,9 @@
 import { db } from "@/db"
 import { launches, products, tools } from "@/db/schema"
-import { and, eq, isNull, ne, or, sql } from "drizzle-orm"
-import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import { and, asc, eq, gt, isNull, ne, or, sql } from "drizzle-orm"
+import { LAUNCH_STATUS, MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
+import { SUBMISSION_STATUS } from "@/constants/moderation"
+import { TIER } from "@/constants/plans"
 import {
   getUpcomingLaunchWeeks,
   formatLaunchWeekDisplay,
@@ -20,9 +22,9 @@ export interface LaunchWeekAvailability {
 }
 
 const activeFreeLaunchConditions = () => [
-  eq(launches.tier, "free"),
-  ne(launches.status, "rejected"),
-  ne(launches.launchStatus, "cancelled"),
+  eq(launches.tier, TIER.FREE),
+  ne(launches.status, SUBMISSION_STATUS.REJECTED),
+  ne(launches.launchStatus, LAUNCH_STATUS.CANCELLED),
   or(isNull(tools.id), eq(tools.isDeleted, false)),
   or(isNull(products.id), eq(products.isDeleted, false)),
 ]
@@ -102,4 +104,26 @@ export const countFreeLaunchesBooked = async (
       )
     )
   return booked?.count ?? 0
+}
+
+// Start dates of the maker's free launches whose week hasn't started, earliest first.
+export const getWaitingFreeLaunchDates = async (
+  userId: string,
+  client: Pick<typeof db, "select"> = db,
+  now: Date = new Date()
+): Promise<Date[]> => {
+  const waiting = await client
+    .select({ startDate: launches.startDate })
+    .from(launches)
+    .leftJoin(tools, eq(launches.toolId, tools.id))
+    .leftJoin(products, eq(launches.productId, products.id))
+    .where(
+      and(
+        eq(launches.submitterId, userId),
+        gt(launches.startDate, now),
+        ...activeFreeLaunchConditions()
+      )
+    )
+    .orderBy(asc(launches.startDate))
+  return waiting.map(({ startDate }) => startDate)
 }

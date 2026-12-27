@@ -1,12 +1,17 @@
-import { countFreeLaunchesBooked } from "@/db/queries/launches/availability"
+import {
+  countFreeLaunchesBooked,
+  getWaitingFreeLaunchDates,
+} from "@/db/queries/launches/availability"
 import { db } from "@/db"
 import { launches } from "@/db/schema"
 import {
-  CHECKOUT_FALLBACK_HORIZON_WEEKS,
+  LAUNCH_STATUS,
   MAX_FREE_LAUNCHES_PER_WEEK,
+  MAX_FREE_LAUNCHES_WAITING,
+  type LaunchStatus,
 } from "@/constants/launches"
 import { getISOWeekRange, getUpcomingLaunchWeeks } from "@/utils/iso-weeks"
-import { TIER, type Tier } from "@/constants/plans"
+import { PLANS, TIER, type Tier } from "@/constants/plans"
 import { sql } from "drizzle-orm"
 
 export interface LaunchSlotResolution {
@@ -15,6 +20,7 @@ export interface LaunchSlotResolution {
   startDate: Date
   endDate: Date
   tier: Tier
+  launchStatus: LaunchStatus
 }
 
 interface TargetWeek {
@@ -23,9 +29,9 @@ interface TargetWeek {
 }
 
 export class LaunchSlotError extends Error {
-  readonly status: 400 | 409
+  readonly status: 400 | 404 | 409
 
-  constructor(message: string, status: 400 | 409 = 400) {
+  constructor(message: string, status: 400 | 404 | 409 = 400) {
     super(message)
     this.name = "LaunchSlotError"
     this.status = status
@@ -84,44 +90,44 @@ const lockWeekAndCheckFreeSpot = async (
   return bookedCount < MAX_FREE_LAUNCHES_PER_WEEK
 }
 
-const getWeeksAfter = (
-  { launchYear, launchWeek }: TargetWeek,
+// The lock makes a maker's simultaneous submissions wait for each other, so they can't pass together.
+const lockMakerAndCheckLimit = async (
+  submitterId: string,
+  client: SlotClient,
   now?: Date
-): TargetWeek[] => {
-  const { startDate } = getISOWeekRange(launchYear, launchWeek)
-  return getUpcomingLaunchWeeks(now, CHECKOUT_FALLBACK_HORIZON_WEEKS)
-    .filter((week) => week.startDate > startDate)
-    .map(({ isoYear, isoWeek }) => ({
-      launchYear: isoYear,
-      launchWeek: isoWeek,
-    }))
-}
-
-// Weeks are locked in date order, so two requests walking forward cannot deadlock.
-const findOpenFreeWeek = async (
-  weeks: readonly TargetWeek[],
-  client: SlotClient
-): Promise<TargetWeek | null> => {
-  for (const week of weeks) {
-    if (await lockWeekAndCheckFreeSpot(week, client)) return week
-  }
-  return null
+): Promise<void> => {
+  await client.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext(${`free_launches:${submitterId}`}))`
+  )
+  const waiting = await getWaitingFreeLaunchDates(submitterId, client, now)
+  if (waiting.length < MAX_FREE_LAUNCHES_WAITING) return
+  const { name, price } = PLANS[TIER.PREMIUM]
+  throw new LaunchSlotError(
+    `You have ${waiting.length} free launches waiting, and the limit is ${MAX_FREE_LAUNCHES_WAITING}. Launch this one with ${name} for ${price}, or add it free after one of them goes live.`,
+    409
+  )
 }
 
 export const resolveAndValidateLaunchSlot = async ({
   launchYear,
   launchWeek,
+  submitterId,
   tier,
   requireExplicitSlot = false,
-  fallbackToOpenWeek = false,
+  awaitsPayment = false,
+  isAlreadyWaiting = false,
   now,
   client = db,
 }: {
   launchYear?: number
   launchWeek?: number
+  submitterId: string
   tier?: Tier
   requireExplicitSlot?: boolean
-  fallbackToOpenWeek?: boolean
+  // The maker is about to pay, so the week is noted without taking a free spot in it.
+  awaitsPayment?: boolean
+  // The launch already counts towards its maker's limit, so moving it can't exceed that.
+  isAlreadyWaiting?: boolean
   now?: Date
   client?: SlotClient
 }): Promise<LaunchSlotResolution> => {
@@ -134,26 +140,28 @@ export const resolveAndValidateLaunchSlot = async ({
 
   // Paid tiers come only from a verified payment; everything else launches free.
   const assignedTier: Tier = tier ?? TIER.FREE
+  const isFree = assignedTier === TIER.FREE
 
-  const candidates = fallbackToOpenWeek
-    ? [target, ...getWeeksAfter(target, now)]
-    : [target]
-  const booked =
-    assignedTier === TIER.FREE
-      ? await findOpenFreeWeek(candidates, client)
-      : target
-
-  if (!booked) {
-    throw new LaunchSlotError(
-      `Free launch slots for Week ${target.launchWeek} are full (${MAX_FREE_LAUNCHES_PER_WEEK}/${MAX_FREE_LAUNCHES_PER_WEEK} taken). Please select a later week or upgrade to Premium.`,
-      409
-    )
+  if (isFree && !awaitsPayment) {
+    if (!isAlreadyWaiting) {
+      await lockMakerAndCheckLimit(submitterId, client, now)
+    }
+    if (!(await lockWeekAndCheckFreeSpot(target, client))) {
+      throw new LaunchSlotError(
+        `Free launch slots for Week ${target.launchWeek} are full (${MAX_FREE_LAUNCHES_PER_WEEK}/${MAX_FREE_LAUNCHES_PER_WEEK} taken). Please select a later week or upgrade to Premium.`,
+        409
+      )
+    }
   }
 
   return {
-    ...booked,
-    ...getISOWeekRange(booked.launchYear, booked.launchWeek),
+    ...target,
+    ...getISOWeekRange(target.launchYear, target.launchWeek),
     tier: assignedTier,
+    launchStatus:
+      isFree && awaitsPayment
+        ? LAUNCH_STATUS.CANCELLED
+        : LAUNCH_STATUS.SCHEDULED,
   }
 }
 
@@ -185,7 +193,7 @@ export const recordLaunchEntry = async ({
       endDate: slot.endDate,
       tier: slot.tier,
       status: "pending",
-      launchStatus: "scheduled",
+      launchStatus: slot.launchStatus,
     })
     .returning()
 

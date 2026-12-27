@@ -36,6 +36,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { ProductLogo } from "@/components/shared/product-logo"
+import { LaunchWeekDialog } from "@/components/shared/launch-week-dialog"
 import { UpgradeTierDialog } from "@/components/dashboard/upgrade-tier-dialog"
 import { BadgeStatusNotice } from "@/components/shared/badge-status-notice"
 import { EmbedBadgeDialog } from "@/components/shared/embed-badge-dialog"
@@ -43,6 +44,7 @@ import {
   DeleteItemDialog,
   type DeleteItemTarget,
 } from "@/components/dashboard/delete-item-dialog"
+import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import { ROUTES } from "@/constants/routes"
 import {
   DASHBOARD_STATUS_FILTER,
@@ -80,6 +82,8 @@ export const ProductsList = ({ products }: ProductsListProps) => {
     DASHBOARD_STATUS_FILTER.ALL
   )
   const [upgradingProduct, setUpgradingProduct] =
+    useState<UserDashboardProduct | null>(null)
+  const [weekProduct, setWeekProduct] =
     useState<UserDashboardProduct | null>(null)
   const [offeredWeek, setOfferedWeek] = useState<SubmitWeek | null>(null)
   const [badgeProduct, setBadgeProduct] = useState<UserDashboardProduct | null>(
@@ -386,6 +390,8 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                   listing={product}
                   editHref={ROUTES.DASHBOARD_PRODUCT_EDIT(product.slug)}
                   onLaunchSooner={() => openUpgrade(product, product.soonerWeek)}
+                  onCompletePayment={() => openUpgrade(product, null)}
+                  onChangeWeek={() => setWeekProduct(product)}
                 />
 
                 <StoredFieldsNotice
@@ -466,9 +472,35 @@ export const ProductsList = ({ products }: ProductsListProps) => {
             status: upgradingProduct.status,
             launchYear: upgradingProduct.launchYear,
             launchWeek: upgradingProduct.launchWeek,
+            awaitingPayment: upgradingProduct.awaitingPayment,
             itemType: "product",
           }}
           offeredWeek={offeredWeek}
+        />
+      )}
+
+      {weekProduct && (
+        <LaunchWeekDialog
+          item={{
+            id: weekProduct.id,
+            name: weekProduct.name,
+            tier: weekProduct.tier,
+            status: weekProduct.status,
+            launchYear: weekProduct.launchYear,
+            launchWeek: weekProduct.launchWeek,
+            awaitingPayment: weekProduct.awaitingPayment,
+            itemType: "product",
+          }}
+          place={LAUNCH_FUNNEL_PLACE.DASHBOARD}
+          onClose={() => setWeekProduct(null)}
+          onUpgrade={(week) => {
+            setWeekProduct(null)
+            openUpgrade(weekProduct, week)
+          }}
+          onBooked={() => {
+            setWeekProduct(null)
+            router.refresh()
+          }}
         />
       )}
 

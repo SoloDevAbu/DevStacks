@@ -158,6 +158,9 @@ export default async function AdminSubmissionsPage({
                 </TableCell>
                 <TableCell>
                   <SubmissionStatusBadge status={row.status} />
+                  {row.awaitingPayment && (
+                    <p className={adminCellMeta}>Waiting for payment</p>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

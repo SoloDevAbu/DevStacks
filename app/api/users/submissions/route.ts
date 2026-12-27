@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { db } from "@/db"
 import { tools, products } from "@/db/schema"
 import { eq, and, ne } from "drizzle-orm"
+import { isAwaitingPayment } from "@/db/queries/launches/awaiting-payment"
 
 export const GET = async (req: NextRequest) => {
   try {
@@ -38,6 +39,7 @@ export const GET = async (req: NextRequest) => {
           status: tools.status,
           launchYear: tools.launchYear,
           launchWeek: tools.launchWeek,
+          awaitingPayment: isAwaitingPayment("tool"),
         })
         .from(tools)
         .where(
@@ -60,6 +62,7 @@ export const GET = async (req: NextRequest) => {
           status: products.status,
           launchYear: products.launchYear,
           launchWeek: products.launchWeek,
+          awaitingPayment: isAwaitingPayment("product"),
         })
         .from(products)
         .where(

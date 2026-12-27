@@ -9,6 +9,7 @@ import {
   getPaymentWeek,
   getTierForWeek,
   isBookableWeek,
+  isBookingClosed,
   isFreeWeekFull,
   isLiveListing,
   needsPaidPlan,
@@ -155,4 +156,40 @@ test("the browser and the server agree on which listings are live", () => {
     const unbooked = { status, launchYear: null, launchWeek: null }
     assert.equal(isLiveListing(unbooked), isPubliclyVisible(unbooked))
   }
+})
+
+test("booking for a week closes on Sunday at 17:30 UTC, 11 PM in India", () => {
+  const before = new Date("2026-12-27T17:29:59.999Z")
+  const closed = new Date("2026-12-27T17:30:00.000Z")
+  const next = week(2026, 53)
+  assert.equal(isBookableWeek(next, before), true)
+  assert.equal(isBookingClosed(next, before), false)
+  for (const now of [closed, new Date("2026-12-27T18:15:00Z")]) {
+    assert.equal(isBookableWeek(next, now), false)
+    assert.equal(isBookingClosed(next, now), true)
+    assert.equal(isBookableWeek(week(2027, 1), now), true)
+    assert.equal(isBookableWeek(week(2027, 8), now), true)
+  }
+  assert.equal(
+    isBookableWeek(week(2027, 1), new Date("2026-12-28T00:00:00Z")),
+    true
+  )
+})
+
+test("after booking closes, an upgrade keeps a booked week but an unpaid listing moves on", () => {
+  const now = new Date("2026-12-27T18:15:00Z")
+  const saved = listing(2026, 53)
+  assert.deepEqual(getPaymentWeek({ listing: saved, now }), {
+    week: week(2026, 53),
+    reason: "keeps",
+  })
+  assert.deepEqual(
+    getPaymentWeek({ listing: { ...saved, awaitingPayment: true }, now }).week,
+    week(2027, 1)
+  )
+  assert.deepEqual(
+    getPaymentWeek({ wanted: week(2026, 53), listing: listing(2027, 5), now })
+      .week,
+    week(2027, 1)
+  )
 })

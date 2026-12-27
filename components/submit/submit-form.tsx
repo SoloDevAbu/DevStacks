@@ -31,7 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useSearchParams } from "next/navigation"
-import { useLaunchAvailability } from "@/hooks/launches/use-launch-availability"
+import { useFreeLaunchOptions } from "@/hooks/launches/use-free-launch-options"
 import { usePageRestored } from "@/hooks/shared/use-page-restored"
 import { usePrepaidCredit } from "@/hooks/submit/use-prepaid-credit"
 import { useCheckout } from "@/hooks/payments/use-checkout"
@@ -297,13 +297,22 @@ export const SubmitForm = ({
   )
   const linkedWeek = parseWeekParam(searchParams.get(SUBMIT_ENTRY_PARAMS.WEEK))
 
-  const selectedTier = getSubmitTier({ pickedTier, creditTier, linkedTier })
+  const {
+    weeks: availableWeeks,
+    earliest,
+    freeBlockNote,
+    refresh: refreshLaunchOptions,
+  } = useFreeLaunchOptions(currentUserId)
+  const selectedTier = getSubmitTier({
+    pickedTier,
+    creditTier,
+    linkedTier,
+    isFreeBlocked: freeBlockNote !== null,
+  })
   const hasActiveAccess = isPaidTier(selectedTier) || Boolean(creditTier)
 
-  const { data: availability, refetch: refreshAvailability } =
-    useLaunchAvailability(isScheduleDialogOpen)
   const selectedWeek = getSavedWeek(form)
-  const isWeekFull = isFreeWeekFull(availability?.weeks, selectedWeek)
+  const isWeekFull = isFreeWeekFull(availableWeeks, selectedWeek)
 
   const checkoutMutation = useCheckout()
 
@@ -336,7 +345,7 @@ export const SubmitForm = ({
     setReleasedWeek(null)
     selectWeek(week)
     const tier = getTierForWeek({ tier: selectedTier, creditTier, isFreeFull })
-    if (tier !== selectedTier) changeTier(tier)
+    if (tier && tier !== selectedTier) changeTier(tier)
   }
 
   const openScheduleDialog = () => {
@@ -345,7 +354,7 @@ export const SubmitForm = ({
     setIsScheduleDialogOpen(true)
     trackLaunchFunnel("schedule_dialog_open", {
       itemType: activeType,
-      tier: selectedTier,
+      tier: selectedTier ?? undefined,
     })
   }
   const {
@@ -1149,7 +1158,7 @@ export const SubmitForm = ({
       )
     } catch (err: unknown) {
       setPendingChoice(null)
-      void refreshAvailability()
+      refreshLaunchOptions()
       if (
         err instanceof ApiError &&
         err.code === LISTING_URL_CONFLICT_CODE &&
@@ -1210,7 +1219,7 @@ export const SubmitForm = ({
       // Someone who has paid already, or may have, is never asked to pay again here.
       const offered =
         choice === "free" && !creditTier && !isAwaitingCredit
-          ? getSoonerOffer({ listing: created, weeks: availability?.weeks })
+          ? getSoonerOffer({ listing: created, weeks: availableWeeks })
           : null
       if (offered) {
         setSoonerOffer({
@@ -1244,7 +1253,7 @@ export const SubmitForm = ({
       setSoonerOffer(null)
       showBadgeFor(listing)
       toast.info(
-        `${formatWeekDates(offered)} has already started`,
+        `Booking for ${formatWeekDates(offered)} has closed`,
         `You keep your free launch, ${formatWeekDates(booked)}.`
       )
       return
@@ -1609,6 +1618,15 @@ export const SubmitForm = ({
               </div>
             </div>
           </div>
+
+          {/* Above the optional sections, because the plan decides which of them are open */}
+          <TierSelector
+            selectedTier={selectedTier}
+            onSelectTier={handleSelectTier}
+            creditTier={creditTier}
+            earliest={earliest}
+            blockNote={creditTier ? null : freeBlockNote}
+          />
 
           {/* SECTION: DEVELOPER TECH STACK (PRODUCT ONLY) */}
           {activeType === "product" && (
@@ -2269,13 +2287,6 @@ export const SubmitForm = ({
             </div>
           </div>
 
-          {/* Launch Tier Selector - Positioned just above schedule button */}
-          <TierSelector
-            selectedTier={selectedTier}
-            onSelectTier={handleSelectTier}
-            creditTier={creditTier}
-          />
-
           {/* Form Actions */}
           <div className="flex flex-col gap-3 bg-slate-50/50 px-6 py-6 md:px-8">
             {submissionError && (
@@ -2334,6 +2345,8 @@ export const SubmitForm = ({
           tier={selectedTier}
           onSelectTier={handleSelectTier}
           creditTier={creditTier}
+          earliest={earliest}
+          freeBlockNote={freeBlockNote}
           isAwaitingCredit={isAwaitingCredit}
           isCheckingCredit={isCheckingCredit}
           onCheckCredit={checkCredit}

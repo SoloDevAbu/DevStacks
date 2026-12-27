@@ -101,7 +101,7 @@ export const POST = async (req: NextRequest) => {
     const product = await createProduct({
       ...rest,
       requireExplicitSlot: true,
-      fallbackToOpenWeek: checkoutPending === true,
+      awaitsPayment: checkoutPending === true,
       submitterId: session.user.id,
       submitterEmail: session.user.email,
       tags: Array.isArray(tags) ? tags : [],

@@ -39,7 +39,7 @@ export type CreateProductInput = Omit<
   category?: string
   paymentId?: string
   requireExplicitSlot?: boolean
-  fallbackToOpenWeek?: boolean
+  awaitsPayment?: boolean
   submitterEmail?: string | null
   builtWithTools?: Array<
     | string
@@ -59,7 +59,7 @@ export const createProduct = async (data: CreateProductInput) => {
     faqs,
     paymentId,
     requireExplicitSlot,
-    fallbackToOpenWeek,
+    awaitsPayment,
     submitterEmail,
     ...input
   } = data
@@ -94,11 +94,12 @@ export const createProduct = async (data: CreateProductInput) => {
     })
 
     const resolvedSlot = await resolveAndValidateLaunchSlot({
+      submitterId: input.submitterId,
       launchYear: input.launchYear ?? undefined,
       launchWeek: input.launchWeek ?? undefined,
       tier: credit?.tier ?? input.tier ?? undefined,
       requireExplicitSlot,
-      fallbackToOpenWeek,
+      awaitsPayment,
       client: tx,
     })
 

@@ -21,8 +21,8 @@ export const revalidate = 86400
 const PREMIUM = PLANS[TIER.PREMIUM]
 const PREMIUM_PLUS = PLANS[TIER.PREMIUM_PLUS]
 
-const PRICING_META_TITLE = `LaunchNests Pricing: Free Launch or ${PREMIUM.price} One-Time Dofollow`
-const PRICING_META_DESCRIPTION = `Launch free, or pay once: ${PREMIUM.price} for a permanent dofollow link and your pick of the next ${LAUNCH_HORIZON_WEEKS} weeks, ${PREMIUM_PLUS.price} to be shown first with a longer launch story.`
+const PRICING_META_TITLE = `LaunchNests Pricing: Launch Free or Pick Your Week for ${PREMIUM.price}`
+const PRICING_META_DESCRIPTION = `Launch free, or pay once: ${PREMIUM.price} to pick any of the next ${LAUNCH_HORIZON_WEEKS} weeks and get a launch story, ${PREMIUM_PLUS.price} to be shown first with a longer story.`
 
 export const metadata: Metadata = {
   title: { absolute: PRICING_META_TITLE },

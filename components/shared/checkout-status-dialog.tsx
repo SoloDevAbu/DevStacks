@@ -30,7 +30,11 @@ import {
   SUBMIT_PREPAID_PARAMS,
 } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
-import { getCheckoutReturnStatus } from "@/utils/checkout-status"
+import { getPlanPrice } from "@/constants/plans"
+import {
+  getCheckoutReturnStatus,
+  getPurchasedTier,
+} from "@/utils/checkout-status"
 
 const CheckoutStatusDialogInner = () => {
   const searchParams = useSearchParams()
@@ -43,6 +47,7 @@ const CheckoutStatusDialogInner = () => {
   const customMessage = searchParams.get("message") || searchParams.get("error")
 
   const status = getCheckoutReturnStatus(searchParams)
+  const purchasedTier = getPurchasedTier(searchParams)
   const isFailed = status === "failed"
   const isCancelled = status === "cancelled"
   const isSucceeded = status === "succeeded"
@@ -57,9 +62,14 @@ const CheckoutStatusDialogInner = () => {
       trackPurchase({
         transactionId: paymentId,
         currency: "USD",
+        ...(purchasedTier && {
+          paymentType: "listing",
+          tier: purchasedTier,
+          value: getPlanPrice(purchasedTier),
+        }),
       })
     }
-  }, [isSucceeded, paymentId])
+  }, [isSucceeded, paymentId, purchasedTier])
 
   const clearParamsAndNavigate = useCallback(
     (targetPath?: string) => {

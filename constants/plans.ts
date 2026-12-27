@@ -75,6 +75,8 @@ export type PlanConfig = {
   ctaText: string
   ctaHref: string
   features: string[]
+  // The two or three points shown where makers choose a plan. The pricing page lists all features.
+  highlights: string[]
 }
 
 // Checkout accepts only the weeks the picker lists.
@@ -110,6 +112,10 @@ export const PLANS: Record<Tier, PlanConfig> = {
       "Launch analytics & performance tracking",
       "AI-powered submission form prefill",
     ],
+    highlights: [
+      "A week with free spots left",
+      "Permanent listing",
+    ],
   },
   [TIER.PREMIUM]: {
     id: TIER.PREMIUM,
@@ -130,6 +136,11 @@ export const PLANS: Record<Tier, PlanConfig> = {
       `Promoted ${PAID_PLACEMENT_SCOPE}`,
       `AI-written launch story of about ${STORY_WORDS.STANDARD} words on our blog`,
     ],
+    highlights: [
+      `Any of the next ${LAUNCH_HORIZON_WEEKS} weeks, full or not`,
+      "Launch story on our blog",
+      `Promoted placement for ${PAID_PLACEMENT_DAYS} days`,
+    ],
   },
   [TIER.PREMIUM_PLUS]: {
     id: TIER.PREMIUM_PLUS,
@@ -148,6 +159,11 @@ export const PLANS: Record<Tier, PlanConfig> = {
       `Longer launch story of ${STORY_WORDS.IN_DEPTH.toLocaleString("en-US")} words or more, written with AI and reviewed by our team before it is published`,
       `Story listed before ${PREMIUM_NAME} stories on our blog`,
       "Gold verified badge instead of the blue one",
+    ],
+    highlights: [
+      `Everything in ${PREMIUM_NAME}`,
+      `Shown before ${PREMIUM_NAME} listings`,
+      "Longer story, reviewed by our team",
     ],
   },
 }
@@ -169,6 +185,15 @@ export const isPaidTier = (tier?: string | null): tier is PaidTier =>
   PAID_TIERS.includes(tier as PaidTier)
 
 export const TIER_ORDER: readonly Tier[] = [TIER.FREE, TIER.PREMIUM, TIER.PREMIUM_PLUS]
+
+// Premium comes first, and Free is next to it so their launch dates can be compared.
+export const TIER_CHOICE_ORDER: readonly Tier[] = [
+  TIER.PREMIUM,
+  TIER.FREE,
+  TIER.PREMIUM_PLUS,
+]
+
+export const getPlanPrice = (tier: Tier): number => PLANS[tier].priceInCents / 100
 
 // Free listings keep one screenshot and none of the paid SEO/AI fields, on create and on edit.
 export const FREE_TIER_MAX_IMAGES = 1

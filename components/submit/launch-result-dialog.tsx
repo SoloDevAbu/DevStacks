@@ -12,10 +12,8 @@ import {
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
-import {
-  LISTING_REFUND_RULE,
-  LIVE_LISTING_REFUND_RULE,
-} from "@/constants/listing-refund"
+import { LaunchWeekDialog } from "@/components/shared/launch-week-dialog"
+import { RefundNote } from "@/components/shared/refund-note"
 import { PLANS, TIER, isPaidTier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import {
@@ -68,18 +66,23 @@ const describePaymentWeek = ({
   wanted,
   saved,
   planName,
+  isAwaitingPayment,
 }: {
   reason: PaymentWeekReason
   week: SubmitWeek | null
   wanted: SubmitWeek | null
   saved: SubmitWeek | null
   planName: string
+  isAwaitingPayment: boolean
 }): string => {
   if (!week || reason === "live") {
     return `Your listing is already live. Paying switches it to ${planName}, and its launch week stays the same.`
   }
   const dates = formatWeekDates(week)
   const startedWeek = wanted ?? saved
+  if (isAwaitingPayment && reason !== "started") {
+    return `Paying books ${dates} with ${planName}.`
+  }
   if (reason === "started" && startedWeek) {
     return `${formatWeekDates(startedWeek)} has already started. If you pay now, you launch ${dates} instead.`
   }
@@ -93,7 +96,8 @@ const describePaymentWeek = ({
 const UNKNOWN_RETURN_WAIT_MS = 10_000
 
 // Shown on /submit when an in-flow listing checkout returns or is abandoned. The listing already
-// exists, usually as a Free launch; a successful payment upgrades it through the webhook.
+// exists, either awaiting payment without a date or as a free launch whose maker accepted an earlier
+// week; a successful payment upgrades it through the webhook.
 export const LaunchResultDialog = ({
   onShowBadge,
 }: LaunchResultDialogProps) => {
@@ -121,6 +125,7 @@ export const LaunchResultDialog = ({
     isError: hasFieldsError,
   } = useApplyPremiumFields()
   const hasApplied = useRef(false)
+  const [isPickingFreeWeek, setIsPickingFreeWeek] = useState(false)
 
   const {
     data: listing,
@@ -166,6 +171,7 @@ export const LaunchResultDialog = ({
       status: listing?.status,
       launchYear: saved?.year,
       launchWeek: saved?.week,
+      awaitingPayment: listing?.awaitingPayment,
     },
   })
 
@@ -287,6 +293,13 @@ export const LaunchResultDialog = ({
           retry: checkAgain,
         }
       : null
+    if (listing?.awaitingPayment) {
+      return {
+        title: `${name} is waiting for payment`,
+        description: `${outcome}, so it isn't scheduled yet. Complete the payment, or pick a week with free spots. Your listing is saved in your dashboard.`,
+        note,
+      }
+    }
     return isFree
       ? {
           title: `${name} is saved as a free launch`,
@@ -300,6 +313,17 @@ export const LaunchResultDialog = ({
         }
   }
   const { title, description, note } = getView()
+
+  if (isPickingFreeWeek && listing) {
+    return (
+      <LaunchWeekDialog
+        item={{ id: itemId, name, itemType, awaitingPayment: true }}
+        place={LAUNCH_FUNNEL_PLACE.LAUNCH_RESULT}
+        onClose={() => setIsPickingFreeWeek(false)}
+        onBooked={showBadge}
+      />
+    )
+  }
 
   return (
     <Dialog open onOpenChange={(open) => !open && close()}>
@@ -321,11 +345,10 @@ export const LaunchResultDialog = ({
                 wanted,
                 saved,
                 planName: plan.name,
+                isAwaitingPayment: Boolean(listing?.awaitingPayment),
               })}
             </p>
-            <p className={launchChoiceNote}>
-              {payment.week ? LISTING_REFUND_RULE : LIVE_LISTING_REFUND_RULE}
-            </p>
+            <RefundNote isLive={!payment.week} />
           </>
         )}
 
@@ -367,8 +390,18 @@ export const LaunchResultDialog = ({
           ) : (
             <>
               {isReadyToPay && isFree && (
-                <Button size="lg" variant="outline" onClick={showBadge}>
-                  Get the badge instead
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={
+                    listing?.awaitingPayment
+                      ? () => setIsPickingFreeWeek(true)
+                      : showBadge
+                  }
+                >
+                  {listing?.awaitingPayment
+                    ? "Pick a free week"
+                    : "Get the badge instead"}
                 </Button>
               )}
               <Button

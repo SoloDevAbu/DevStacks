@@ -8,19 +8,28 @@ import {
   listingStatusLine,
   listingStatusLineButton,
 } from "@/utils/dashboard/styles"
-import { formatWeekDates } from "@/utils/launches/week-choice"
+import {
+  canChangeLaunchWeek,
+  formatWeekDates,
+} from "@/utils/launches/week-choice"
 import type { ListingRevisionSummary } from "@/db/queries/revisions"
 
 export interface ListingStatusSource extends ListingRevisionSummary {
   status?: string | null
   reviewNote: string | null
   goesLiveAt: string | null
+  awaitingPayment: boolean
   soonerWeek: SubmitWeek | null
+  launchYear: number | null
+  launchWeek: number | null
 }
 
 const offerPlan = PLANS[TIER.PREMIUM]
 
 type Tone = "rejected" | "pending" | "scheduled"
+
+const isPayable = ({ awaitingPayment, status }: ListingStatusSource) =>
+  awaitingPayment && status === SUBMISSION_STATUS.PENDING
 
 const describe = (listing: ListingStatusSource) => {
   if (listing.status === SUBMISSION_STATUS.REJECTED) {
@@ -30,6 +39,9 @@ const describe = (listing: ListingStatusSource) => {
       note: listing.reviewNote,
       cta: LISTING_STATUS_MESSAGE.FIX_AND_RESUBMIT,
     }
+  }
+  if (isPayable(listing)) {
+    return { tone: "pending" as Tone, message: LISTING_STATUS_MESSAGE.AWAITING_PAYMENT }
   }
   if (listing.status === SUBMISSION_STATUS.PENDING) {
     const booked = listing.goesLiveAt
@@ -62,10 +74,14 @@ export const ListingStatusLine = ({
   listing,
   editHref,
   onLaunchSooner,
+  onCompletePayment,
+  onChangeWeek,
 }: {
   listing: ListingStatusSource
   editHref: string
   onLaunchSooner: () => void
+  onCompletePayment: () => void
+  onChangeWeek: () => void
 }) => {
   const state = describe(listing)
   if (!state) return null
@@ -79,20 +95,54 @@ export const ListingStatusLine = ({
           {state.cta}
         </Button>
       )}
-      {listing.soonerWeek && (
-        <>
-          <p>
-            {`You can launch sooner: free spots for ${formatWeekDates(listing.soonerWeek)} are full, but ${offerPlan.name} (${offerPlan.price} ${offerPlan.period}) can still book that week.`}
-          </p>
+      {isPayable(listing) && (
+        <div className="flex flex-wrap gap-2">
           <Button
             type="button"
             size="sm"
             className={listingStatusLineButton}
-            onClick={onLaunchSooner}
+            onClick={onCompletePayment}
           >
-            Launch {formatWeekDates(listing.soonerWeek)}
+            Complete payment
           </Button>
-        </>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className={listingStatusLineButton}
+            onClick={onChangeWeek}
+          >
+            Pick a free week
+          </Button>
+        </div>
+      )}
+      {listing.soonerWeek && (
+        <p>
+          {`You can launch sooner: free spots for ${formatWeekDates(listing.soonerWeek)} are full, but ${offerPlan.name} (${offerPlan.price} ${offerPlan.period}) can still book that week.`}
+        </p>
+      )}
+      {canChangeLaunchWeek(listing) && (
+        <div className="flex flex-wrap gap-2">
+          {listing.soonerWeek && (
+            <Button
+              type="button"
+              size="sm"
+              className={listingStatusLineButton}
+              onClick={onLaunchSooner}
+            >
+              Launch {formatWeekDates(listing.soonerWeek)}
+            </Button>
+          )}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className={listingStatusLineButton}
+            onClick={onChangeWeek}
+          >
+            Change launch week
+          </Button>
+        </div>
       )}
     </div>
   )

@@ -1,5 +1,6 @@
 "use client"
 
+import { FREE_LAUNCH_LIMIT_KEY } from "@/hooks/launches/use-free-launch-limit"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { submitProduct } from "@/lib/api/products"
 import type {
@@ -23,6 +24,7 @@ export const useSubmitProduct = () => {
       queryClient.invalidateQueries({ queryKey: ["feed"] })
       queryClient.invalidateQueries({ queryKey: ["user-listing-credit"] })
       queryClient.invalidateQueries({ queryKey: ["launch-availability"] })
+      queryClient.invalidateQueries({ queryKey: FREE_LAUNCH_LIMIT_KEY })
       queryClient.invalidateQueries({ queryKey: ["user-submissions"] })
     },
   })

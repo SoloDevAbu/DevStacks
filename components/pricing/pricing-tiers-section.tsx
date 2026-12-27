@@ -13,7 +13,7 @@ import {
   type PaidTier,
 } from "@/constants/plans"
 import { AD_TIER_BONUS } from "@/constants/ads"
-import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
+import { LISTING_REFUND_NOTE } from "@/constants/listing-refund"
 import { ROUTES } from "@/constants/routes"
 import { SelectListingUpgradeModal } from "./select-listing-upgrade-modal"
 import {
@@ -41,7 +41,7 @@ export const PricingTiersSection = () => {
             Directory Listings & Promotion Tiers
           </h2>
           <p className={pricingSectionSubtitle}>
-            Pay once per listing, no subscription. {LISTING_REFUND_RULE}{" "}
+            Pay once per listing, no subscription. {LISTING_REFUND_NOTE}{" "}
             <Link href={ROUTES.REFUND} className={inlineTextLink}>
               Refund policy
             </Link>

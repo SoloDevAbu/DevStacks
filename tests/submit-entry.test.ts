@@ -48,7 +48,28 @@ test("the maker's own pick comes first, then a credit, then the link", () => {
     TIER.PREMIUM_PLUS
   )
   assert.equal(getSubmitTier({ pickedTier: null, linkedTier }), TIER.PREMIUM)
-  assert.equal(getSubmitTier({ pickedTier: null, linkedTier: null }), TIER.FREE)
+  assert.equal(getSubmitTier({ pickedTier: null, linkedTier: null }), null)
+})
+
+test("Premium is selected by itself only when a free launch can't be booked", () => {
+  const blocked = { isFreeBlocked: true, linkedTier: null }
+  assert.equal(getSubmitTier({ ...blocked, pickedTier: null }), TIER.PREMIUM)
+  assert.equal(
+    getSubmitTier({ ...blocked, pickedTier: TIER.FREE }),
+    TIER.PREMIUM
+  )
+  assert.equal(
+    getSubmitTier({ ...blocked, pickedTier: TIER.PREMIUM_PLUS }),
+    TIER.PREMIUM_PLUS
+  )
+  assert.equal(
+    getSubmitTier({
+      ...blocked,
+      pickedTier: TIER.FREE,
+      creditTier: TIER.PREMIUM,
+    }),
+    TIER.FREE
+  )
 })
 
 test("an upgrade asks for its week and returns to the dashboard unless told otherwise", () => {
