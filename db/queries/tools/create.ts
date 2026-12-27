@@ -127,7 +127,8 @@ export const createTool = async (data: CreateToolInput) => {
 
       if (credit) {
         await attachListingCredit({
-          creditId: credit.id,
+          credit,
+          userId: input.submitterId,
           itemType: "tool",
           itemId: created.id,
           client: tx,

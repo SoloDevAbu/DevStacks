@@ -864,6 +864,11 @@ export const launchChoiceNote =
 export const freeBlockNote =
   "border-b border-dashed border-border px-6 py-4 text-xs leading-relaxed text-slate-700 md:px-8"
 
+export const launchPackRow =
+  "flex flex-col items-start gap-3 border-b border-dashed border-border bg-white px-6 py-4 text-xs leading-relaxed text-slate-700 sm:flex-row sm:items-center sm:justify-between md:px-8"
+
+export const launchPackDialogRow = "border-t border-b-0 px-0 pb-0 md:px-0"
+
 export const launchOfferTitle = "text-sm font-bold text-slate-900"
 
 export const launchOfferText = "text-xs leading-relaxed text-slate-600"

@@ -14,6 +14,8 @@ import {
 } from "@/constants/plans"
 import { AD_TIER_BONUS } from "@/constants/ads"
 import { LISTING_REFUND_NOTE } from "@/constants/listing-refund"
+import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
+import { LaunchPackOffer } from "@/components/shared/launch-pack-offer"
 import { ROUTES } from "@/constants/routes"
 import { SelectListingUpgradeModal } from "./select-listing-upgrade-modal"
 import {
@@ -222,6 +224,12 @@ export const PricingTiersSection = () => {
           </Button>
         </div>
       </div>
+
+      <LaunchPackOffer
+        place={LAUNCH_FUNNEL_PLACE.PRICING}
+        returnToSubmit
+        showTerms
+      />
 
       {upgradeModalTier && (
         <SelectListingUpgradeModal

@@ -1,13 +1,15 @@
 import { db } from "@/db"
+import { getLaunchPackBalance, type LaunchPackBalance } from "@/db/queries/payments/launch-packs"
 import { payments } from "@/db/schema"
-import { and, eq, isNull, desc } from "drizzle-orm"
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm"
 import type { Tier } from "@/constants/plans"
 
 export interface UserListingCredit {
+  // The payment to launch with.
   id: string
   tier: Tier
-  amount: number
-  createdAt: Date
+  // Set when the credit is one launch from a pack.
+  pack: LaunchPackBalance | null
 }
 
 export const getUserAvailableListingCredit = async (
@@ -17,8 +19,6 @@ export const getUserAvailableListingCredit = async (
     .select({
       id: payments.id,
       tier: payments.tier,
-      amount: payments.amount,
-      createdAt: payments.createdAt,
     })
     .from(payments)
     .where(
@@ -26,6 +26,7 @@ export const getUserAvailableListingCredit = async (
         eq(payments.userId, userId),
         eq(payments.paymentType, "listing"),
         eq(payments.status, "succeeded"),
+        isNotNull(payments.tier),
         isNull(payments.toolId),
         isNull(payments.productId)
       )
@@ -33,13 +34,8 @@ export const getUserAvailableListingCredit = async (
     .orderBy(desc(payments.createdAt))
     .limit(1)
 
-  if (!credit || !credit.tier) return null
+  if (credit?.tier) return { id: credit.id, tier: credit.tier, pack: null }
 
-  return {
-    id: credit.id,
-    tier: credit.tier as Tier,
-    amount: credit.amount,
-    createdAt: credit.createdAt,
-  }
+  const pack = await getLaunchPackBalance(userId)
+  return pack && { id: pack.nextPaymentId, tier: pack.tier, pack }
 }
-

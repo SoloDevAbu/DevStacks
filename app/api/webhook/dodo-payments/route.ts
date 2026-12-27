@@ -1,8 +1,6 @@
-import { revalidatePath } from "next/cache"
-import { after, type NextRequest } from "next/server"
+import type { NextRequest } from "next/server"
 import { Webhooks } from "@dodopayments/nextjs"
 import type { Payment } from "@/db/schema"
-import { generateAndSaveLaunchBlog } from "@/lib/ai/launch-blog-service"
 import {
   failPendingPayment,
   getPaymentById,
@@ -17,26 +15,21 @@ import {
 import {
   refundPayment,
   settleListingPayment,
-  type SettledListing,
 } from "@/db/queries/payments/settle-listing"
 import {
   getPaymentProblem,
   isFromOwnSession,
   type PaidEventData,
 } from "@/lib/payments/verify-webhook-payment"
-import { updateAdStatus, deactivateAdWeeks } from "@/db/queries/ads"
-import { revalidateCatalog, revalidateUpcoming } from "@/lib/cache/revalidate"
-import { getUserContact } from "@/db/queries/users/get-profile"
 import {
-  sendPaidLaunchConfirmedEmail,
-  sendSubmissionReceivedEmail,
-} from "@/lib/email/submission"
-import { hasLaunched } from "@/lib/catalog/visibility"
-import { SUBMISSION_STATUS } from "@/constants/moderation"
+  finishPaidListing,
+  refreshListingCaches,
+  runAfterCommit,
+} from "@/lib/payments/finish-paid-listing"
+import { updateAdStatus, deactivateAdWeeks } from "@/db/queries/ads"
+import { revalidateCatalog } from "@/lib/cache/revalidate"
 import { REFUND_DUE_KIND } from "@/constants/payments"
-import { ROUTES } from "@/constants/routes"
 import type { RefundDue } from "@/utils/payments/refunds-due"
-import type { LaunchItemType } from "@/constants/launches"
 
 interface DodoWebhookData extends PaidEventData {
   payment_id?: string
@@ -114,93 +107,6 @@ const findRefundedPayment = async (
     return null
   }
   return payment
-}
-
-// Everything after the payment is committed goes through here. A thrown error would make Dodo
-// retry an event that is already settled, so the retry could not repair it anyway.
-const runAfterCommit = async (label: string, step: () => unknown) => {
-  try {
-    await step()
-  } catch (error) {
-    console.error(`[Dodo Webhook] ${label} failed:`, error)
-  }
-}
-
-// A paid launch is created as a free listing before checkout, so its "we got your submission"
-// email waits for the payment to land. A listing that is approved but not live yet may have moved to
-// another week, so its maker is told the plan and date. Upgrades of live listings send nothing.
-const confirmPaidSubmission = async (
-  userId: string | null,
-  itemType: LaunchItemType,
-  listing: SettledListing
-) => {
-  const isPending = listing.status === SUBMISSION_STATUS.PENDING
-  const isScheduled =
-    listing.status === SUBMISSION_STATUS.APPROVED && !hasLaunched(listing)
-  if (!userId || !(isPending || isScheduled)) return
-  const contact = await getUserContact(userId)
-  if (!contact?.email) return
-  const email = { to: contact.email, listing: { ...listing, itemType } }
-  await (isPending
-    ? sendSubmissionReceivedEmail(email)
-    : sendPaidLaunchConfirmedEmail(email))
-}
-
-const refreshListingCaches = (
-  itemType: LaunchItemType,
-  slug: string,
-  blogSlug?: string
-) => {
-  revalidateCatalog({
-    ...(itemType === "tool" ? { toolSlug: slug } : { productSlug: slug }),
-    blogSlug,
-  })
-  revalidateUpcoming()
-  // Paid listings are placed first on category pages, which nothing else refreshes for a day.
-  revalidatePath(
-    itemType === "tool"
-      ? ROUTES.TOOL_CATEGORY_PATTERN
-      : ROUTES.PRODUCT_CATEGORY_PATTERN,
-    "page"
-  )
-}
-
-// The early refresh can re-cache pages while the profile is still being written, so a finished
-// profile needs its own.
-const writeLaunchProfile = async (
-  itemType: LaunchItemType,
-  { id, slug }: SettledListing
-) => {
-  const result = await generateAndSaveLaunchBlog({ itemType, itemId: id })
-  if (result.success) refreshListingCaches(itemType, slug, result.blog?.slug)
-}
-
-// Dodo abandons a delivery after 30 seconds and Cloudflare allows about 30 seconds of work after
-// the response, so answering first gives the single AI call its full budget. A post that is cut
-// off keeps its placeholder, stays private and can be regenerated from the admin panel.
-const finishPaidListing = async (
-  userId: string | null,
-  itemType: LaunchItemType,
-  listing: SettledListing,
-  blogSlug?: string
-) => {
-  await runAfterCommit("Cache refresh", () =>
-    refreshListingCaches(itemType, listing.slug, blogSlug)
-  )
-  await runAfterCommit("Scheduling follow-up work", () =>
-    after(() =>
-      Promise.all([
-        runAfterCommit("Confirmation email", () =>
-          confirmPaidSubmission(userId, itemType, listing)
-        ),
-        // Pending listings get their launch profile when an admin approves them.
-        listing.status === SUBMISSION_STATUS.APPROVED &&
-          runAfterCommit("Launch profile", () =>
-            writeLaunchProfile(itemType, listing)
-          ),
-      ])
-    )
-  )
 }
 
 const logSettlement = (

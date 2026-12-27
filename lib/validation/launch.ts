@@ -9,3 +9,13 @@ export const changeLaunchWeekSchema = z.object({
 })
 
 export type ChangeLaunchWeekInput = z.infer<typeof changeLaunchWeekSchema>
+
+// Leave the week out for a live listing, which keeps its own.
+export const applyPackLaunchSchema = changeLaunchWeekSchema
+  .partial({ launchYear: true, launchWeek: true })
+  .refine((d) => (d.launchYear === undefined) === (d.launchWeek === undefined), {
+    message: "launchYear and launchWeek must be sent together",
+    path: ["launchWeek"],
+  })
+
+export type ApplyPackLaunchInput = z.infer<typeof applyPackLaunchSchema>

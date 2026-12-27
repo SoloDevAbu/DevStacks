@@ -5,6 +5,12 @@ import { execFileSync } from "node:child_process"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { NextRequest } from "next/server"
+import {
+  AppRouterContext,
+  type AppRouterInstance,
+} from "next/dist/shared/lib/app-router-context.shared-runtime"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { AuthModalProvider } from "@/components/auth/auth-modal-provider"
 import { installFakeDb } from "./helpers/fake-db"
 import { metadata as pricingMetadata } from "@/app/pricing/page"
 import { GET as getPricingMarkdown } from "@/app/pricing.md/route"
@@ -146,7 +152,14 @@ const readLlmsTxt = () => {
 }
 
 test("the pricing page and its Markdown copy show $29 and none of the old promises", async () => {
-  const page = renderToStaticMarkup(createElement(PricingTiersSection))
+  const section = createElement(AuthModalProvider, null, createElement(PricingTiersSection))
+  const page = renderToStaticMarkup(
+    createElement(
+      AppRouterContext.Provider,
+      { value: {} as AppRouterInstance },
+      createElement(QueryClientProvider, { client: new QueryClient() }, section)
+    )
+  )
   const markdown = await getPricingMarkdown().text()
   const meta = `${JSON.stringify(pricingMetadata.title)} ${pricingMetadata.description}`
 

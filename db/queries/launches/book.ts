@@ -29,9 +29,9 @@ interface TargetWeek {
 }
 
 export class LaunchSlotError extends Error {
-  readonly status: 400 | 404 | 409
+  readonly status: 400 | 403 | 404 | 409
 
-  constructor(message: string, status: 400 | 404 | 409 = 400) {
+  constructor(message: string, status: 400 | 403 | 404 | 409 = 400) {
     super(message)
     this.name = "LaunchSlotError"
     this.status = status

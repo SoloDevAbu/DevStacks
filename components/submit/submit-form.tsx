@@ -78,6 +78,7 @@ import {
   submitSelectTrigger,
   submitUrlConflictBanner,
   primaryActionButton,
+  launchPackDialogRow,
 } from "@/utils/styles"
 import {
   BuiltWithToolsInput,
@@ -123,6 +124,7 @@ import {
   savePendingMediaFile,
   syncPendingScreenshotsToDb,
 } from "@/utils/submit/pending-media"
+import { LaunchPackOffer } from "@/components/shared/launch-pack-offer"
 import { LogoUploader } from "@/components/shared/logo-uploader"
 import { ScreenshotsUploader } from "@/components/shared/screenshots-uploader"
 import type { DbProduct, DbTool } from "@/types/entities"
@@ -713,6 +715,25 @@ export const SubmitForm = ({
         "Your form progress and selected images are saved and will resume automatically after sign-in.",
     })
   }
+
+  // The draft normally saves after a short pause, which leaving for checkout would cut off.
+  const renderPackOffer = (className?: string) => (
+    <LaunchPackOffer
+      place={LAUNCH_FUNNEL_PLACE.SUBMIT_DIALOG}
+      returnToSubmit
+      className={className}
+      onSignIn={() => openSignInForSubmit(false)}
+      onBeforeCheckout={() =>
+        saveSubmitDraft({
+          activeType,
+          form,
+          pickedTier: pickedTier ?? linkedTier,
+          autofillUrl,
+          pendingScheduleResume: false,
+        })
+      }
+    />
+  )
 
   const handleTypeChange = (newType: "product" | "tool") => {
     if (newType === activeType) return
@@ -1626,6 +1647,7 @@ export const SubmitForm = ({
             creditTier={creditTier}
             earliest={earliest}
             blockNote={creditTier ? null : freeBlockNote}
+            packOffer={!isAwaitingCredit && renderPackOffer()}
           />
 
           {/* SECTION: DEVELOPER TECH STACK (PRODUCT ONLY) */}
@@ -2345,6 +2367,8 @@ export const SubmitForm = ({
           tier={selectedTier}
           onSelectTier={handleSelectTier}
           creditTier={creditTier}
+          packLaunchesLeft={userCredit?.pack?.left}
+          packOffer={renderPackOffer(launchPackDialogRow)}
           earliest={earliest}
           freeBlockNote={freeBlockNote}
           isAwaitingCredit={isAwaitingCredit}

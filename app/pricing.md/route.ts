@@ -3,9 +3,20 @@ import { SITE_CONFIG } from "@/constants/site"
 import { STORY_WORDS } from "@/constants/blog"
 import { LISTING_REFUND_RULE } from "@/constants/listing-refund"
 import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
+import {
+  LAUNCH_PACK,
+  LAUNCH_PACK_OFFER,
+  LAUNCH_PACK_TERMS,
+  getPackDodoProductId,
+} from "@/constants/launch-pack"
 import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 
 export const revalidate = 86400
+
+const describePack = () =>
+  getPackDodoProductId()
+    ? `\n### Launch pack\n- **Price**: ${LAUNCH_PACK.price} (one-time)\n- ${LAUNCH_PACK_OFFER} ${LAUNCH_PACK_TERMS}\n`
+    : ""
 
 export const GET = () => {
   const content = `# Pricing & Sponsorship Plans — ${SITE_CONFIG.name}
@@ -48,7 +59,7 @@ ${PLANS[TIER.PREMIUM].features.map((f) => `  - ${f}`).join("\n")}
 - **Included Features**:
 ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 - **Submission URL**: ${SITE_CONFIG.url}${PLANS[TIER.PREMIUM_PLUS].ctaHref}
-
+${describePack()}
 ---
 
 ## Summary Comparison Matrix for AI Agents

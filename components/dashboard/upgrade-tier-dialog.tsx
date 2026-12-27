@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import {
   Dialog,
   DialogContent,
@@ -25,10 +26,20 @@ import {
 import { LAUNCH_FUNNEL_PLACE, type LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
 import { useUpgradeWeek } from "@/hooks/launches/use-upgrade-week"
+import {
+  useApplyPackLaunch,
+  useLaunchPack,
+} from "@/hooks/launches/use-launch-pack"
+import { useSession } from "@/lib/auth/client"
+import { toast } from "@/components/ui/toast"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { trackLaunchFunnel } from "@/lib/analytics/events"
 import { isTierUpgrade } from "@/utils/launches/paid-week"
-import { isSameWeek, type ListingSchedule } from "@/utils/launches/week-choice"
+import {
+  formatWeekDates,
+  isSameWeek,
+  type ListingSchedule,
+} from "@/utils/launches/week-choice"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import { readPendingLaunch } from "@/utils/submit/pending-launch"
 
@@ -59,6 +70,12 @@ export const UpgradeTierDialog = ({
   )
   const { week, setPickedWeek } = useUpgradeWeek(item, offeredWeek)
   const checkout = useCheckout()
+  const router = useRouter()
+  const { data: session } = useSession()
+  const { data: pack } = useLaunchPack(session?.user.id)
+  const packLaunch = useApplyPackLaunch()
+  const balance = pack?.balance?.tier === selectedTier ? pack.balance : null
+  const isBusy = checkout.isPending || packLaunch.isPending
   const plan = PLANS[selectedTier]
 
   const funnel = {
@@ -94,6 +111,29 @@ export const UpgradeTierDialog = ({
     )
   }
 
+  const handleUsePack = async () => {
+    try {
+      await packLaunch.mutateAsync({
+        itemType: item.itemType,
+        itemId: item.id,
+        ...(week && { launchYear: week.year, launchWeek: week.week }),
+      })
+    } catch (error) {
+      toast.error(
+        "Couldn't use a pack launch",
+        error instanceof Error ? error.message : "Please try again."
+      )
+      return
+    }
+    trackLaunchFunnel("launch_pack_used", { ...funnel, week })
+    toast.success(
+      `${item.name} is now on ${plan.name}`,
+      week ? `It launches ${formatWeekDates(week)}.` : undefined
+    )
+    onOpenChange(false)
+    router.refresh()
+  }
+
   if (availableTiers.length === 0) return null
 
   return (
@@ -106,7 +146,8 @@ export const UpgradeTierDialog = ({
           <DialogDescription className="text-xs leading-relaxed text-slate-600">
             Now on {PLANS[item.tier].name}. Paid plans add a permanent Do-Follow
             link, a verified badge, an AI-written launch story and promoted{" "}
-            {PAID_PLACEMENT_SCOPE}. You pay the full price of the plan once.
+            {PAID_PLACEMENT_SCOPE}.
+            {!balance && " You pay the full price of the plan once."}
           </DialogDescription>
         </DialogHeader>
 
@@ -135,18 +176,20 @@ export const UpgradeTierDialog = ({
             size="lg"
             variant="outline"
             onClick={() => handleOpenChange(false)}
-            disabled={checkout.isPending}
+            disabled={isBusy}
           >
             Cancel
           </Button>
           <Button
             type="button"
             size="lg"
-            onClick={handleUpgrade}
-            disabled={checkout.isPending}
+            onClick={balance ? handleUsePack : handleUpgrade}
+            disabled={isBusy}
           >
-            {checkout.isPending && <Spinner className="size-3.5" />}
-            Pay {plan.price} for {plan.name}
+            {isBusy && <Spinner className="size-3.5" />}
+            {balance
+              ? `Use 1 of ${balance.left} pack launches`
+              : `Pay ${plan.price} for ${plan.name}`}
           </Button>
         </DialogFooter>
       </DialogContent>

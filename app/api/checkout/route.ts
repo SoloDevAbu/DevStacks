@@ -9,6 +9,7 @@ import {
   type AdPlacement,
   getAdDodoProductId,
 } from "@/constants/ads"
+import { LAUNCH_PACK, getPackDodoProductId } from "@/constants/launch-pack"
 import { PLANS, type Tier, getPlanDodoProductId } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
@@ -26,29 +27,17 @@ import {
   getPaymentByIdempotencyKey,
   updatePaymentDodoSession,
   cancelPendingPaymentsByAdIds,
-  getUnpaidRequestedWeek,
 } from "@/db/queries/payments"
-import {
-  LaunchSlotError,
-  resolveTargetLaunchWeek,
-} from "@/db/queries/launches/book"
+import { LaunchSlotError } from "@/db/queries/launches/book"
+import { resolveListingPurchase } from "@/db/queries/payments/listing-purchase"
 import { lockAndCountAdSlots } from "@/db/queries/ads/slots"
 import { createDodoCheckoutSession } from "@/lib/payments/dodo"
-import { isPubliclyVisible } from "@/lib/catalog/visibility"
-import { SUBMISSION_STATUS } from "@/constants/moderation"
-import { isAwaitingPayment } from "@/db/queries/launches/awaiting-payment"
 import { getAdBonusTier, getAdDiscountInCents } from "@/utils/ads/bonus"
-import { isTierUpgrade, type RequestedWeek } from "@/utils/launches/paid-week"
-import {
-  getBookedWeek,
-  getPaidLaunchWeek,
-  getSavedWeek,
-  isBookableWeek,
-  isSameWeek,
-} from "@/utils/launches/week-choice"
+import type { RequestedWeek } from "@/utils/launches/paid-week"
+import { buildPackPurchase } from "@/utils/payments/pack"
 import { getISOWeekRange } from "@/utils/iso-weeks"
 import { db } from "@/db"
-import { tools, products } from "@/db/schema"
+import { tools, products, type NewPayment } from "@/db/schema"
 import { eq, and } from "drizzle-orm"
 import { getClientIp } from "@/lib/rate-limit"
 import { isRateLimitedDb } from "@/lib/rate-limit-db"
@@ -438,6 +427,26 @@ export const POST = async (req: NextRequest) => {
       }
     }
 
+    if (parsed.data.paymentType === "pack") {
+      const { returnToSubmit } = parsed.data
+      const packProductId = getPackDodoProductId()
+      if (!packProductId) return unavailable(LAUNCH_PACK.name)
+
+      const origin = req.nextUrl.origin || SITE_CONFIG.url
+      return await openCheckout({
+        user,
+        idempotencyKey,
+        dodoProductId: packProductId,
+        amount: LAUNCH_PACK.priceInCents,
+        // The plan stays on the pack: a paid row with a plan and no listing is a single launch credit.
+        payment: { tier: null },
+        metadata: { packPurchase: buildPackPurchase() },
+        providerMetadata: { isPack: "true" },
+        getReturnUrl: () =>
+          `${origin}${returnToSubmit ? ROUTES.SUBMIT_PACK_RETURN(LAUNCH_PACK.tier) : ROUTES.DASHBOARD_PACK_RETURN}`,
+      })
+    }
+
     // Listing payment (Premium / Premium+)
     const { itemType, itemId, tier, returnToSubmit, launchYear, launchWeek } =
       parsed.data
@@ -453,202 +462,58 @@ export const POST = async (req: NextRequest) => {
     const listingProductId = getPlanDodoProductId(plan.id)
     if (!listingProductId) {
       console.error(`Missing Dodo Product ID for plan tier: ${plan.id}`)
+      return unavailable(plan.name)
+    }
+
+    let requestedWeek: RequestedWeek | null
+    try {
+      requestedWeek = await resolveListingPurchase({
+        userId: user.id,
+        itemType,
+        itemId,
+        tier,
+        launchYear,
+        launchWeek,
+      })
+    } catch (purchaseError) {
+      if (!(purchaseError instanceof LaunchSlotError)) throw purchaseError
       return NextResponse.json(
-        {
-          error: `${plan.name} can't be bought right now. You have not been charged. Please try again later or contact ${SITE_CONFIG.supportEmail}.`,
-        },
-        { status: 503 }
+        { error: purchaseError.message },
+        { status: purchaseError.status }
       )
     }
 
-    let requestedWeek: RequestedWeek | null = null
-    let bookedWeek: RequestedWeek | null = null
-
-    // Verify ownership and eligibility of the item being upgraded (if itemId provided)
-    if (itemId && itemType) {
-      const table = itemType === "tool" ? tools : products
-      const itemLabel = itemType === "tool" ? "Tool" : "Product"
-      const [listing] = await db
-        .select({
-          submitterId: table.submitterId,
-          status: table.status,
-          isDeleted: table.isDeleted,
-          tier: table.tier,
-          launchYear: table.launchYear,
-          launchWeek: table.launchWeek,
-          awaitingPayment: isAwaitingPayment(itemType),
-        })
-        .from(table)
-        .where(and(eq(table.id, itemId), eq(table.isDeleted, false)))
-        .limit(1)
-
-      if (!listing || listing.submitterId !== user.id) {
-        return NextResponse.json(
-          { error: `${itemLabel} not found or not owned by you` },
-          { status: 403 }
-        )
-      }
-
-      if (listing.status === SUBMISSION_STATUS.REJECTED) {
-        return NextResponse.json(
-          { error: "Cannot upgrade a rejected listing." },
-          { status: 400 }
-        )
-      }
-
-      if (!isTierUpgrade(listing.tier, tier)) {
-        return NextResponse.json(
-          {
-            error: `This ${itemType} is already on the ${PLANS[listing.tier].name} plan.`,
-          },
-          { status: 400 }
-        )
-      }
-
-      const isLive = isPubliclyVisible(listing)
-      bookedWeek = getBookedWeek(listing)
-
-      // A live listing keeps its week after payment, so say so before taking the money.
-      if (launchWeek && isLive) {
-        return NextResponse.json(
-          {
-            error:
-              "This listing is already live, so its launch week can't change. Upgrade without choosing a week.",
-          },
-          { status: 400 }
-        )
-      }
-
-      // An unpaid listing may be parked in a week the buyer never picked, and the dashboard and
-      // pricing upgrades don't ask for one, so the choice from the abandoned checkout still counts.
-      if (!launchWeek && !isLive) {
-        const earlierChoice = await getUnpaidRequestedWeek({ itemType, itemId })
-        if (isBookableWeek(earlierChoice)) {
-          requestedWeek = earlierChoice
-        } else if (listing.awaitingPayment) {
-          requestedWeek = getPaidLaunchWeek({ saved: getSavedWeek(listing) })
-        }
-      }
-    }
-
-    if (launchYear && launchWeek) {
-      const wantedWeek = { year: launchYear, week: launchWeek }
-      try {
-        // An upgrade may keep the week it is booked in after booking for that week closes.
-        if (!isSameWeek(wantedWeek, bookedWeek)) {
-          resolveTargetLaunchWeek({ launchYear, launchWeek })
-        }
-      } catch (slotError) {
-        if (!(slotError instanceof LaunchSlotError)) throw slotError
-        return NextResponse.json(
-          { error: slotError.message },
-          { status: slotError.status }
-        )
-      }
-      requestedWeek = wantedWeek
-    }
-
-    let payment
-    try {
-      payment = await db.transaction(async (tx) => {
-        return await createPayment(
-          {
-            userId: user.id,
-            paymentType: "listing",
-            tier: tier as Tier,
-            toolId: itemType === "tool" && itemId ? itemId : null,
-            productId: itemType === "product" && itemId ? itemId : null,
-            amount: plan.priceInCents,
-            currency: "USD",
-            status: "pending",
-            idempotencyKey: idempotencyKey ?? undefined,
-            metadata: JSON.stringify({
-              itemType: itemType ?? null,
-              itemId: itemId ?? null,
-              tier,
-              isPreSubmit: !itemId,
-              dodoProductId: listingProductId,
-              ...(requestedWeek && { requestedWeek }),
-            }),
-          },
-          tx
-        )
-      })
-    } catch (txError: any) {
-      if (idempotencyKey && txError?.code === "23505") {
-        const existing = await getPaymentByIdempotencyKey(
-          idempotencyKey,
-          user.id
-        )
-        if (existing?.checkoutUrl && existing.dodoCheckoutSessionId) {
-          return NextResponse.json({
-            checkoutUrl: existing.checkoutUrl,
-            sessionId: existing.dodoCheckoutSessionId,
-            paymentId: existing.id,
-          })
-        }
-      }
-      throw txError
-    }
-
-    try {
-      const productCartItem = {
-        product_id: listingProductId,
-        quantity: 1,
-        amount: plan.priceInCents,
-      }
-
-      const origin = req.nextUrl.origin || SITE_CONFIG.url
-      const returnUrl = !itemId
-        ? `${origin}${ROUTES.SUBMIT_PREPAID_RETURN(payment.id, tier)}`
-        : !itemType || !returnToSubmit
-          ? `${origin}${ROUTES.DASHBOARD_UPGRADE_RETURN(itemId, itemType ?? "product", tier)}`
-          : `${origin}${ROUTES.SUBMIT_LAUNCH_RESULT(itemId, itemType, tier, requestedWeek ?? undefined)}`
-
-      const dodoSession = await createDodoCheckoutSession({
-        productCart: [productCartItem],
-        customer: {
-          email: user.email,
-          name: user.name,
-        },
-        returnUrl,
-        billingCurrency: "USD",
-        featureFlags: {
-          allow_currency_selection: false,
-        },
-        metadata: {
-          paymentId: payment.id,
-          userId: user.id,
-          paymentType: "listing",
-          itemType: itemType ?? "",
-          itemId: itemId ?? "",
-          tier,
-          isPreSubmit: itemId ? "false" : "true",
-        },
-      })
-
-      await updatePaymentDodoSession({
-        id: payment.id,
-        dodoCheckoutSessionId: dodoSession.session_id,
-        checkoutUrl: dodoSession.checkout_url,
-      })
-
-      return NextResponse.json({
-        checkoutUrl: dodoSession.checkout_url,
-        sessionId: dodoSession.session_id,
-        paymentId: payment.id,
-      })
-    } catch (dodoError) {
-      console.error("Dodo session creation error:", dodoError)
-      await updatePaymentStatus({ id: payment.id, status: "failed" })
-      return NextResponse.json(
-        {
-          error:
-            "Unable to reach payment provider. Please try again in a few moments.",
-        },
-        { status: 502 }
-      )
-    }
+    const origin = req.nextUrl.origin || SITE_CONFIG.url
+    return await openCheckout({
+      user,
+      idempotencyKey,
+      dodoProductId: listingProductId,
+      amount: plan.priceInCents,
+      payment: {
+        tier,
+        toolId: itemType === "tool" && itemId ? itemId : null,
+        productId: itemType === "product" && itemId ? itemId : null,
+      },
+      metadata: {
+        itemType: itemType ?? null,
+        itemId: itemId ?? null,
+        tier,
+        isPreSubmit: !itemId,
+        ...(requestedWeek && { requestedWeek }),
+      },
+      providerMetadata: {
+        itemType: itemType ?? "",
+        itemId: itemId ?? "",
+        tier,
+        isPreSubmit: itemId ? "false" : "true",
+      },
+      getReturnUrl: (paymentId) =>
+        !itemId
+          ? `${origin}${ROUTES.SUBMIT_PREPAID_RETURN(paymentId, tier)}`
+          : !itemType || !returnToSubmit
+            ? `${origin}${ROUTES.DASHBOARD_UPGRADE_RETURN(itemId, itemType ?? "product", tier)}`
+            : `${origin}${ROUTES.SUBMIT_LAUNCH_RESULT(itemId, itemType, tier, requestedWeek ?? undefined)}`,
+    })
   } catch (error) {
     console.error("Checkout creation error:", error)
     return NextResponse.json(
@@ -660,6 +525,104 @@ export const POST = async (req: NextRequest) => {
     )
   }
 }
+
+const unavailable = (name: string) =>
+  NextResponse.json(
+    {
+      error: `${name} can't be bought right now. You have not been charged. Please try again later or contact ${SITE_CONFIG.supportEmail}.`,
+    },
+    { status: 503 }
+  )
+
+// Stores a pending listing payment, then opens the provider's checkout for it.
+const openCheckout = async ({
+  user,
+  idempotencyKey,
+  dodoProductId,
+  amount,
+  payment: details,
+  metadata,
+  providerMetadata,
+  getReturnUrl,
+}: {
+  user: { id: string; email: string; name: string }
+  idempotencyKey: string | null
+  dodoProductId: string
+  amount: number
+  payment: Pick<NewPayment, "tier" | "toolId" | "productId">
+  metadata: Record<string, unknown>
+  providerMetadata: Record<string, string>
+  getReturnUrl: (paymentId: string) => string
+}): Promise<NextResponse> => {
+  let payment
+  try {
+    payment = await createPayment({
+      ...details,
+      userId: user.id,
+      paymentType: "listing",
+      amount,
+      currency: "USD",
+      status: "pending",
+      idempotencyKey: idempotencyKey ?? undefined,
+      metadata: JSON.stringify({ ...metadata, dodoProductId }),
+    })
+  } catch (error) {
+    // Two requests with one idempotency key: the first one's checkout is returned to both.
+    const existing =
+      idempotencyKey && isUniqueViolation(error)
+        ? await getPaymentByIdempotencyKey(idempotencyKey, user.id)
+        : null
+    if (!existing?.checkoutUrl || !existing.dodoCheckoutSessionId) throw error
+    return NextResponse.json({
+      checkoutUrl: existing.checkoutUrl,
+      sessionId: existing.dodoCheckoutSessionId,
+      paymentId: existing.id,
+    })
+  }
+
+  try {
+    const dodoSession = await createDodoCheckoutSession({
+      productCart: [{ product_id: dodoProductId, quantity: 1, amount }],
+      customer: { email: user.email, name: user.name },
+      returnUrl: getReturnUrl(payment.id),
+      billingCurrency: "USD",
+      featureFlags: { allow_currency_selection: false },
+      metadata: {
+        paymentId: payment.id,
+        userId: user.id,
+        paymentType: "listing",
+        ...providerMetadata,
+      },
+    })
+
+    await updatePaymentDodoSession({
+      id: payment.id,
+      dodoCheckoutSessionId: dodoSession.session_id,
+      checkoutUrl: dodoSession.checkout_url,
+    })
+
+    return NextResponse.json({
+      checkoutUrl: dodoSession.checkout_url,
+      sessionId: dodoSession.session_id,
+      paymentId: payment.id,
+    })
+  } catch (dodoError) {
+    console.error("Dodo session creation error:", dodoError)
+    await updatePaymentStatus({ id: payment.id, status: "failed" })
+    return NextResponse.json(
+      {
+        error:
+          "Unable to reach payment provider. Please try again in a few moments.",
+      },
+      { status: 502 }
+    )
+  }
+}
+
+const isUniqueViolation = (error: unknown): boolean =>
+  [error, (error as Error | undefined)?.cause].some(
+    (item) => (item as { code?: string } | undefined)?.code === "23505"
+  )
 
 const getItemCurrentTier = async (
   toolId?: string,

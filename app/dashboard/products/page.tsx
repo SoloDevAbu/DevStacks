@@ -7,6 +7,7 @@ import { getCurrentUserProfile } from "@/db/queries/users/get-profile"
 import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 import { DashboardSignInPrompt } from "@/components/dashboard/dashboard-sign-in-prompt"
 import { ProductsList } from "@/components/dashboard/products-list"
+import { LaunchPackNotice } from "@/components/dashboard/launch-pack-notice"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import {
@@ -53,6 +54,7 @@ const DashboardProductsPage = async ({
   return (
     <div className={dashboardPageContainer}>
       <DashboardNav activeTab="products" username={profile?.username} />
+      <LaunchPackNotice userId={session.user.id} />
       <ProductsList products={products} />
     </div>
   )

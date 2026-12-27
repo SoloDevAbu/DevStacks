@@ -22,6 +22,9 @@ export const SUBMIT_PREPAID_PARAMS = {
   PAYMENT_ID: "payment_id",
 } as const
 
+// Set on the page a buyer returns to after buying a launch pack.
+export const PACK_RETURN_PARAM = "pack"
+
 export interface SubmitWeek {
   year: number
   week: number
@@ -88,6 +91,13 @@ export const ROUTES = {
       [SUBMIT_PREPAID_PARAMS.PAYMENT_ID]: paymentId,
       [SUBMIT_ENTRY_PARAMS.TIER]: tier,
     })}`,
+  SUBMIT_PACK_RETURN: (tier: string) =>
+    `/submit?${new URLSearchParams({
+      [SUBMIT_PREPAID_PARAMS.UNLOCKED]: "true",
+      [SUBMIT_ENTRY_PARAMS.TIER]: tier,
+      [PACK_RETURN_PARAM]: "true",
+    })}`,
+  DASHBOARD_PACK_RETURN: `/dashboard?${PACK_RETURN_PARAM}=true`,
   DASHBOARD_UPGRADE_RETURN: (
     itemId: string,
     itemType: "product" | "tool",
