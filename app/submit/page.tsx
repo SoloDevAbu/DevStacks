@@ -23,7 +23,7 @@ import { buildSocialMetadata } from "@/utils/seo"
 
 const PAGE_URL = `${SITE_CONFIG.url}${ROUTES.SUBMIT}`
 const PAGE_TITLE = "Submit Your Product or Developer Tool for Free"
-const PAGE_DESCRIPTION = `Submit your SaaS, app or developer tool to ${SITE_CONFIG.name}. Free launches run for a week, and your link is dofollow while our badge is live on your site.`
+const PAGE_DESCRIPTION = `Submit your SaaS, app or developer tool to ${SITE_CONFIG.name}. Free launches run for a week, and your approved listing stays up with a link to your site.`
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,

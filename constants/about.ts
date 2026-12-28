@@ -1,3 +1,4 @@
+import { LISTING_LINK_RULE } from "@/constants/plans"
 import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
 import { SITE_CONFIG, CREATOR_SOCIALS } from "@/constants/site"
 
@@ -30,7 +31,7 @@ export const ABOUT_PAGE = {
     },
     {
       title: "How links work",
-      body: `Links on free listings are nofollow until the maker displays the ${SITE_CONFIG.name} badge on their site. Premium and Premium+ listings carry a permanent dofollow link on their listing page. We do not sell links anywhere else on the site.`,
+      body: `${LISTING_LINK_RULE} Links in ads and in new paid launch stories are marked as sponsored. We do not sell links.`,
     },
   ],
   founder: {

@@ -356,7 +356,7 @@ export const LAUNCH_TERMS: readonly GlossaryTerm[] = [
       "It sends visitors from the maker's site to the listing, where they can vote or comment.",
       "On some platforms it changes the listing's link from nofollow to dofollow.",
     ],
-    onLaunchNests: `On ${SITE_CONFIG.name}, a free listing's link is nofollow until the maker shows the badge on their site. A weekly check confirms the badge is still there; Premium and Premium+ listings carry a permanent dofollow link.`,
+    onLaunchNests: `On ${SITE_CONFIG.name}, the badge is optional. It never changes the listing's link, which is dofollow on every approved listing.`,
     relatedTerms: ["dofollow-link", "nofollow-link", "backlink"],
     relatedLinks: [
       { label: "Pricing and listing plans", href: ROUTES.PRICING },

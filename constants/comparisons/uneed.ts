@@ -99,13 +99,13 @@ export const UNEED_COMPARISON: PlatformComparison = {
       key: "freelink",
       label: "Dofollow link (free)",
       competitorValue: "Upvote score of 20 or more",
-      launchNestsValue: LAUNCHNESTS_FACTS.freeLink,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "paidlink",
       label: "Dofollow link (paid)",
       competitorValue: "For life on Skip the line, Relaunch and Pro launches",
-      launchNestsValue: LAUNCHNESTS_FACTS.paidLink,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "subscription",
@@ -144,9 +144,9 @@ export const UNEED_COMPARISON: PlatformComparison = {
       subtitle: "What happens after launch day",
       competitorAngle:
         "On Uneed's free line, an upvote score of 20 or more earns a dofollow link, 10 to 19 keeps the product published with a nofollow link, and below 10 the product is removed from the line. Fast-track launches get a dofollow link from a score of 10. Skip the line, Relaunch ($15) and Pro launches get a dofollow link for life with no minimum.",
-      launchNestsAngle: `${LAUNCHNESTS_ANGLES.retention} Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site; paid listings are dofollow permanently.`,
+      launchNestsAngle: `${LAUNCHNESTS_ANGLES.retention} Every approved listing gets the same dofollow link, free or paid.`,
       practicalTakeaway:
-        "Uneed's thresholds reward makers who can bring voters. On LaunchNests the free dofollow link depends on keeping the badge on your site, not on votes.",
+        "Uneed's thresholds reward makers who can bring voters. On LaunchNests the dofollow link doesn't depend on votes, a badge or a paid plan.",
     },
     {
       id: "tech-stack",
@@ -165,7 +165,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
       competitorAngle:
         "Uneed: free line; Fast-track $19.99; Skip the line $39.99; Relaunch $15; Uneed Pro $99/year or monthly (+3 vote multiplier and one free relaunch a month). Uneed also sells public reviews ($197), newsletter sponsoring ($249), and directory submission ($249).",
       launchNestsAngle:
-        `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose ${PAID_WEEK_CHOICE}, permanent dofollow link, an AI-written launch profile and ${PROMOTED_PLACEMENT}); Premium+ ${PREMIUM_PLUS_PRICE} one-time (the same, shown before Premium listings). There is no subscription.`,
+        `LaunchNests: free; Premium ${PREMIUM_PRICE} one-time (choose ${PAID_WEEK_CHOICE}, an AI-written launch profile and ${PROMOTED_PLACEMENT}); Premium+ ${PREMIUM_PLUS_PRICE} one-time (the same, shown before Premium listings). There is no subscription.`,
       practicalTakeaway:
         `Uneed has more paid options and a much larger audience to sell to. LaunchNests is simpler. Premium (${PREMIUM_PRICE}) costs less than Fast-track ($19.99); Premium+ (${PREMIUM_PLUS_PRICE}) costs more than Fast-track but less than Skip the line ($39.99).`,
     },
@@ -226,7 +226,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
         title: "List on LaunchNests",
         timing: "Next open week",
         action:
-          `Submit to LaunchNests in an open free slot (or ${PREMIUM_PRICE} Premium), list the tools your product is built with, and add the badge for a dofollow link.`,
+          `Submit to LaunchNests in an open free slot (or ${PREMIUM_PRICE} Premium) and list the tools your product is built with.`,
         outcome: "A live developer listing with tech-stack links immediately.",
       },
       {
@@ -265,7 +265,7 @@ export const UNEED_COMPARISON: PlatformComparison = {
     {
       question: "Does LaunchNests require upvotes to stay listed?",
       answer:
-        "No. An approved LaunchNests listing stays live whatever its vote count; community votes decide the weekly winners, not whether you stay listed. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site.",
+        "No. An approved LaunchNests listing stays live whatever its vote count; community votes decide the weekly winners, not whether you stay listed. Every approved listing gets a dofollow link, whatever its vote count.",
     },
     {
       question: "How much does Uneed Pro and a public review cost?",

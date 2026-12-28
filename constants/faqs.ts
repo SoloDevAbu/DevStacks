@@ -6,7 +6,7 @@ import {
   FEED_AD_AFTER_ITEMS,
 } from "@/constants/ads"
 import { LAUNCH_GOES_LIVE_RULE } from "@/constants/listing-refund"
-import { PLANS, TIER } from "@/constants/plans"
+import { LISTING_LINK_RULE, PLANS, TIER } from "@/constants/plans"
 import { PAID_PLACEMENT_DISCLOSURE } from "@/constants/rankings"
 
 export interface FaqItem {
@@ -61,7 +61,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `Is listing on ${SITE_CONFIG.name} free?`,
-        answer: `Yes, listing on ${SITE_CONFIG.name} is 100% free for open-source projects, indie hackers, and developer tool companies. Every approved tool or product receives full directory indexing, structured schema markup, and inclusion in AI crawler feeds. Free listings earn a Do-Follow backlink by embedding our badge, and optional Premium tiers include one permanently.`,
+        answer: `Yes, listing on ${SITE_CONFIG.name} is 100% free for open-source projects, indie hackers, and developer tool companies. Every approved tool or product receives full directory indexing, structured schema markup, and inclusion in AI crawler feeds. ${LISTING_LINK_RULE}`,
       },
       {
         question: `How does the community ranking and voting system work?`,
@@ -102,7 +102,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         question: `Do sponsored listings include a dofollow backlink?`,
-        answer: `The link in an ad is marked as sponsored, so it is not a Do-Follow link. ${PLANS[TIER.PREMIUM].name} and ${PLANS[TIER.PREMIUM_PLUS].name} listings have a permanent Do-Follow link on their own listing page, and booking ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks of ads upgrades your listing to ${PLANS[TIER.PREMIUM].name}. ${AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD} weeks in the sidebar upgrades it to ${PLANS[TIER.PREMIUM_PLUS].name}.`,
+        answer: `The link in an ad is marked as sponsored, so it is not a Do-Follow link. ${LISTING_LINK_RULE} Booking ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks of ads upgrades your listing to ${PLANS[TIER.PREMIUM].name}. ${AD_TIER_BONUS.PREMIUM_PLUS_THRESHOLD} weeks in the sidebar upgrades it to ${PLANS[TIER.PREMIUM_PLUS].name}.`,
       },
       {
         question: `How do I reserve a sponsorship slot?`,
@@ -122,7 +122,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         question: `How does listing on ${SITE_CONFIG.name} improve my tool's SEO?`,
-        answer: `${SITE_CONFIG.name} provides directory indexing, Server-Side Rendered (SSR) HTML for lightning-fast crawling, automated favicon and metadata extraction, and contextual Do-Follow links within technical content. Our optimized directory taxonomy creates strong internal linking signals that boost your organic search footprint on Google and Bing.`,
+        answer: `${SITE_CONFIG.name} provides directory indexing, Server-Side Rendered (SSR) HTML for lightning-fast crawling, and automated favicon and metadata extraction. Our optimized directory taxonomy creates strong internal linking signals that boost your organic search footprint on Google and Bing.`,
       },
       {
         question: `Will my tool appear when someone asks ChatGPT, Claude, or Perplexity for recommendations?`,

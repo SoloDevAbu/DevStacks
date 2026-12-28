@@ -18,7 +18,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
   name: "Fazier Alternative",
   comparedPlatformName: "Fazier",
   metaTitle: "Fazier Alternative: LaunchNests vs Fazier",
-  metaDescription: `Fazier lists free launches within 30 days and requires a backlink. LaunchNests launches weekly, with permanent dofollow from ${PREMIUM_PLAN.price}. Compare both.`,
+  metaDescription: `Fazier lists free launches within 30 days and requires a backlink. LaunchNests launches weekly, free or ${PREMIUM_PLAN.price} once. Compare both.`,
   keywords: [
     "Fazier alternative",
     "alternatives to Fazier",
@@ -39,7 +39,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
   ],
   heroBadge: "Comparison guide",
   heroTitle: "Fazier Alternative for Developer Tools, SaaS and AI Products",
-  heroDescription: `Fazier is a daily launch site for products and tools. Its free launch is reviewed and listed within 30 days and needs a backlink to Fazier. Paid plans are one-time. LaunchNests is a weekly launch site for software, with a free launch in the next open week and a ${PREMIUM_PLAN.price} one-time plan for a permanent dofollow link. The differences are wait time, link rules and price.`,
+  heroDescription: `Fazier is a daily launch site for products and tools. Its free launch is reviewed and listed within 30 days and needs a backlink to Fazier. Paid plans are one-time. LaunchNests is a weekly launch site for software, with a free launch in the next open week and a ${PREMIUM_PLAN.price} one-time plan to choose your week. The differences are wait time, link rules and price.`,
   comparedPlatformProfile: {
     name: "Fazier",
     tagline: "Daily launch site for products and tools",
@@ -81,7 +81,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
       label: "Free launch requirement",
       competitorValue: "Backlink to Fazier on your homepage or footer",
       launchNestsValue:
-        "None. Dofollow only while the LaunchNests badge is on your site",
+        "None; the badge is optional",
     },
     {
       key: "paidplans",
@@ -93,7 +93,7 @@ export const FAZIER_COMPARISON: PlatformComparison = {
       key: "paidlink",
       label: "Permanent dofollow",
       competitorValue: "Premium ($49)",
-      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) and ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price})`,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "measuredlink",
@@ -129,20 +129,20 @@ export const FAZIER_COMPARISON: PlatformComparison = {
     {
       id: "free-link",
       title: "What you give for the free link",
-      subtitle: "Backlink to Fazier vs badge-based dofollow",
+      subtitle: "Backlink to Fazier vs nothing required",
       competitorAngle: "Fazier asks for a backlink to Fazier on the free plan.",
       launchNestsAngle:
-        "LaunchNests gives free listings a dofollow link while our badge is on your site, and nofollow if you remove it.",
+        "LaunchNests asks for nothing on your site. Every approved listing gets the same dofollow link.",
       practicalTakeaway:
-        "Both ask for something on your site, so pick the one you're happy to show.",
+        "If you'd rather not link back from your site, LaunchNests doesn't ask you to.",
     },
     {
       id: "paid-dofollow",
       title: "What a permanent dofollow costs",
-      subtitle: `$49 vs ${PREMIUM_PLAN.price} one-time`,
+      subtitle: "$49 vs free",
       competitorAngle:
         "On Fazier's stated pricing, a permanent dofollow link is on the $49 Premium plan (Lite is $29 and gives a backlink to the top 3 daily products).",
-      launchNestsAngle: `On LaunchNests, a permanent dofollow link is on the ${PREMIUM_PLAN.price} ${PREMIUM_PLAN.name} plan (and ${PREMIUM_PLUS_PLAN.price} ${PREMIUM_PLUS_PLAN.name}).`,
+      launchNestsAngle: "On LaunchNests the link isn't a paid feature: every approved listing gets the same dofollow link, free or paid.",
       practicalTakeaway: `Don't take either claim on faith: open a live listing, inspect the product link and check its rel attribute (see ${ROUTES.GLOSSARY_TERM("dofollow-link")} and ${ROUTES.DIRECTORIES_LINK_CHECK_REPORT}).`,
     },
   ],
@@ -168,10 +168,10 @@ export const FAZIER_COMPARISON: PlatformComparison = {
       badgeVariant: "new",
       recommendedFor: "Dev tools, APIs, SaaS and AI products",
       explanation:
-        `Pick LaunchNests if you're shipping a dev tool, API, SaaS or AI product and want a permanent dofollow link and a launch week you choose for ${PREMIUM_PLAN.price} with ${PREMIUM_PLAN.name}.`,
+        `Pick LaunchNests if you're shipping a dev tool, API, SaaS or AI product and want a launch week you choose for ${PREMIUM_PLAN.price} with ${PREMIUM_PLAN.name}.`,
       bulletPoints: [
         "You want a free launch in the next open week with no backlink required to list",
-        `You want a permanent dofollow link and your pick of launch week for ${PREMIUM_PLAN.price} one-time`,
+        `You want your pick of launch week for ${PREMIUM_PLAN.price} one-time`,
         "You want your product linked from the pages of the tools it is built with and readable via /llms.txt, Markdown, MCP and CLI",
       ],
     },
@@ -206,13 +206,13 @@ export const FAZIER_COMPARISON: PlatformComparison = {
         stepNumber: 2,
         title: "Launch on LaunchNests",
         timing: "Next open week",
-        action: `Submit to LaunchNests in the next open week (or choose ${PAID_WEEK_CHOICE} with ${PREMIUM_PLAN.name}), list the tools your product is built with, and add the badge for a dofollow link on the free plan.`,
+        action: `Submit to LaunchNests in the next open week (or choose ${PAID_WEEK_CHOICE} with ${PREMIUM_PLAN.name}) and list the tools your product is built with.`,
         outcome:
           "A scheduled weekly launch and permanent category and tech-stack pages.",
       },
     ],
     summary:
-      `Fazier for a daily-ranking launch; LaunchNests for a fixed launch week, tech-stack links and a permanent dofollow link for ${PREMIUM_PLAN.price} with ${PREMIUM_PLAN.name}.`,
+      `Fazier for a daily-ranking launch; LaunchNests for a fixed launch week, tech-stack links and a dofollow link on every approved listing.`,
   },
   faqs: [
     {

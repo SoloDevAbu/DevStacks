@@ -11,7 +11,6 @@ import {
 } from "@/db/queries/tools/get"
 import { BADGE_CHECK_OUTCOME } from "@/constants/badges"
 import { findBadgeLink } from "@/lib/badges/check-link"
-import { revalidateBadgeListing } from "@/lib/badges/recheck-badges"
 import { revalidateCatalog, revalidateVote } from "@/lib/cache/revalidate"
 import { createMarkdownResponse } from "@/lib/seo/markdown-twins"
 import { encodePath } from "@/utils/urls"
@@ -77,14 +76,6 @@ test("listing changes expire both the encoded and the raw path Next may tag a pa
     "_N_T_/products/plain",
     `_N_T_/tools/${ENCODED_SLUG}`,
     `_N_T_/tools/${RAW_SLUG}`,
-  ])
-
-  const badgeTags = await collectRevalidatedTags(() =>
-    revalidateBadgeListing({ itemKind: "product", slug: RAW_SLUG })
-  )
-  assert.deepEqual(badgeTags, [
-    `_N_T_/products/${ENCODED_SLUG}`,
-    `_N_T_/products/${RAW_SLUG}`,
   ])
 })
 

@@ -90,7 +90,7 @@ export const SoonerOfferDialog = ({
               <p className={launchOfferText}>
                 The free spots for that week are full, but {offerPlan.name} can
                 still book it for {offerPlan.price}, paid once. You also get a
-                verified badge and a permanent Do-Follow link.
+                verified badge and a launch story on our blog.
               </p>
               <p className={launchOfferText}>
                 {describeGoLive(offered, status)}

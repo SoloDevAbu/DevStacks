@@ -2,20 +2,16 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {
   BADGE_CHECK_OUTCOME,
+  BADGE_CHECK_MESSAGES,
   BADGE_DIALOG_COPY,
   BADGE_DIMENSIONS,
   BADGE_IMAGE_CACHE,
   BADGE_NOTICE,
   BADGE_STYLE,
 } from "@/constants/badges"
-import { TIER } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import type { ListingKind } from "@/db/queries/badges/badge-listings"
-import {
-  getBadgeCheckMessage,
-  getBadgeDialogCopy,
-  getBadgeNotice,
-} from "@/utils/badges/badge-copy"
+import { getBadgeNotice } from "@/utils/badges/badge-copy"
 import {
   BADGE_IMAGE_CACHE_CONTROL,
   getBadgeImageCacheKey,
@@ -44,8 +40,7 @@ const KINDS: { type: ListingKind; path: string }[] = [
   { type: "product", path: "/products/acme" },
 ]
 const STYLES = Object.values(BADGE_STYLE)
-const PAID_TIERS = [TIER.PREMIUM, TIER.PREMIUM_PLUS]
-const LINK_AT_RISK = /back to nofollow|is nofollow|while the badge|now Do-Follow/i
+const LINK_TERMS = /do-?follow|nofollow while|back to nofollow/i
 
 for (const { type, path } of KINDS) {
   for (const style of STYLES) {
@@ -118,66 +113,38 @@ test("the ranked style is preselected only for a top-3 maker who has not chosen"
   assert.equal(resolveBadgeStyle(BADGE_STYLE.DARK, null), BADGE_STYLE.DARK)
 })
 
-test("free makers keep today's notices", () => {
-  const free = { tier: TIER.FREE, status: "approved" }
-  assert.equal(getBadgeNotice(free), BADGE_NOTICE.AVAILABLE)
-  assert.equal(
-    getBadgeNotice({ ...free, badgeCheckFailures: 2 }),
-    BADGE_NOTICE.LOST
-  )
-  assert.equal(
-    getBadgeNotice({ ...free, badgeVerified: true }),
-    BADGE_NOTICE.ACTIVE
-  )
-  assert.equal(
-    getBadgeNotice({ ...free, badgeVerified: true, badgeCheckFailures: 1 }),
-    BADGE_NOTICE.AT_RISK
-  )
-  assert.equal(getBadgeNotice({ ...free, status: "pending" }), null)
+test("every approved maker gets the same optional badge invitation", () => {
+  assert.equal(getBadgeNotice({ status: "approved" }), BADGE_NOTICE)
+  assert.equal(getBadgeNotice({ status: "approved", badgeVerified: true }), null)
+  assert.equal(getBadgeNotice({ status: "pending" }), null)
 })
 
-test("paid makers get one optional invitation and never a nofollow warning", () => {
-  for (const tier of PAID_TIERS) {
-    const paid = { tier, status: "approved" }
-    assert.equal(getBadgeNotice(paid), BADGE_NOTICE.PAID)
-    assert.equal(
-      getBadgeNotice({ ...paid, badgeCheckFailures: 2 }),
-      BADGE_NOTICE.PAID
-    )
-    assert.equal(
-      getBadgeNotice({ ...paid, badgeVerified: true, badgeCheckFailures: 1 }),
-      BADGE_NOTICE.PAID
-    )
-    assert.equal(getBadgeNotice({ ...paid, badgeVerified: true }), null)
-    assert.equal(getBadgeNotice({ ...paid, status: "pending" }), null)
-  }
-  assert.doesNotMatch(BADGE_NOTICE.PAID.body, LINK_AT_RISK)
-})
+test("badge wording never trades the badge for a link", () => {
+  const copy = [
+    ...Object.values(BADGE_CHECK_MESSAGES),
+    ...Object.values(BADGE_DIALOG_COPY),
+    ...Object.values(BADGE_NOTICE),
+  ]
+  for (const text of copy) assert.doesNotMatch(text, LINK_TERMS)
+  assert.match(BADGE_DIALOG_COPY.description, /optional/)
 
-test("dialog, verify message and AI prompt match the plan", () => {
   const badge = { slug: "acme", type: "tool" as const, style: BADGE_STYLE.CARD }
-  const { ACTIVE, NOT_FOLLOWED, MISSING } = BADGE_CHECK_OUTCOME
+  const prompt = getBadgeAiPrompt(badge)
+  assert.match(prompt, /badge is optional/)
+  assert.doesNotMatch(prompt, /nofollow|sponsored/)
+  assert.ok(prompt.includes(getBadgeHtml(badge)))
+})
 
-  assert.equal(getBadgeDialogCopy(undefined), BADGE_DIALOG_COPY.UNKNOWN)
-  assert.equal(getBadgeDialogCopy(TIER.FREE), BADGE_DIALOG_COPY.FREE)
-  assert.match(getBadgeCheckMessage(ACTIVE, TIER.FREE), /now Do-Follow/)
-  assert.match(getBadgeAiPrompt(badge, TIER.FREE), /Do not add rel="nofollow"/)
-
-  for (const tier of PAID_TIERS) {
-    const { description, embedHint } = getBadgeDialogCopy(tier)
-    assert.match(description, /optional/)
-    assert.doesNotMatch(`${description} ${embedHint}`, LINK_AT_RISK)
-    assert.doesNotMatch(getBadgeCheckMessage(ACTIVE, tier), LINK_AT_RISK)
-    assert.match(getBadgeCheckMessage(NOT_FOLLOWED, tier), /either way/)
-    assert.equal(
-      getBadgeCheckMessage(MISSING, tier),
-      getBadgeCheckMessage(MISSING, TIER.FREE)
-    )
-    const prompt = getBadgeAiPrompt(badge, tier)
-    assert.match(prompt, /badge is optional/)
-    assert.doesNotMatch(prompt, /nofollow/)
-    assert.ok(prompt.includes(getBadgeHtml(badge)))
-  }
+test("a maker may mark their badge link as nofollow", () => {
+  const link = `<a href="${SITE}/tools/acme" rel="nofollow sponsored"></a>`
+  assert.equal(
+    findBadgeLink(link, PAGE, "/tools/acme"),
+    BADGE_CHECK_OUTCOME.ACTIVE
+  )
+  assert.equal(
+    findBadgeLink("<p></p>", PAGE, "/tools/acme"),
+    BADGE_CHECK_OUTCOME.MISSING
+  )
 })
 
 test("sign-in returns to the email link's own address", () => {

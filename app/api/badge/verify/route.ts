@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { auth } from "@/lib/auth"
-import { BADGE_CHECK_OUTCOME } from "@/constants/badges"
+import { BADGE_CHECK_MESSAGES, BADGE_CHECK_OUTCOME } from "@/constants/badges"
 import {
   getOwnedBadgeListing,
   saveBadgeCheck,
@@ -8,9 +8,7 @@ import {
 } from "@/db/queries/badges/badge-listings"
 import { getNextBadgeState } from "@/lib/badges/badge-state"
 import { checkBadgeLink } from "@/lib/badges/check-link"
-import { revalidateBadgeListing } from "@/lib/badges/recheck-badges"
 import { getWeeklyPlacement } from "@/lib/badges/weekly-placement"
-import { getBadgeCheckMessage } from "@/utils/badges/badge-copy"
 import { getListingPath } from "@/utils/urls"
 import { enforceIpRateLimit } from "@/lib/rate-limit-db"
 
@@ -51,11 +49,9 @@ export const GET = async (req: NextRequest) => {
     if (!listing) return error
 
     return NextResponse.json({
-      tier: listing.tier,
       badgeVerified: listing.badgeVerified,
       badgeUrl: listing.badgeUrl,
       badgeCheckedAt: listing.badgeCheckedAt,
-      badgeCheckFailures: listing.badgeCheckFailures,
       placement: await getWeeklyPlacement(listing),
     })
   } catch (error) {
@@ -98,13 +94,12 @@ export const POST = async (req: NextRequest) => {
         ...getNextBadgeState(listing.badgeCheckFailures, outcome, new Date()),
         badgeUrl: pageUrl,
       })
-      if (!listing.badgeVerified) revalidateBadgeListing(listing)
     }
 
     return NextResponse.json({
       verified,
       outcome,
-      message: getBadgeCheckMessage(outcome, listing.tier),
+      message: BADGE_CHECK_MESSAGES[outcome],
     })
   } catch (error) {
     console.error("Failed to verify badge:", error)

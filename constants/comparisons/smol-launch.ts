@@ -26,7 +26,7 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
   name: "Smol Launch Alternative",
   comparedPlatformName: "Smol Launch",
   metaTitle: "Smol Launch Alternative: LaunchNests vs Smol Launch",
-  metaDescription: `Smol Launch's next free week was May 17, 2027 when we checked; Premium is $19. LaunchNests is free, or ${PREMIUM_PRICE} once for permanent dofollow.`,
+  metaDescription: `Smol Launch's next free week was May 17, 2027 when we checked; Premium is $19. LaunchNests is free, or ${PREMIUM_PRICE} once to pick your week.`,
   keywords: [
     "Smol Launch alternative",
     "smollaunch alternative",
@@ -61,7 +61,7 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
   heroBadge: "Comparison guide",
   heroTitle:
     "Smol Launch Alternative for Developer Tools, SaaS and AI Products",
-  heroDescription: `Smol Launch is a weekly launch board for indie makers. A free launch needs votes for five other launches. ${FREE_BADGE_RULE} On December 22, 2026 the pricing page showed May 17, 2027 as the next free week. Premium is $19 per launch for any open week. LaunchNests runs weekly launches for software, free in the next open week or ${PREMIUM_PRICE} once for a permanent dofollow link.`,
+  heroDescription: `Smol Launch is a weekly launch board for indie makers. A free launch needs votes for five other launches. ${FREE_BADGE_RULE} On December 22, 2026 the pricing page showed May 17, 2027 as the next free week. Premium is $19 per launch for any open week. LaunchNests runs weekly launches for software, free in the next open week or ${PREMIUM_PRICE} once to pick your week.`,
   comparedPlatformProfile: {
     name: "Smol Launch",
     tagline: "Weekly product launches for indie makers",
@@ -124,14 +124,14 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
       key: "freelink",
       label: "Link on a free launch",
       competitorValue: "Dofollow while the badge stays verified, else nofollow",
-      launchNestsValue: LAUNCHNESTS_FACTS.freeLink,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "paidlink",
       label: "Link on a paid launch",
       competitorValue:
         "A lasting “verified listing” with no badge; the pricing page doesn't say dofollow",
-      launchNestsValue: LAUNCHNESTS_FACTS.paidLink,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "promotion",
@@ -169,9 +169,9 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
       subtitle: "What the first paid plan includes",
       competitorAngle:
         "Smol Launch Premium is $19 per launch. You pick any open week, skip the badge and votes, and keep a verified listing. It adds no ranking points. The $99 Maker Pass covers every launch for a year.",
-      launchNestsAngle: `LaunchNests Premium is ${PREMIUM_PRICE} once per product. You pick ${PAID_WEEK_CHOICE} and get a permanent dofollow link, plus ${PROMOTED_PLACEMENT}. Votes still decide the weekly winners.`,
+      launchNestsAngle: `LaunchNests Premium is ${PREMIUM_PRICE} once per product. You pick ${PAID_WEEK_CHOICE} and get ${PROMOTED_PLACEMENT}. Votes still decide the weekly winners.`,
       practicalTakeaway:
-        "These two plans are close in price. Choose by audience, and by whether you prefer a board with no paid placement in the ranking or a permanent dofollow link in writing.",
+        "These two plans are close in price. Choose by audience, and by whether you prefer a board with no paid placement in the ranking or promoted placement you can pay for.",
     },
     {
       id: "tech-stack",
@@ -209,7 +209,7 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
         "LaunchNests has a shorter free queue than Smol Launch showed when we checked, and links products to the tools they are built with.",
       bulletPoints: [
         "You want a free launch in the next open week, with no votes to cast first and no badge rule to check",
-        `You want a permanent dofollow link stated in the plan, for ${PREMIUM_PRICE} once`,
+        "You want a dofollow link without keeping a badge on your site",
         "You want your product listed on the pages of the tools it uses",
       ],
     },
@@ -277,7 +277,7 @@ export const SMOL_LAUNCH_COMPARISON: PlatformComparison = {
     },
     {
       question: "How is LaunchNests different from Smol Launch?",
-      answer: `Both run weekly launches from Monday to Monday. LaunchNests lists software only, links each product to the tools it is built with, and doesn't require a badge or votes for a free launch. Premium is ${PREMIUM_PRICE} once (${PREMIUM_PLUS_PRICE} for Premium+) and includes a permanent dofollow link. Smol Launch has run longer, accepts any kind of indie product and has a newsletter.`,
+      answer: `Both run weekly launches from Monday to Monday. LaunchNests lists software only, links each product to the tools it is built with, and doesn't require a badge or votes for a free launch. Premium is ${PREMIUM_PRICE} once (${PREMIUM_PLUS_PRICE} for Premium+), and every approved listing gets a dofollow link. Smol Launch has run longer, accepts any kind of indie product and has a newsletter.`,
     },
   ],
 }

@@ -900,17 +900,8 @@ export const scheduleEntitySummaryBox =
 export const badgePreviewContainer =
   "flex items-center justify-center rounded-2xl border border-slate-200/80 bg-slate-50/70 py-6 px-4 w-full overflow-hidden"
 
-const BADGE_NOTICE_TONES = {
-  active: "border-emerald-200 bg-emerald-50/60 text-emerald-900",
-  warning: "border-amber-200 bg-amber-50/70 text-amber-900",
-  available: "border-blue-200 bg-blue-50/60 text-blue-900",
-} as const
-
-export const badgeNotice = (tone: keyof typeof BADGE_NOTICE_TONES) =>
-  cn(
-    "flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
-    BADGE_NOTICE_TONES[tone]
-  )
+export const badgeNotice =
+  "flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/60 px-4 py-3 text-blue-900 sm:flex-row sm:items-center sm:justify-between"
 
 export const badgeStyleOption = (isActive: boolean) =>
   cn(

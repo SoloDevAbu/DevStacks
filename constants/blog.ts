@@ -83,3 +83,7 @@ export const STORY_REVIEW_LABEL: Record<
     hint: "Shorter than this plan promises. It stays as it is until you regenerate it.",
   },
 }
+
+// Stories come with paid plans, so their links to the maker's site are marked as sponsored. Stories
+// created before this date keep the followed link they were bought with.
+export const STORY_LINKS_SPONSORED_FROM = new Date("2027-01-04T00:00:00Z")

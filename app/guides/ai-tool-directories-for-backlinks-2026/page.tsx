@@ -574,7 +574,7 @@ const AiToolDirectoriesGuidePage = () => {
 
         <ReadyToShowcaseCta
           title={`List your AI tool on ${SITE_CONFIG.name}`}
-          description={`Get a permanent product or developer tool page, weekly launch visibility, and a dofollow backlink with the LaunchNests badge or ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} ${PREMIUM_PLAN.period}).`}
+          description={`Get a permanent product or developer tool page and weekly launch visibility, free or with ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} ${PREMIUM_PLAN.period}).`}
           primaryActionLabel="Submit Your AI Tool"
           primaryActionHref={ROUTES.SUBMIT_TOOL}
           secondaryActionLabel="See Free Dofollow Directories"

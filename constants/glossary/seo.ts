@@ -20,7 +20,7 @@ export const SEO_TERMS: readonly GlossaryTerm[] = [
       "Followed backlinks pass link equity, which helps the linked page rank.",
       "Backlinks also send referral visitors who already have context about the product.",
     ],
-    onLaunchNests: `A ${SITE_CONFIG.name} listing links to the product's website. That link is nofollow on free listings until the badge is shown, and dofollow on Premium and Premium+ listings.`,
+    onLaunchNests: `A ${SITE_CONFIG.name} listing links to the product's website. That link is dofollow on every approved listing, free or paid.`,
     relatedTerms: [
       "dofollow-link",
       "nofollow-link",
@@ -151,7 +151,7 @@ export const SEO_TERMS: readonly GlossaryTerm[] = [
       "They still send visitors and can help search engines discover a page.",
       "Paid links should carry sponsored or nofollow to stay within search engine guidelines.",
     ],
-    onLaunchNests: `Free ${SITE_CONFIG.name} listings start with a nofollow link, which becomes dofollow while the maker shows the ${SITE_CONFIG.name} badge on their site.`,
+    onLaunchNests: `${SITE_CONFIG.name} uses nofollow for secondary and user-written links, such as social links and links in comments. The main link on an approved listing is dofollow.`,
     relatedTerms: ["dofollow-link", "backlink", "launch-badge"],
     relatedLinks: [
       {

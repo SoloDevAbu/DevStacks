@@ -20,7 +20,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
   name: "ScrollLaunch Alternative",
   comparedPlatformName: "ScrollLaunch",
   metaTitle: "ScrollLaunch Alternative: LaunchNests vs ScrollLaunch",
-  metaDescription: `ScrollLaunch has a capped free queue and a $39 Premium launch. LaunchNests is free, or ${PREMIUM_PLAN.price} once for a permanent dofollow link. Compare both.`,
+  metaDescription: `ScrollLaunch has a capped free queue and a $39 Premium launch. LaunchNests is free, or ${PREMIUM_PLAN.price} once to pick your launch week. Compare both.`,
   keywords: [
     "ScrollLaunch alternative",
     "alternatives to ScrollLaunch",
@@ -49,7 +49,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
   heroBadge: "Comparison guide",
   heroTitle:
     "ScrollLaunch Alternative for Developer Tools, SaaS and AI Products",
-  heroDescription: `ScrollLaunch is a weekly product launch platform with a weekly limit on free listings and badge-based dofollow links on the free plan. Its Premium launch is $39 per product, adding a blog story of about 1,800 words and 4+ dofollow backlinks. LaunchNests is free to launch, with a permanent dofollow link for ${PREMIUM_PLAN.price} one-time.`,
+  heroDescription: `ScrollLaunch is a weekly product launch platform with a weekly limit on free listings and badge-based dofollow links on the free plan. Its Premium launch is $39 per product, adding a blog story of about 1,800 words and 4+ dofollow backlinks. LaunchNests is free to launch, with a dofollow link on every approved listing.`,
   comparedPlatformProfile: {
     name: "ScrollLaunch",
     tagline: "Weekly product launch platform with blog stories and ad bundles",
@@ -69,7 +69,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
     keyLimitations: [
       "The free queue is long: on December 22, 2026 the first open free week was 22 weeks away",
       "Free dofollow link depends on keeping the ScrollLaunch badge/link live",
-      `An always-dofollow link starts at $39 vs ${PREMIUM_PLAN.price} on LaunchNests`,
+      "An always-dofollow link starts at $39; LaunchNests gives one to every approved listing",
       "General startup catalog rather than a developer-only one",
     ],
   },
@@ -97,14 +97,14 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       key: "freelink",
       label: "Dofollow link (free)",
       competitorValue: "Yes, while the badge/link stays up on your site",
-      launchNestsValue: LAUNCHNESTS_FACTS.freeLink,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "paidlink",
       label: "Paid dofollow & extras",
       competitorValue:
         "Premium $39: always dofollow, ~1,800-word blog story, 4+ dofollow backlinks",
-      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick ${PAID_WEEK_CHOICE}, AI-written launch profile, ${PROMOTED_PLACEMENT}; ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}): the same, shown before ${PREMIUM_PLAN.name}`,
+      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): pick ${PAID_WEEK_CHOICE}, AI-written launch profile, ${PROMOTED_PLACEMENT}; ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}): the same, shown before ${PREMIUM_PLAN.name}`,
     },
     {
       key: "ads",
@@ -138,9 +138,9 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       subtitle: "How both handle free dofollow links",
       competitorAngle:
         "ScrollLaunch lets free listings get a dofollow link as long as the ScrollLaunch badge or backlink stays live on your site, and re-checks it weekly. Free launches wait for an open week, and the number of free listings is limited: 25 a week through 2026, 50 a week from 2027.",
-      launchNestsAngle: `LaunchNests free listings are nofollow by default and become dofollow while the LaunchNests badge stays active on your site. There are ${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week, and you pick from the weeks that still have one.`,
+      launchNestsAngle: `Every approved LaunchNests listing gets a dofollow link, with no badge needed. There are ${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week, and you pick from the weeks that still have one.`,
       practicalTakeaway:
-        "Both reward a live badge with a dofollow link, so the practical difference is how long you wait. Check both schedules before you plan a free launch.",
+        "ScrollLaunch needs its badge for the free dofollow link and LaunchNests doesn't. Check both schedules before you plan a free launch.",
     },
     {
       id: "paid-tiers",
@@ -148,9 +148,9 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       subtitle: "What you get when you pay once",
       competitorAngle:
         "ScrollLaunch Premium costs $39 per product and adds an always-dofollow link, placement above standard listings, a blog story of about 1,800 words, and 4+ dofollow backlinks. Launch sooner ($19) only moves a free launch to an earlier week.",
-      launchNestsAngle: `LaunchNests ${PREMIUM_PLAN.name} costs ${PREMIUM_PLAN.price} one-time for a permanent dofollow link, your choice of launch week, a verified badge, an AI-written launch profile, and ${PROMOTED_PLACEMENT}. ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}) listings are shown before ${PREMIUM_PLAN.name} ones.`,
+      launchNestsAngle: `LaunchNests ${PREMIUM_PLAN.name} costs ${PREMIUM_PLAN.price} one-time for your choice of launch week, a verified badge, an AI-written launch profile, and ${PROMOTED_PLACEMENT}. ${PREMIUM_PLUS_PLAN.name} (${PREMIUM_PLUS_PLAN.price}) listings are shown before ${PREMIUM_PLAN.name} ones.`,
       practicalTakeaway:
-        `Pay ScrollLaunch if you specifically want its blog story and 4+ backlinks; choose LaunchNests ${PREMIUM_PLAN.name} if you want a permanent dofollow link for less (${PREMIUM_PLAN.price} against $39).`,
+        `Pay ScrollLaunch if you specifically want its blog story and 4+ backlinks; choose LaunchNests ${PREMIUM_PLAN.name} if you want to choose your launch week for less (${PREMIUM_PLAN.price} against $39).`,
     },
     {
       id: "tech-stack",
@@ -185,9 +185,9 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       badgeVariant: "new",
       recommendedFor: "Dev tools, APIs and technical SaaS",
       explanation:
-        `LaunchNests ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) is cheaper for a permanent dofollow link, and the site is built around developer tools and the products made with them.`,
+        `LaunchNests ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}) is cheaper than a $39 Premium launch, and the site is built around developer tools and the products made with them.`,
       bulletPoints: [
-        `You want a permanent dofollow link for ${PREMIUM_PLAN.price} one-time`,
+        "You want a dofollow link without keeping a badge on your site",
         "You build a developer tool or want your product linked from the tools it uses",
         "You want a free launch in the next week with an open slot",
       ],
@@ -199,10 +199,10 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
       badgeVariant: "neutral",
       recommendedFor: "Bootstrapped launches",
       explanation:
-        "Both have free weekly slots with badge-based dofollow links, so you can submit to both.",
+        "Both have free weekly slots, so you can submit to both.",
       bulletPoints: [
-        "Submit to both on the free tier and embed both badges",
-        "Or pair a free listing on one with a paid permanent dofollow on the other",
+        "Submit to both on the free tier and embed the ScrollLaunch badge",
+        "Or pair a free listing on one with a paid launch on the other",
       ],
     },
   ],
@@ -210,7 +210,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
     heading: "Using ScrollLaunch and LaunchNests together",
     subheading: "Two weekly launches with complementary strengths",
     description:
-      "Because both run weekly cohorts and offer free listings with badge-based dofollow links, you can run them side by side:",
+      "Because both run weekly cohorts and offer free listings, you can run them side by side:",
     strategySteps: [
       {
         stepNumber: 1,
@@ -231,7 +231,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
           "A second launch week booked, months later if you stay in the free queue.",
       },
     ],
-    summary: `ScrollLaunch for its blog story bundle; LaunchNests for a sooner free launch and a ${PREMIUM_PLAN.price} permanent dofollow link.`,
+    summary: `ScrollLaunch for its blog story bundle; LaunchNests for a sooner free launch, or ${PREMIUM_PLAN.price} to choose your week.`,
   },
   faqs: [
     {
@@ -246,7 +246,7 @@ export const SCROLLLAUNCH_COMPARISON: PlatformComparison = {
     },
     {
       question: "How does LaunchNests compare to ScrollLaunch on price?",
-      answer: `Both have a free tier with badge-based dofollow links. On paid plans, LaunchNests Premium is ${PREMIUM_PLAN.price} one-time (${PREMIUM_PLUS_PLAN.price} for Premium+), compared with a $39 list price for ScrollLaunch Premium.`,
+      answer: `Both have a free tier. ScrollLaunch ties the free dofollow link to its badge; LaunchNests gives one to every approved listing. On paid plans, LaunchNests Premium is ${PREMIUM_PLAN.price} one-time (${PREMIUM_PLUS_PLAN.price} for Premium+), compared with a $39 list price for ScrollLaunch Premium.`,
     },
   ],
 }
