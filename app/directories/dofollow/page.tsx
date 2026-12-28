@@ -50,7 +50,6 @@ const DofollowDirectoriesPage = () => (
   <FilteredDirectoriesPage
     path={PAGE_PATH}
     breadcrumbLabel="Dofollow Directories"
-    categoryPill="Verified dofollow directories"
     title="Dofollow Launch & AI Tool Directories (Checked Weekly)"
     description="Only the launch platforms, software directories, and AI directories whose real sample listing returned a crawlable dofollow link in our latest weekly HTML check."
     filter={isDofollowDirectory}

@@ -1,9 +1,7 @@
+import { PageSection } from "@/components/shared/page-section"
 import { DIRECTORY_CHECK } from "@/constants/directories"
 import { SITE_CONFIG } from "@/constants/site"
-import {
-  comparisonSectionSubtitle,
-  comparisonSectionTitle,
-} from "@/utils/styles"
+import { freeToolStepList, proseParagraph } from "@/utils/styles"
 
 const STEPS = [
   "For each directory we pick one real product listing and note the product's own website. Where that listing is on a paid plan or won a placement, the directory page says so.",
@@ -13,20 +11,17 @@ const STEPS = [
 ] as const
 
 export const CheckMethodology = () => (
-  <section id="methodology" className="flex flex-col gap-4">
-    <div>
-      <h2 className={comparisonSectionTitle}>How we check links</h2>
-      <p className={comparisonSectionSubtitle}>
-        Directories often say one thing about links and do another, so we
-        measure instead of taking their word for it.
-      </p>
-    </div>
-    <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
+  <PageSection
+    id="methodology"
+    title="How we check links"
+    description="Directories often say one thing about links and do another, so we measure instead of taking their word for it."
+  >
+    <ol className={freeToolStepList}>
       {STEPS.map((step) => (
         <li key={step}>{step}</li>
       ))}
     </ol>
-    <p className="text-sm leading-relaxed text-slate-600">
+    <p className={proseParagraph}>
       One listing is a sample, not a guarantee: many directories give paid
       listings a dofollow link and free listings a nofollow one, so read the
       measured result next to the directory&apos;s stated policy. A link added
@@ -35,5 +30,5 @@ export const CheckMethodology = () => (
       {DIRECTORY_CHECK.HISTORY_LIMIT} checks. {SITE_CONFIG.name} is one of the
       sites listed, and it is checked the same way.
     </p>
-  </section>
+  </PageSection>
 )

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import {
   Table,
   TableBody,
@@ -13,14 +14,17 @@ import {
   dashedTableHead,
   dashedTableHighlight,
   dashedTableRow,
+  dashedTableWide,
 } from "@/utils/styles"
 
 interface DashedTableProps {
   columns: readonly string[]
   /** One array of cells per row, in column order. The first cell names the row. */
-  rows: readonly (readonly string[])[]
+  rows: readonly (readonly ReactNode[])[]
   highlightColumn?: number
   highlightRow?: number
+  /** For six or more columns: scrolls sideways sooner instead of squeezing the text. */
+  wide?: boolean
 }
 
 export const DashedTable = ({
@@ -28,8 +32,9 @@ export const DashedTable = ({
   rows,
   highlightColumn,
   highlightRow,
+  wide = false,
 }: DashedTableProps) => (
-  <Table className={dashedTable}>
+  <Table className={cn(dashedTable, wide && dashedTableWide)}>
     <TableHeader>
       <TableRow className={dashedTableRow}>
         {columns.map((column) => (
@@ -41,7 +46,7 @@ export const DashedTable = ({
     </TableHeader>
     <TableBody>
       {rows.map((cells, rowIndex) => (
-        <TableRow key={cells[0]} className={dashedTableRow}>
+        <TableRow key={rowIndex} className={dashedTableRow}>
           {cells.map((cell, columnIndex) => (
             <TableCell
               key={columns[columnIndex]}

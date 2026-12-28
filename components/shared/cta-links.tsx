@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { ctaButton } from "@/utils/styles"
 
 interface CtaLink {
   label: string
@@ -11,18 +12,25 @@ export const CtaLinks = ({
   secondary,
 }: {
   primary: CtaLink
-  secondary: CtaLink
+  secondary?: CtaLink
 }) => (
   <div className="flex flex-wrap items-center gap-2.5">
-    <Button nativeButton={false} render={<Link href={primary.href} />}>
+    <Button
+      className={ctaButton}
+      nativeButton={false}
+      render={<Link href={primary.href} />}
+    >
       {primary.label}
     </Button>
-    <Button
-      variant="outline"
-      nativeButton={false}
-      render={<Link href={secondary.href} />}
-    >
-      {secondary.label}
-    </Button>
+    {secondary && (
+      <Button
+        variant="outline"
+        className={ctaButton}
+        nativeButton={false}
+        render={<Link href={secondary.href} />}
+      >
+        {secondary.label}
+      </Button>
+    )}
   </div>
 )

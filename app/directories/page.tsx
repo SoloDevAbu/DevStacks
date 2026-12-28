@@ -4,7 +4,9 @@ import { CheckMethodology } from "@/components/directories/check-methodology"
 import { DirectoryTable } from "@/components/directories/directory-table"
 import { DirectoryStatGrid } from "@/components/directories/stat-grid"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
-import { RelatedResources } from "@/components/shared/related-resources"
+import { PageHeader } from "@/components/shared/page-header"
+import { PageSection } from "@/components/shared/page-section"
+import { RelatedGuides } from "@/components/shared/related-guides"
 import {
   DIRECTORY_KIND,
   DIRECTORY_KIND_PLURAL_LABELS,
@@ -20,6 +22,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { formatLongDate } from "@/utils/date"
+import { AI_PROMPTS } from "@/lib/prompts"
 import { canonicalWithMarkdown } from "@/utils/seo"
 import {
   formatDirectoryPricesCheckedLabel,
@@ -29,14 +32,7 @@ import {
 import {
   compareLinkList,
   compareLinkPill,
-  comparisonCategoryPill,
-  comparisonH1,
-  comparisonHeroWrapper,
-  comparisonLeadParagraph,
-  comparisonPageContainer,
-  comparisonSectionSubtitle,
-  comparisonSectionTitle,
-  comparisonTrustBar,
+  pageHeaderMeta,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -134,66 +130,55 @@ const DirectoriesPage = async () => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedLd) }}
       />
 
-      <PageBreadcrumb
-        items={[
-          { name: "Home", href: ROUTES.HOME },
-          { name: "Launch Directories" },
-        ]}
-      />
-
-      <div className={comparisonPageContainer}>
-        <header className={comparisonHeroWrapper}>
-          <div className={comparisonCategoryPill}>
-            <span>Launch directory database</span>
-          </div>
-
-          <h1 className={comparisonH1}>{PAGE_TITLE}</h1>
-
-          <p className={comparisonLeadParagraph}>
-            Every directory says something about the link you get. We list what
-            each one charges and how long review takes, then check a real
-            listing every week to see whether its link to the product is
-            dofollow or nofollow today.
-          </p>
-
-          <div className={comparisonTrustBar}>
-            <span>
-              {formatDirectoryPricesCheckedLabel(LAUNCH_DIRECTORIES)}
-            </span>
-            {summary.lastCheckedAt && (
-              <>
-                <span>·</span>
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Launch Directories" },
+          ]}
+        />
+        <PageHeader
+          heading={PAGE_TITLE}
+          description="Every directory says something about the link you get. We list what each one charges and how long review takes, then check a real listing every week to see whether its link to the product is dofollow or nofollow today."
+          aiPrompt={AI_PROMPTS.directories}
+          askAiLabel="ASK AI ABOUT DIRECTORIES"
+          metrics={
+            <>
+              <p className={pageHeaderMeta}>
                 <span>
-                  Links checked{" "}
-                  {formatLongDate(summary.lastCheckedAt.toISOString())}
+                  {formatDirectoryPricesCheckedLabel(LAUNCH_DIRECTORIES)}
                 </span>
-              </>
-            )}
-            <span>·</span>
-            <span>Includes {SITE_CONFIG.name}, checked the same way</span>
-          </div>
-
-          <nav aria-label="Directory filters" className={compareLinkList}>
-            <Link
-              href={ROUTES.DIRECTORIES_DOFOLLOW}
-              className={compareLinkPill}
-            >
-              Dofollow only ({summary.dofollow})
-            </Link>
-            <Link
-              href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
-              className={compareLinkPill}
-            >
-              Free dofollow directories
-            </Link>
-            <Link
-              href={ROUTES.DIRECTORIES_LINK_CHECK_REPORT}
-              className={compareLinkPill}
-            >
-              Weekly link check report
-            </Link>
-          </nav>
-        </header>
+                {summary.lastCheckedAt && (
+                  <span>
+                    Links checked{" "}
+                    {formatLongDate(summary.lastCheckedAt.toISOString())}
+                  </span>
+                )}
+                <span>Includes {SITE_CONFIG.name}, checked the same way</span>
+              </p>
+              <nav aria-label="Directory filters" className={compareLinkList}>
+                <Link
+                  href={ROUTES.DIRECTORIES_DOFOLLOW}
+                  className={compareLinkPill}
+                >
+                  Dofollow only ({summary.dofollow})
+                </Link>
+                <Link
+                  href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
+                  className={compareLinkPill}
+                >
+                  Free dofollow directories
+                </Link>
+                <Link
+                  href={ROUTES.DIRECTORIES_LINK_CHECK_REPORT}
+                  className={compareLinkPill}
+                >
+                  Weekly link check report
+                </Link>
+              </nav>
+            </>
+          }
+        />
 
         <DirectoryStatGrid stats={stats} />
 
@@ -202,24 +187,21 @@ const DirectoriesPage = async () => {
             (directory) => directory.kind === kind
           )
           return (
-            <section key={kind} id={kind} className="flex flex-col gap-4">
-              <div>
-                <h2 className={comparisonSectionTitle}>
-                  {DIRECTORY_KIND_PLURAL_LABELS[kind]} ({directories.length})
-                </h2>
-                <p className={comparisonSectionSubtitle}>
-                  Open a directory for its sources, the sample listing we check
-                  and its check history.
-                </p>
-              </div>
+            <PageSection
+              key={kind}
+              id={kind}
+              title={`${DIRECTORY_KIND_PLURAL_LABELS[kind]} (${directories.length})`}
+              description="Open a directory for its sources, the sample listing we check and its check history."
+              flush
+            >
               <DirectoryTable directories={directories} checks={checks} />
-            </section>
+            </PageSection>
           )
         })}
 
         <CheckMethodology />
 
-        <RelatedResources currentPath={PAGE_PATH} />
+        <RelatedGuides currentPath={PAGE_PATH} />
       </div>
     </>
   )

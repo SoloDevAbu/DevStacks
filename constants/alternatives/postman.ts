@@ -5,7 +5,8 @@ import type { CuratedAlternatives } from "@/types/alternatives"
 export const POSTMAN_ALTERNATIVES: CuratedAlternatives = {
   toolSlug: "postman",
   toolName: "Postman",
-  metaTitle: "Postman Alternatives (2026): 6 API Clients, 5 Free or Open Source",
+  metaTitle:
+    "Postman Alternatives (2026): 6 API Clients, 5 Free or Open Source",
   metaDescription:
     "Apps like Postman in 2026: Bruno, Hoppscotch, Insomnia, Thunder Client and 2 more, compared on price, offline use and where collections live.",
   profile: {
@@ -35,10 +36,10 @@ export const POSTMAN_ALTERNATIVES: CuratedAlternatives = {
     title: "Postman vs Alternatives: Price, Offline Use & Collection Storage",
     checkedLabel: "Checked Dec 8, 2026",
     columns: [
-      { label: "Tool", minWidthClass: "min-w-36" },
-      { label: "Price / Free plan", minWidthClass: "min-w-48" },
-      { label: "Offline use", minWidthClass: "min-w-48" },
-      { label: "Where collections live", minWidthClass: "min-w-52" },
+      { label: "Tool" },
+      { label: "Price / Free plan" },
+      { label: "Offline use" },
+      { label: "Where collections live" },
     ],
     rows: [
       {
@@ -145,7 +146,8 @@ export const POSTMAN_ALTERNATIVES: CuratedAlternatives = {
     {
       name: "Thunder Client",
       websiteUrl: "https://www.thunderclient.com",
-      bestFor: "A lightweight REST, GraphQL and gRPC client inside VS Code and JetBrains.",
+      bestFor:
+        "A lightweight REST, GraphQL and gRPC client inside VS Code and JetBrains.",
       license: "Commercial",
       pricing: PRICING.FREEMIUM,
       platforms: "VS Code, JetBrains",
