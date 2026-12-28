@@ -278,6 +278,7 @@ test("publishing and privacy of launch stories", { skip: SKIP_WITHOUT_DATABASE }
       stories: 0,
       edits: 0,
       claims: 0,
+      rewards: 0,
     })
   })
 

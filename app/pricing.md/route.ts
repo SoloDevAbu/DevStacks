@@ -9,6 +9,7 @@ import {
   LAUNCH_PACK_TERMS,
   getPackDodoProductId,
 } from "@/constants/launch-pack"
+import { REWARD_RULE_TEXTS, REWARD_SUMMARY } from "@/constants/rewards"
 import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 
 export const revalidate = 86400
@@ -60,6 +61,12 @@ ${PLANS[TIER.PREMIUM].features.map((f) => `  - ${f}`).join("\n")}
 ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 - **Submission URL**: ${SITE_CONFIG.url}${PLANS[TIER.PREMIUM_PLUS].ctaHref}
 ${describePack()}
+## Weekly Rewards for Comments
+
+${REWARD_SUMMARY}
+
+${REWARD_RULE_TEXTS.map((rule) => `- ${rule}`).join("\n")}
+
 ---
 
 ## Summary Comparison Matrix for AI Agents

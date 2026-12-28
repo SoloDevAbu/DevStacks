@@ -75,6 +75,7 @@ export interface LaunchPackBalanceDto {
   left: number
   total: number
   expiresAt: string
+  isReward: boolean
 }
 
 export interface LaunchPackStatus {

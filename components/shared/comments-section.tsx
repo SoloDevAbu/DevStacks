@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
+import Link from "next/link"
 import { MessageSquare, ChevronDown, AlertCircle, Send } from "lucide-react"
 import { DetailSectionHeader } from "@/components/shared/detail-section-header"
 import { Button } from "@/components/ui/button"
@@ -17,6 +18,7 @@ import {
   useItemComments,
   useCreateItemComment,
 } from "@/hooks/comments/use-item-comments"
+import type { CommentRewardDto } from "@/lib/api/rewards"
 import type { ItemKind } from "@/constants/items"
 import { formatCommentTime } from "@/utils/date"
 import {
@@ -24,17 +26,21 @@ import {
   readCommentDraft,
   saveCommentDraft,
 } from "@/utils/comments/draft"
+import { describeCommentReward } from "@/utils/rewards/text"
 import { containsLink } from "@/utils/comments/contains-link"
 import {
   INITIAL_COMMENTS_LIMIT,
   COMMENTS_LOAD_MORE_STEP,
   MAX_COMMENT_LENGTH,
 } from "@/constants/comments"
+import { REWARDS_HREF } from "@/constants/rewards"
 import { SIGN_IN_REASON, VOTE_PLACE } from "@/constants/votes"
 import {
   commentSectionContainer,
   commentInputSection,
+  commentRewardNote,
   commentVoteInvite,
+  inlineTextLink,
   commentListContainer,
   commentItemRow,
   commentItemBody,
@@ -68,6 +74,7 @@ export const CommentsSection = ({
   const isVoted =
     entityType === "product" ? isProductLiked(slug) : isToolUpvoted(slug)
   const [isInvitedToVote, setIsInvitedToVote] = useState(false)
+  const [reward, setReward] = useState<CommentRewardDto | null>(null)
   // Null until the visitor types, so a comment written before signing in shows up again.
   const [typedText, setTypedText] = useState<string | null>(null)
   const savedDraft = hasMounted ? readCommentDraft(entityType, slug) : ""
@@ -125,7 +132,8 @@ export const CommentsSection = ({
       createComment(
         { body: commentText.trim() },
         {
-          onSuccess: () => {
+          onSuccess: (posted) => {
+            setReward(posted.reward)
             clearCommentDraft(entityType, slug)
             setTypedText("")
             setIsInvitedToVote(!isVoted)
@@ -245,6 +253,15 @@ export const CommentsSection = ({
             </Button>
           </div>
         </form>
+
+        {reward && (
+          <p role="status" className={commentRewardNote}>
+            {describeCommentReward(reward)}{" "}
+            <Link href={REWARDS_HREF} className={inlineTextLink}>
+              How rewards work
+            </Link>
+          </p>
+        )}
 
         {isInvitedToVote && (
           <div className={commentVoteInvite}>

@@ -11,6 +11,7 @@ import { PACK_RETURN_PARAM, ROUTES } from "@/constants/routes"
 import { useFreeLaunchLimit } from "@/hooks/launches/use-free-launch-limit"
 import { useLaunchPack } from "@/hooks/launches/use-launch-pack"
 import { formatLongDate } from "@/utils/date"
+import { isFreeLaunch } from "@/utils/launches/pack-text"
 import { launchPackRow } from "@/utils/styles"
 
 // The launches left in a maker's pack, or the pack itself for a maker with several launches waiting.
@@ -24,11 +25,17 @@ export const LaunchPackNotice = ({ userId }: { userId: string }) => {
     return (
       <div className={launchPackRow}>
         <p role="status">
-          <strong>
-            {balance.left} of {balance.total} launches left
-          </strong>{" "}
-          in your {PLANS[balance.tier].name} pack. Use{" "}
-          {balance.left === 1 ? "it" : "the next one"} by{" "}
+          {isFreeLaunch(balance) ? (
+            <strong>You earned a free {PLANS[balance.tier].name} launch.</strong>
+          ) : (
+            <>
+              <strong>
+                {balance.left} of {balance.total} launches left
+              </strong>{" "}
+              in your {PLANS[balance.tier].name} pack.
+            </>
+          )}{" "}
+          Use {balance.left === 1 ? "it" : "the next one"} by{" "}
           {formatLongDate(balance.expiresAt)}, for a new launch or to upgrade
           one you have.
         </p>

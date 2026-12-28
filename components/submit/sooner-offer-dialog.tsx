@@ -15,6 +15,7 @@ import { FreeReasonForm } from "@/components/submit/free-reason-form"
 import { RefundNote } from "@/components/shared/refund-note"
 import { PLANS, TIER } from "@/constants/plans"
 import type { SubmitWeek } from "@/constants/routes"
+import { useRewardPrice } from "@/hooks/rewards/use-reward-price"
 import { useFreeReasonPrompt } from "@/hooks/launches/use-free-reason"
 import { describeGoLive, formatWeekDates } from "@/utils/launches/week-choice"
 import {
@@ -48,6 +49,7 @@ export const SoonerOfferDialog = ({
   onDecline,
   onClose,
 }: SoonerOfferDialogProps) => {
+  const { price } = useRewardPrice(offerPlan.id)
   const bookedDates = formatWeekDates(booked)
   const offeredDates = formatWeekDates(offered)
   const { canAsk, markAsked } = useFreeReasonPrompt()
@@ -89,7 +91,7 @@ export const SoonerOfferDialog = ({
               </h3>
               <p className={launchOfferText}>
                 The free spots for that week are full, but {offerPlan.name} can
-                still book it for {offerPlan.price}, paid once. You also get a
+                still book it for {price}, paid once. You also get a
                 verified badge and a permanent Do-Follow link.
               </p>
               <p className={launchOfferText}>
@@ -119,7 +121,7 @@ export const SoonerOfferDialog = ({
                 onClick={onAccept}
               >
                 {isOpeningCheckout && <Spinner className="size-3.5" />}
-                Launch {offeredDates} for {offerPlan.price}
+                Launch {offeredDates} for {price}
               </Button>
             </DialogFooter>
           </>

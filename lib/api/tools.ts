@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api/axios-instance"
+import type { PostedComment } from "@/lib/api/rewards"
 import type { VoteResult } from "@/lib/api/users"
 import type { DbTool } from "@/types/entities"
 import {
@@ -56,9 +57,9 @@ export const fetchToolComments = async (slug: string) => {
 export const submitToolComment = async (
   slug: string,
   payload: { body: string }
-) => {
-  const { data } = await apiClient.post(`/tools/${slug}/comments`, payload)
-  return data.data
+): Promise<PostedComment> => {
+  const { data } = await apiClient.post<PostedComment>(`/tools/${slug}/comments`, payload)
+  return data
 }
 
 export const updateToolApi = async (

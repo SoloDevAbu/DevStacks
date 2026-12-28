@@ -40,6 +40,8 @@ export const checkoutListingSchema = z
     launchWeek: z.number().int().min(1).max(53).optional(),
     idempotencyKey: z.string().uuid().optional(),
     returnToSubmit: z.boolean().optional(),
+    // The weekly reward to take off the price.
+    rewardId: z.string().uuid().optional(),
   })
   .refine((d) => !d.itemId || d.itemType, {
     message: "itemType is required with itemId",

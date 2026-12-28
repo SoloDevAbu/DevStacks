@@ -6,6 +6,7 @@ import {
   SUBMISSION_STATUS,
   SUBMISSION_STATUSES,
 } from "@/constants/moderation"
+import { REWARD_DECISION } from "@/constants/rewards"
 import { ADMIN_AD_TARGET_STATUSES } from "@/constants/ads"
 
 const reviewNoteSchema = z
@@ -13,6 +14,14 @@ const reviewNoteSchema = z
   .trim()
   .min(REVIEW_NOTE_MIN_LENGTH, "Give the maker a reason they can act on.")
   .max(REVIEW_NOTE_MAX_LENGTH)
+
+export const adminIdSchema = z.uuid()
+
+export const rewardDecisionSchema = z.object({
+  decision: z.enum(REWARD_DECISION),
+})
+
+export type RewardDecisionInput = z.infer<typeof rewardDecisionSchema>
 
 export const listingItemTypeSchema = z.enum(["tool", "product"])
 

@@ -30,6 +30,8 @@ export interface DodoFeatureFlags {
   // If customer is allowed to change currency, set true (default true in Dodo).
   // For one-time fixed USD products, set false to avoid currency mismatch.
   allow_currency_selection?: boolean
+  // When false, buyers can't type a code. Codes given with the session still apply.
+  allow_discount_code?: boolean
 }
 
 export interface CreateCheckoutSessionParams {
@@ -40,6 +42,7 @@ export interface CreateCheckoutSessionParams {
   billingCurrency?: string // e.g. "USD"
   billingAddress?: DodoBillingAddress
   featureFlags?: DodoFeatureFlags
+  discountCodes?: string[]
   metadata?: Record<string, string | number | boolean | null | undefined>
 }
 
@@ -56,6 +59,7 @@ export const createDodoCheckoutSession = async ({
   billingCurrency,
   billingAddress,
   featureFlags,
+  discountCodes,
   metadata = {},
 }: CreateCheckoutSessionParams): Promise<DodoCheckoutSessionResponse> => {
   const apiKey = process.env.DODO_PAYMENTS_API_KEY
@@ -111,6 +115,7 @@ export const createDodoCheckoutSession = async ({
   if (billingCurrency) payload.billing_currency = billingCurrency
   if (billingAddress) payload.billing_address = billingAddress
   if (featureFlags) payload.feature_flags = featureFlags
+  if (discountCodes?.length) payload.discount_codes = discountCodes
 
   const res = await fetch(`${getDodoBaseUrl()}/checkouts`, {
     method: "POST",

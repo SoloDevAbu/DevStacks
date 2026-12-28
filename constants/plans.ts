@@ -85,7 +85,7 @@ export const PAID_WEEK_CHOICE = `any of the next ${LAUNCH_HORIZON_WEEKS} launch 
 export const PERMANENT_DOFOLLOW_FEATURE = "Permanent dofollow link"
 
 export const formatPrice = (priceInCents: number): string =>
-  `$${priceInCents / 100}`
+  `$${(priceInCents / 100).toFixed(priceInCents % 100 === 0 ? 0 : 2)}`
 
 // The label is derived from the charged amount, so the two can't drift apart.
 const planPrice = (priceInCents: number) => ({

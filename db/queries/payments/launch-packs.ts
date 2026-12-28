@@ -2,6 +2,7 @@ import { db } from "@/db"
 import { launchPacks, payments, type Payment } from "@/db/schema"
 import type { DbClient } from "@/db/queries/listings/check-url"
 import type { Tier } from "@/constants/plans"
+import { parseRewardPayment } from "@/utils/rewards/metadata"
 import { getPackExpiry, parsePackPurchase } from "@/utils/payments/pack"
 import { and, asc, eq, gt, lt } from "drizzle-orm"
 
@@ -12,6 +13,8 @@ export interface LaunchPackBalance {
   left: number
   total: number
   expiresAt: Date
+  // The next launch is a free one that comments earned.
+  isReward: boolean
 }
 
 // Opens the pack a settled payment bought. Does nothing for a payment that bought something else, or
@@ -47,6 +50,7 @@ export const getLaunchPackBalance = async (
       total: launchPacks.launchesTotal,
       used: launchPacks.launchesUsed,
       expiresAt: launchPacks.expiresAt,
+      metadata: payments.metadata,
     })
     .from(launchPacks)
     .innerJoin(payments, eq(payments.id, launchPacks.paymentId))
@@ -68,5 +72,6 @@ export const getLaunchPackBalance = async (
     left: packs.reduce((sum, { total, used }) => sum + total - used, 0),
     total: packs.reduce((sum, { total }) => sum + total, 0),
     expiresAt: next.expiresAt,
+    isReward: parseRewardPayment(next.metadata) !== null,
   }
 }

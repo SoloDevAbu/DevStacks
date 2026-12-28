@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { FREE_LAUNCH_LIMIT_KEY } from "@/hooks/launches/use-free-launch-limit"
+import { REWARDS_KEY } from "@/hooks/rewards/use-rewards"
 import { USER_LISTING_CREDIT_KEY } from "@/hooks/users/use-user-listing-credit"
 import { applyPackLaunch, fetchLaunchPack } from "@/lib/api/launches"
 import { canKeepPolling } from "@/utils/polling"
@@ -39,6 +40,7 @@ export const useApplyPackLaunch = () => {
         FREE_LAUNCH_LIMIT_KEY,
         ["launch-availability"],
         ["user-submissions"],
+        REWARDS_KEY,
       ]
       keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }))
     },

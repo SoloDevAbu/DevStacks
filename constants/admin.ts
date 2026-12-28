@@ -17,6 +17,9 @@ export const ADMIN_AUDIT_ACTION = {
   INDEXNOW_SUBMITTED: "indexnow.submitted",
   AD_STATUS_CHANGED: "ad.status_changed",
   REFUND_MARK_CLOSED: "payment.refund_mark_closed",
+  REWARD_APPROVED: "reward.approved",
+  REWARD_DECLINED: "reward.declined",
+  COMMENT_REMOVED: "comment.removed",
 } as const
 
 export type AdminAuditAction =
@@ -31,6 +34,8 @@ export const ADMIN_AUDIT_TARGET = {
   AD: "ad",
   PAYMENT: "payment",
   PATHS: "paths",
+  REWARD: "reward",
+  COMMENT: "comment",
 } as const
 
 export type AdminAuditTarget =
@@ -41,6 +46,7 @@ export const ADMIN_NAV_COUNT_KEY = {
   STORIES: "stories",
   EDITS: "edits",
   CLAIMS: "claims",
+  REWARDS: "rewards",
 } as const
 
 export type AdminNavCountKey =
@@ -74,6 +80,11 @@ export const ADMIN_NAV: readonly AdminNavSection[] = [
       },
       { label: "Edit requests", href: ROUTES.ADMIN_EDITS, countKey: ADMIN_NAV_COUNT_KEY.EDITS },
       { label: "Claims", href: ROUTES.ADMIN_CLAIMS, countKey: ADMIN_NAV_COUNT_KEY.CLAIMS },
+      {
+        label: "Rewards & comments",
+        href: ROUTES.ADMIN_REWARDS,
+        countKey: ADMIN_NAV_COUNT_KEY.REWARDS,
+      },
       { label: "Launches", href: ROUTES.ADMIN_LAUNCHES },
     ],
   },

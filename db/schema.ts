@@ -1,4 +1,5 @@
 import type { FreeReason } from "@/constants/free-reason"
+import type { RewardStatus } from "@/constants/rewards"
 import { defineRelations, sql } from "drizzle-orm"
 import {
   boolean,
@@ -882,6 +883,82 @@ export const launchPacks = pgTable(
 )
 
 // ---------------------------------------------------------------------------
+// rewards — what a week of comments earned. A discount points at the payment it paid for, a free
+// launch at the pack row it opened.
+// ---------------------------------------------------------------------------
+
+export const rewards = pgTable(
+  "rewards",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    isoYear: integer("iso_year").notNull(),
+    isoWeek: integer("iso_week").notNull(),
+    // Which week in a row this was, starting at 1.
+    position: integer("position").notNull(),
+    percentOff: integer("percent_off").notNull(),
+    status: text("status").$type<RewardStatus>().notNull(),
+    // Null while a free launch waits for approval.
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    paymentId: uuid("payment_id").references(() => payments.id, {
+      onDelete: "set null",
+    }),
+    // The website it was used for.
+    siteKey: text("site_key"),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("rewards_user_week_idx")
+      .on(t.userId, t.isoYear, t.isoWeek)
+      .where(sql`${t.status} <> 'cancelled'`),
+    index("rewards_status_idx").on(t.status),
+    index("rewards_site_key_idx").on(t.siteKey),
+  ]
+)
+
+// ---------------------------------------------------------------------------
+// reward_comments — the comments that count toward a weekly reward
+// ---------------------------------------------------------------------------
+
+export const rewardComments = pgTable(
+  "reward_comments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // The tool or product, which one comment per person counts for.
+    itemId: uuid("item_id").notNull(),
+    toolCommentId: uuid("tool_comment_id")
+      .unique()
+      .references(() => toolComments.id, { onDelete: "cascade" }),
+    productCommentId: uuid("product_comment_id")
+      .unique()
+      .references(() => productComments.id, { onDelete: "cascade" }),
+    isoYear: integer("iso_year").notNull(),
+    isoWeek: integer("iso_week").notNull(),
+    bodyHash: text("body_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("reward_comments_user_item_idx").on(t.userId, t.itemId),
+    index("reward_comments_user_week_idx").on(t.userId, t.isoYear, t.isoWeek),
+    index("reward_comments_body_hash_idx").on(t.bodyHash),
+    check(
+      "reward_comments_one_comment_chk",
+      sql`num_nonnulls(${t.toolCommentId}, ${t.productCommentId}) = 1`
+    ),
+  ]
+)
+
+// ---------------------------------------------------------------------------
 // external_link_visits — tracks outbound clicks & visitor attribution
 // ---------------------------------------------------------------------------
 
@@ -1455,6 +1532,7 @@ export type NewAdWeek = typeof adWeeks.$inferInsert
 export type Payment = typeof payments.$inferSelect
 export type NewPayment = typeof payments.$inferInsert
 export type LaunchPack = typeof launchPacks.$inferSelect
+export type Reward = typeof rewards.$inferSelect
 
 export type Launch = typeof launches.$inferSelect
 export type NewLaunch = typeof launches.$inferInsert

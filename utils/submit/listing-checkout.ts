@@ -13,18 +13,21 @@ export const buildListingCheckout = ({
   itemId,
   wantedWeek,
   returnToSubmit = true,
+  rewardId,
 }: {
   tier: PaidTier
   itemType: LaunchItemType
   itemId: string
   wantedWeek?: SubmitWeek | null
   returnToSubmit?: boolean
+  rewardId?: string
 }): CheckoutListingInput => ({
   paymentType: "listing",
   tier,
   itemType,
   itemId,
   returnToSubmit,
+  ...(rewardId && { rewardId }),
   ...(wantedWeek &&
     isFutureWeek(wantedWeek.year, wantedWeek.week) && {
       launchYear: wantedWeek.year,

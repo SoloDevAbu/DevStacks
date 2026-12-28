@@ -6,6 +6,7 @@ import type {
   AdStatusUpdateInput,
   RefundMarkCloseInput,
   RevisionReviewInput,
+  RewardDecisionInput,
   StoryRegenerateInput,
   StoryVersionInput,
   SubmissionReviewInput,
@@ -96,5 +97,30 @@ export const resolveAdminClaimApi = async ({
     `/admin/claims/${id}`,
     payload
   )
+  return data
+}
+
+export const decideAdminReward = async ({
+  id,
+  decision,
+}: RewardDecisionInput & { id: string }) => {
+  const { data } = await apiClient.patch<{ success: boolean }>(
+    `/admin/rewards/${id}`,
+    { decision }
+  )
+  return data
+}
+
+export const removeAdminComment = async ({
+  itemType,
+  id,
+}: {
+  itemType: LaunchItemType
+  id: string
+}) => {
+  const { data } = await apiClient.delete<{
+    success: boolean
+    cancelledRewards: number
+  }>(`/admin/comments/${itemType}/${id}`)
   return data
 }

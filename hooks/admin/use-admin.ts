@@ -2,9 +2,11 @@ import { useMutation } from "@tanstack/react-query"
 import { useRouter } from "next/navigation"
 import {
   closeAdminRefundMark,
+  decideAdminReward,
   moveAdminBlogToReview,
   publishAdminBlog,
   regenerateAdminBlog,
+  removeAdminComment,
   resolveAdminClaimApi,
   reviewAdminRevision,
   reviewAdminSubmission,
@@ -35,3 +37,7 @@ export const usePublishBlog = () => useAdminMutation(publishAdminBlog)
 export const useMoveBlogToReview = () => useAdminMutation(moveAdminBlogToReview)
 
 export const useResolveClaim = () => useAdminMutation(resolveAdminClaimApi)
+
+export const useDecideReward = () => useAdminMutation(decideAdminReward)
+
+export const useRemoveComment = () => useAdminMutation(removeAdminComment)

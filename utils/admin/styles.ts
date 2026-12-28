@@ -132,3 +132,8 @@ export const adminStoryBadge = {
   live: "border-emerald-200 bg-emerald-50 text-emerald-700",
   scheduled: "border-indigo-200 bg-indigo-50 text-indigo-700",
 } as const
+
+export const adminRowActions = "flex shrink-0 items-center gap-2"
+
+export const adminCommentBody =
+  "max-w-3xl text-sm leading-relaxed break-words whitespace-pre-wrap text-slate-700"

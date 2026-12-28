@@ -16,6 +16,8 @@ import { LaunchWeekPicker } from "@/components/shared/launch-week-picker"
 import { PLANS, TIER, isPaidTier, type Tier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE, type LaunchItemType } from "@/constants/launches"
 import type { SubmitWeek } from "@/constants/routes"
+import { RewardPriceNote } from "@/components/rewards/reward-price-note"
+import { useRewardPrice } from "@/hooks/rewards/use-reward-price"
 import { RefundNote } from "@/components/shared/refund-note"
 import type { EarliestWeeks } from "@/utils/launches/free-limit"
 import { isTierUpgrade } from "@/utils/launches/paid-week"
@@ -41,7 +43,7 @@ interface ScheduleLaunchDialogProps {
   onSelectTier: (tier: Tier) => void
   creditTier?: Tier
   // Set when the credit is one launch from a pack.
-  packLaunchesLeft?: number
+  packUseLabel?: string
   packOffer?: ReactNode
   earliest: EarliestWeeks | null
   freeBlockNote: string | null
@@ -67,7 +69,7 @@ export const ScheduleLaunchDialog = ({
   tier,
   onSelectTier,
   creditTier,
-  packLaunchesLeft,
+  packUseLabel,
   packOffer,
   earliest,
   freeBlockNote,
@@ -80,6 +82,7 @@ export const ScheduleLaunchDialog = ({
   onLaunch,
 }: ScheduleLaunchDialogProps) => {
   const isBusy = pendingChoice !== null
+  const rewardPrice = useRewardPrice(tier ?? TIER.PREMIUM)
   const isPaid = isPaidTier(tier)
   const primaryChoice: LaunchChoice = creditTier
     ? "credit"
@@ -87,10 +90,10 @@ export const ScheduleLaunchDialog = ({
       ? "pay"
       : "free"
   const primaryLabel = {
-    credit: packLaunchesLeft
-      ? `Use 1 of ${packLaunchesLeft} pack launches`
-      : `Launch with your ${PLANS[creditTier ?? TIER.PREMIUM].name} credit`,
-    pay: `Pay ${PLANS[tier ?? TIER.PREMIUM].price} & launch`,
+    credit:
+      packUseLabel ??
+      `Launch with your ${PLANS[creditTier ?? TIER.PREMIUM].name} credit`,
+    pay: `Pay ${rewardPrice.price} & launch`,
     free: tier ? "Launch for free" : "Choose a plan",
   }[primaryChoice]
 
@@ -199,7 +202,10 @@ export const ScheduleLaunchDialog = ({
           )}
 
           {primaryChoice === "pay" && (
-            <RefundNote />
+            <>
+              <RewardPriceNote {...rewardPrice} />
+              <RefundNote />
+            </>
           )}
 
           {hasPremiumOnlyFields && (

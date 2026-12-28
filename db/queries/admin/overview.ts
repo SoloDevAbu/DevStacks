@@ -7,6 +7,7 @@ import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
 import { SUBMISSION_STATUS } from "@/constants/moderation"
 import { countFreeLaunchesBooked } from "@/db/queries/launches/availability"
 import { pendingListingCount } from "@/db/queries/admin/submissions"
+import { countPendingFreeLaunches } from "@/db/queries/admin/rewards"
 import { countStoriesToReview } from "@/db/queries/admin/stories"
 import { sumSucceededPaymentsSince } from "@/db/queries/admin/payments"
 import { getRecentAdminActions } from "@/db/queries/admin/audit"
@@ -26,11 +27,12 @@ const countPendingRows = async () => {
 
 // The admin layout and the overview both show these, so one request reads them once.
 export const getAdminPendingCounts = cache(async () => {
-  const [{ submissions, edits, claims }, stories] = await Promise.all([
+  const [{ submissions, edits, claims }, stories, rewards] = await Promise.all([
     countPendingRows(),
     countStoriesToReview(),
+    countPendingFreeLaunches(),
   ])
-  return { submissions, stories, edits, claims }
+  return { submissions, stories, edits, claims, rewards }
 })
 
 export type AdminPendingCounts = Awaited<ReturnType<typeof getAdminPendingCounts>>

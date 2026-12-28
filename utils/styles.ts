@@ -838,6 +838,9 @@ export const commentInputSection =
 export const commentVoteInvite =
   "mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-border pt-4 text-xs text-slate-700"
 
+export const commentRewardNote =
+  "mt-4 border-t border-dashed border-border pt-4 text-xs leading-relaxed text-slate-700"
+
 export const commentListContainer =
   "flex flex-col divide-y divide-dashed divide-border"
 
@@ -875,6 +878,22 @@ export const freeBlockNote =
 
 export const launchPackRow =
   "flex flex-col items-start gap-3 border-b border-dashed border-border bg-white px-6 py-4 text-xs leading-relaxed text-slate-700 sm:flex-row sm:items-center sm:justify-between md:px-8"
+
+export const rewardHomeLine =
+  "border-b border-dashed border-border bg-white px-6 py-3 text-xs leading-relaxed text-slate-600 md:px-8"
+
+// Keeps a linked section clear of the sticky header.
+export const anchorBelowHeader = "scroll-mt-16"
+
+export const rewardStepGrid =
+  "grid grid-cols-2 gap-px bg-white md:grid-cols-4"
+
+export const rewardStepCell =
+  "flex flex-col gap-1 border-b border-dashed border-border px-4 py-5 odd:border-r sm:px-6 md:border-r md:px-8 md:last:border-r-0"
+
+export const rewardStepValue = "text-2xl font-extrabold text-slate-900"
+
+export const rewardRulesBody = "px-4 py-5 sm:px-6 md:px-8"
 
 export const launchPackDialogRow = "border-t border-b-0 px-0 pb-0 md:px-0"
 

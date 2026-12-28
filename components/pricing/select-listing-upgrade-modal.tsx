@@ -14,12 +14,14 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { RewardPriceNote } from "@/components/rewards/reward-price-note"
 import { UpgradeWeekField } from "@/components/shared/upgrade-week-field"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
 import { PAID_WEEK_CHOICE, PLANS, TIER, type PaidTier } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { useSession } from "@/lib/auth/client"
 import { useUserSubmissions } from "@/hooks/ads/use-user-submissions"
+import { useRewardPrice } from "@/hooks/rewards/use-reward-price"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { useUpgradeWeek } from "@/hooks/launches/use-upgrade-week"
 import { trackLaunchFunnel } from "@/lib/analytics/events"
@@ -49,6 +51,7 @@ export const SelectListingUpgradeModal = ({
     isOpen && Boolean(user)
   )
   const checkoutMutation = useCheckout()
+  const rewardPrice = useRewardPrice(targetTier)
   const [selectedItem, setSelectedItem] = useState<UserSubmissionDto | null>(
     null
   )
@@ -78,7 +81,9 @@ export const SelectListingUpgradeModal = ({
         itemId: selectedItem.id,
         wantedWeek: week,
         returnToSubmit: readPendingLaunch(selectedItem.id) !== null,
-      })
+        rewardId: rewardPrice.rewardId,
+      }),
+      { onError: rewardPrice.handleCheckoutError }
     )
   }
 
@@ -272,6 +277,8 @@ export const SelectListingUpgradeModal = ({
                 />
               )}
 
+              {selectedItem && <RewardPriceNote {...rewardPrice} />}
+
               <div className="mt-4 flex flex-col gap-2 rounded-lg border border-dashed border-blue-200 bg-blue-50/50 p-3 text-[11px] text-slate-600 sm:flex-row sm:items-center sm:justify-between">
                 <span>
                   Want to submit a new product directly with {plan.name}?
@@ -317,7 +324,7 @@ export const SelectListingUpgradeModal = ({
                   <span>Redirecting...</span>
                 </>
               ) : (
-                <span>Proceed to Checkout ({plan.price})</span>
+                <span>Proceed to Checkout ({rewardPrice.price})</span>
               )}
             </Button>
           )}

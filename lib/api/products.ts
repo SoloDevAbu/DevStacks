@@ -1,4 +1,5 @@
 import { apiClient } from "@/lib/api/axios-instance"
+import type { PostedComment } from "@/lib/api/rewards"
 import type { VoteResult } from "@/lib/api/users"
 import {
   toListingUpdateResult,
@@ -50,9 +51,9 @@ export const fetchProductComments = async (slug: string) => {
 export const submitProductComment = async (
   slug: string,
   payload: { userId?: string; body: string }
-) => {
-  const { data } = await apiClient.post(`/products/${slug}/comments`, payload)
-  return data.data
+): Promise<PostedComment> => {
+  const { data } = await apiClient.post<PostedComment>(`/products/${slug}/comments`, payload)
+  return data
 }
 
 export const updateProductApi = async (

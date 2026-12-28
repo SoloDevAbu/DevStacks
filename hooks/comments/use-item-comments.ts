@@ -1,6 +1,7 @@
 "use client"
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { REWARDS_KEY } from "@/hooks/rewards/use-rewards"
 import { fetchProductComments, submitProductComment } from "@/lib/api/products"
 import { fetchToolComments, submitToolComment } from "@/lib/api/tools"
 import type { CommentItem } from "@/types/entities"
@@ -42,13 +43,14 @@ export const useCreateItemComment = (
       }
       return submitProductComment(slug, payload)
     },
-    onSuccess: () => {
+    onSuccess: ({ reward }) => {
       queryClient.invalidateQueries({
         queryKey: ITEM_COMMENTS_QUERY_KEY(entityType, slug),
       })
       queryClient.invalidateQueries({
         queryKey: [entityType, slug],
       })
+      if (reward) queryClient.invalidateQueries({ queryKey: REWARDS_KEY })
     },
   })
 }

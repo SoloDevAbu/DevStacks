@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { LaunchWeekDialog } from "@/components/shared/launch-week-dialog"
+import { RewardPriceNote } from "@/components/rewards/reward-price-note"
 import { RefundNote } from "@/components/shared/refund-note"
 import { PLANS, TIER, isPaidTier } from "@/constants/plans"
 import { LAUNCH_FUNNEL_PLACE } from "@/constants/launches"
@@ -23,6 +24,7 @@ import {
   type SubmitWeek,
 } from "@/constants/routes"
 import { useCheckout } from "@/hooks/payments/use-checkout"
+import { useRewardPrice } from "@/hooks/rewards/use-reward-price"
 import { usePageRestored } from "@/hooks/shared/use-page-restored"
 import { useWaitPeriod } from "@/hooks/shared/use-wait-period"
 import { useApplyPremiumFields } from "@/hooks/submit/use-apply-premium-fields"
@@ -119,6 +121,7 @@ export const LaunchResultDialog = ({
 
   const [pending] = useState(() => readPendingLaunch(itemId))
   const checkout = useCheckout()
+  const rewardPrice = useRewardPrice(tier ?? TIER.PREMIUM)
   const {
     mutate: applyPremiumFields,
     isPending: isApplyingFields,
@@ -187,7 +190,14 @@ export const LaunchResultDialog = ({
     // This return is over: coming back from the new checkout must not repeat its status.
     dropUrlParams(CHECKOUT_RETURN_PARAMS)
     checkout.mutate(
-      buildListingCheckout({ tier, itemType, itemId, wantedWeek: payment.week })
+      buildListingCheckout({
+        tier,
+        itemType,
+        itemId,
+        wantedWeek: payment.week,
+        rewardId: rewardPrice.rewardId,
+      }),
+      { onError: rewardPrice.handleCheckoutError }
     )
   }
 
@@ -348,6 +358,7 @@ export const LaunchResultDialog = ({
                 isAwaitingPayment: Boolean(listing?.awaitingPayment),
               })}
             </p>
+            <RewardPriceNote {...rewardPrice} />
             <RefundNote isLive={!payment.week} />
           </>
         )}
@@ -412,7 +423,7 @@ export const LaunchResultDialog = ({
                 {(checkout.isPending || isChecking) && (
                   <Spinner className="size-3.5" />
                 )}
-                Complete payment ({plan.price})
+                Complete payment ({rewardPrice.price})
               </Button>
             </>
           )}
