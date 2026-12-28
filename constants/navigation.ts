@@ -6,6 +6,7 @@ import {
   BookOpen,
   LayoutGrid,
   CalendarClock,
+  LayoutDashboard,
   Tag,
   type LucideIcon,
 } from "lucide-react"
@@ -21,6 +22,8 @@ export type NavItem = {
   icon: LucideIcon
   href: string
   badge?: NavItemBadge
+  // Personal pages that search engines have no reason to open.
+  isPersonal?: boolean
 }
 
 export type NavSection = {
@@ -53,7 +56,15 @@ export const SIDEBAR_NAV: NavSection[] = [
   },
   {
     label: "For makers",
-    items: [{ name: "Pricing", icon: Tag, href: ROUTES.PRICING }],
+    items: [
+      {
+        name: "Dashboard",
+        icon: LayoutDashboard,
+        href: ROUTES.DASHBOARD,
+        isPersonal: true,
+      },
+      { name: "Pricing", icon: Tag, href: ROUTES.PRICING },
+    ],
   },
 ]
 

@@ -10,14 +10,18 @@ import {
   dashboardPageContainer,
 } from "@/utils/dashboard/styles"
 
-const TITLE = "Sign in to open your listing"
-const DESCRIPTION =
+const LISTING_TITLE = "Sign in to open your listing"
+const LISTING_DESCRIPTION =
   "Use the Google account you submitted it with. You will come straight back to this page."
 
 export const DashboardSignInPrompt = ({
   returnPath,
+  title = LISTING_TITLE,
+  description = LISTING_DESCRIPTION,
 }: {
   returnPath: string
+  title?: string
+  description?: string
 }) => {
   const { openAuthModal } = useAuthModal()
 
@@ -25,10 +29,10 @@ export const DashboardSignInPrompt = ({
     () =>
       openAuthModal({
         redirectTo: returnPath,
-        title: TITLE,
-        description: DESCRIPTION,
+        title,
+        description,
       }),
-    [openAuthModal, returnPath]
+    [openAuthModal, returnPath, title, description]
   )
 
   useEffect(openSignIn, [openSignIn])
@@ -36,8 +40,8 @@ export const DashboardSignInPrompt = ({
   return (
     <div className={dashboardPageContainer}>
       <div className={dashboardEmptyContainer}>
-        <h1 className={dashboardHeaderTitle}>{TITLE}</h1>
-        <p className={dashboardHeaderSubtitle}>{DESCRIPTION}</p>
+        <h1 className={dashboardHeaderTitle}>{title}</h1>
+        <p className={dashboardHeaderSubtitle}>{description}</p>
         <Button type="button" className="mt-4" onClick={openSignIn}>
           Sign in
         </Button>

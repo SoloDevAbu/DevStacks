@@ -415,7 +415,7 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                   <div className="flex flex-col items-center px-3 py-1">
                     <span className="flex items-center gap-1 font-mono text-[10px] font-bold text-slate-400 uppercase">
                       <Heart className="size-3 text-rose-500" />
-                      Likes
+                      Upvotes
                     </span>
                     <span className="text-sm font-black text-rose-600">
                       {product.likesCount?.toLocaleString() ?? 0}

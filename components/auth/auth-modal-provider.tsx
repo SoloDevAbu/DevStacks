@@ -13,9 +13,20 @@ import {
 import dynamic from "next/dynamic"
 import { useSession } from "@/lib/auth/client"
 import { useRouter, useSearchParams, usePathname } from "next/navigation"
-import { trackLogin, trackSignUp } from "@/lib/analytics/events"
+import {
+  trackLogin,
+  trackSignInStart,
+  trackSignUp,
+} from "@/lib/analytics/events"
+import { SIGN_IN_REASON, type SignInReason } from "@/constants/votes"
+import { useResumePendingVote } from "@/hooks/shared/use-resume-pending-vote"
 import { getSameSitePath } from "@/utils/auth/return-path"
 import { clearCachedInteractions } from "@/utils/cached-interactions"
+import {
+  clearPendingVote,
+  savePendingVote,
+  type PendingVote,
+} from "@/utils/votes/pending-vote"
 
 // Only loaded once someone opens it, keeping the auth UI out of every page's initial bundle.
 const AuthDialog = dynamic(
@@ -29,6 +40,9 @@ interface OpenAuthModalOptions {
   onAuthenticated?: () => void
   title?: string
   description?: string
+  reason?: SignInReason
+  // Cast once the visitor is back from Google.
+  pendingVote?: PendingVote
 }
 
 interface AuthModalContextValue {
@@ -83,6 +97,8 @@ export const AuthModalProvider = ({ children }: { children: ReactNode }) => {
   const [options, setOptions] = useState<OpenAuthModalOptions>({})
   const { data: session, isPending } = useSession()
   const router = useRouter()
+
+  useResumePendingVote(session?.user?.id)
 
   useEffect(() => {
     if (!isPending && !session?.user) clearCachedInteractions()
@@ -147,6 +163,12 @@ export const AuthModalProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [options, router])
 
+  const handleSignInStart = () => {
+    trackSignInStart(options.reason ?? SIGN_IN_REASON.OTHER)
+    if (options.pendingVote) savePendingVote(options.pendingVote)
+    else clearPendingVote()
+  }
+
   // A new value on every render would make the pages below re-render whenever the session loads.
   const contextValue = useMemo(
     () => ({ isOpen, openAuthModal, closeAuthModal, requireAuth }),
@@ -166,6 +188,8 @@ export const AuthModalProvider = ({ children }: { children: ReactNode }) => {
           defaultTab={options.defaultTab ?? "signin"}
           redirectTo={options.redirectTo}
           onSuccess={handleSuccess}
+          onSignInStart={handleSignInStart}
+          onSignInFailed={clearPendingVote}
           title={options.title}
           description={options.description}
         />

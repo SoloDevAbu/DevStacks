@@ -79,7 +79,7 @@ export const GlobalAnalyticsView = ({ data }: GlobalAnalyticsViewProps) => {
         <div className={dashboardMetricCell}>
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-              Likes & Upvotes
+              Upvotes
             </span>
             <Heart className="size-3.5 fill-rose-500/20 text-rose-500" />
           </div>
@@ -264,7 +264,7 @@ export const GlobalAnalyticsView = ({ data }: GlobalAnalyticsViewProps) => {
 
                 <div className="flex flex-col items-center">
                   <span className="font-mono text-[10px] text-slate-400 uppercase">
-                    Likes
+                    Upvotes
                   </span>
                   <span className="font-bold text-rose-600">
                     {item.likesCount.toLocaleString()}

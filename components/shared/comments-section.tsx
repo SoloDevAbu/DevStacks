@@ -7,30 +7,34 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import { Spinner } from "@/components/ui/spinner"
-import { GoogleIcon } from "@/components/shared/google-icon"
+import { UpvoteButton } from "@/components/shared/upvote-button"
 import { useSession } from "@/lib/auth/client"
 import { useHasMounted } from "@/hooks/shared/use-has-mounted"
+import { useUserInteractions } from "@/hooks/users/use-user-interactions"
 import { useIntersectionObserver } from "@/hooks/shared/use-intersection-observer"
 import { useAuthModal } from "@/components/auth/auth-modal-provider"
 import {
   useItemComments,
   useCreateItemComment,
 } from "@/hooks/comments/use-item-comments"
+import type { ItemKind } from "@/constants/items"
 import { formatCommentTime } from "@/utils/date"
+import {
+  clearCommentDraft,
+  readCommentDraft,
+  saveCommentDraft,
+} from "@/utils/comments/draft"
 import { containsLink } from "@/utils/comments/contains-link"
 import {
   INITIAL_COMMENTS_LIMIT,
   COMMENTS_LOAD_MORE_STEP,
   MAX_COMMENT_LENGTH,
 } from "@/constants/comments"
+import { SIGN_IN_REASON, VOTE_PLACE } from "@/constants/votes"
 import {
   commentSectionContainer,
   commentInputSection,
-  commentAuthOverlay,
-  commentAuthCard,
-  commentAuthTitle,
-  commentAuthSubtitle,
-  commentAuthButton,
+  commentVoteInvite,
   commentListContainer,
   commentItemRow,
   commentItemBody,
@@ -43,21 +47,31 @@ import { cn } from "@/lib/utils"
 const COMMENTS_PRELOAD_MARGIN = "400px"
 
 interface CommentsSectionProps {
-  entityType: "tool" | "product"
+  entityType: ItemKind
   slug: string
   entityName: string
+  votesCount: number
 }
 
 export const CommentsSection = ({
   entityType,
   slug,
   entityName,
+  votesCount,
 }: CommentsSectionProps) => {
   const { data: cachedSession } = useSession()
   // The server renders signed out; a cached session applies only after hydration to avoid a mismatch.
-  const session = useHasMounted() ? cachedSession : null
+  const hasMounted = useHasMounted()
+  const session = hasMounted ? cachedSession : null
   const { openAuthModal } = useAuthModal()
-  const [commentText, setCommentText] = useState("")
+  const { isProductLiked, isToolUpvoted } = useUserInteractions()
+  const isVoted =
+    entityType === "product" ? isProductLiked(slug) : isToolUpvoted(slug)
+  const [isInvitedToVote, setIsInvitedToVote] = useState(false)
+  // Null until the visitor types, so a comment written before signing in shows up again.
+  const [typedText, setTypedText] = useState<string | null>(null)
+  const savedDraft = hasMounted ? readCommentDraft(entityType, slug) : ""
+  const commentText = typedText ?? savedDraft
   const [visibleCount, setVisibleCount] = useState(INITIAL_COMMENTS_LIMIT)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -81,37 +95,40 @@ export const CommentsSection = ({
   const hasLinkInText = containsLink(commentText)
   const isOverLength = commentText.length > MAX_COMMENT_LENGTH
   const isSubmitDisabled =
-    !session?.user ||
     commentText.trim().length === 0 ||
     hasLinkInText ||
     isOverLength ||
     isPending
 
   const handleSignIn = useCallback(() => {
+    saveCommentDraft(entityType, slug, commentText)
     openAuthModal({
-      title: "Sign in with Google to comment",
-      description: `Join the community discussion and share your thoughts on ${entityName}.`,
+      title: "Sign in to post your comment",
+      description:
+        "Continue with Google. Your comment will still be here when you come back.",
+      reason: SIGN_IN_REASON.COMMENT,
+      redirectTo: `${window.location.pathname}#comments`,
     })
-  }, [openAuthModal, entityName])
+  }, [openAuthModal, entityType, slug, commentText])
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault()
 
-      // Security check: even if user modifies DOM/inspect element, prevent submission
+      if (isSubmitDisabled) return
       if (!session?.user) {
         handleSignIn()
         return
       }
-
-      if (isSubmitDisabled) return
 
       setSubmitError(null)
       createComment(
         { body: commentText.trim() },
         {
           onSuccess: () => {
-            setCommentText("")
+            clearCommentDraft(entityType, slug)
+            setTypedText("")
+            setIsInvitedToVote(!isVoted)
           },
           onError: (err) => {
             setSubmitError(
@@ -121,7 +138,16 @@ export const CommentsSection = ({
         }
       )
     },
-    [session?.user, handleSignIn, isSubmitDisabled, commentText, createComment]
+    [
+      session?.user,
+      handleSignIn,
+      isSubmitDisabled,
+      commentText,
+      createComment,
+      entityType,
+      slug,
+      isVoted,
+    ]
   )
 
   const handleLoadMore = useCallback(() => {
@@ -141,16 +167,8 @@ export const CommentsSection = ({
         theme="blue"
       />
 
-      {/* Top Comment Box with Dialog-like Card for Unauthenticated Users */}
-      <div className={cn(commentInputSection, "relative")}>
-        <form
-          onSubmit={handleSubmit}
-          className={cn(
-            "flex flex-col gap-3 transition-all",
-            !session?.user &&
-              "pointer-events-none opacity-40 blur-[1.5px] select-none"
-          )}
-        >
+      <div className={commentInputSection}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div className="flex items-center gap-2.5">
             <Avatar className="size-7 border border-border">
               {session?.user?.image ? (
@@ -174,13 +192,10 @@ export const CommentsSection = ({
           <Textarea
             value={commentText}
             onChange={(e) => {
-              if (!session?.user) return
-              setCommentText(e.target.value)
+              setTypedText(e.target.value)
               if (submitError) setSubmitError(null)
             }}
-            disabled={!session?.user}
-            readOnly={!session?.user}
-            tabIndex={session?.user ? 0 : -1}
+            aria-label="Your comment"
             placeholder="Ask a question, share feedback, or leave a thought (links are not allowed)..."
             rows={3}
             className="resize-none rounded-md bg-white p-3 text-xs leading-relaxed"
@@ -224,32 +239,25 @@ export const CommentsSection = ({
               ) : (
                 <>
                   <Send className="size-3" />
-                  Post Comment
+                  {session?.user ? "Post Comment" : "Sign in to post"}
                 </>
               )}
             </Button>
           </div>
         </form>
 
-        {/* Floating Dialog Card matching the screenshot */}
-        {!session?.user && (
-          <div className={commentAuthOverlay}>
-            <div className={commentAuthCard}>
-              <h4 className={commentAuthTitle}>Sign in to comment</h4>
-              <p className={commentAuthSubtitle}>
-                Connect with your Google account to join the discussion.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleSignIn}
-                className={commentAuthButton}
-              >
-                <GoogleIcon size={16} />
-                <span>Sign in with Google</span>
-              </Button>
-            </div>
+        {isInvitedToVote && (
+          <div className={commentVoteInvite}>
+            <p>
+              Thanks for your comment. If you like {entityName}, upvote it too.
+            </p>
+            <UpvoteButton
+              kind={entityType}
+              slug={slug}
+              name={entityName}
+              serverCount={votesCount}
+              place={VOTE_PLACE.AFTER_COMMENT}
+            />
           </div>
         )}
       </div>

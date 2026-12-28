@@ -558,6 +558,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
               toolId={tool.id}
               tier={tool.tier}
               badgeVerified={tool.badgeVerified}
+              name={tool.name}
               initialUpvotes={tool.upvotesCount}
               websiteUrl={tool.websiteUrl}
               isViewOnly={isFutureLaunch}
@@ -961,6 +962,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
             entityType="tool"
             slug={tool.slug}
             entityName={tool.name}
+            votesCount={tool.upvotesCount}
           />
         )}
 

@@ -1,5 +1,7 @@
 "use client"
 
+import type { ItemKind } from "@/constants/items"
+import type { SignInReason, VotePlace } from "@/constants/votes"
 import { sendGAEvent } from "@next/third-parties/google"
 import type { LaunchFunnelPlace, LaunchItemType } from "@/constants/launches"
 import { formatWeekParam, type SubmitWeek } from "@/constants/routes"
@@ -98,6 +100,41 @@ export const trackLogin = (method = "google") => {
 export const trackSignUp = (method = "google") => {
   dispatchGAEvent("sign_up", { method })
 }
+
+// Compared with login and sign_up, this shows how many people leave at the Google step.
+export const trackSignInStart = (reason: SignInReason) => {
+  dispatchGAEvent("sign_in_start", { reason })
+}
+
+interface UpvoteEventParams {
+  itemType: ItemKind
+  slug: string
+  place: VotePlace
+}
+
+export const trackUpvoteClick = ({
+  itemType,
+  slug,
+  place,
+  isSignedIn,
+}: UpvoteEventParams & { isSignedIn: boolean }) => {
+  dispatchGAEvent("upvote_click", {
+    item_type: itemType,
+    slug,
+    place,
+    signed_in: isSignedIn ? "yes" : "no",
+  })
+}
+
+// Also sent right after sign-in, when Google Analytics may not have started yet.
+export const trackUpvoteSaved = ({
+  itemType,
+  slug,
+  place,
+}: UpvoteEventParams) =>
+  whenAnalyticsReady(() =>
+    dispatchGAEvent("upvote_saved", { item_type: itemType, slug, place })
+  )
 
 export const trackViewItem = ({
   itemId,

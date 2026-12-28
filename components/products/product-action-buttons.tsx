@@ -1,8 +1,10 @@
 "use client"
 
-import { Heart, Bookmark, ExternalLink } from "lucide-react"
+import { Bookmark, ExternalLink } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { useLikeProduct } from "@/hooks/products/use-like-product"
+import { UpvoteButton } from "@/components/shared/upvote-button"
+import { ITEM_KIND } from "@/constants/items"
+import { VOTE_PLACE } from "@/constants/votes"
 import { useBookmarkProduct } from "@/hooks/products/use-bookmark-product"
 import { useUserInteractions } from "@/hooks/users/use-user-interactions"
 import { useSession } from "@/lib/auth/client"
@@ -15,6 +17,7 @@ import { bookmarkButtonActive, bookmarkButtonInactive } from "@/utils/styles"
 
 interface ProductActionButtonsProps {
   slug: string
+  name: string
   productId?: string
   tier?: string | null
   badgeVerified?: boolean
@@ -25,6 +28,7 @@ interface ProductActionButtonsProps {
 
 export const ProductActionButtons = ({
   slug,
+  name,
   productId,
   tier,
   badgeVerified,
@@ -34,31 +38,13 @@ export const ProductActionButtons = ({
 }: ProductActionButtonsProps) => {
   const { data: session } = useSession()
   const { requireAuth } = useAuthModal()
-  const { toggle: toggleLike } = useLikeProduct(slug)
   const bookmarkMutation = useBookmarkProduct()
-  const { isProductLiked, isProductBookmarked, getProductLikes } =
-    useUserInteractions()
+  const { isProductBookmarked } = useUserInteractions()
 
-  const likes = getProductLikes(slug, initialLikes)
-  const isLiked = isProductLiked(slug)
   const isBookmarked = isProductBookmarked(productId, slug)
 
   const isBookmarking =
     bookmarkMutation.isPending && bookmarkMutation.variables?.slug === slug
-
-  const handleLike = () => {
-    requireAuth(
-      () => {
-        if (!session?.user?.id) return
-        toggleLike(session.user.id, likes)
-      },
-      {
-        title: "Sign in to like",
-        description:
-          "Sign in with your Google account to like and support launches.",
-      }
-    )
-  }
 
   const handleBookmark = () => {
     requireAuth(
@@ -97,24 +83,13 @@ export const ProductActionButtons = ({
   return (
     <div className="flex flex-wrap items-center gap-3">
       {!isViewOnly && (
-        <Button
-          onClick={handleLike}
-          className={cn(
-            "gap-2 rounded-lg px-3 transition-colors",
-            isLiked
-              ? "bg-pink-600 text-white shadow-xs hover:bg-pink-700"
-              : "bg-slate-900 text-white hover:bg-slate-800"
-          )}
-        >
-          <Heart
-            className={cn(
-              "size-4",
-              isLiked ? "fill-white text-white" : "text-slate-300"
-            )}
-            fill={isLiked ? "currentColor" : "none"}
-          />
-          {isLiked ? "Liked" : "Like"} ({likes.toLocaleString()})
-        </Button>
+        <UpvoteButton
+          kind={ITEM_KIND.PRODUCT}
+          slug={slug}
+          name={name}
+          serverCount={initialLikes}
+          place={VOTE_PLACE.DETAIL}
+        />
       )}
 
       {websiteUrl && (

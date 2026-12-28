@@ -47,7 +47,7 @@ export const SingleItemAnalytics = ({ data }: SingleItemAnalyticsProps) => {
 
   const { item, stats, comments, visitors } = data
   const isProduct = item.itemType === "product"
-  const likeLabel = isProduct ? "Likes" : "Upvotes"
+  const likeLabel = "Upvotes"
   const LikeIcon = isProduct ? Heart : ArrowBigUp
 
   const formatDate = (date: Date | string) => {

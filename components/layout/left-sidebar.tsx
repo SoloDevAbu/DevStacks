@@ -74,6 +74,7 @@ export const LeftSidebar = ({ popularCategories }: LeftSidebarProps) => {
                   <IntentLink
                     key={item.name}
                     href={item.href}
+                    rel={item.isPersonal ? "nofollow" : undefined}
                     className={cn(
                       sidebarNavItem,
                       isActive ? sidebarNavItemActive : sidebarNavItemInactive

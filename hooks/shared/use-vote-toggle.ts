@@ -3,6 +3,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "@/components/ui/toast"
 import type { ItemKind } from "@/constants/items"
+import type { VotePlace } from "@/constants/votes"
+import { trackUpvoteSaved } from "@/lib/analytics/events"
 import type { UserInteractionsData, VoteResult } from "@/lib/api/users"
 import {
   getUserInteractionsQueryKey,
@@ -10,51 +12,25 @@ import {
 } from "@/hooks/users/use-user-interactions"
 import { cacheInteractions } from "@/utils/cached-interactions"
 import { rememberRecentVote } from "@/utils/recent-votes"
-
-type VotedSlugsField = "likedProductSlugs" | "upvotedToolSlugs"
-type VoteCountsField = "productLikeCounts" | "toolUpvoteCounts"
-
-interface VoteToggleConfig {
-  kind: ItemKind
-  slug: string
-  votedSlugsField: VotedSlugsField
-  countsField: VoteCountsField
-  sendVote: (slug: string, voted: boolean) => Promise<VoteResult>
-  listQueryKey: readonly string[]
-  errorTitle: string
-}
+import { VOTE_CONFIG, VOTE_ERROR, applyVote } from "@/utils/votes/vote-config"
 
 interface VoteVariables {
   userId: string
   voted: boolean
   displayedCount: number
+  place: VotePlace
 }
 
-const ERROR_DESCRIPTION = "Please check your connection and try again."
-
-export const useVoteToggle = ({
-  kind,
-  slug,
-  votedSlugsField,
-  countsField,
-  sendVote,
-  listQueryKey,
-  errorTitle,
-}: VoteToggleConfig) => {
+export const useVoteToggle = (kind: ItemKind, slug: string) => {
+  const { votedSlugsField, countsField, sendVote, listQueryKey } =
+    VOTE_CONFIG[kind]
   const queryClient = useQueryClient()
   const mutationKey = ["vote", kind, slug]
 
-  const writeVote = (userId: string, { voted, count }: VoteResult) => {
+  const writeVote = (userId: string, result: VoteResult) => {
     const updated = queryClient.setQueryData<UserInteractionsData>(
       getUserInteractionsQueryKey(userId),
-      (old) =>
-        old && {
-          ...old,
-          [votedSlugsField]: voted
-            ? [...new Set([...old[votedSlugsField], slug])]
-            : old[votedSlugsField].filter((votedSlug) => votedSlug !== slug),
-          [countsField]: { ...old[countsField], [slug]: count },
-        }
+      (old) => old && applyVote(old, kind, slug, result)
     )
     if (updated) cacheInteractions(userId, updated)
   }
@@ -80,12 +56,13 @@ export const useVoteToggle = ({
 
       return { previous }
     },
-    onSuccess: (result, { userId }) => {
+    onSuccess: (result, { userId, voted, place }) => {
+      if (voted) trackUpvoteSaved({ itemType: kind, slug, place })
       rememberRecentVote(kind, slug, result.count)
       if (isLastInQueue()) writeVote(userId, result)
     },
     onError: (_error, { userId }, context) => {
-      toast.error(errorTitle, ERROR_DESCRIPTION)
+      toast.error(VOTE_ERROR.title, VOTE_ERROR.description)
       if (isLastInQueue() && context?.previous) {
         queryClient.setQueryData(
           getUserInteractionsQueryKey(userId),
@@ -108,7 +85,11 @@ export const useVoteToggle = ({
     },
   })
 
-  const toggle = async (userId: string, displayedCount: number) => {
+  const toggle = async (
+    userId: string,
+    displayedCount: number,
+    place: VotePlace
+  ) => {
     const queryKey = getUserInteractionsQueryKey(userId)
 
     try {
@@ -123,9 +104,10 @@ export const useVoteToggle = ({
         userId,
         voted: !interactions[votedSlugsField].includes(slug),
         displayedCount,
+        place,
       })
     } catch {
-      toast.error(errorTitle, ERROR_DESCRIPTION)
+      toast.error(VOTE_ERROR.title, VOTE_ERROR.description)
     }
   }
 

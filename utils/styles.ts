@@ -217,11 +217,23 @@ export const faqAnswerBody = "bg-transparent"
 export const faqAnswerText =
   "max-w-4xl text-xs sm:text-sm leading-relaxed wrap-break-word whitespace-pre-line text-slate-600"
 
+export const upvoteButton =
+  "relative z-10 h-7.5 gap-1 rounded-none px-2 text-xs font-bold transition-colors sm:h-8 sm:gap-1.5 sm:px-3 sm:text-sm"
+
 export const upvoteButtonActive =
-  "relative z-10 h-7.5 sm:h-8 gap-1 sm:gap-1.5 rounded-lg border-amber-300 bg-amber-50 px-2 sm:px-3 text-xs sm:text-sm font-bold text-amber-600 hover:bg-amber-100/80 transition-colors"
+  "border-amber-400 bg-amber-50 text-amber-800 hover:bg-amber-100"
 
 export const upvoteButtonInactive =
-  "relative z-10 h-7.5 sm:h-8 gap-1 sm:gap-1.5 rounded-lg border-slate-200 bg-white px-2 sm:px-3 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-50 transition-colors"
+  "border-slate-400 bg-white text-slate-900 hover:border-amber-400 hover:bg-amber-50"
+
+export const upvoteButtonDetail =
+  "h-8 gap-2 rounded-lg px-3 text-white hover:text-white"
+
+export const upvoteButtonDetailActive =
+  "border-amber-700 bg-amber-700 hover:bg-amber-800"
+
+export const upvoteButtonDetailInactive =
+  "border-slate-900 bg-slate-900 hover:bg-slate-800"
 
 export const bookmarkButtonActive =
   "gap-2 rounded-lg border-indigo-300 bg-indigo-50 text-indigo-600 hover:bg-indigo-100/80 transition-colors"
@@ -823,8 +835,8 @@ export const commentSectionContainer =
 export const commentInputSection =
   "border-b border-dashed border-border bg-slate-50/25 px-6 py-6 md:px-8"
 
-export const commentAuthBanner =
-  "flex flex-col items-center justify-between gap-4 rounded-lg border border-dashed border-border bg-white p-5 sm:flex-row sm:p-6"
+export const commentVoteInvite =
+  "mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-border pt-4 text-xs text-slate-700"
 
 export const commentListContainer =
   "flex flex-col divide-y divide-dashed divide-border"
@@ -839,21 +851,6 @@ export const commentItemTime = "text-[11px] text-slate-400 font-normal"
 
 export const commentLoadMoreContainer =
   "flex items-center justify-center border-t border-dashed border-border p-4"
-
-export const commentAuthOverlay =
-  "absolute inset-0 z-10 flex items-center justify-center p-4 bg-white/40 backdrop-blur-[2px]"
-
-export const commentAuthCard =
-  "flex flex-col items-center text-center gap-1.5 rounded-2xl border border-slate-200/80 bg-white px-7 py-5.5 shadow-[0_12px_36px_rgba(0,0,0,0.1)] max-w-sm"
-
-export const commentAuthTitle =
-  "text-sm font-bold tracking-tight text-slate-900"
-
-export const commentAuthSubtitle =
-  "text-xs text-slate-500 leading-normal max-w-xs"
-
-export const commentAuthButton =
-  "mt-2 cursor-pointer gap-2 text-xs font-semibold"
 
 export const scheduleModalContainer =
   "w-[92vw] max-w-lg sm:max-w-lg max-h-[90dvh] overflow-y-auto border border-slate-200/90 shadow-2xl rounded-2xl p-6 font-sans"

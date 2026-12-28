@@ -53,7 +53,7 @@ export const DashboardOverview = ({ data }: DashboardOverviewProps) => {
         <div className={dashboardMetricCell}>
           <div className="flex items-center justify-between">
             <span className="font-mono text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-              Total Likes
+              Total Upvotes
             </span>
             <Heart className="size-3.5 fill-rose-500/20 text-rose-500" />
           </div>
