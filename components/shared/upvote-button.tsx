@@ -59,7 +59,9 @@ export const UpvoteButton = ({
           className="size-4"
           fill={isVoted ? "currentColor" : "none"}
         />
-        <span>{isVoted ? VOTE_LABEL.VOTED : VOTE_LABEL.VOTE}</span>
+        {!isList && (
+          <span>{isVoted ? VOTE_LABEL.VOTED : VOTE_LABEL.VOTE}</span>
+        )}
         <span>{count.toLocaleString()}</span>
       </Button>
       {isList && <HoverOutline />}
