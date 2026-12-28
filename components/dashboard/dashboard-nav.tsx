@@ -47,7 +47,7 @@ const TAB_TITLES: Record<DashboardTab, { title: string; subtitle: string }> = {
   analytics: {
     title: "Performance & Audience Analytics",
     subtitle:
-      "Full analytics across all your products and tools: views, likes, comments, and external link clicks.",
+      "Full analytics across all your products and tools: views, upvotes, comments, and external link clicks.",
   },
   profile: {
     title: "Maker Profile Settings",

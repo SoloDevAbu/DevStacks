@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation"
 import {
-  Heart,
   ExternalLink,
   ArrowUp,
   Sparkles,
@@ -12,9 +11,8 @@ import {
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { HoverOutline } from "@/components/shared/hover-outline"
+import { UpvoteButton } from "@/components/shared/upvote-button"
 import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { ProductLogo } from "@/components/shared/product-logo"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
@@ -22,6 +20,7 @@ import { PromotedBadge } from "@/components/shared/promoted-badge"
 import { RankMark } from "@/components/shared/rank-mark"
 import { ITEM_KIND } from "@/constants/items"
 import { TIER, type Tier, type Pricing } from "@/constants/plans"
+import { VOTE_PLACE } from "@/constants/votes"
 import { ROUTES } from "@/constants/routes"
 import {
   tierCardBg,
@@ -41,10 +40,6 @@ import {
 } from "@/utils/styles"
 import { getOutboundUrl, getFaviconUrl, NOFOLLOW_LINK_REL } from "@/utils/urls"
 import { trackOutboundClick } from "@/lib/analytics/events"
-import { useLikeProduct } from "@/hooks/products/use-like-product"
-import { useUserInteractions } from "@/hooks/users/use-user-interactions"
-import { useSession } from "@/lib/auth/client"
-import { useAuthModal } from "@/hooks/auth/use-auth-modal"
 import type { DbProduct } from "@/types/entities"
 
 export type { DbProduct }
@@ -67,19 +62,12 @@ export const ProductCard = ({
   showTypeBadge = false,
 }: ProductCardProps) => {
   const router = useRouter()
-  const { data: session } = useSession()
-  const { requireAuth } = useAuthModal()
-  const { toggle: toggleLike } = useLikeProduct(product.slug)
-  const { isProductLiked, getProductLikes } = useUserInteractions()
 
   const tier: Tier = (product.tier ?? "free") as Tier
   const pricing: Pricing = (product.pricing ?? "Free") as Pricing
   const isTrending = index < 2
   const rank = product.organicRank ?? index + 1
-  const likeCount = getProductLikes(product.slug, product.likesCount ?? 0)
   const builtWithTools = product.builtWithTools ?? []
-
-  const isLiked = isProductLiked(product.slug)
 
   const outboundUrl = getOutboundUrl(product.websiteUrl ?? "", "launchnests")
 
@@ -107,21 +95,6 @@ export const ProductCard = ({
     } else {
       router.push(ROUTES.PRODUCT(product.slug))
     }
-  }
-
-  const handleLike = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    requireAuth(
-      () => {
-        if (!session?.user?.id) return
-        toggleLike(session.user.id, likeCount)
-      },
-      {
-        title: "Sign in to like",
-        description:
-          "Sign in with your Google account to like and support developer products.",
-      }
-    )
   }
 
   const logoUrl = product.logoUrl?.trim() || getFaviconUrl(product.websiteUrl)
@@ -333,34 +306,13 @@ export const ProductCard = ({
             {pricing}
           </Badge>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Like Button */}
-            <div
-              className="group/btn relative inline-flex"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Button
-                variant="outline"
-                onClick={handleLike}
-                className={cn(
-                  "h-7.5 gap-1 rounded-none border-slate-200 px-2 text-xs font-semibold transition-all sm:h-8 sm:gap-1.5 sm:px-3 sm:text-sm",
-                  isLiked
-                    ? "border-pink-200 bg-pink-50 text-pink-600 hover:bg-pink-50"
-                    : "text-slate-500 hover:border-pink-200 hover:bg-pink-50 hover:text-pink-600"
-                )}
-              >
-                <Heart
-                  className={cn(
-                    "size-3.5 sm:size-4",
-                    isLiked ? "fill-pink-500 text-pink-500" : "text-slate-400"
-                  )}
-                  fill={isLiked ? "currentColor" : "none"}
-                />
-                <span>{likeCount.toLocaleString()}</span>
-              </Button>
-              <HoverOutline />
-            </div>
-          </div>
+          <UpvoteButton
+            kind={ITEM_KIND.PRODUCT}
+            slug={product.slug}
+            name={product.name}
+            serverCount={product.likesCount ?? 0}
+            place={VOTE_PLACE.LIST}
+          />
         </div>
       </CardContent>
     </Card>

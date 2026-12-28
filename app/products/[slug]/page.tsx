@@ -482,6 +482,7 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
               productId={product.id}
               tier={product.tier}
               badgeVerified={product.badgeVerified}
+              name={product.name}
               initialLikes={product.likesCount}
               websiteUrl={product.websiteUrl}
               isViewOnly={isFutureLaunch}
@@ -909,6 +910,7 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
             entityType="product"
             slug={product.slug}
             entityName={product.name}
+            votesCount={product.likesCount}
           />
         )}
 

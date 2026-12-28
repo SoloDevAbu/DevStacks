@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation"
 import {
-  ArrowBigUp,
   ExternalLink,
   ArrowUp,
   Sparkles,
@@ -13,9 +12,8 @@ import {
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
-import { HoverOutline } from "@/components/shared/hover-outline"
+import { UpvoteButton } from "@/components/shared/upvote-button"
 import { VerifiedBadge } from "@/components/shared/verified-badge"
 import { ProductLogo } from "@/components/shared/product-logo"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
@@ -23,14 +21,13 @@ import { PromotedBadge } from "@/components/shared/promoted-badge"
 import { RankMark } from "@/components/shared/rank-mark"
 import { ITEM_KIND } from "@/constants/items"
 import { TIER, type Tier, type Pricing } from "@/constants/plans"
+import { VOTE_PLACE } from "@/constants/votes"
 import { ROUTES } from "@/constants/routes"
 import {
   tierCardBg,
   tierContentBg,
   tierShimmerGradient,
   pricingBadgeColor,
-  upvoteButtonActive,
-  upvoteButtonInactive,
   directoryCard,
   directoryCardContent,
   promotedRowTypeBadge,
@@ -45,10 +42,6 @@ import {
 } from "@/utils/styles"
 import { getOutboundUrl, getFaviconUrl, NOFOLLOW_LINK_REL } from "@/utils/urls"
 import { trackOutboundClick } from "@/lib/analytics/events"
-import { useUpvoteTool } from "@/hooks/tools/use-upvote-tool"
-import { useUserInteractions } from "@/hooks/users/use-user-interactions"
-import { useSession } from "@/lib/auth/client"
-import { useAuthModal } from "@/hooks/auth/use-auth-modal"
 import type { DbTool } from "@/types/entities"
 
 export type { DbTool }
@@ -71,18 +64,11 @@ export const ToolCard = ({
   showTypeBadge = false,
 }: ToolCardProps) => {
   const router = useRouter()
-  const { data: session } = useSession()
-  const { requireAuth } = useAuthModal()
-  const { toggle: toggleUpvote } = useUpvoteTool(tool.slug)
-  const { isToolUpvoted, getToolUpvotes } = useUserInteractions()
 
   const tier: Tier = (tool.tier ?? "free") as Tier
   const pricing: Pricing = (tool.pricing ?? "Free") as Pricing
   const isTrending = index < 2
   const rank = tool.organicRank ?? index + 1
-  const upvoteCount = getToolUpvotes(tool.slug, tool.upvotesCount ?? 0)
-
-  const isUpvoted = isToolUpvoted(tool.slug)
 
   const outboundUrl = getOutboundUrl(tool.websiteUrl ?? "", "launchnests")
 
@@ -110,21 +96,6 @@ export const ToolCard = ({
     } else {
       router.push(ROUTES.TOOL(tool.slug))
     }
-  }
-
-  const handleUpvote = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    requireAuth(
-      () => {
-        if (!session?.user?.id) return
-        toggleUpvote(session.user.id, upvoteCount)
-      },
-      {
-        title: "Sign in to upvote",
-        description:
-          "Sign in with your Google account to upvote and support developer tools.",
-      }
-    )
   }
 
   const logoUrl = tool.logoUrl?.trim() || getFaviconUrl(tool.websiteUrl)
@@ -321,33 +292,13 @@ export const ToolCard = ({
             {pricing}
           </Badge>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* Upvote Button */}
-            <div
-              className="group/btn relative inline-flex"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Button
-                variant="outline"
-                onClick={handleUpvote}
-                className={cn(
-                  isUpvoted ? upvoteButtonActive : upvoteButtonInactive
-                )}
-              >
-                <ArrowBigUp
-                  className={cn(
-                    "size-3.5 sm:size-4",
-                    isUpvoted
-                      ? "fill-amber-500 text-amber-500"
-                      : "text-slate-400"
-                  )}
-                  fill={isUpvoted ? "currentColor" : "none"}
-                />
-                <span>{upvoteCount.toLocaleString()}</span>
-              </Button>
-              <HoverOutline />
-            </div>
-          </div>
+          <UpvoteButton
+            kind={ITEM_KIND.TOOL}
+            slug={tool.slug}
+            name={tool.name}
+            serverCount={tool.upvotesCount ?? 0}
+            place={VOTE_PLACE.LIST}
+          />
         </div>
       </CardContent>
     </Card>

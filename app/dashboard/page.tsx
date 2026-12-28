@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import { headers } from "next/headers"
-import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { getUserDashboardData } from "@/db/queries/users/get-dashboard"
 import { getCurrentUserProfile } from "@/db/queries/users/get-profile"
 import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview"
+import { DashboardSignInPrompt } from "@/components/dashboard/dashboard-sign-in-prompt"
 import { LaunchPackNotice } from "@/components/dashboard/launch-pack-notice"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
@@ -27,7 +27,13 @@ const DashboardPage = async () => {
   })
 
   if (!session?.user?.id) {
-    redirect(ROUTES.HOME)
+    return (
+      <DashboardSignInPrompt
+        returnPath={ROUTES.DASHBOARD}
+        title="Sign in to open your dashboard"
+        description="See your launches, upvotes, comments and views. You will come straight back to this page."
+      />
+    )
   }
 
   const [dashboardData, profile] = await Promise.all([

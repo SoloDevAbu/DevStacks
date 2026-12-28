@@ -24,6 +24,8 @@ interface AuthDialogProps {
   defaultTab?: "signin" | "signup"
   redirectTo?: string
   onSuccess?: () => void
+  onSignInStart?: () => void
+  onSignInFailed?: () => void
   title?: string
   description?: string
 }
@@ -35,6 +37,8 @@ export const AuthDialog = ({
   title,
   description,
   onSuccess,
+  onSignInStart,
+  onSignInFailed,
 }: AuthDialogProps) => {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -42,6 +46,7 @@ export const AuthDialog = ({
   const handleGoogleSignIn = async () => {
     setIsLoading(true)
     setError(null)
+    onSignInStart?.()
     try {
       if (typeof window !== "undefined") {
         sessionStorage.setItem("pending_auth_login", "google")
@@ -58,6 +63,7 @@ export const AuthDialog = ({
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : SIGN_IN_FAILED
+      onSignInFailed?.()
       setError(message)
       setIsLoading(false)
     }

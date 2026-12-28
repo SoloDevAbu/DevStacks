@@ -1,8 +1,10 @@
 "use client"
 
-import { ArrowBigUp, Bookmark, ExternalLink } from "lucide-react"
+import { Bookmark, ExternalLink } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { useUpvoteTool } from "@/hooks/tools/use-upvote-tool"
+import { UpvoteButton } from "@/components/shared/upvote-button"
+import { ITEM_KIND } from "@/constants/items"
+import { VOTE_PLACE } from "@/constants/votes"
 import { useBookmarkTool } from "@/hooks/tools/use-bookmark-tool"
 import { useUserInteractions } from "@/hooks/users/use-user-interactions"
 import { useSession } from "@/lib/auth/client"
@@ -15,6 +17,7 @@ import { bookmarkButtonActive, bookmarkButtonInactive } from "@/utils/styles"
 
 interface ToolActionButtonsProps {
   slug: string
+  name: string
   toolId?: string
   tier?: string | null
   badgeVerified?: boolean
@@ -29,6 +32,7 @@ interface ToolActionButtonsProps {
 
 export const ToolActionButtons = ({
   slug,
+  name,
   toolId,
   tier,
   badgeVerified,
@@ -38,31 +42,13 @@ export const ToolActionButtons = ({
 }: ToolActionButtonsProps) => {
   const { data: session } = useSession()
   const { requireAuth } = useAuthModal()
-  const { toggle: toggleUpvote } = useUpvoteTool(slug)
   const bookmarkMutation = useBookmarkTool()
-  const { isToolUpvoted, isToolBookmarked, getToolUpvotes } =
-    useUserInteractions()
+  const { isToolBookmarked } = useUserInteractions()
 
-  const upvotes = getToolUpvotes(slug, initialUpvotes)
-  const isUpvoted = isToolUpvoted(slug)
   const isBookmarked = isToolBookmarked(toolId, slug)
 
   const isBookmarking =
     bookmarkMutation.isPending && bookmarkMutation.variables?.slug === slug
-
-  const handleUpvote = () => {
-    requireAuth(
-      () => {
-        if (!session?.user?.id) return
-        toggleUpvote(session.user.id, upvotes)
-      },
-      {
-        title: "Sign in to upvote",
-        description:
-          "Sign in with your Google account to upvote and support developer tools.",
-      }
-    )
-  }
 
   const handleBookmark = () => {
     requireAuth(
@@ -84,24 +70,13 @@ export const ToolActionButtons = ({
   return (
     <div className="flex flex-wrap items-center gap-3">
       {!isViewOnly && (
-        <Button
-          onClick={handleUpvote}
-          className={cn(
-            "gap-2 rounded-lg px-3 transition-colors",
-            isUpvoted
-              ? "bg-amber-600 text-white shadow-xs hover:bg-amber-700"
-              : "bg-slate-900 text-white hover:bg-slate-800"
-          )}
-        >
-          <ArrowBigUp
-            className={cn(
-              "size-4",
-              isUpvoted ? "fill-white text-white" : "text-slate-300"
-            )}
-            fill={isUpvoted ? "currentColor" : "none"}
-          />
-          {isUpvoted ? "Upvoted" : "Upvote"} ({upvotes.toLocaleString()})
-        </Button>
+        <UpvoteButton
+          kind={ITEM_KIND.TOOL}
+          slug={slug}
+          name={name}
+          serverCount={initialUpvotes}
+          place={VOTE_PLACE.DETAIL}
+        />
       )}
 
       {websiteUrl && (
