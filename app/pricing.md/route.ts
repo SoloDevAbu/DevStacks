@@ -10,6 +10,8 @@ import {
   getPackDodoProductId,
 } from "@/constants/launch-pack"
 import { REWARD_RULE_TEXTS, REWARD_SUMMARY } from "@/constants/rewards"
+import { getRewardsStartOrNull } from "@/db/queries/rewards/start"
+import { describeRewardStart } from "@/utils/rewards/text"
 import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 
 export const revalidate = 86400
@@ -19,7 +21,8 @@ const describePack = () =>
     ? `\n### Launch pack\n- **Price**: ${LAUNCH_PACK.price} (one-time)\n- ${LAUNCH_PACK_OFFER} ${LAUNCH_PACK_TERMS}\n`
     : ""
 
-export const GET = () => {
+export const GET = async () => {
+  const rewardsStart = await getRewardsStartOrNull()
   const content = `# Pricing & Sponsorship Plans — ${SITE_CONFIG.name}
 
 > Structured pricing, directory submission tiers, and developer promotion options on ${SITE_CONFIG.name} (${SITE_CONFIG.domain}).
@@ -63,7 +66,7 @@ ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
 ${describePack()}
 ## Weekly Rewards for Comments
 
-${REWARD_SUMMARY}
+${REWARD_SUMMARY}${rewardsStart ? ` ${describeRewardStart(rewardsStart)}` : ""}
 
 ${REWARD_RULE_TEXTS.map((rule) => `- ${rule}`).join("\n")}
 

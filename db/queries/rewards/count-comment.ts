@@ -13,6 +13,7 @@ import {
   lockRewards,
   type RewardProgress,
 } from "@/db/queries/rewards/state"
+import { getRewardsStart } from "@/db/queries/rewards/start"
 import type { LaunchItemType } from "@/constants/launches"
 import {
   COMMENT_VERDICT,
@@ -122,13 +123,14 @@ const earnReward = async (
   return percentOff
 }
 
-// Returns null for a launch from another week, where rewards play no part.
+// Returns null where rewards play no part: a launch from another week, or before rewards start.
 export const countRewardComment = async (
   counted: CountedComment
 ): Promise<CommentReward | null> => {
   const { userId, itemType, listing, comment, now = new Date() } = counted
   const week = getISOWeek(now)
   if (!isThisWeeksLaunch(listing, week)) return null
+  if (await getRewardsStart(db, now)) return null
 
   return db.transaction(async (tx) => {
     await lockRewards(tx, userId)

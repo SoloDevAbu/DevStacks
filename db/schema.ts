@@ -922,6 +922,19 @@ export const rewards = pgTable(
 )
 
 // ---------------------------------------------------------------------------
+// reward_program — one row, written by the first Monday rollover after rewards go live
+// ---------------------------------------------------------------------------
+
+export const rewardProgram = pgTable(
+  "reward_program",
+  {
+    id: integer("id").primaryKey(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [check("reward_program_one_row_chk", sql`${t.id} = 1`)]
+)
+
+// ---------------------------------------------------------------------------
 // reward_comments — the comments that count toward a weekly reward
 // ---------------------------------------------------------------------------
 

@@ -189,7 +189,7 @@ test("plan taglines, features and the pricing table state how long paid placemen
     plan.tagline,
     ...plan.features,
   ])
-  const tableRow = (await getPricingMarkdown().text())
+  const tableRow = (await (await getPricingMarkdown()).text())
     .split("\n")
     .find((line) => line.includes("Page Placement**"))
   const promises = [...planCopy, tableRow ?? ""].filter((text) =>

@@ -1,6 +1,7 @@
 import { db } from "@/db"
 import { rewardComments, rewards } from "@/db/schema"
 import type { DbClient } from "@/db/queries/listings/check-url"
+import { getRewardsStart } from "@/db/queries/rewards/start"
 import { REWARD_RULES, REWARD_STATUS } from "@/constants/rewards"
 import { getISOWeek } from "@/utils/iso-weeks"
 import {
@@ -94,13 +95,15 @@ export const getRewardProgress = (
 
 export const getRewardState = async (userId: string, now: Date = new Date()) => {
   const week = getISOWeek(now)
-  const [earned, done] = await Promise.all([
+  const [earned, done, startsAt] = await Promise.all([
     getRecentRewards(db, userId),
     countWeekComments(db, userId, week),
+    getRewardsStart(db, now),
   ])
   const held = getHeldReward(earned, now)
   return {
     ...getRewardProgress(earned, done, week, now),
+    startsAt,
     held: held && {
       id: held.id,
       percentOff: held.percentOff,

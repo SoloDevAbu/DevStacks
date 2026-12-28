@@ -5,6 +5,7 @@ import {
   describeReward,
 } from "@/constants/rewards"
 import type { CommentRewardDto } from "@/lib/api/rewards"
+import { formatLongDate } from "@/utils/date"
 
 const { LAUNCHES_PER_WEEK, MIN_COMMENT_LENGTH, DISCOUNT_DAYS } = REWARD_RULES
 
@@ -17,6 +18,15 @@ const REFUSED_TEXT = {
   [COMMENT_VERDICT.COPIED]:
     "This comment repeats another one, so it doesn't count toward a reward.",
 } as const
+
+export const describeRewardStart = (startsAt: Date | string): string =>
+  `Starts Monday, ${formatLongDate(new Date(startsAt).toISOString())}.`
+
+export const describeFirstWeek = (
+  startsAt: string,
+  nextPercent: number
+): string =>
+  `${describeRewardStart(startsAt)} Comment on ${LAUNCHES_PER_WEEK} launches that week for ${describeReward(nextPercent)}.`
 
 export const describeWeekProgress = (done: number, nextPercent: number): string => {
   const left = LAUNCHES_PER_WEEK - done

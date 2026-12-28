@@ -15,7 +15,7 @@ export interface CommentRewardDto extends RewardProgressDto {
 
 export interface PostedComment {
   data: CommentItem
-  // Null for a launch from another week.
+  // Null for a launch from another week, or before rewards start.
   reward: CommentRewardDto | null
 }
 
@@ -27,6 +27,8 @@ export interface HeldRewardDto {
 }
 
 export interface RewardStateDto extends RewardProgressDto {
+  // Null once rewards are running.
+  startsAt: string | null
   held: HeldRewardDto | null
 }
 

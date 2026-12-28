@@ -14,7 +14,11 @@ import { ROUTES } from "@/constants/routes"
 import { useRewards } from "@/hooks/rewards/use-rewards"
 import type { HeldRewardDto } from "@/lib/api/rewards"
 import { formatLongDate } from "@/utils/date"
-import { describeDoneWeek, describeWeekProgress } from "@/utils/rewards/text"
+import {
+  describeDoneWeek,
+  describeFirstWeek,
+  describeWeekProgress,
+} from "@/utils/rewards/text"
 import { inlineTextLink, launchPackRow } from "@/utils/styles"
 
 const HeldReward = ({ percentOff, status, expiresAt }: HeldRewardDto) => {
@@ -50,7 +54,14 @@ const HeldReward = ({ percentOff, status, expiresAt }: HeldRewardDto) => {
 export const RewardNotice = ({ userId }: { userId: string }) => {
   const { data: rewards } = useRewards(userId)
   if (!rewards) return null
-  const { held, done, isWeekDone, nextPercent } = rewards
+  const { held, done, isWeekDone, nextPercent, startsAt } = rewards
+
+  const describeWeek = () => {
+    if (startsAt) return describeFirstWeek(startsAt, nextPercent)
+    return isWeekDone
+      ? describeDoneWeek(nextPercent)
+      : describeWeekProgress(done, nextPercent)
+  }
 
   return (
     <>
@@ -58,14 +69,12 @@ export const RewardNotice = ({ userId }: { userId: string }) => {
       <div className={launchPackRow}>
         <p>
           <strong>Weekly reward:</strong>{" "}
-          {isWeekDone
-            ? describeDoneWeek(nextPercent)
-            : describeWeekProgress(done, nextPercent)}{" "}
+          {describeWeek()}{" "}
           <Link href={REWARDS_HREF} className={inlineTextLink}>
             How it works
           </Link>
         </p>
-        {!isWeekDone && (
+        {!isWeekDone && !startsAt && (
           <Button
             variant="outline"
             nativeButton={false}

@@ -44,6 +44,7 @@ describe("weekly rewards", { skip: SKIP_WITHOUT_DATABASE }, () => {
   let database: Awaited<ReturnType<typeof createTestDatabase>>
   let counting: typeof import("@/db/queries/rewards/count-comment")
   let state: typeof import("@/db/queries/rewards/state")
+  let program: typeof import("@/db/queries/rewards/start")
   let checkout: typeof import("@/app/api/checkout/route")
   let settle: typeof import("@/db/queries/payments/settle-listing")
   let packs: typeof import("@/db/queries/payments/launch-packs")
@@ -81,6 +82,7 @@ describe("weekly rewards", { skip: SKIP_WITHOUT_DATABASE }, () => {
     }))
     counting = await import("@/db/queries/rewards/count-comment")
     state = await import("@/db/queries/rewards/state")
+    program = await import("@/db/queries/rewards/start")
     checkout = await import("@/app/api/checkout/route")
     settle = await import("@/db/queries/payments/settle-listing")
     packs = await import("@/db/queries/payments/launch-packs")
@@ -192,6 +194,28 @@ describe("weekly rewards", { skip: SKIP_WITHOUT_DATABASE }, () => {
     assert.equal((await finishWeek(3)).earned, 100)
     assert.equal((await held(inWeek(3)))?.status, "pending")
     assert.equal((await finishWeek(4)).earned, 10)
+  })
+
+  test("on the live site, rewards start with the first Monday rollover", async () => {
+    process.env.DODO_PAYMENTS_ENVIRONMENT = "live_mode"
+    const mergedOn = new Date("2026-12-16T15:00:00Z")
+    const firstMonday = new Date("2026-12-21T00:00:00Z")
+    const startAt = async (now: Date) => (await state.getRewardState(userId, now)).startsAt
+    try {
+      assert.deepEqual(await startAt(mergedOn), firstMonday)
+      assert.equal((await comment(mergedOn)).isNull, true)
+      await program.startRewards(mergedOn)
+      assert.deepEqual(await startAt(mergedOn), firstMonday)
+
+      await program.startRewards(new Date("2026-12-21T00:00:30Z"))
+      await program.startRewards(new Date("2026-12-28T00:00:30Z"))
+      assert.deepEqual(await startAt(mergedOn), firstMonday)
+      assert.equal(await startAt(inWeek(1)), null)
+      assert.equal((await finishWeek(1)).earned, 10)
+    } finally {
+      process.env.DODO_PAYMENTS_ENVIRONMENT = "test_mode"
+      await database.sql`DELETE FROM reward_program`
+    }
   })
 
   test("a missed week starts again, but keeps the discount until it runs out", async () => {

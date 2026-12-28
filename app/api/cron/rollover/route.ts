@@ -13,6 +13,7 @@ import {
   revalidateHubs,
 } from "@/lib/cache/revalidate"
 import { advanceLaunchStatuses } from "@/db/queries/launches/advance-status"
+import { startRewards } from "@/db/queries/rewards/start"
 import { warmPaths } from "@/lib/cache/warm"
 import { submitToIndexNow } from "@/lib/seo/indexnow"
 import { getListingPath } from "@/utils/urls"
@@ -83,6 +84,7 @@ export const POST = async (req: NextRequest) => {
       limit: HOMEPAGE_LIMITS.WEEKLY_LAUNCHES_MAX,
     }),
     advanceLaunchStatuses({ year, week }),
+    startRewards(),
   ])
   const launchPaths = launches.map(getListingPath)
   // Only the page itself: a listing's markdown version is rendered on every request, never cached.
