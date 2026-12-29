@@ -1,17 +1,13 @@
 import Link from "next/link"
 import { CheckMethodology } from "@/components/directories/check-methodology"
+import { DirectoryLink } from "@/components/directories/directory-link"
 import { DirectoryTable } from "@/components/directories/directory-table"
 import { DirectoryStatGrid } from "@/components/directories/stat-grid"
+import { DashedTable } from "@/components/shared/dashed-table"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
-import { RelatedResources } from "@/components/shared/related-resources"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { PageHeader } from "@/components/shared/page-header"
+import { PageSection } from "@/components/shared/page-section"
+import { RelatedGuides } from "@/components/shared/related-guides"
 import {
   DIRECTORY_COPY,
   DIRECTORY_KIND,
@@ -27,6 +23,8 @@ import {
   collectionPageSchema,
   safeJsonLd,
 } from "@/lib/seo/schema"
+import { AI_PROMPTS } from "@/lib/prompts"
+import { cn } from "@/lib/utils"
 import type { LaunchDirectory } from "@/types/directory"
 import { formatLongDate } from "@/utils/date"
 import {
@@ -38,16 +36,11 @@ import {
 import {
   compareLinkList,
   compareLinkPill,
-  comparisonCategoryPill,
-  comparisonH1,
-  comparisonHeroWrapper,
-  comparisonLeadParagraph,
-  comparisonPageContainer,
-  comparisonSectionSubtitle,
-  comparisonSectionTitle,
-  comparisonTableCard,
-  comparisonTrustBar,
+  compareLinkPillActive,
   inlineTextLink,
+  pageHeaderMeta,
+  pageRow,
+  pageRowText,
 } from "@/utils/styles"
 
 const KIND_ORDER = [
@@ -56,10 +49,15 @@ const KIND_ORDER = [
   DIRECTORY_KIND.AI_DIRECTORY,
 ] as const
 
+const FREE_CONDITION_COLUMNS = [
+  "Directory",
+  "Free path",
+  "Condition & sample note",
+] as const
+
 interface FilteredDirectoriesPageProps {
   path: string
   breadcrumbLabel: string
-  categoryPill: string
   title: string
   description: string
   filter: (
@@ -73,7 +71,6 @@ interface FilteredDirectoriesPageProps {
 export const FilteredDirectoriesPage = async ({
   path,
   breadcrumbLabel,
-  categoryPill,
   title,
   description,
   filter,
@@ -143,125 +140,86 @@ export const FilteredDirectoriesPage = async ({
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedLd) }}
       />
 
-      <PageBreadcrumb
-        items={[
-          { name: "Home", href: ROUTES.HOME },
-          { name: "Launch Directories", href: ROUTES.DIRECTORIES },
-          { name: breadcrumbLabel },
-        ]}
-      />
-
-      <div className={comparisonPageContainer}>
-        <header className={comparisonHeroWrapper}>
-          <div className={comparisonCategoryPill}>
-            <span>{categoryPill}</span>
-          </div>
-
-          <h1 className={comparisonH1}>{title}</h1>
-
-          <p className={comparisonLeadParagraph}>{description}</p>
-
-          <div className={comparisonTrustBar}>
-            <span>{formatDirectoryPricesCheckedLabel(matching)}</span>
-            <span>·</span>
-            <span>
-              Links machine-checked{" "}
-              {allSummary.lastCheckedAt
-                ? formatLongDate(allSummary.lastCheckedAt.toISOString())
-                : DIRECTORY_COPY.NOT_CHECKED}
-            </span>
-            <span>·</span>
-            <Link
-              href={ROUTES.DIRECTORIES_LINK_CHECK_REPORT}
-              className="hover:text-slate-900 hover:underline"
-            >
-              View full check report
-            </Link>
-          </div>
-
-          <nav aria-label="Directory filters" className={compareLinkList}>
-            {filterNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={item.href === path ? "page" : undefined}
-                className={
-                  item.href === path
-                    ? `${compareLinkPill} border-slate-900 font-semibold text-slate-900`
-                    : compareLinkPill
-                }
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </header>
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Launch Directories", href: ROUTES.DIRECTORIES },
+            { name: breadcrumbLabel },
+          ]}
+        />
+        <PageHeader
+          heading={title}
+          description={description}
+          aiPrompt={AI_PROMPTS.directories}
+          askAiLabel="ASK AI ABOUT DIRECTORIES"
+          metrics={
+            <>
+              <p className={pageHeaderMeta}>
+                <span>{formatDirectoryPricesCheckedLabel(matching)}</span>
+                <span>
+                  Links machine-checked{" "}
+                  {allSummary.lastCheckedAt
+                    ? formatLongDate(allSummary.lastCheckedAt.toISOString())
+                    : DIRECTORY_COPY.NOT_CHECKED}
+                </span>
+              </p>
+              <nav aria-label="Directory filters" className={compareLinkList}>
+                {filterNav.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={item.href === path ? "page" : undefined}
+                    className={cn(
+                      compareLinkPill,
+                      item.href === path && compareLinkPillActive
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </nav>
+            </>
+          }
+        />
 
         <DirectoryStatGrid stats={stats} />
 
         {showFreeConditions && matching.length > 0 && (
-          <section className="flex flex-col gap-4">
-            <div>
-              <h2 className={comparisonSectionTitle}>
-                Free-tier link conditions (verified)
-              </h2>
-              <p className={comparisonSectionSubtitle}>
-                Every directory below gave a dofollow link on a real listing in
-                our latest weekly check and supports a free path to dofollow.
-                Check whether a reciprocal badge or upvote threshold applies.
-              </p>
-            </div>
-            <div className={comparisonTableCard}>
-              <Table containerClassName="overflow-x-auto" className="text-xs">
-                <TableHeader className="bg-slate-50">
-                  <TableRow>
-                    <TableHead>Directory</TableHead>
-                    <TableHead>Free path</TableHead>
-                    <TableHead>Condition & sample note</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {matching.map((directory) => (
-                    <TableRow key={directory.slug}>
-                      <TableCell className="min-w-36 align-top font-semibold text-slate-900">
-                        <Link
-                          href={ROUTES.DIRECTORY(directory.slug)}
-                          className="hover:text-blue-600 hover:underline"
-                        >
-                          {directory.name}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="min-w-44 align-top font-mono text-slate-700">
-                        {directory.freeDofollowPolicy &&
-                        directory.freeDofollowPolicy !== "none"
-                          ? FREE_DOFOLLOW_POLICY_LABELS[
-                              directory.freeDofollowPolicy
-                            ]
-                          : DIRECTORY_COPY.NOT_STATED}
-                      </TableCell>
-                      <TableCell className="min-w-64 align-top whitespace-normal text-slate-600">
-                        {directory.freeDofollowNote ??
-                          directory.statedLinkPolicy ??
-                          directory.freeOption ??
-                          DIRECTORY_COPY.NOT_STATED}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+          <PageSection
+            title="Free-tier link conditions (verified)"
+            description="Every directory below gave a dofollow link on a real listing in our latest weekly check and supports a free path to dofollow. Check whether a reciprocal badge or upvote threshold applies."
+            flush
+          >
+            <DashedTable
+              columns={FREE_CONDITION_COLUMNS}
+              rows={matching.map((directory) => [
+                <DirectoryLink key="name" directory={directory} />,
+                directory.freeDofollowPolicy &&
+                directory.freeDofollowPolicy !== "none"
+                  ? FREE_DOFOLLOW_POLICY_LABELS[directory.freeDofollowPolicy]
+                  : DIRECTORY_COPY.NOT_STATED,
+                directory.freeDofollowNote ??
+                  directory.statedLinkPolicy ??
+                  directory.freeOption ??
+                  DIRECTORY_COPY.NOT_STATED,
+              ])}
+            />
             {excludedPaidNote && (
-              <p className="text-xs leading-relaxed text-slate-600">
-                {excludedPaidNote}{" "}
-                <Link
-                  href={ROUTES.DIRECTORIES_DOFOLLOW}
-                  className={inlineTextLink}
-                >
-                  See all {allSummary.dofollow} measured dofollow directories →
-                </Link>
-              </p>
+              <div className={pageRow}>
+                <p className={pageRowText}>
+                  {excludedPaidNote}{" "}
+                  <Link
+                    href={ROUTES.DIRECTORIES_DOFOLLOW}
+                    className={inlineTextLink}
+                  >
+                    See all {allSummary.dofollow} measured dofollow directories
+                    →
+                  </Link>
+                </p>
+              </div>
             )}
-          </section>
+          </PageSection>
         )}
 
         {KIND_ORDER.map((kind) => {
@@ -269,24 +227,21 @@ export const FilteredDirectoriesPage = async ({
           if (group.length === 0) return null
 
           return (
-            <section key={kind} id={kind} className="flex flex-col gap-4">
-              <div>
-                <h2 className={comparisonSectionTitle}>
-                  {DIRECTORY_KIND_PLURAL_LABELS[kind]} ({group.length})
-                </h2>
-                <p className={comparisonSectionSubtitle}>
-                  Verified weekly against a live listing URL. Open any directory
-                  for its source links and check history.
-                </p>
-              </div>
+            <PageSection
+              key={kind}
+              id={kind}
+              title={`${DIRECTORY_KIND_PLURAL_LABELS[kind]} (${group.length})`}
+              description="Verified weekly against a live listing URL. Open any directory for its source links and check history."
+              flush
+            >
               <DirectoryTable directories={group} checks={checks} />
-            </section>
+            </PageSection>
           )
         })}
 
         <CheckMethodology />
 
-        <RelatedResources currentPath={path} />
+        <RelatedGuides currentPath={path} />
       </div>
     </>
   )

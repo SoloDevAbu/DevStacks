@@ -2,20 +2,14 @@ import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 import Link from "next/link"
 import {
-  ArrowLeft,
-  ChevronRight,
-  Sparkles,
-  FolderGit2,
-  Hammer,
-  Package,
-  Globe,
-} from "lucide-react"
-import {
   getCategoryBySlug,
   getCategoryStats,
   getProductCategories,
 } from "@/db/queries/categories/list"
 import { getProducts } from "@/db/queries/products/list"
+import { EmptyListCta } from "@/components/shared/empty-list-cta"
+import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
+import { PageHeader } from "@/components/shared/page-header"
 import { ProductCard } from "@/components/shared/product-card"
 import { CrawlableCategoryBar } from "@/components/shared/crawlable-category-bar"
 import {
@@ -27,8 +21,9 @@ import {
 import { SITE_CONFIG } from "@/constants/site"
 import { getProductCategoryStaticParams } from "@/lib/catalog/static-params"
 import { PROMOTED_FIRST_RANKED_BY } from "@/constants/rankings"
+import { AI_PROMPTS } from "@/lib/prompts"
+import { inlineTextLink, pageHeaderMeta } from "@/utils/styles"
 import { ROUTES } from "@/constants/routes"
-import { Badge } from "@/components/ui/badge"
 import { LEGACY_CATEGORY_REDIRECTS } from "@/constants/categories"
 import { indexingRobots, isCategoryIndexable } from "@/utils/indexing"
 
@@ -167,166 +162,72 @@ const CategoryProductsPage = async (props: ProductCategoryPageProps) => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedLd) }}
       />
 
-      <div className="flex min-h-screen flex-col bg-white">
-        {/* Breadcrumb Navigation */}
-        <nav
-          aria-label="Breadcrumb"
-          className="border-b border-dashed border-border bg-white px-6 py-3 text-xs font-medium text-slate-500 md:px-8"
-        >
-          <ol className="flex flex-wrap items-center gap-2">
-            <li className="flex items-center gap-1">
-              <Link
-                href={ROUTES.HOME}
-                className="flex items-center gap-1 transition-colors hover:text-slate-900"
-              >
-                <ArrowLeft className="size-3" />
-                Home
-              </Link>
-            </li>
-            <li className="flex items-center text-slate-400" aria-hidden="true">
-              <ChevronRight className="size-3" />
-            </li>
-            <li className="flex items-center">
-              <Link
-                href={ROUTES.PRODUCTS}
-                className="transition-colors hover:text-slate-900"
-              >
-                Products
-              </Link>
-            </li>
-            <li className="flex items-center text-slate-400" aria-hidden="true">
-              <ChevronRight className="size-3" />
-            </li>
-            <li className="flex items-center">
-              <Link
-                href={ROUTES.PRODUCT_CATEGORIES}
-                className="transition-colors hover:text-slate-900"
-              >
-                Categories
-              </Link>
-            </li>
-            <li className="flex items-center text-slate-400" aria-hidden="true">
-              <ChevronRight className="size-3" />
-            </li>
-            <li className="flex items-center">
-              <span
-                className="font-semibold text-slate-900"
-                aria-current="page"
-              >
-                {category.name}
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Products", href: ROUTES.PRODUCTS },
+            { name: "Categories", href: ROUTES.PRODUCT_CATEGORIES },
+            { name: category.name },
+          ]}
+        />
+        <PageHeader
+          variant="products"
+          heading={getCategoryHeading(category.name)}
+          description={`Explore verified software products, indie SaaS applications, and developer tools in the ${category.name} space. ${PROMOTED_FIRST_RANKED_BY} community upvotes.`}
+          aiPrompt={AI_PROMPTS.productCategory(category.name)}
+          askAiLabel={`ASK AI ABOUT ${category.name.toUpperCase()}`}
+          metrics={
+            <div className={pageHeaderMeta}>
+              <span>
+                {stats.productCount} verified{" "}
+                {stats.productCount === 1 ? "product" : "products"}
               </span>
-            </li>
-          </ol>
-        </nav>
-
-        {/* Category Hero Header */}
-        <header className="border-b border-dashed border-border bg-white px-6 py-8 md:px-8 md:py-10">
-          <div className="flex flex-col gap-4">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl md:text-4xl">
-              {getCategoryHeading(category.name)}
-            </h1>
-
-            <p className="max-w-3xl text-sm leading-relaxed font-normal text-slate-600 sm:text-base">
-              Explore verified software products, indie SaaS applications, and
-              developer tools in the{" "}
-              <strong className="font-semibold text-slate-800">
-                {category.name}
-              </strong>{" "}
-              space. {PROMOTED_FIRST_RANKED_BY} community upvotes.
-            </p>
-
-            {/* Live Ecosystem Telemetry */}
-            <div className="mt-2 flex flex-wrap items-center gap-3 pt-2 text-xs font-medium text-slate-600">
-              <Badge
-                variant="outline"
-                className="border-slate-300 bg-slate-50 px-2.5 py-1 text-slate-800"
-              >
-                <Package className="mr-1.5 size-3.5 text-blue-600" />
-                {stats.productCount} Verified{" "}
-                {stats.productCount === 1 ? "Product" : "Products"}
-              </Badge>
-
-              {stats.toolCount > 0 && (
-                <Badge
-                  variant="outline"
-                  render={<Link href={ROUTES.TOOL_CATEGORY(category.slug)} />}
-                  className="border-slate-300 bg-slate-50 px-2.5 py-1 text-slate-800"
-                >
-                  <Hammer className="mr-1.5 size-3.5 text-emerald-600" />
-                  {stats.toolCount} {category.name}{" "}
-                  {stats.toolCount === 1 ? "Tool" : "Tools"} →
-                </Badge>
-              )}
-
               {stats.freeCount > 0 && (
-                <Badge
-                  variant="outline"
-                  className="border-slate-300 bg-slate-50 px-2.5 py-1 text-slate-800"
-                >
-                  <Sparkles className="mr-1.5 size-3.5 text-amber-600" />
-                  {stats.freeCount} Free / Open Source Options
-                </Badge>
+                <span>{stats.freeCount} free / open source options</span>
               )}
-            </div>
-
-            {/* Machine/Agent Discovery bar */}
-            <div className="mt-2 flex items-center gap-2 text-xs text-slate-500">
-              <Globe className="size-3 text-slate-400" />
-              <span>Machine representation:</span>
-              <a
-                href={markdownTwinUrl}
-                className="font-mono text-blue-600 hover:underline"
-              >
-                /api/md/products/category/{category.slug}
+              {stats.toolCount > 0 && (
+                <Link
+                  href={ROUTES.TOOL_CATEGORY(category.slug)}
+                  className={inlineTextLink}
+                >
+                  {stats.toolCount} {category.name}{" "}
+                  {stats.toolCount === 1 ? "tool" : "tools"} →
+                </Link>
+              )}
+              <a href={markdownTwinUrl} className={inlineTextLink}>
+                View as Markdown
               </a>
             </div>
-          </div>
-        </header>
+          }
+        />
 
-        {/* Crawlable Sibling Categories */}
-        <div className="border-b border-dashed border-border bg-slate-50/40 px-6 py-3 md:px-8">
-          <CrawlableCategoryBar
-            type="products"
-            categories={allCategories}
-            activeCategory={category.name}
+        <CrawlableCategoryBar
+          type="products"
+          categories={allCategories}
+          activeCategory={category.name}
+        />
+
+        {productsList.length > 0 ? (
+          productsList.map((product, index) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              index={index}
+              showMedals={false}
+              showTrendingBadge={false}
+            />
+          ))
+        ) : (
+          <EmptyListCta
+            title="No products cataloged in this category yet"
+            description={`Are you building a ${category.name} product or SaaS? Be the first to launch it on ${SITE_CONFIG.name}.`}
+            action={{
+              label: `Launch a ${category.name} product`,
+              href: ROUTES.SUBMIT_PRODUCT,
+            }}
           />
-        </div>
-
-        {/* Main Category Feed */}
-        <div className="flex-1">
-          {productsList.length > 0 ? (
-            <div className="flex flex-col">
-              {productsList.map((product, idx) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  index={idx}
-                  showMedals={false}
-                  showTrendingBadge={false}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="flex flex-col items-center justify-center px-6 py-16 text-center md:px-8">
-              <FolderGit2 className="mb-3 size-10 text-slate-400" />
-              <h2 className="text-base font-semibold text-slate-800">
-                No products cataloged in this category yet
-              </h2>
-              <p className="mt-1 max-w-sm text-xs text-slate-500">
-                Are you building a {category.name} product or SaaS? Be the first
-                to launch it on {SITE_CONFIG.name}.
-              </p>
-              <div className="mt-4">
-                <Link
-                  href={ROUTES.SUBMIT_PRODUCT}
-                  className="inline-flex items-center gap-1.5 rounded-none bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                >
-                  Launch a {category.name} Product
-                </Link>
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </>
   )

@@ -1,23 +1,23 @@
 import type { Metadata } from "next"
 import { notFound, permanentRedirect } from "next/navigation"
 import Image from "next/image"
-import Link from "next/link"
-import { Calendar, Wrench, Package } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { ToolCard } from "@/components/shared/tool-card"
 import { ProductCard } from "@/components/shared/product-card"
-import { HoverOutline } from "@/components/shared/hover-outline"
+import { AskAiBar } from "@/components/shared/ask-ai-bar"
+import { CategoryFaqSection } from "@/components/shared/category-faqs"
+import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
+import { PageSection } from "@/components/shared/page-section"
 import { getMakerProfile } from "@/db/queries/users/get-profile"
 import { indexingRobots, isMakerIndexable } from "@/utils/indexing"
 import { formatLocation, formatGeoMetaTags } from "@/utils/country"
+import { cn } from "@/lib/utils"
 import { SITE_CONFIG } from "@/constants/site"
 import { getMakerStaticParams } from "@/lib/catalog/static-params"
 import { ROUTES } from "@/constants/routes"
-import { NOFOLLOW_LINK_REL, UGC_LINK_REL } from "@/utils/urls"
-import { AI_PROVIDERS } from "@/constants/ai-providers"
+import { UGC_LINK_REL } from "@/utils/urls"
+import { SOCIAL_LINK_CONFIGS, type SocialLinkConfig } from "@/constants/socials"
 import { AI_PROMPTS } from "@/lib/prompts"
-import { footerAiButton } from "@/utils/styles"
 import {
   profilePageSchema,
   breadcrumbSchema,
@@ -34,7 +34,18 @@ import {
   buildMakerSummary,
   collectMakerTopics,
 } from "@/utils/makers/profile-seo"
-import { compareLinkPill, compareLinkList } from "@/utils/styles"
+import {
+  compareLinkList,
+  compareLinkPill,
+  emptyListNotice,
+  makerHeader,
+  makerHeaderRow,
+  makerName,
+  pageHeaderMeta,
+  proseParagraph,
+  socialIconButton,
+  socialIconImage,
+} from "@/utils/styles"
 
 export const revalidate = 604800
 
@@ -147,11 +158,16 @@ export default async function MakerPage({ params }: MakerPageProps) {
     `${profileUrl}.md`
   )
 
-  const socials: string[] = []
-  if (maker.websiteUrl) socials.push(maker.websiteUrl)
-  if (maker.githubUrl) socials.push(maker.githubUrl)
-  if (maker.twitterUrl) socials.push(maker.twitterUrl)
-  if (maker.linkedinUrl) socials.push(maker.linkedinUrl)
+  const socialUrls: Partial<Record<SocialLinkConfig["key"], string | null>> = {
+    websiteUrl: maker.websiteUrl,
+    githubUrl: maker.githubUrl,
+    twitterUrl: maker.twitterUrl,
+    linkedinUrl: maker.linkedinUrl,
+  }
+  const socialLinks = SOCIAL_LINK_CONFIGS.flatMap((config) => {
+    const url = socialUrls[config.key]
+    return url ? [{ ...config, url }] : []
+  })
 
   const profileJsonLd = profilePageSchema({
     name: `${displayName}'s Developer Profile`,
@@ -164,7 +180,7 @@ export default async function MakerPage({ params }: MakerPageProps) {
       image: maker.avatarUrl,
       description: makerSummary,
       country: maker.country,
-      sameAs: socials,
+      sameAs: socialLinks.map(({ url }) => url),
       knowsAbout: makerTopics,
     },
   })
@@ -197,251 +213,85 @@ export default async function MakerPage({ params }: MakerPageProps) {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedJsonLd) }}
       />
 
-      <div className="flex min-h-screen flex-col">
-        {/* Breadcrumb strip */}
-        <nav
-          aria-label="Breadcrumb"
-          className="border-b border-dashed border-border bg-slate-50/40 px-6 py-2.5 text-xs text-slate-500 md:px-8"
-        >
-          <ol className="flex flex-wrap items-center gap-2">
-            <li className="flex items-center">
-              <Link
-                href={ROUTES.HOME}
-                className="transition-colors hover:text-slate-900"
-              >
-                Home
-              </Link>
-            </li>
-            <li className="text-slate-400" aria-hidden="true">
-              /
-            </li>
-            <li className="flex items-center">
-              <Link
-                href={ROUTES.MAKERS}
-                className="transition-colors hover:text-slate-900"
-              >
-                Makers
-              </Link>
-            </li>
-            <li className="text-slate-400" aria-hidden="true">
-              /
-            </li>
-            <li className="flex items-center">
-              <span
-                className="font-semibold text-slate-900"
-                aria-current="page"
-              >
-                @{maker.username}
-              </span>
-            </li>
-          </ol>
-        </nav>
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Makers", href: ROUTES.MAKERS },
+            { name: `@${maker.username}` },
+          ]}
+        />
 
-        {/* Hero Section */}
-        <div className="border-b border-dashed border-border bg-linear-to-b from-slate-50/70 via-white to-white px-6 py-8 md:px-8 md:py-12">
-          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Avatar className="size-20 border-2 border-border shadow-xs sm:size-24">
-                {maker.avatarUrl && (
-                  <AvatarImage src={maker.avatarUrl} alt={displayName} />
-                )}
-                <AvatarFallback className="bg-slate-900 text-xl font-bold text-white">
-                  {displayName.slice(0, 2).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+        <header className={makerHeader}>
+          <div className={makerHeaderRow}>
+            <Avatar className="size-16 border border-border sm:size-20">
+              {maker.avatarUrl && (
+                <AvatarImage src={maker.avatarUrl} alt={displayName} />
+              )}
+              <AvatarFallback className="bg-slate-900 text-lg font-bold text-white">
+                {displayName.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
 
-              <div className="flex flex-col gap-1.5">
+            <div className="flex min-w-0 flex-col gap-2">
+              <h1 className={makerName}>{displayName}</h1>
+              {maker.bio && <p className={proseParagraph}>{maker.bio}</p>}
+              <p className={pageHeaderMeta}>
+                <span>@{maker.username}</span>
+                {locationText && <span>{locationText}</span>}
+                <span>Joined {joinedDate}</span>
+                <span>
+                  {maker.toolsCount} {maker.toolsCount === 1 ? "tool" : "tools"}
+                </span>
+                <span>
+                  {maker.productsCount}{" "}
+                  {maker.productsCount === 1 ? "product" : "products"}
+                </span>
+              </p>
+              {socialLinks.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">
-                    {displayName}
-                  </h1>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-500">
-                  <span className="font-mono text-slate-400">
-                    @{maker.username}
-                  </span>
-                  {locationText && (
-                    <>
-                      <span>•</span>
-                      <span className="font-medium text-slate-600">
-                        {locationText}
-                      </span>
-                    </>
-                  )}
-                  <span>•</span>
-                  <span className="flex items-center gap-1 text-slate-400">
-                    <Calendar className="size-3" />
-                    Joined {joinedDate}
-                  </span>
-                </div>
-
-                {maker.bio && (
-                  <p className="mt-1 max-w-2xl text-sm font-medium text-slate-700">
-                    {maker.bio}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Quick stats pills */}
-            <div className="flex items-center gap-2 sm:self-start">
-              <div className="flex flex-col items-center rounded-lg border border-dashed border-border bg-white px-4 py-2 text-center">
-                <span className="font-mono text-lg font-bold text-slate-900">
-                  {maker.toolsCount}
-                </span>
-                <span className="font-mono text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                  Tools
-                </span>
-              </div>
-              <div className="flex flex-col items-center rounded-lg border border-dashed border-border bg-white px-4 py-2 text-center">
-                <span className="font-mono text-lg font-bold text-slate-900">
-                  {maker.productsCount}
-                </span>
-                <span className="font-mono text-[10px] font-semibold tracking-wider text-slate-400 uppercase">
-                  Products
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Sub-tray: Left = Icon-only socials, Right = Ask AI about Maker */}
-          <div className="-mx-6 mt-8 -mb-8 flex flex-col gap-4 border-t border-dashed border-border bg-slate-50/50 px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:-mx-8 md:-mb-12 md:px-8">
-            {/* Left: Icon-only social links */}
-            <div className="flex items-center gap-2">
-              {maker.websiteUrl && (
-                <a
-                  href={maker.websiteUrl}
-                  target="_blank"
-                  rel={UGC_LINK_REL}
-                  className="flex size-8 items-center justify-center rounded-lg border border-slate-200/80 bg-white shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
-                  title="Personal Website / Portfolio"
-                  aria-label="Website"
-                >
-                  <Image
-                    src="/social-logo/world-wide-web.png"
-                    alt="Website"
-                    width={16}
-                    height={16}
-                    className="size-4 object-contain"
-                  />
-                </a>
-              )}
-              {maker.githubUrl && (
-                <a
-                  href={maker.githubUrl}
-                  target="_blank"
-                  rel={UGC_LINK_REL}
-                  className="flex size-8 items-center justify-center rounded-lg border border-slate-200/80 bg-white shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
-                  title="GitHub Profile"
-                  aria-label="GitHub"
-                >
-                  <Image
-                    src="/social-logo/github.png"
-                    alt="GitHub"
-                    width={16}
-                    height={16}
-                    className="size-4 object-contain"
-                  />
-                </a>
-              )}
-              {maker.twitterUrl && (
-                <a
-                  href={maker.twitterUrl}
-                  target="_blank"
-                  rel={UGC_LINK_REL}
-                  className="flex size-8 items-center justify-center rounded-lg border border-slate-200/80 bg-white shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
-                  title="Twitter / X Profile"
-                  aria-label="Twitter / X"
-                >
-                  <Image
-                    src="/social-logo/twitter.png"
-                    alt="X (Twitter)"
-                    width={16}
-                    height={16}
-                    className="size-4 object-contain"
-                  />
-                </a>
-              )}
-              {maker.linkedinUrl && (
-                <a
-                  href={maker.linkedinUrl}
-                  target="_blank"
-                  rel={UGC_LINK_REL}
-                  className="flex size-8 items-center justify-center rounded-lg border border-slate-200/80 bg-white shadow-2xs transition-colors hover:border-slate-300 hover:bg-slate-50"
-                  title="LinkedIn Profile"
-                  aria-label="LinkedIn"
-                >
-                  <Image
-                    src="/social-logo/linkedin.png"
-                    alt="LinkedIn"
-                    width={16}
-                    height={16}
-                    className="size-4 object-contain"
-                  />
-                </a>
-              )}
-              {!maker.websiteUrl &&
-                !maker.githubUrl &&
-                !maker.twitterUrl &&
-                !maker.linkedinUrl && (
-                  <span className="text-xs font-medium text-slate-400">
-                    No social links provided
-                  </span>
-                )}
-            </div>
-
-            {/* Right: Ask AI about Maker */}
-            <div className="flex flex-col gap-2 sm:items-end">
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-xs font-bold tracking-wider text-slate-700 uppercase">
-                  ASK AI ABOUT {displayName.toUpperCase()}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {AI_PROVIDERS.map((ai) => (
-                  <div key={ai.id} className="group/btn relative inline-flex">
+                  {socialLinks.map(({ key, url, label, title, logo }) => (
                     <a
-                      href={`${ai.url}${encodeURIComponent(aiPrompt)}`}
+                      key={key}
+                      href={url}
                       target="_blank"
-                      rel={NOFOLLOW_LINK_REL}
-                      className={footerAiButton}
-                      title={`Ask ${ai.name} about ${displayName}`}
+                      rel={UGC_LINK_REL}
+                      className={socialIconButton}
+                      title={title}
+                      aria-label={label}
                     >
                       <Image
-                        src={ai.icon}
-                        alt={ai.name}
-                        width={14}
-                        height={14}
-                        className="object-contain mix-blend-multiply"
+                        src={logo}
+                        alt={label}
+                        width={16}
+                        height={16}
+                        className={socialIconImage}
                       />
-                      <span className="text-xs font-medium text-slate-700 transition-colors group-hover/btn:text-slate-950">
-                        {ai.name}
-                      </span>
                     </a>
-                    <HoverOutline />
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
-        </div>
 
-        {/* Detailed Description / About */}
+          <AskAiBar
+            prompt={aiPrompt}
+            label={`ASK AI ABOUT ${displayName.toUpperCase()}`}
+            align="responsive"
+            className="lg:max-w-80"
+          />
+        </header>
+
         {(maker.description ||
           makerTopics.length > 0 ||
           maker.tools.length > 0 ||
           maker.products.length > 0) && (
-          <section className="border-b border-dashed border-border px-6 py-8 md:px-8">
-            <h2 className="font-mono text-xs font-bold tracking-wider text-slate-400 uppercase">
-              About the Maker
-            </h2>
-            <p className="mt-3 max-w-4xl text-sm leading-relaxed whitespace-pre-wrap text-slate-700">
+          <PageSection title="About the Maker">
+            <p className={cn(proseParagraph, "whitespace-pre-wrap")}>
               {maker.description || makerSummary}
             </p>
             {makerTopics.length > 0 && (
-              <div className={`${compareLinkList} mt-4`}>
+              <div className={compareLinkList}>
                 {makerTopics.map((topic) => (
                   <span key={topic} className={compareLinkPill}>
                     {topic}
@@ -449,121 +299,49 @@ export default async function MakerPage({ params }: MakerPageProps) {
                 ))}
               </div>
             )}
-          </section>
+          </PageSection>
         )}
 
-        {/* Maker FAQs Section */}
         {maker.faqs.length > 0 && (
-          <section className="border-b border-dashed border-border px-6 py-8 md:px-8">
-            <div className="mb-4">
-              <h2 className="text-base font-bold text-slate-900">
-                Frequently Asked Questions
-              </h2>
-              <p className="text-xs text-slate-500">
-                Direct answers from {displayName} regarding their stack,
-                process, and tools.
-              </p>
-            </div>
-
-            <div className="flex flex-col divide-y border border-dashed border-border bg-white">
-              {maker.faqs.map((faq, idx) => (
-                <div
-                  key={faq.id || idx}
-                  className="flex flex-col gap-1.5 p-4 md:p-5"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <span className="pt-0.5 font-mono text-xs font-bold text-slate-400 select-none">
-                      Q{idx + 1}
-                    </span>
-                    <h3 className="text-sm font-bold text-slate-900">
-                      {faq.question}
-                    </h3>
-                  </div>
-                  <p className="pl-6 text-xs leading-relaxed whitespace-pre-wrap text-slate-600">
-                    {faq.answer}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </section>
+          <CategoryFaqSection
+            title="Frequently Asked Questions"
+            description={`Direct answers from ${displayName} regarding their stack, process, and tools.`}
+            faqs={maker.faqs}
+          />
         )}
 
-        {/* Submitted Tools Section */}
         {(maker.tools.length > 0 || maker.products.length === 0) && (
-          <section className="border-b border-dashed border-border px-6 py-8 md:px-8">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Wrench className="size-4 text-indigo-600" />
-                  <h2 className="text-base font-bold text-slate-900">
-                    Submitted Developer Tools
-                  </h2>
-                  <Badge variant="secondary" className="text-[11px]">
-                    {maker.toolsCount}
-                  </Badge>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Infrastructure, libraries, and dev tools listed by{" "}
-                  {displayName}.
-                </p>
-              </div>
-            </div>
-
+          <PageSection
+            title={`Submitted Developer Tools (${maker.toolsCount})`}
+            description={`Infrastructure, libraries, and dev tools listed by ${displayName}.`}
+            flush
+          >
             {maker.tools.length > 0 ? (
-              <div className="flex flex-col divide-y border border-dashed border-border bg-white">
-                {maker.tools.map((tool, index) => (
-                  <ToolCard key={tool.id} tool={tool} index={index} />
-                ))}
-              </div>
+              maker.tools.map((tool, index) => (
+                <ToolCard key={tool.id} tool={tool} index={index} />
+              ))
             ) : (
-              <div className="flex flex-col items-center justify-center border border-dashed border-slate-200 bg-slate-50/40 py-10 text-center">
-                <p className="text-xs text-slate-500">
-                  No developer tools submitted yet.
-                </p>
-              </div>
+              <p className={emptyListNotice}>
+                No developer tools submitted yet.
+              </p>
             )}
-          </section>
+          </PageSection>
         )}
 
-        {/* Submitted Products Section */}
         {(maker.products.length > 0 || maker.tools.length === 0) && (
-          <section className="px-6 py-8 md:px-8 md:py-10">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <div className="flex items-center gap-2">
-                  <Package className="size-4 text-indigo-600" />
-                  <h2 className="text-base font-bold text-slate-900">
-                    Built Products & Projects
-                  </h2>
-                  <Badge variant="secondary" className="text-[11px]">
-                    {maker.productsCount}
-                  </Badge>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Live web applications, software, and platforms created by{" "}
-                  {displayName}.
-                </p>
-              </div>
-            </div>
-
+          <PageSection
+            title={`Built Products & Projects (${maker.productsCount})`}
+            description={`Live web applications, software, and platforms created by ${displayName}.`}
+            flush
+          >
             {maker.products.length > 0 ? (
-              <div className="flex flex-col divide-y border border-dashed border-border bg-white">
-                {maker.products.map((product, index) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    index={index}
-                  />
-                ))}
-              </div>
+              maker.products.map((product, index) => (
+                <ProductCard key={product.id} product={product} index={index} />
+              ))
             ) : (
-              <div className="flex flex-col items-center justify-center border border-dashed border-slate-200 bg-slate-50/40 py-10 text-center">
-                <p className="text-xs text-slate-500">
-                  No products submitted yet.
-                </p>
-              </div>
+              <p className={emptyListNotice}>No products submitted yet.</p>
             )}
-          </section>
+          </PageSection>
         )}
       </div>
     </>
