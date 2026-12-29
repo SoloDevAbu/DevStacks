@@ -1,3 +1,4 @@
+import { ROUTES } from "@/constants/routes"
 import type { ToolPairNotes } from "@/types/alternatives"
 
 export const DOCKER_PAIRS: ToolPairNotes = {
@@ -452,9 +453,9 @@ export const NGINX_PAIRS: ToolPairNotes = {
   traefik: {
     verdict:
       "NGINX is configured with static files that you reload. Traefik discovers services from Docker, Kubernetes and other providers and updates routes and certificates automatically.",
-    metaTitle: "NGINX vs Traefik (2026): Config, Docker & Alternatives",
+    metaTitle: "NGINX vs Traefik (2026): Config, Docker & Which to Pick",
     metaDescription:
-      "NGINX vs Traefik (2026): config, Docker auto-discovery, and the best Traefik alternatives.",
+      "NGINX vs Traefik compared: static config files or automatic routes from Docker and Kubernetes, how each handles certificates, and when to pick which.",
     chooseTool: [
       "Your routes change rarely and you want a fast, proven server.",
       "You also need static file serving and HTTP caching.",
@@ -464,14 +465,12 @@ export const NGINX_PAIRS: ToolPairNotes = {
       "You need a maintained Kubernetes ingress or Gateway API controller.",
     ],
     alternativesSection: {
-      heading: "Traefik alternatives (if neither fits)",
-      subtitle:
-        "Three established proxies when static NGINX configs feel rigid and Traefik's dynamic label routing is more than you need.",
+      heading: "If neither fits",
+      subtitle: "Two other proxies we compare with NGINX.",
       items: [
         {
           name: "Caddy",
-          summary:
-            "Automatic HTTPS certificates by default with a short Caddyfile, suited to single-host and small Docker setups without Traefik's label routing.",
+          summary: "Automatic HTTPS by default and a short Caddyfile.",
           docsUrl: "https://caddyserver.com/docs/",
           docsLabel: "Caddy docs ↗",
           internalCompareSlug: "caddy-vs-nginx",
@@ -480,20 +479,17 @@ export const NGINX_PAIRS: ToolPairNotes = {
         {
           name: "HAProxy",
           summary:
-            "Dedicated TCP and HTTP load balancer with detailed health checks, stick tables, and live stats when predictable routing matters more than auto-discovery.",
+            "Dedicated TCP and HTTP load balancer with detailed health checks.",
           docsUrl: "https://docs.haproxy.org/",
           docsLabel: "HAProxy docs ↗",
           internalCompareSlug: "haproxy-vs-nginx",
           internalCompareLabel: "Compare with NGINX →",
         },
-        {
-          name: "Envoy",
-          summary:
-            "Programmable C++ edge and service proxy built for xDS dynamic control planes and Kubernetes service meshes rather than standalone Docker hosts.",
-          docsUrl: "https://www.envoyproxy.io/docs",
-          docsLabel: "Envoy docs ↗",
-        },
       ],
+      moreLink: {
+        label: "See all Traefik alternatives →",
+        href: ROUTES.ALTERNATIVES("traefik"),
+      },
     },
   },
   haproxy: {

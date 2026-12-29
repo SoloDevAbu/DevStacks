@@ -247,7 +247,11 @@ export const buildToolComparisonMarkdown = (
             .join(" · ")
           return `- **${item.name}**: ${item.summary} (${links})`
         })
-        .join("\n")}\n`
+        .join("\n")}\n${
+        alternativesSection.moreLink
+          ? `\n[${alternativesSection.moreLink.label}](${toAbsoluteUrl(alternativesSection.moreLink.href)})\n`
+          : ""
+      }`
     : ""
   const pricingMarkdown = pricingSection
     ? `

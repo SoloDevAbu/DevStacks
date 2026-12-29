@@ -116,6 +116,8 @@ export interface ToolComparisonAlternativesSection {
   heading: string
   subtitle?: string
   items: readonly ToolComparisonAlternativeItem[]
+  // The full list, when the tools here are only a few of the options.
+  moreLink?: { label: string; href: string }
 }
 
 export interface ToolComparisonPricingSection {

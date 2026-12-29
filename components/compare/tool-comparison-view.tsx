@@ -17,6 +17,7 @@ import {
 import { COMPARISON_AUTHOR_LABEL } from "@/constants/comparisons"
 import type { FaqItem } from "@/constants/faqs"
 import { ROUTES } from "@/constants/routes"
+import { cn } from "@/lib/utils"
 import { formatFactsCheckedOn } from "@/utils/alternatives"
 import { NOFOLLOW_LINK_REL, getFaviconUrl, getOutboundUrl } from "@/utils/urls"
 import {
@@ -418,6 +419,14 @@ export const ToolComparisonView = ({
                 </div>
               ))}
             </div>
+            {alternativesSection.moreLink && (
+              <Link
+                href={alternativesSection.moreLink.href}
+                className={cn(comparisonInlineLink, "self-start text-sm")}
+              >
+                {alternativesSection.moreLink.label}
+              </Link>
+            )}
           </section>
         )}
 

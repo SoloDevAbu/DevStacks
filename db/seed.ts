@@ -2576,6 +2576,49 @@ export const seedToolsData: SeedToolDefinition[] = [
     ],
   },
   {
+    name: "Traefik",
+    slug: "traefik",
+    tagline: "Reverse Proxy with Automatic Service Discovery",
+    description:
+      "Traefik is an open-source reverse proxy, load balancer and Kubernetes ingress controller that finds services through providers such as Docker and Kubernetes and updates its routes when they change.",
+    problemStatement:
+      "Containers start, stop and move, so hand-written proxy routes and certificates go out of date.",
+    solution:
+      "A proxy that reads labels and resources from Docker, Kubernetes, Consul and other providers and builds its routes from them.",
+    uniqueValue:
+      "Routes and Let's Encrypt certificates follow your services without editing a proxy config for each one.",
+    websiteUrl: "https://traefik.io/traefik",
+    githubUrl: "https://github.com/traefik/traefik",
+    useCases:
+      "Docker and Swarm reverse proxy, Kubernetes ingress, Gateway API, TLS termination and load balancing.",
+    keywords:
+      "traefik, reverse proxy, kubernetes ingress, load balancer, docker proxy, gateway api, let's encrypt",
+    targetAudience: "DevOps engineers, platform engineers and self-hosters.",
+    metaTitle: "Traefik - Cloud-Native Reverse Proxy | LaunchNests",
+    metaDescription:
+      "Traefik is an open-source reverse proxy and Kubernetes ingress that updates routes from Docker and Kubernetes.",
+    aiContext:
+      "Traefik Proxy is open source under the MIT license; Traefik Hub API Gateway and API Management are commercial.",
+    categoryName: "Infrastructure & CDN",
+    categorySlug: "infrastructure-cdn",
+    tags: ["reverse-proxy", "load-balancer", "kubernetes", "infrastructure"],
+    platforms: ["Linux", "Self-Hosted"],
+    pricing: "Open Source",
+    tier: "premium",
+    faqs: [
+      {
+        question: "Is Traefik free?",
+        answer:
+          "Yes. Traefik Proxy is free and open source under the MIT license. Traefik Hub API Gateway and API Management are commercial products.",
+      },
+      {
+        question: "Does Traefik handle HTTPS certificates?",
+        answer:
+          "Yes. Traefik can request and renew Let's Encrypt certificates, including wildcard certificates. For several instances on Kubernetes, its docs suggest cert-manager or the paid edition.",
+      },
+    ],
+  },
+  {
     name: "Kubernetes",
     slug: "kubernetes",
     tagline: "Open-Source Container Orchestration",
