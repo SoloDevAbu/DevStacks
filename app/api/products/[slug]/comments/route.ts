@@ -4,6 +4,7 @@ import { getProductCommentsBySlug } from "@/db/queries/comments/list"
 import { createProductComment } from "@/db/queries/comments/create"
 import { getProductLaunchTargetBySlug } from "@/db/queries/products/get"
 import { getViewOnlyGuardError } from "@/lib/catalog/launch-guard"
+import { countTowardReward, getCommentLimitError } from "@/lib/rewards/post-comment"
 import { createCommentSchema } from "@/lib/validation/comment"
 
 export const GET = async (
@@ -55,13 +56,23 @@ export const POST = async (
     const guardError = getViewOnlyGuardError(product, "Product")
     if (guardError) return guardError
 
+    const limitError = await getCommentLimitError(session.user.id)
+    if (limitError) return limitError
+
     const comment = await createProductComment(
       product!.id,
       session.user.id,
       parsed.data.body
     )
 
-    return NextResponse.json({ data: comment }, { status: 201 })
+    const reward = await countTowardReward({
+      userId: session.user.id,
+      itemType: "product",
+      listing: product!,
+      comment,
+    })
+
+    return NextResponse.json({ data: comment, reward }, { status: 201 })
   } catch {
     return NextResponse.json(
       { error: "Failed to create comment" },

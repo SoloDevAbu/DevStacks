@@ -1,6 +1,7 @@
 import type { Payment } from "@/db/schema"
 import { AD_PLACEMENT, getAdDodoProductId } from "@/constants/ads"
 import { PLANS, getPlanDodoProductId } from "@/constants/plans"
+import { parseRewardPayment } from "@/utils/rewards/metadata"
 import { z } from "zod"
 
 export interface PaidEventData {
@@ -92,7 +93,8 @@ export const getPaymentProblem = (
 
   // Checked apart from the total, which includes tax and can hide a small discount.
   const isDiscounted = Boolean(data.discount_id || data.discounts?.length)
-  if (isDiscounted && !isOwnSession) {
+  const hasReward = parseRewardPayment(payment.metadata) !== null
+  if (isDiscounted && !isOwnSession && !hasReward) {
     return "a discount was used outside our checkout session"
   }
 
@@ -103,7 +105,7 @@ export const getPaymentProblem = (
   const isFullPrice = isOwnSession
     ? paid >= payment.amount
     : paid === payment.amount || paid - tax >= payment.amount
-  if (!isFullPrice && !isDiscounted) {
+  if (!isFullPrice && !(isDiscounted && isOwnSession)) {
     return `expected ${payment.amount}, got ${paid} ${expectedCurrency} including ${tax} tax`
   }
   return null

@@ -87,7 +87,7 @@ export const LISTING_LINK_RULE =
   "Every approved listing gets the same dofollow link, whatever its plan. It can't be bought, and no badge is needed."
 
 export const formatPrice = (priceInCents: number): string =>
-  `$${priceInCents / 100}`
+  `$${(priceInCents / 100).toFixed(priceInCents % 100 === 0 ? 0 : 2)}`
 
 // The label is derived from the charged amount, so the two can't drift apart.
 const planPrice = (priceInCents: number) => ({

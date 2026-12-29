@@ -33,6 +33,8 @@ export const getToolLaunchTargetBySlug = async (slug: string) => {
       isDeleted: tools.isDeleted,
       launchYear: tools.launchYear,
       launchWeek: tools.launchWeek,
+      submitterId: tools.submitterId,
+      createdAt: tools.createdAt,
     })
     .from(tools)
     .where(

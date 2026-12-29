@@ -14,6 +14,7 @@ import {
   lockListingCredit,
   takePackLaunch,
 } from "@/db/queries/payments/listing-credit"
+import { returnReward, spendDiscount } from "@/db/queries/rewards/use-reward"
 import { resolveListingPurchase } from "@/db/queries/payments/listing-purchase"
 import {
   closeRefundDue,
@@ -44,6 +45,7 @@ import {
   findUnpaidTier,
   parsePlanGrant,
 } from "@/utils/payments/plan-grant"
+import { parseRewardPayment } from "@/utils/rewards/metadata"
 import type { RefundDue } from "@/utils/payments/refunds-due"
 import { and, eq, inArray, isNotNull, ne, sql } from "drizzle-orm"
 
@@ -289,7 +291,22 @@ export const settleListingPayment = ({
       })
       .where(eq(payments.id, paymentId))
 
-    return applyListingPayment(tx, { payment, dodoPaymentId, now })
+    const rewardId = parseRewardPayment(payment.metadata)?.rewardId
+    const isDiscountSpent =
+      !rewardId ||
+      (await spendDiscount(tx, {
+        rewardId,
+        userId: payment.userId,
+        paymentId,
+        target: getListingRef(payment),
+        now,
+      }))
+    return applyListingPayment(tx, {
+      payment,
+      dodoPaymentId,
+      isDiscountSpent,
+      now,
+    })
   })
 
 // Gives a paid plan and its launch week to the listing. The payment is already marked as paid.
@@ -298,8 +315,14 @@ const applyListingPayment = async (
   {
     payment,
     dodoPaymentId,
+    isDiscountSpent = true,
     now,
-  }: { payment: Payment; dodoPaymentId?: string; now: Date }
+  }: {
+    payment: Payment
+    dodoPaymentId?: string
+    isDiscountSpent?: boolean
+    now: Date
+  }
 ): Promise<ListingSettlement> => {
   const ref = getListingRef(payment)
   if (!ref) {
@@ -348,7 +371,11 @@ const applyListingPayment = async (
     await holdUnapprovedStory(tx, ref, now)
   }
 
-  const doubt = findPurchaseDoubt(current, payment)
+  const doubt =
+    findPurchaseDoubt(current, payment) ??
+    (isDiscountSpent
+      ? null
+      : "the reward discount was already used or cancelled")
   const refundDue = doubt
     ? await recordRefundDue(tx, payment, {
         chargeId: dodoPaymentId,
@@ -449,8 +476,36 @@ export const applyListingBonusTier = async (
 }
 
 // The listing keeps its week and falls back to the best plan it has from another payment or without
-// one.
-// Returns null when no plan changed hands: a replay, or a payment that never granted one.
+// one. Returns null when no plan changed hands.
+const endPlan = async (
+  tx: DbClient,
+  payment: Payment
+): Promise<ListingUpgrade | null> => {
+  const ref = getListingRef(payment)
+  if (!ref || !payment.tier || payment.status !== "succeeded") return null
+  if (parsePlanGrant(payment.metadata)?.granted === false) return null
+  const current = await lockListing(tx, ref)
+  if (!current) return null
+
+  const others = await getOtherSucceededPayments(tx, payment.id, ref)
+  const tier = findTierAfterRefund(current.tier, payment, others)
+  return {
+    itemType: ref.itemType,
+    listing: await updateListing(tx, ref, tier),
+  }
+}
+
+const returnUsedReward = async (
+  tx: DbClient,
+  { id, status, metadata }: Payment
+): Promise<void> => {
+  const reward = parseRewardPayment(metadata)
+  if (reward && status === "succeeded") {
+    await returnReward(tx, { paymentId: id, reward })
+  }
+}
+
+// Returns null for a replay, or for a payment that never granted a plan.
 export const refundPayment = ({
   paymentId,
   dodoPaymentId,
@@ -474,16 +529,36 @@ export const refundPayment = ({
       })
       .where(eq(payments.id, paymentId))
 
-    const ref = getListingRef(payment)
-    if (!ref || !payment.tier || payment.status !== "succeeded") return null
-    if (parsePlanGrant(payment.metadata)?.granted === false) return null
-    const current = await lockListing(tx, ref)
-    if (!current) return null
-
-    const others = await getOtherSucceededPayments(tx, payment.id, ref)
-    const tier = findTierAfterRefund(current.tier, payment, others)
-    return {
-      itemType: ref.itemType,
-      listing: await updateListing(tx, ref, tier),
-    }
+    await returnUsedReward(tx, payment)
+    return endPlan(tx, payment)
   })
+
+// A rejected listing gives its free launch back to the maker. A paid plan stays, because the maker
+// can fix the listing and send it again or ask for a refund.
+export const returnFreeLaunch = async (
+  tx: DbClient,
+  { itemType, itemId }: ListingRef
+): Promise<void> => {
+  const zeroPayments = await tx
+    .select()
+    .from(payments)
+    .where(
+      and(
+        itemType === "tool"
+          ? eq(payments.toolId, itemId)
+          : eq(payments.productId, itemId),
+        eq(payments.status, "succeeded"),
+        eq(payments.amount, 0)
+      )
+    )
+    .for("update")
+  for (const payment of zeroPayments) {
+    if (!parseRewardPayment(payment.metadata)?.packPaymentId) continue
+    await tx
+      .update(payments)
+      .set({ status: "refunded", updatedAt: new Date() })
+      .where(eq(payments.id, payment.id))
+    await returnUsedReward(tx, payment)
+    await endPlan(tx, payment)
+  }
+}

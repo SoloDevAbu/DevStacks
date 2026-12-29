@@ -7,6 +7,7 @@ import { DashboardNav } from "@/components/dashboard/dashboard-nav"
 import { DashboardOverview } from "@/components/dashboard/dashboard-overview"
 import { DashboardSignInPrompt } from "@/components/dashboard/dashboard-sign-in-prompt"
 import { LaunchPackNotice } from "@/components/dashboard/launch-pack-notice"
+import { RewardNotice } from "@/components/dashboard/reward-notice"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 
@@ -45,6 +46,7 @@ const DashboardPage = async () => {
     <div className="relative flex min-h-full flex-col bg-slate-50/50">
       <DashboardNav activeTab="overview" username={profile?.username} />
       <LaunchPackNotice userId={session.user.id} />
+      <RewardNotice userId={session.user.id} />
       <DashboardOverview data={dashboardData} />
     </div>
   )

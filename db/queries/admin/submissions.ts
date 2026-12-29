@@ -9,6 +9,7 @@ import {
   DuplicateListingUrlError,
   findActiveListingByUrl,
 } from "@/db/queries/listings/check-url"
+import { returnFreeLaunch } from "@/db/queries/payments/settle-listing"
 import { recordAdminAction } from "@/db/queries/admin/audit"
 import { normalizeCanonicalUrl } from "@/utils/urls"
 import { ADMIN_AUDIT_ACTION } from "@/constants/admin"
@@ -258,6 +259,10 @@ export const updateSubmissionStatus = async ({
       .where(
         itemType === "tool" ? eq(launches.toolId, id) : eq(launches.productId, id)
       )
+
+    if (status === SUBMISSION_STATUS.REJECTED) {
+      await returnFreeLaunch(tx, { itemType, itemId: id })
+    }
 
     await recordAdminAction(
       {

@@ -14,6 +14,7 @@ import {
 import { breadcrumbSchema, safeJsonLd } from "@/lib/seo/schema"
 import { AI_PROMPTS } from "@/lib/prompts"
 import { PricingTiersSection } from "@/components/pricing/pricing-tiers-section"
+import { RewardRulesSection } from "@/components/pricing/reward-rules-section"
 import { PricingSponsorshipSection } from "@/components/pricing/pricing-sponsorship-section"
 
 export const revalidate = 86400
@@ -116,6 +117,8 @@ const PricingPage = () => {
 
           {/* 1. Directory Listing & Promotion Tiers (Placed ABOVE ad slot pricing) */}
           <PricingTiersSection />
+
+          <RewardRulesSection />
 
           {/* 2. Sponsorship & Ad Slots (Sidebar & Feed Placements) */}
           <PricingSponsorshipSection />

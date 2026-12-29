@@ -11,6 +11,7 @@ import {
 } from "@/constants/ads"
 import { LAUNCH_PACK, getPackDodoProductId } from "@/constants/launch-pack"
 import { PLANS, type Tier, getPlanDodoProductId } from "@/constants/plans"
+import { REWARD_TIER, REWARD_UNAVAILABLE_CODE } from "@/constants/rewards"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -29,6 +30,11 @@ import {
   cancelPendingPaymentsByAdIds,
 } from "@/db/queries/payments"
 import { LaunchSlotError } from "@/db/queries/launches/book"
+import {
+  RewardUnavailableError,
+  resolveCheckoutDiscount,
+  type CheckoutDiscount,
+} from "@/db/queries/rewards/use-reward"
 import { resolveListingPurchase } from "@/db/queries/payments/listing-purchase"
 import { lockAndCountAdSlots } from "@/db/queries/ads/slots"
 import { createDodoCheckoutSession } from "@/lib/payments/dodo"
@@ -448,8 +454,15 @@ export const POST = async (req: NextRequest) => {
     }
 
     // Listing payment (Premium / Premium+)
-    const { itemType, itemId, tier, returnToSubmit, launchYear, launchWeek } =
-      parsed.data
+    const {
+      itemType,
+      itemId,
+      tier,
+      returnToSubmit,
+      launchYear,
+      launchWeek,
+      rewardId,
+    } = parsed.data
     const plan = PLANS[tier as Tier]
 
     if (!plan || plan.priceInCents <= 0) {
@@ -483,12 +496,36 @@ export const POST = async (req: NextRequest) => {
       )
     }
 
+    let discount: CheckoutDiscount | null
+    try {
+      discount = rewardId
+        ? await resolveCheckoutDiscount({
+            userId: user.id,
+            rewardId,
+            tier,
+            itemType,
+            itemId,
+          })
+        : null
+    } catch (rewardError) {
+      if (!(rewardError instanceof RewardUnavailableError)) throw rewardError
+      return NextResponse.json(
+        { error: rewardError.message, code: REWARD_UNAVAILABLE_CODE },
+        { status: 409 }
+      )
+    }
+
     const origin = req.nextUrl.origin || SITE_CONFIG.url
     return await openCheckout({
       user,
       idempotencyKey,
       dodoProductId: listingProductId,
-      amount: plan.priceInCents,
+      amount: discount?.amount ?? plan.priceInCents,
+      discount: discount
+        ? { code: discount.code, fullPrice: plan.priceInCents }
+        : undefined,
+      // Reward codes work on this plan, and Dodo may show them, so nobody can type one in.
+      allowsTypedCode: tier !== REWARD_TIER,
       payment: {
         tier,
         toolId: itemType === "tool" && itemId ? itemId : null,
@@ -500,6 +537,7 @@ export const POST = async (req: NextRequest) => {
         tier,
         isPreSubmit: !itemId,
         ...(requestedWeek && { requestedWeek }),
+        ...(discount && { rewardId: discount.rewardId }),
       },
       providerMetadata: {
         itemType: itemType ?? "",
@@ -540,6 +578,8 @@ const openCheckout = async ({
   idempotencyKey,
   dodoProductId,
   amount,
+  discount,
+  allowsTypedCode = true,
   payment: details,
   metadata,
   providerMetadata,
@@ -548,7 +588,11 @@ const openCheckout = async ({
   user: { id: string; email: string; name: string }
   idempotencyKey: string | null
   dodoProductId: string
+  // What the buyer pays, after any discount.
   amount: number
+  // Dodo takes the discount off the full price itself.
+  discount?: { code: string; fullPrice: number }
+  allowsTypedCode?: boolean
   payment: Pick<NewPayment, "tier" | "toolId" | "productId">
   metadata: Record<string, unknown>
   providerMetadata: Record<string, string>
@@ -582,11 +626,21 @@ const openCheckout = async ({
 
   try {
     const dodoSession = await createDodoCheckoutSession({
-      productCart: [{ product_id: dodoProductId, quantity: 1, amount }],
+      productCart: [
+        {
+          product_id: dodoProductId,
+          quantity: 1,
+          amount: discount?.fullPrice ?? amount,
+        },
+      ],
       customer: { email: user.email, name: user.name },
       returnUrl: getReturnUrl(payment.id),
       billingCurrency: "USD",
-      featureFlags: { allow_currency_selection: false },
+      discountCodes: discount && [discount.code],
+      featureFlags: {
+        allow_currency_selection: false,
+        ...(!allowsTypedCode && { allow_discount_code: false }),
+      },
       metadata: {
         paymentId: payment.id,
         userId: user.id,

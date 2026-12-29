@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { CalendarDays } from "lucide-react"
+import { RewardHomeLine } from "@/components/rewards/reward-home-line"
 import { SectionHeader } from "@/components/shared/section-header"
 import { LaunchWeekList } from "@/components/shared/launch-week-list"
 import type { FeedItem } from "@/components/shared/feed-card"
@@ -20,6 +21,7 @@ export const WeeklyLaunchesSection = ({
 }: WeeklyLaunchesSectionProps) => {
   return (
     <section id="weekly-launches" className="flex w-full flex-col">
+      <RewardHomeLine />
       <SectionHeader
         title={`This Week's Launches`}
         action={

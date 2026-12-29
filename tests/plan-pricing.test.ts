@@ -160,7 +160,7 @@ test("the pricing page and its Markdown copy show $29 and none of the old promis
       createElement(QueryClientProvider, { client: new QueryClient() }, section)
     )
   )
-  const markdown = await getPricingMarkdown().text()
+  const markdown = await (await getPricingMarkdown()).text()
   const meta = `${JSON.stringify(pricingMetadata.title)} ${pricingMetadata.description}`
 
   for (const text of [page, markdown, meta]) {

@@ -34,6 +34,7 @@ import { useSearchParams } from "next/navigation"
 import { useFreeLaunchOptions } from "@/hooks/launches/use-free-launch-options"
 import { usePageRestored } from "@/hooks/shared/use-page-restored"
 import { usePrepaidCredit } from "@/hooks/submit/use-prepaid-credit"
+import { useRewardPrice } from "@/hooks/rewards/use-reward-price"
 import { useCheckout } from "@/hooks/payments/use-checkout"
 import { TierSelector } from "./tier-selector"
 import { LockedSectionBanner } from "./locked-section-banner"
@@ -94,6 +95,7 @@ import { SubmitTypeTabs } from "./submit-type-tabs"
 import { TurnstileWidget } from "./turnstile-widget"
 import { savePendingLaunch } from "@/utils/submit/pending-launch"
 import { getDroppedFields } from "@/utils/submit/premium-fields"
+import { describePackUse } from "@/utils/launches/pack-text"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
 import {
   dropUrlParams,
@@ -317,6 +319,7 @@ export const SubmitForm = ({
   const isWeekFull = isFreeWeekFull(availableWeeks, selectedWeek)
 
   const checkoutMutation = useCheckout()
+  const { rewardId } = useRewardPrice(TIER.PREMIUM)
 
   const selectWeek = (week: SubmitWeek | null) =>
     setForm((prev) => ({
@@ -1140,6 +1143,7 @@ export const SubmitForm = ({
         itemType: type,
         itemId: id,
         wantedWeek: week,
+        rewardId: tier === TIER.PREMIUM ? rewardId : undefined,
       })
     )
   }
@@ -2371,7 +2375,7 @@ export const SubmitForm = ({
           tier={selectedTier}
           onSelectTier={handleSelectTier}
           creditTier={creditTier}
-          packLaunchesLeft={userCredit?.pack?.left}
+          packUseLabel={userCredit?.pack ? describePackUse(userCredit.pack) : undefined}
           packOffer={renderPackOffer(launchPackDialogRow)}
           earliest={earliest}
           freeBlockNote={freeBlockNote}

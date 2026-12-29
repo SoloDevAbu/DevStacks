@@ -4,6 +4,7 @@ import { getToolCommentsBySlug } from "@/db/queries/comments/list"
 import { createToolComment } from "@/db/queries/comments/create"
 import { getToolLaunchTargetBySlug } from "@/db/queries/tools/get"
 import { getViewOnlyGuardError } from "@/lib/catalog/launch-guard"
+import { countTowardReward, getCommentLimitError } from "@/lib/rewards/post-comment"
 import { createCommentSchema } from "@/lib/validation/comment"
 
 export const GET = async (
@@ -55,13 +56,23 @@ export const POST = async (
     const guardError = getViewOnlyGuardError(tool, "Tool")
     if (guardError) return guardError
 
+    const limitError = await getCommentLimitError(session.user.id)
+    if (limitError) return limitError
+
     const comment = await createToolComment(
       tool!.id,
       session.user.id,
       parsed.data.body
     )
 
-    return NextResponse.json({ data: comment }, { status: 201 })
+    const reward = await countTowardReward({
+      userId: session.user.id,
+      itemType: "tool",
+      listing: tool!,
+      comment,
+    })
+
+    return NextResponse.json({ data: comment, reward }, { status: 201 })
   } catch {
     return NextResponse.json(
       { error: "Failed to create comment" },

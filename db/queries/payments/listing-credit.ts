@@ -1,4 +1,9 @@
 import { launchPacks, payments } from "@/db/schema"
+import {
+  SITE_ALREADY_REWARDED,
+  spendFreeLaunch,
+} from "@/db/queries/rewards/use-reward"
+import { parseRewardPayment } from "@/utils/rewards/metadata"
 import { LaunchSlotError } from "@/db/queries/launches/book"
 import type { Payment } from "@/db/schema"
 import type { RequestedWeek } from "@/utils/launches/paid-week"
@@ -15,10 +20,12 @@ export interface ListingCredit {
   tier: Tier
   // The credit is one launch from a pack, so taking it leaves the rest of the pack.
   isFromPack: boolean
+  // The pack holds a free launch that comments earned.
+  rewardId?: string
 }
 
 const lockPackLaunch = async (
-  paymentId: string,
+  { id: paymentId, metadata }: Pick<Payment, "id" | "metadata">,
   client: DbClient,
   now: Date
 ): Promise<ListingCredit | null> => {
@@ -37,7 +44,12 @@ const lockPackLaunch = async (
   if (pack.expiresAt <= now) {
     throw new LaunchSlotError("This launch pack has expired.", 409)
   }
-  return { id: paymentId, tier: pack.tier, isFromPack: true }
+  return {
+    id: paymentId,
+    tier: pack.tier,
+    isFromPack: true,
+    rewardId: parseRewardPayment(metadata)?.rewardId,
+  }
 }
 
 // Must run inside the transaction that creates the listing: the row lock makes a second request
@@ -61,6 +73,7 @@ export const lockListingCredit = async ({
       tier: payments.tier,
       toolId: payments.toolId,
       productId: payments.productId,
+      metadata: payments.metadata,
     })
     .from(payments)
     .where(
@@ -74,7 +87,7 @@ export const lockListingCredit = async ({
     .for("update")
 
   if (!payment) return null
-  if (!payment.tier) return lockPackLaunch(payment.id, client, now)
+  if (!payment.tier) return lockPackLaunch(payment, client, now)
   if (payment.toolId || payment.productId) {
     throw new LaunchSlotError(
       "This launch credit has already been used for another listing.",
@@ -101,6 +114,13 @@ export const takePackLaunch = async ({
   requestedWeek?: RequestedWeek | null
   client: DbClient
 }): Promise<Payment> => {
+  const { rewardId } = credit
+  if (
+    rewardId &&
+    !(await spendFreeLaunch(client, { rewardId, target: { itemType, itemId } }))
+  ) {
+    throw new LaunchSlotError(SITE_ALREADY_REWARDED, 409)
+  }
   await client
     .update(launchPacks)
     .set({ launchesUsed: sql`${launchPacks.launchesUsed} + 1` })
@@ -116,6 +136,7 @@ export const takePackLaunch = async ({
       status: "succeeded",
       metadata: JSON.stringify({
         packPaymentId: credit.id,
+        ...(rewardId && { rewardId }),
         ...(requestedWeek && { requestedWeek }),
       }),
     })

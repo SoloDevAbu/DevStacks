@@ -14,6 +14,8 @@ export const getProductLaunchTargetBySlug = async (slug: string) => {
       isDeleted: products.isDeleted,
       launchYear: products.launchYear,
       launchWeek: products.launchWeek,
+      submitterId: products.submitterId,
+      createdAt: products.createdAt,
     })
     .from(products)
     .where(

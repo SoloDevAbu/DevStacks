@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { UpgradeWeekField } from "@/components/shared/upgrade-week-field"
+import { RewardPriceNote } from "@/components/rewards/reward-price-note"
 import { TierOptions } from "@/components/submit/tier-options"
 import { PAID_PLACEMENT_SCOPE } from "@/constants/placement"
 import {
@@ -30,6 +31,7 @@ import {
   useApplyPackLaunch,
   useLaunchPack,
 } from "@/hooks/launches/use-launch-pack"
+import { useRewardPrice } from "@/hooks/rewards/use-reward-price"
 import { useSession } from "@/lib/auth/client"
 import { toast } from "@/components/ui/toast"
 import { useCheckout } from "@/hooks/payments/use-checkout"
@@ -41,6 +43,7 @@ import {
   type ListingSchedule,
 } from "@/utils/launches/week-choice"
 import { buildListingCheckout } from "@/utils/submit/listing-checkout"
+import { describePackUse } from "@/utils/launches/pack-text"
 import { readPendingLaunch } from "@/utils/submit/pending-launch"
 
 interface UpgradeTierDialogProps {
@@ -70,6 +73,7 @@ export const UpgradeTierDialog = ({
   )
   const { week, setPickedWeek } = useUpgradeWeek(item, offeredWeek)
   const checkout = useCheckout()
+  const rewardPrice = useRewardPrice(selectedTier)
   const router = useRouter()
   const { data: session } = useSession()
   const { data: pack } = useLaunchPack(session?.user.id)
@@ -107,7 +111,9 @@ export const UpgradeTierDialog = ({
         wantedWeek: week,
         // Paid-only fields from an abandoned checkout are saved by the result dialog on /submit.
         returnToSubmit: readPendingLaunch(item.id) !== null,
-      })
+        rewardId: rewardPrice.rewardId,
+      }),
+      { onError: rewardPrice.handleCheckoutError }
     )
   }
 
@@ -146,7 +152,7 @@ export const UpgradeTierDialog = ({
           <DialogDescription className="text-xs leading-relaxed text-slate-600">
             Now on {PLANS[item.tier].name}. Paid plans add a verified badge,
             an AI-written launch story and promoted {PAID_PLACEMENT_SCOPE}.
-            {!balance && " You pay the full price of the plan once."}
+            {!balance && " You pay the price of the plan once."}
           </DialogDescription>
         </DialogHeader>
 
@@ -167,6 +173,7 @@ export const UpgradeTierDialog = ({
             itemType={item.itemType}
             place={LAUNCH_FUNNEL_PLACE.DASHBOARD}
           />
+          {!balance && <RewardPriceNote {...rewardPrice} />}
         </div>
 
         <DialogFooter className="mt-2">
@@ -187,8 +194,8 @@ export const UpgradeTierDialog = ({
           >
             {isBusy && <Spinner className="size-3.5" />}
             {balance
-              ? `Use 1 of ${balance.left} pack launches`
-              : `Pay ${plan.price} for ${plan.name}`}
+              ? describePackUse(balance)
+              : `Pay ${rewardPrice.price} for ${plan.name}`}
           </Button>
         </DialogFooter>
       </DialogContent>
