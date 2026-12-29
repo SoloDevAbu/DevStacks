@@ -1,8 +1,10 @@
 import type { Metadata } from "next"
-import Link from "next/link"
-import { ArrowLeft, ChevronRight } from "lucide-react"
 import { getToolCategories } from "@/db/queries/categories/list"
 import { getCachedToolsStats } from "@/db/queries/tools/list"
+import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
+import { PageHeader } from "@/components/shared/page-header"
+import { AI_PROMPTS } from "@/lib/prompts"
+import { pageHeaderMeta } from "@/utils/styles"
 import { CategoryTable } from "@/components/categories/category-table"
 import { CategoryFaqSection } from "@/components/shared/category-faqs"
 import { TOOL_CATEGORY_FAQS } from "@/constants/faqs"
@@ -105,87 +107,35 @@ const ToolCategoriesPage = async () => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedLd) }}
       />
 
-      <div className="flex min-h-screen flex-col bg-slate-50/40">
-        {/* Breadcrumb Navigation */}
-        <nav
-          aria-label="Breadcrumb"
-          className="border-b border-dashed border-border bg-white px-6 py-3 text-xs font-medium text-slate-500 md:px-8"
-        >
-          <ol className="flex flex-wrap items-center gap-2">
-            <li className="flex items-center gap-1">
-              <Link
-                href={ROUTES.HOME}
-                className="flex items-center gap-1 transition-colors hover:text-slate-900"
-              >
-                <ArrowLeft className="size-3" />
-                Home
-              </Link>
-            </li>
-            <li className="flex items-center text-slate-400" aria-hidden="true">
-              <ChevronRight className="size-3" />
-            </li>
-            <li className="flex items-center">
-              <Link
-                href={ROUTES.TOOLS}
-                className="transition-colors hover:text-slate-900"
-              >
-                Tools
-              </Link>
-            </li>
-            <li className="flex items-center text-slate-400" aria-hidden="true">
-              <ChevronRight className="size-3" />
-            </li>
-            <li className="flex items-center">
-              <span
-                className="font-semibold text-slate-900"
-                aria-current="page"
-              >
-                Categories
-              </span>
-            </li>
-          </ol>
-        </nav>
-
-        {/* Hero Section */}
-        <header className="border-b border-dashed border-border bg-linear-to-b from-indigo-50/30 via-white to-slate-50/30 px-6 py-8 md:px-8 md:py-10">
-          <div className="flex max-w-3xl flex-col gap-3">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl md:text-4xl">
-              Developer Tools Categories
-            </h1>
-
-            <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-              Explore the developer ecosystem categorized by function. Find the
-              right API, SDK, database, authentication provider, or cloud
-              infrastructure layer for your next build.
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Tools", href: ROUTES.TOOLS },
+            { name: "Categories" },
+          ]}
+        />
+        <PageHeader
+          variant="tools"
+          heading="Developer Tools Categories"
+          description="Explore the developer ecosystem categorized by function. Find the right API, SDK, database, authentication provider, or cloud infrastructure layer for your next build."
+          aiPrompt={AI_PROMPTS.toolCategories}
+          askAiLabel="ASK AI ABOUT CATEGORIES"
+          metrics={
+            <p className={pageHeaderMeta}>
+              <span>{categories.length} categories</span>
+              <span>{stats.totalCount} verified tools</span>
             </p>
+          }
+        />
 
-            <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-600">
-              <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-slate-700 shadow-2xs">
-                <strong className="font-semibold text-slate-900">
-                  {categories.length}
-                </strong>{" "}
-                Categories
-              </span>
-              <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-slate-700 shadow-2xs">
-                <strong className="font-semibold text-slate-900">
-                  {stats.totalCount}
-                </strong>{" "}
-                Verified Tools
-              </span>
-            </div>
-          </div>
-        </header>
-
-        {/* Two-Column Full-Width Dashed Categories */}
-        <div className="w-full flex-1">
-          <CategoryTable type="tools" categories={categories} />
-          <CategoryFaqSection
-            title="Tool Categories Guidelines & FAQs"
-            description="Frequently asked questions about developer tool categorization, suggestions, and ranking."
-            faqs={TOOL_CATEGORY_FAQS}
-            theme="indigo"
-          />
-        </div>
+        <CategoryTable type="tools" categories={categories} />
+        <CategoryFaqSection
+          title="Tool Categories Guidelines & FAQs"
+          description="Frequently asked questions about developer tool categorization, suggestions, and ranking."
+          faqs={TOOL_CATEGORY_FAQS}
+          theme="indigo"
+        />
       </div>
     </>
   )

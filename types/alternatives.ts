@@ -22,7 +22,6 @@ export interface CuratedAlternative extends ToolFacts {
 
 export interface CuratedTableColumn {
   label: string
-  minWidthClass?: string
 }
 
 export interface CuratedPricingRow {

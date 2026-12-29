@@ -1,24 +1,18 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowRight, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
 import { CheckMethodology } from "@/components/directories/check-methodology"
 import { CheckOutcomeBadge } from "@/components/directories/check-outcome-badge"
 import {
   type DirectoryFact,
   DirectoryFactList,
 } from "@/components/directories/directory-fact-list"
-import { FactSources } from "@/components/shared/fact-sources"
+import { DashedTable } from "@/components/shared/dashed-table"
+import { LinkRows } from "@/components/shared/link-rows"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
+import { PageHeader } from "@/components/shared/page-header"
+import { PageSection } from "@/components/shared/page-section"
 import { UneedDecemberCallout } from "@/components/shared/uneed-december-callout"
 import { getDecemberFreeSlotCallout } from "@/lib/launches/uneed-status"
 import {
@@ -37,26 +31,28 @@ import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 import { getDirectoryCheckHistory } from "@/db/queries/directories"
 import { breadcrumbSchema, safeJsonLd } from "@/lib/seo/schema"
+import { AI_PROMPTS } from "@/lib/prompts"
+import { cn } from "@/lib/utils"
 import type { DirectoryCheck, LaunchDirectory } from "@/types/directory"
+import { NOFOLLOW_LINK_REL } from "@/utils/urls"
 import { formatLongDate } from "@/utils/date"
 import { describeDirectory } from "@/utils/directories/description"
+import { buildFactSourcesNote } from "@/utils/fact-sources"
 import {
   buildDirectoryReviewTitle,
   canonicalWithMarkdown,
   formatMetaDescription,
 } from "@/utils/seo"
 import {
-  comparisonCategoryPill,
-  comparisonH1,
-  comparisonHeroWrapper,
-  comparisonLeadParagraph,
-  comparisonPageContainer,
-  comparisonSectionSubtitle,
-  comparisonSectionTitle,
-  comparisonTableCard,
-  comparisonTrustBar,
   directoryInlineLink,
-  directoryLinkCard,
+  inlineCode,
+  smallTextLink,
+  mutedText,
+  pageHeaderMeta,
+  pageRow,
+  pageRowText,
+  pageSectionBody,
+  sectionFooterLink,
 } from "@/utils/styles"
 
 export const revalidate = 3600
@@ -114,7 +110,7 @@ const ExternalUrl = ({ href }: { href: string }) => (
   <a
     href={href}
     target="_blank"
-    rel="noopener noreferrer nofollow"
+    rel={NOFOLLOW_LINK_REL}
     className={directoryInlineLink}
   >
     {href}
@@ -146,9 +142,7 @@ const measuredFacts = (
           { label: "How it links", value: LINK_PATH_LABELS[check.linkPath] },
           {
             label: "rel attribute",
-            value: (
-              <code className="font-mono text-xs">{check.rel ?? "none"}</code>
-            ),
+            value: <code className={inlineCode}>{check.rel ?? "none"}</code>,
           },
         ]
       : []),
@@ -175,39 +169,26 @@ const statedFacts = (directory: LaunchDirectory): DirectoryFact[] => [
   },
 ]
 
+const HISTORY_COLUMNS = ["Checked", "Result", "rel", "HTTP status"] as const
+
 const CheckHistory = ({ history }: { history: readonly DirectoryCheck[] }) => (
-  <section className="flex flex-col gap-4">
-    <div>
-      <h2 className={comparisonSectionTitle}>Check history</h2>
-      <p className={comparisonSectionSubtitle}>
-        The most recent checks of the same sample listing, newest first.
-      </p>
-    </div>
-    <div className={comparisonTableCard}>
-      <Table containerClassName="overflow-x-auto" className="text-xs">
-        <TableHeader className="bg-slate-50">
-          <TableRow>
-            <TableHead>Checked</TableHead>
-            <TableHead>Result</TableHead>
-            <TableHead>rel</TableHead>
-            <TableHead>HTTP status</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {history.map((check) => (
-            <TableRow key={check.checkedAt.toISOString()}>
-              <TableCell>{formatCheckDate(check.checkedAt)}</TableCell>
-              <TableCell>
-                <CheckOutcomeBadge check={check} />
-              </TableCell>
-              <TableCell className="font-mono">{check.rel ?? "–"}</TableCell>
-              <TableCell>{check.httpStatus ?? "–"}</TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-    </div>
-  </section>
+  <PageSection
+    title="Check history"
+    description="The most recent checks of the same sample listing, newest first."
+    flush
+  >
+    <DashedTable
+      columns={HISTORY_COLUMNS}
+      rows={history.map((check) => [
+        formatCheckDate(check.checkedAt),
+        <CheckOutcomeBadge key="result" check={check} />,
+        <code key="rel" className="font-mono">
+          {check.rel ?? "–"}
+        </code>,
+        check.httpStatus ?? "–",
+      ])}
+    />
+  </PageSection>
 )
 
 const DirectoryPage = async ({ params }: DirectoryPageProps) => {
@@ -220,8 +201,7 @@ const DirectoryPage = async ({ params }: DirectoryPageProps) => {
       ? getDecemberFreeSlotCallout()
       : Promise.resolve(null),
   ])
-  const factsCheckedOn =
-    directory.factsCheckedOn ?? DIRECTORY_FACTS_CHECKED_ON
+  const factsCheckedOn = directory.factsCheckedOn ?? DIRECTORY_FACTS_CHECKED_ON
   const latest = history[0]
   const related = LAUNCH_DIRECTORIES.filter(
     ({ kind, slug }) => kind === directory.kind && slug !== directory.slug
@@ -244,138 +224,132 @@ const DirectoryPage = async ({ params }: DirectoryPageProps) => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }}
       />
 
-      <PageBreadcrumb
-        items={[
-          { name: "Home", href: ROUTES.HOME },
-          { name: "Launch Directories", href: ROUTES.DIRECTORIES },
-          { name: directory.name },
-        ]}
-      />
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Launch Directories", href: ROUTES.DIRECTORIES },
+            { name: directory.name },
+          ]}
+        />
+        <PageHeader
+          heading={`${directory.name} review: pricing, dofollow link and review time`}
+          description={directory.summary}
+          aiPrompt={AI_PROMPTS.directory(directory.name)}
+          askAiLabel={`ASK AI ABOUT ${directory.name.toUpperCase()}`}
+          metrics={
+            <>
+              <CheckOutcomeBadge
+                check={latest}
+                isMeasured={Boolean(directory.sample)}
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                nativeButton={false}
+                render={
+                  <a
+                    href={directory.url}
+                    target="_blank"
+                    rel={NOFOLLOW_LINK_REL}
+                  />
+                }
+              >
+                Visit {directory.name} ↗
+              </Button>
+              <p className={pageHeaderMeta}>
+                <span>{kindLabel}</span>
+                <span>Facts checked {formatLongDate(factsCheckedOn)}</span>
+                {latest && (
+                  <span>Link checked {formatCheckDate(latest.checkedAt)}</span>
+                )}
+              </p>
+              {directory.isOwnSite && (
+                <p className={mutedText}>
+                  This is our own site. It is listed and checked exactly like
+                  the others.
+                </p>
+              )}
+            </>
+          }
+        />
 
-      <div className={comparisonPageContainer}>
-        <header className={comparisonHeroWrapper}>
-          <div className={comparisonCategoryPill}>
-            <span>{kindLabel}</span>
+        {decemberCallout && (
+          <div className={pageSectionBody}>
+            <UneedDecemberCallout callout={decemberCallout} />
           </div>
+        )}
 
-          <h1 className={comparisonH1}>
-            {directory.name} review: pricing, dofollow link and review time
-          </h1>
-
-          <p className={comparisonLeadParagraph}>{directory.summary}</p>
-
-          {decemberCallout && <UneedDecemberCallout callout={decemberCallout} />}
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <CheckOutcomeBadge
-              check={latest}
-              isMeasured={Boolean(directory.sample)}
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              nativeButton={false}
-              render={
-                <a
-                  href={directory.url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                />
-              }
-              className="text-xs font-semibold"
-            >
-              Visit {directory.name}
-              <ExternalLink className="size-3" />
-            </Button>
-          </div>
-
-          <div className={comparisonTrustBar}>
-            <span>Facts checked {formatLongDate(factsCheckedOn)}</span>
-            {latest && (
-              <>
-                <span>·</span>
-                <span>Link checked {formatCheckDate(latest.checkedAt)}</span>
-              </>
-            )}
-          </div>
-
-          {directory.isOwnSite && (
-            <p className="text-xs text-slate-500">
-              This is our own site. It is listed and checked exactly like the
-              others.
-            </p>
-          )}
-        </header>
-
-        <section className="flex flex-col gap-4">
-          <div>
-            <h2 className={comparisonSectionTitle}>What we measured</h2>
-            <p className={comparisonSectionSubtitle}>
-              {directory.sample
-                ? `We download one real ${directory.name} listing about once a week and read the link it gives the product.`
-                : directory.unmeasuredReason}
-            </p>
-          </div>
+        <PageSection
+          title="What we measured"
+          description={
+            directory.sample
+              ? `We download one real ${directory.name} listing about once a week and read the link it gives the product.`
+              : directory.unmeasuredReason
+          }
+          flush
+        >
           {directory.sample && (
             <DirectoryFactList facts={measuredFacts(directory, latest)} />
           )}
-        </section>
+        </PageSection>
 
-        <section className="flex flex-col gap-4">
-          <div>
-            <h2 className={comparisonSectionTitle}>
-              What {directory.name} says
-            </h2>
-            <p className={comparisonSectionSubtitle}>
-              From {directory.name}&apos;s own pages. Where their stated policy
-              and our measurement differ, the listing we checked may be on a
-              different plan, so compare both.
-            </p>
-          </div>
+        <PageSection
+          title={`What ${directory.name} says`}
+          description={`From ${directory.name}'s own pages. Where their stated policy and our measurement differ, the listing we checked may be on a different plan, so compare both.`}
+          flush
+        >
           <DirectoryFactList facts={statedFacts(directory)} />
-        </section>
+        </PageSection>
 
         {history.length > 0 && <CheckHistory history={history} />}
 
         {directory.comparisonPath && (
-          <Link href={directory.comparisonPath} className={directoryLinkCard}>
-            <span>
-              Full comparison: {SITE_CONFIG.name} vs {directory.name}
-            </span>
-            <ArrowRight className="size-3.5 text-slate-400" />
+          <Link href={directory.comparisonPath} className={sectionFooterLink}>
+            Full comparison: {SITE_CONFIG.name} vs {directory.name} →
           </Link>
         )}
 
-        <FactSources
-          platformName={directory.name}
-          factsCheckedOn={factsCheckedOn}
-          sources={directory.sources}
-        />
+        <PageSection
+          id="sources"
+          title="Sources"
+          description={buildFactSourcesNote(directory.name, factsCheckedOn)}
+          flush
+        >
+          <ul>
+            {directory.sources.map(({ label, url }) => (
+              <li key={url} className={pageRow}>
+                <a
+                  href={url}
+                  target="_blank"
+                  rel={NOFOLLOW_LINK_REL}
+                  className={smallTextLink}
+                >
+                  {label} ↗
+                </a>
+                <p className={cn(pageRowText, "truncate font-mono")}>{url}</p>
+              </li>
+            ))}
+          </ul>
+        </PageSection>
 
         <CheckMethodology />
 
         {related.length > 0 && (
-          <section className="flex flex-col gap-4">
-            <h2 className={comparisonSectionTitle}>
-              Other {DIRECTORY_KIND_PLURAL_LABELS[directory.kind].toLowerCase()}
-            </h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
-              {related.map(({ slug, name }) => (
-                <Link
-                  key={slug}
-                  href={ROUTES.DIRECTORY(slug)}
-                  className={directoryLinkCard}
-                >
-                  <span>{name}</span>
-                  <ArrowRight className="size-3.5 text-slate-400" />
-                </Link>
-              ))}
-              <Link href={ROUTES.DIRECTORIES} className={directoryLinkCard}>
-                <span>All launch directories</span>
-                <ArrowRight className="size-3.5 text-slate-400" />
-              </Link>
-            </div>
-          </section>
+          <PageSection
+            title={`Other ${DIRECTORY_KIND_PLURAL_LABELS[directory.kind].toLowerCase()}`}
+            flush
+          >
+            <LinkRows
+              links={related.map(({ slug, name }) => ({
+                href: ROUTES.DIRECTORY(slug),
+                title: name,
+              }))}
+            />
+            <Link href={ROUTES.DIRECTORIES} className={sectionFooterLink}>
+              All launch directories →
+            </Link>
+          </PageSection>
         )}
       </div>
     </>

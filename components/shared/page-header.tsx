@@ -15,7 +15,7 @@ export type PageHeaderVariant =
 interface PageHeaderProps {
   heading: React.ReactNode
   tagline?: React.ReactNode
-  description: string
+  description: React.ReactNode
   aiPrompt?: string
   variant?: PageHeaderVariant
   metrics?: React.ReactNode

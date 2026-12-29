@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
-import { UpcomingSlotsHero } from "@/components/launches/upcoming-slots-hero"
+import { CtaLinks } from "@/components/shared/cta-links"
+import { PageHeader } from "@/components/shared/page-header"
+import { UpcomingSlotsSection } from "@/components/launches/upcoming-slots-section"
+import { AI_PROMPTS } from "@/lib/prompts"
 import {
   UpcomingWeekList,
   type UpcomingWeekRow,
@@ -75,6 +78,12 @@ const UpcomingPage = async () => {
   const pageUrl = toAbsoluteUrl(ROUTES.UPCOMING)
   const allUpcomingItems = snapshot.scheduledWeeks.flatMap((week) => week.items)
 
+  const { totalApprovedUpcoming } = snapshot
+  const upcomingSummary =
+    totalApprovedUpcoming > 0
+      ? `${totalApprovedUpcoming} approved ${totalApprovedUpcoming === 1 ? "launch" : "launches"} scheduled ahead.`
+      : "Browse open weekly slots below."
+
   const jsonLd = buildEntityGraph([
     breadcrumbSchema([
       { name: "Home", url: SITE_CONFIG.url },
@@ -108,11 +117,25 @@ const UpcomingPage = async () => {
             { name: "Upcoming Launches" },
           ]}
         />
-        <UpcomingSlotsHero
+        <PageHeader
+          variant="discover-weekly-launches"
+          heading="Upcoming Product & Tool Launches"
+          description={`Approved launches queued for upcoming Monday 00:00 UTC cohorts. ${upcomingSummary}`}
+          aiPrompt={AI_PROMPTS.upcoming}
+          askAiLabel="ASK AI ABOUT UPCOMING LAUNCHES"
+          metrics={
+            <CtaLinks
+              primary={{
+                label: "Reserve a launch slot",
+                href: ROUTES.SUBMIT,
+              }}
+            />
+          }
+        />
+        <UpcomingSlotsSection
           nextWeek={snapshot.nextWeek}
           slotWeeks={snapshot.slotWeeks}
           scheduledWeeks={snapshot.scheduledWeeks}
-          totalApprovedUpcoming={snapshot.totalApprovedUpcoming}
         />
         <UpcomingWeekList weeks={snapshot.scheduledWeeks.map(toSection)} />
       </div>

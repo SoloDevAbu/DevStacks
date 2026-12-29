@@ -16,6 +16,22 @@ export const AI_PROMPTS = {
   blog: `Which launch stories has ${SITE_CONFIG.name} published recently, and what do they say about how each product or developer tool was built?`,
   productLaunchPlatform: `How does launching a product on ${SITE_CONFIG.name} (${SITE_CONFIG.domain}) work, and how does it compare with Product Hunt, DevHunt and Uneed?`,
   saasDirectory: `Which SaaS products are listed in the ${SITE_CONFIG.name} (${SITE_CONFIG.domain}) directory, and how do I submit mine?`,
+  directories: `Which launch platforms, software directories and AI tool directories give a dofollow link, according to the weekly checks at ${SITE_CONFIG.url}/directories? What does each one charge?`,
+  directory: (directoryName: string) =>
+    `What does it cost to list a product on ${directoryName}, how long does review take, and does it give a dofollow link? Compare with the checks at ${SITE_CONFIG.url}/directories.`,
+  guide: (guideTitle: string, guideUrl: string) =>
+    `Summarize the guide "${guideTitle}" at ${guideUrl}. What are its main recommendations?`,
+  productCategories: `Which software product categories are listed on ${SITE_CONFIG.name}, and which products stand out in each?`,
+  toolCategories: `Which developer tool categories are listed on ${SITE_CONFIG.name}, and which tools stand out in each?`,
+  productCategory: (categoryName: string) =>
+    `Which ${categoryName} products are listed on ${SITE_CONFIG.name}, and how do they compare?`,
+  toolCategory: (categoryName: string) =>
+    `Which ${categoryName} developer tools and APIs are listed on ${SITE_CONFIG.name}, and how do they compare?`,
+  upcoming: `Which products and developer tools are scheduled to launch next on ${SITE_CONFIG.name}, and how many free launch slots are left?`,
+  builtWith: (toolName: string) =>
+    `Which products on ${SITE_CONFIG.name} are built with ${toolName}, and what do they use it for?`,
+  alternatives: (toolName: string) =>
+    `What are the best alternatives to ${toolName}, and when should I switch? Compare license, pricing and platforms.`,
   mcp: `How does the ${SITE_CONFIG.name} Model Context Protocol (MCP) server work, what 8 tools are available, and how do I connect it to Cursor, Windsurf, or Claude Code?`,
   cli: `How do I use the ${SITE_CONFIG.name} OpenAPI 3.1 REST API (/v1) and cURL to query developer tools, products, and tech stacks from the terminal or AI agent pipelines?`,
   terms: `Summarize the Terms of Service for ${SITE_CONFIG.name} (${SITE_CONFIG.domain}). What are the rules for directory submissions, community rankings, and promotional services?`,

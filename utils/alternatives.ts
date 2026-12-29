@@ -60,7 +60,7 @@ const fromCurated = (curated: CuratedAlternative) => ({
   description: curated.bestFor,
 })
 
-const fromCatalog = (tool: DbTool) => {
+export const getToolFacts = (tool: DbTool) => {
   const isOpenSource = isToolOpenSource(tool)
   return {
     isOpenSource,
@@ -84,7 +84,7 @@ export const toAlternativeRow = (entry: AlternativeEntry): AlternativeRow =>
         upvotesCount: entry.tool.upvotesCount ?? 0,
         ...(entry.curated
           ? fromCurated(entry.curated)
-          : fromCatalog(entry.tool)),
+          : getToolFacts(entry.tool)),
       }
     : {
         key: entry.curated.websiteUrl,
