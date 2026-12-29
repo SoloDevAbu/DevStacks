@@ -1,16 +1,10 @@
 "use client"
 
 import Link from "next/link"
+import { DashedTable } from "@/components/shared/dashed-table"
 import { ItemTypeBadge } from "@/components/shared/item-type-badge"
 import { ProductLogo } from "@/components/shared/product-logo"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { cn } from "@/lib/utils"
 import type { ItemKind } from "@/constants/items"
 import { ROUTES } from "@/constants/routes"
 import {
@@ -18,10 +12,13 @@ import {
   inlineTextLink,
   monoLabel,
   mutedText,
+  textRowLink,
   upcomingListingLink,
   upcomingWeekSectionHeader,
   upcomingWeekSectionTitle,
 } from "@/utils/styles"
+
+const COLUMNS = ["Listing", "Type", "Category", "Plan", "Maker"] as const
 
 export interface UpcomingWeekRow {
   href: string
@@ -67,17 +64,14 @@ export const UpcomingWeekList = ({ weeks }: UpcomingWeekListProps) => {
   }
 
   return (
-    <div className="flex flex-col divide-y divide-dashed divide-border">
+    <div className="flex flex-col">
       {weeks.map((week) => (
         <section
           key={week.id}
           aria-labelledby={`heading-${week.id}`}
           className="bg-white"
         >
-          <div
-            id={`week-${week.id}`}
-            className={upcomingWeekSectionHeader}
-          >
+          <div id={`week-${week.id}`} className={upcomingWeekSectionHeader}>
             <div>
               <h2
                 id={`heading-${week.id}`}
@@ -89,61 +83,36 @@ export const UpcomingWeekList = ({ weeks }: UpcomingWeekListProps) => {
             <p className={monoLabel}>{week.slotSummary}</p>
           </div>
 
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Listing</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Plan</TableHead>
-                <TableHead>Maker</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {week.rows.map((row) => (
-                <TableRow key={row.href}>
-                  <TableCell className="max-w-md whitespace-normal">
-                    <div className="flex items-center gap-3">
-                      <ProductLogo
-                        text={row.name.slice(0, 2).toUpperCase()}
-                        imageUrl={row.logoUrl}
-                        websiteUrl={row.websiteUrl}
-                        alt={row.name}
-                        className="size-8 shrink-0 rounded-md border border-slate-200 text-xs"
-                      />
-                      <div className="min-w-0">
-                        <Link href={row.href} className={upcomingListingLink}>
-                          {row.name}
-                        </Link>
-                        <p className="truncate text-xs text-slate-500">
-                          {row.tagline}
-                        </p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <ItemTypeBadge kind={row.itemKind} />
-                  </TableCell>
-                  <TableCell className={mutedText}>
-                    {row.category ?? "—"}
-                  </TableCell>
-                  <TableCell className={mutedText}>{row.planName}</TableCell>
-                  <TableCell className={mutedText}>
-                    {row.makerHref ? (
-                      <Link
-                        href={row.makerHref}
-                        className="hover:text-slate-900 hover:underline"
-                      >
-                        {row.maker}
-                      </Link>
-                    ) : (
-                      (row.maker ?? "—")
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DashedTable
+            columns={COLUMNS}
+            rows={week.rows.map((row) => [
+              <div key="listing" className="flex items-center gap-3">
+                <ProductLogo
+                  text={row.name.slice(0, 2).toUpperCase()}
+                  imageUrl={row.logoUrl}
+                  websiteUrl={row.websiteUrl}
+                  alt={row.name}
+                  className="size-8 shrink-0 rounded-md border border-slate-200 text-xs"
+                />
+                <div className="min-w-0">
+                  <Link href={row.href} className={upcomingListingLink}>
+                    {row.name}
+                  </Link>
+                  <p className={cn(mutedText, "font-normal")}>{row.tagline}</p>
+                </div>
+              </div>,
+              <ItemTypeBadge key="type" kind={row.itemKind} />,
+              row.category ?? "—",
+              row.planName,
+              row.makerHref ? (
+                <Link key="maker" href={row.makerHref} className={textRowLink}>
+                  {row.maker}
+                </Link>
+              ) : (
+                (row.maker ?? "—")
+              ),
+            ])}
+          />
         </section>
       ))}
     </div>

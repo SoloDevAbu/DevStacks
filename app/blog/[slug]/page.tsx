@@ -56,7 +56,8 @@ import {
   toolSchema,
 } from "@/lib/seo/schema"
 import { getOwnUrls } from "@/utils/own-links"
-import { getLinkRel, getOutboundUrl } from "@/utils/urls"
+import { getStoryLinkRel } from "@/utils/blog/story-links"
+import { getOutboundUrl } from "@/utils/urls"
 import { formatColonTitle, formatMetaDescription } from "@/utils/seo"
 
 export const revalidate = 604800
@@ -305,7 +306,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 <a
                   href={getOutboundUrl(item.websiteUrl)}
                   target="_blank"
-                  rel={getLinkRel(item.tier, item.badgeVerified)}
+                  rel={getStoryLinkRel(blog.createdAt)}
                   title={`Visit ${item.name}`}
                 />
               }
@@ -397,7 +398,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                 markdown={blog.content}
                 ownLinks={{
                   urls: getOwnUrls(item),
-                  rel: getLinkRel(item.tier, item.badgeVerified),
+                  rel: getStoryLinkRel(blog.createdAt),
                 }}
               />
             </div>
@@ -465,10 +466,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <p className={comparisonSectionSubtitle}>
                     Submit your project to {SITE_CONFIG.name} to index and get
                     cited across modern AI answer engines including ChatGPT,
-                    Perplexity, Claude, Gemini, and Grok. Get a Do-Follow link
-                    while our launch badge stays on your site, or a permanent
-                    one with a {PLANS[TIER.PREMIUM].name} listing, which also
-                    comes with an AI-written launch story.
+                    Perplexity, Claude, Gemini, and Grok. A{" "}
+                    {PLANS[TIER.PREMIUM].name} listing also comes with an
+                    AI-written launch story.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">

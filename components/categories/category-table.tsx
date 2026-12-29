@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { ROUTES } from "@/constants/routes"
 import { cn } from "@/lib/utils"
+import { emptyListNotice } from "@/utils/styles"
 
 export interface CategoryTableItem {
   id: string
@@ -23,11 +24,7 @@ export const CategoryTable = ({ type, categories }: CategoryTableProps) => {
       : "group-hover:text-violet-600"
 
   if (categories.length === 0) {
-    return (
-      <div className="flex w-full items-center justify-center border-b border-dashed border-border bg-white px-6 py-16 text-center text-xs text-slate-500">
-        No categories cataloged yet.
-      </div>
-    )
+    return <p className={emptyListNotice}>No categories cataloged yet.</p>
   }
 
   return (

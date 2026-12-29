@@ -19,11 +19,11 @@ export const LOVABLE_ALTERNATIVES: CuratedAlternatives = {
     title: "Lovable Alternatives Pricing, Code Export & Hosting",
     checkedLabel: "Checked Dec 7, 2026",
     columns: [
-      { label: "Tool", minWidthClass: "min-w-36" },
-      { label: "Free plan", minWidthClass: "min-w-44" },
-      { label: "Pricing model", minWidthClass: "min-w-56" },
-      { label: "Code export", minWidthClass: "min-w-44" },
-      { label: "Where it hosts", minWidthClass: "min-w-44" },
+      { label: "Tool" },
+      { label: "Free plan" },
+      { label: "Pricing model" },
+      { label: "Code export" },
+      { label: "Where it hosts" },
     ],
     rows: [
       {
@@ -207,7 +207,8 @@ export const LOVABLE_ALTERNATIVES: CuratedAlternatives = {
     heading: "Shipped something with Lovable?",
     description:
       "Put your live app in front of indie makers and developers, link the tools in your stack, and get indexed in LaunchNests' weekly launches.",
-    buttonLabel: "Shipped something with Lovable? Launch it free on LaunchNests →",
+    buttonLabel:
+      "Shipped something with Lovable? Launch it free on LaunchNests →",
     href: ROUTES.SUBMIT,
   },
 }

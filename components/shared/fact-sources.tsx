@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react"
 import type { ComparisonSource } from "@/types/comparison"
-import { formatLongDate } from "@/utils/date"
+import { buildFactSourcesNote } from "@/utils/fact-sources"
 import {
   comparisonSectionSubtitle,
   comparisonSectionTitle,
@@ -21,11 +21,7 @@ export const FactSources = ({
     <div>
       <h2 className={comparisonSectionTitle}>Sources</h2>
       <p className={comparisonSectionSubtitle}>
-        Every {platformName} price, rule and audience figure on this page comes
-        from {platformName}&apos;s own pages, checked on{" "}
-        {formatLongDate(factsCheckedOn)}. Audience numbers are their own claims;
-        we have not audited them. Prices change, so check the source before you
-        pay.
+        {buildFactSourcesNote(platformName, factsCheckedOn)}
       </p>
     </div>
     <ul className="flex flex-col divide-y divide-dashed divide-border rounded-xl border border-dashed border-border bg-white shadow-2xs">

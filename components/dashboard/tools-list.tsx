@@ -402,10 +402,8 @@ export const ToolsList = ({ tools }: ToolsListProps) => {
                   slug={tool.slug}
                   type="tool"
                   websiteUrl={tool.websiteUrl}
-                  tier={tool.tier}
                   status={tool.status}
                   badgeVerified={tool.badgeVerified}
-                  badgeCheckFailures={tool.badgeCheckFailures}
                 />
 
                 {/* Metrics Bar */}

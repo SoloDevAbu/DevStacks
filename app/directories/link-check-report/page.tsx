@@ -1,18 +1,14 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { CheckMethodology } from "@/components/directories/check-methodology"
-import { CheckOutcomeBadge } from "@/components/directories/check-outcome-badge"
+import { DirectoryLink } from "@/components/directories/directory-link"
+import { MeasuredLink } from "@/components/directories/measured-link"
 import { DirectoryStatGrid } from "@/components/directories/stat-grid"
+import { DashedTable } from "@/components/shared/dashed-table"
 import { PageBreadcrumb } from "@/components/shared/page-breadcrumb"
-import { RelatedResources } from "@/components/shared/related-resources"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table"
+import { PageHeader } from "@/components/shared/page-header"
+import { PageSection } from "@/components/shared/page-section"
+import { RelatedGuides } from "@/components/shared/related-guides"
 import {
   DIRECTORY_COPY,
   DIRECTORY_KIND,
@@ -35,20 +31,17 @@ import {
   summarizeDirectoryChecks,
   toPercent,
 } from "@/utils/directories/summary"
+import { AI_PROMPTS } from "@/lib/prompts"
 import { buildSocialMetadata } from "@/utils/seo"
 import {
+  bulletDot,
+  bulletItem,
+  bulletList,
   compareLinkList,
   compareLinkPill,
-  comparisonCategoryPill,
-  comparisonH1,
-  comparisonHeroWrapper,
-  comparisonLeadParagraph,
-  comparisonPageContainer,
-  comparisonSectionSubtitle,
-  comparisonSectionTitle,
-  comparisonTableCard,
-  comparisonTrustBar,
   inlineTextLink,
+  pageHeaderMeta,
+  textRowLink,
 } from "@/utils/styles"
 
 export const revalidate = 86400
@@ -163,186 +156,130 @@ const LinkCheckReportPage = async () => {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(unifiedLd) }}
       />
 
-      <PageBreadcrumb
-        items={[
-          { name: "Home", href: ROUTES.HOME },
-          { name: "Launch Directories", href: ROUTES.DIRECTORIES },
-          { name: "Link Check Report" },
-        ]}
-      />
-
-      <div className={comparisonPageContainer}>
-        <header className={comparisonHeroWrapper}>
-          <div className={comparisonCategoryPill}>
-            <span>Link check report</span>
-          </div>
-
-          <h1 className={comparisonH1}>{PAGE_TITLE}</h1>
-
-          <p className={comparisonLeadParagraph}>
-            Directories describe their links in their own words. We check
-            instead: every week our checker opens one real listing on each
-            directory and reads whether its link to the product is{" "}
-            <Link
-              href={ROUTES.GLOSSARY_TERM("dofollow-link")}
-              className={inlineTextLink}
-            >
-              dofollow
-            </Link>{" "}
-            or nofollow. These are the results of the latest run.
-          </p>
-
-          <div className={comparisonTrustBar}>
-            {summary.lastCheckedAt ? (
-              <span>
-                Links checked{" "}
-                {formatLongDate(summary.lastCheckedAt.toISOString())}
-              </span>
-            ) : (
-              <span>{DIRECTORY_COPY.NOT_CHECKED}</span>
-            )}
-            <span>·</span>
-            <span>
-              {formatDirectoryPricesCheckedLabel(
-                LAUNCH_DIRECTORIES,
-                "Policies read"
-              )}
-            </span>
-            <span>·</span>
-            <Link
-              href={ROUTES.DIRECTORIES}
-              className="hover:text-slate-900 hover:underline"
-            >
-              Full directory database
-            </Link>
-          </div>
-
-          <nav aria-label="Directory filters" className={compareLinkList}>
-            <Link
-              href={ROUTES.DIRECTORIES_DOFOLLOW}
-              className={compareLinkPill}
-            >
-              Dofollow directories ({summary.dofollow})
-            </Link>
-            <Link
-              href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
-              className={compareLinkPill}
-            >
-              Free dofollow directories
-            </Link>
-          </nav>
-        </header>
+      <div className="flex min-h-full flex-col bg-white">
+        <PageBreadcrumb
+          items={[
+            { name: "Home", href: ROUTES.HOME },
+            { name: "Launch Directories", href: ROUTES.DIRECTORIES },
+            { name: "Link Check Report" },
+          ]}
+        />
+        <PageHeader
+          heading={PAGE_TITLE}
+          description={
+            <>
+              Directories describe their links in their own words. We check
+              instead: every week our checker opens one real listing on each
+              directory and reads whether its link to the product is{" "}
+              <Link
+                href={ROUTES.GLOSSARY_TERM("dofollow-link")}
+                className={inlineTextLink}
+              >
+                dofollow
+              </Link>{" "}
+              or nofollow. These are the results of the latest run.
+            </>
+          }
+          aiPrompt={AI_PROMPTS.directories}
+          askAiLabel="ASK AI ABOUT DIRECTORIES"
+          metrics={
+            <>
+              <p className={pageHeaderMeta}>
+                <span>
+                  {summary.lastCheckedAt
+                    ? `Links checked ${formatLongDate(summary.lastCheckedAt.toISOString())}`
+                    : DIRECTORY_COPY.NOT_CHECKED}
+                </span>
+                <span>
+                  {formatDirectoryPricesCheckedLabel(
+                    LAUNCH_DIRECTORIES,
+                    "Policies read"
+                  )}
+                </span>
+              </p>
+              <nav aria-label="Directory filters" className={compareLinkList}>
+                <Link href={ROUTES.DIRECTORIES} className={compareLinkPill}>
+                  Full directory database
+                </Link>
+                <Link
+                  href={ROUTES.DIRECTORIES_DOFOLLOW}
+                  className={compareLinkPill}
+                >
+                  Dofollow directories ({summary.dofollow})
+                </Link>
+                <Link
+                  href={ROUTES.DIRECTORIES_FREE_DOFOLLOW}
+                  className={compareLinkPill}
+                >
+                  Free dofollow directories
+                </Link>
+              </nav>
+            </>
+          }
+        />
 
         <DirectoryStatGrid stats={stats} />
 
-        <section className="flex flex-col gap-4">
-          <div>
-            <h2 className={comparisonSectionTitle}>Key findings</h2>
-            <p className={comparisonSectionSubtitle}>
-              Counted from the latest check of each directory.
-            </p>
-          </div>
-          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600">
+        <PageSection
+          title="Key findings"
+          description="Counted from the latest check of each directory."
+        >
+          <ul className={bulletList}>
             {findings.map((finding) => (
-              <li key={finding}>{finding}</li>
+              <li key={finding} className={bulletItem}>
+                <span className={bulletDot} aria-hidden="true" />
+                <span>{finding}</span>
+              </li>
             ))}
           </ul>
-        </section>
+        </PageSection>
 
-        <section className="flex flex-col gap-4">
-          <div>
-            <h2 className={comparisonSectionTitle}>
-              Results by directory type
-            </h2>
-            <p className={comparisonSectionSubtitle}>
-              Launch platforms, software directories and AI tool directories
-              counted separately.
-            </p>
-          </div>
-          <div className={comparisonTableCard}>
-            <Table containerClassName="overflow-x-auto" className="text-xs">
-              <TableHeader className="bg-slate-50">
-                <TableRow>
-                  {KIND_COLUMNS.map((column) => (
-                    <TableHead key={column}>{column}</TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {kindRows.map((row) => (
-                  <TableRow key={row.kind}>
-                    <TableCell className="font-semibold text-slate-900">
-                      <Link
-                        href={`${ROUTES.DIRECTORIES}#${row.kind}`}
-                        className="hover:text-blue-600 hover:underline"
-                      >
-                        {DIRECTORY_KIND_PLURAL_LABELS[row.kind]}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{row.total}</TableCell>
-                    <TableCell>{row.withFreeOption}</TableCell>
-                    <TableCell>{row.dofollow}</TableCell>
-                    <TableCell>{row.nofollow}</TableCell>
-                    <TableCell>{row.unmeasured}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </section>
+        <PageSection
+          title="Results by directory type"
+          description="Launch platforms, software directories and AI tool directories counted separately."
+          flush
+        >
+          <DashedTable
+            columns={KIND_COLUMNS}
+            rows={kindRows.map((row) => [
+              <Link
+                key="kind"
+                href={`${ROUTES.DIRECTORIES}#${row.kind}`}
+                className={textRowLink}
+              >
+                {DIRECTORY_KIND_PLURAL_LABELS[row.kind]}
+              </Link>,
+              row.total,
+              row.withFreeOption,
+              row.dofollow,
+              row.nofollow,
+              row.unmeasured,
+            ])}
+          />
+        </PageSection>
 
-        <section className="flex flex-col gap-4">
-          <div>
-            <h2 className={comparisonSectionTitle}>
-              Stated link policy vs measured link
-            </h2>
-            <p className={comparisonSectionSubtitle}>
-              What each directory says about its links, next to what our checker
-              found on a real listing.
-            </p>
-          </div>
-          <div className={comparisonTableCard}>
-            <Table containerClassName="overflow-x-auto" className="text-xs">
-              <TableHeader className="bg-slate-50">
-                <TableRow>
-                  {POLICY_COLUMNS.map((column) => (
-                    <TableHead key={column}>{column}</TableHead>
-                  ))}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {LAUNCH_DIRECTORIES.map((directory) => (
-                  <TableRow key={directory.slug}>
-                    <TableCell className="min-w-36 align-top font-semibold text-slate-900">
-                      <Link
-                        href={ROUTES.DIRECTORY(directory.slug)}
-                        className="hover:text-blue-600 hover:underline"
-                      >
-                        {directory.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="min-w-64 align-top whitespace-normal text-slate-600">
-                      {directory.statedLinkPolicy ?? DIRECTORY_COPY.NOT_STATED}
-                    </TableCell>
-                    <TableCell className="min-w-36 align-top">
-                      {directory.sample ? (
-                        <CheckOutcomeBadge check={checks.get(directory.slug)} />
-                      ) : (
-                        <span className="text-slate-500">
-                          {DIRECTORY_COPY.NOT_MEASURED}
-                        </span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        </section>
+        <PageSection
+          title="Stated link policy vs measured link"
+          description="What each directory says about its links, next to what our checker found on a real listing."
+          flush
+        >
+          <DashedTable
+            columns={POLICY_COLUMNS}
+            rows={LAUNCH_DIRECTORIES.map((directory) => [
+              <DirectoryLink key="name" directory={directory} />,
+              directory.statedLinkPolicy ?? DIRECTORY_COPY.NOT_STATED,
+              <MeasuredLink
+                key="link"
+                directory={directory}
+                check={checks.get(directory.slug)}
+              />,
+            ])}
+          />
+        </PageSection>
 
         <CheckMethodology />
 
-        <RelatedResources currentPath={PAGE_PATH} />
+        <RelatedGuides currentPath={PAGE_PATH} />
       </div>
     </>
   )

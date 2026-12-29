@@ -249,7 +249,7 @@ export const LaunchResultDialog = ({
     if (isPlanActive) {
       return {
         title: `${name} is launching with ${plan.name}`,
-        description: `Payment confirmed.${savedWeek}${goLive} Your link is permanently Do-Follow, and your launch blog is written once the listing is approved.`,
+        description: `Payment confirmed.${savedWeek}${goLive} Your launch blog is written once the listing is approved.`,
         note: getSuccessNote(),
       }
     }
@@ -313,7 +313,7 @@ export const LaunchResultDialog = ({
     return isFree
       ? {
           title: `${name} is saved as a free launch`,
-          description: `${outcome}.${savedWeek} You can still upgrade, or earn a Do-Follow link with our badge.`,
+          description: `${outcome}.${savedWeek} You can still upgrade.`,
           note,
         }
       : {

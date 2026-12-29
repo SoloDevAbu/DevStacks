@@ -43,7 +43,6 @@ export const getUserProducts = async (
       pricing: products.pricing,
       tier: products.tier,
       badgeVerified: products.badgeVerified,
-      badgeCheckFailures: products.badgeCheckFailures,
       status: products.status,
       reviewNote: products.reviewNote,
       launchYear: products.launchYear,

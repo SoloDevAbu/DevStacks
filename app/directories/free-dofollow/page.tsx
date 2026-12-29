@@ -52,7 +52,6 @@ const FreeDofollowDirectoriesPage = () => (
   <FilteredDirectoriesPage
     path={PAGE_PATH}
     breadcrumbLabel="Free Dofollow Directories"
-    categoryPill="Free dofollow directories"
     title="Free Dofollow Launch Directories (Verified)"
     description="Directories from our weekly link-check database that both returned a verified dofollow link on a real listing and document a free path to earn one—whether unconditionally, with a reciprocal badge, or by placing in the top ranks."
     filter={isFreeDofollowDirectory}

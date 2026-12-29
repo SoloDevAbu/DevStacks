@@ -53,7 +53,6 @@ export interface SingleItemAnalyticsData {
     logoUrl: string | null
     tier: "free" | "premium" | "premium+"
     badgeVerified: boolean
-    badgeCheckFailures: number
     status: string
     createdAt: Date
     itemType: "product" | "tool"
@@ -136,7 +135,6 @@ export const getProductAnalytics = async (
       logoUrl: product.logoUrl,
       tier: product.tier as "free" | "premium" | "premium+",
       badgeVerified: product.badgeVerified,
-      badgeCheckFailures: product.badgeCheckFailures,
       status: product.status,
       createdAt: product.createdAt,
       itemType: "product",
@@ -242,7 +240,6 @@ export const getToolAnalytics = async (
       logoUrl: tool.logoUrl,
       tier: tool.tier as "free" | "premium" | "premium+",
       badgeVerified: tool.badgeVerified,
-      badgeCheckFailures: tool.badgeCheckFailures,
       status: tool.status,
       createdAt: tool.createdAt,
       itemType: "tool",

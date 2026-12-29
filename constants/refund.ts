@@ -87,7 +87,7 @@ export const REFUND_CATEGORIES: RefundCategory[] = [
         bulletPoints: [
           "The listing keeps its page, its votes and its launch week.",
           "The listing keeps any paid plan it has from another payment or had without one. Otherwise it becomes a free listing.",
-          `As a free listing it no longer has the verified badge, the Promoted label or the placement before free listings. Its link is nofollow unless the ${SITE_CONFIG.name} badge is active on your site.`,
+          `As a free listing it no longer has the verified badge, the Promoted label or the placement before free listings. Its link to your site does not change.`,
           "Our team can take down the launch story that came with the plan.",
         ],
       },

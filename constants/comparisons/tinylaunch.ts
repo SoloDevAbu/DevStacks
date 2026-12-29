@@ -21,7 +21,7 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
   name: "TinyLaunch Alternative",
   comparedPlatformName: "TinyLaunch",
   metaTitle: "TinyLaunch Alternative: LaunchNests vs TinyLaunch",
-  metaDescription: `TinyLaunch has a free queue and a $39 Premium launch that skips it. LaunchNests is free, or ${PREMIUM_PLAN.price} once for permanent dofollow. Compare both.`,
+  metaDescription: `TinyLaunch has a free queue and a $39 Premium launch that skips it. LaunchNests is free, or ${PREMIUM_PLAN.price} once to pick your week. Compare both.`,
   keywords: [
     "TinyLaunch alternative",
     "alternatives to TinyLaunch",
@@ -43,7 +43,7 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
   heroBadge: "Comparison guide",
   heroTitle:
     "TinyLaunch Alternative for Developer Tools, SaaS and AI Products",
-  heroDescription: `TinyLaunch is a product launch directory with a free Standard Launch queue, where the top three finishers earn a badge and a backlink, and a $39 Premium Launch to skip the queue with a guaranteed backlink. LaunchNests runs weekly launches for software and developer tools with ${PREMIUM_PLAN.price} one-time permanent dofollow.`,
+  heroDescription: `TinyLaunch is a product launch directory with a free Standard Launch queue, where the top three finishers earn a badge and a backlink, and a $39 Premium Launch to skip the queue with a guaranteed backlink. LaunchNests runs weekly launches for software and developer tools, with a dofollow link on every approved listing.`,
   comparedPlatformProfile: {
     name: "TinyLaunch",
     tagline:
@@ -93,14 +93,14 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
       label: "Dofollow link (free)",
       competitorValue:
         "Top 3 finishers who embed the TinyLaunch badge with a dofollow link",
-      launchNestsValue: LAUNCHNESTS_FACTS.freeLink,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "paidlink",
       label: "Paid launch perks",
       competitorValue:
         "Premium ($39/launch): skip queue, guaranteed backlink, showcase between 3rd and 4th place",
-      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): permanent dofollow, pick ${PAID_WEEK_CHOICE}, verified badge, AI-written launch profile`,
+      launchNestsValue: `${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price}): pick ${PAID_WEEK_CHOICE}, verified badge, AI-written launch profile`,
     },
     {
       key: "featured",
@@ -134,19 +134,19 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
       subtitle: "Comparing the free queue and paid skip-the-line tiers",
       competitorAngle:
         "TinyLaunch's Standard Launch is free and enters the standard launch queue; Premium Launch ($39/launch) skips the queue, guarantees a backlink, and shows your product in turn between 3rd and 4th place.",
-      launchNestsAngle: `LaunchNests free launches enter the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots/week), and ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} one-time) lets you pick ${PAID_WEEK_CHOICE} with a permanent dofollow link.`,
+      launchNestsAngle: `LaunchNests free launches enter the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots/week), and ${PREMIUM_PLAN.name} (${PREMIUM_PLAN.price} one-time) lets you pick ${PAID_WEEK_CHOICE}.`,
       practicalTakeaway: `For a guaranteed backlink without waiting in a queue, LaunchNests ${PREMIUM_PLAN.name} is ${PREMIUM_PLAN.price} compared with $39 on TinyLaunch.`,
     },
     {
       id: "badge-dofollow",
-      title: "Badge dofollow rules on free launches",
+      title: "Dofollow rules on free launches",
       subtitle: "How free listings earn a followed link",
       competitorAngle:
         "TinyLaunch awards a badge and a backlink to its top three finishers, and makes the backlink dofollow when they embed the badge with a dofollow link to TinyLaunch.",
       launchNestsAngle:
-        "LaunchNests free listings are nofollow by default and switch to dofollow while the LaunchNests badge stays active on your site (checked regularly).",
+        "Every approved LaunchNests listing gets the same dofollow link, with no badge needed.",
       practicalTakeaway:
-        "Both ask for a badge on your site. On TinyLaunch you also need a top-three finish; on LaunchNests votes don't affect the link.",
+        "On TinyLaunch you need a top-three finish and a badge. On LaunchNests neither votes nor a badge affect the link.",
     },
     {
       id: "tech-stack",
@@ -181,9 +181,9 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
       badge: "Developers",
       badgeVariant: "new",
       recommendedFor: "Developer tools, APIs and SaaS products",
-      explanation: `LaunchNests costs ${PREMIUM_PLAN.price} one-time for a permanent dofollow link and connects products to their tech stack.`,
+      explanation: `LaunchNests costs ${PREMIUM_PLAN.price} one-time to pick your launch week, and it connects products to their tech stack.`,
       bulletPoints: [
-        `You want a guaranteed permanent dofollow link for ${PREMIUM_PLAN.price} instead of $39`,
+        "You want a dofollow link that doesn't depend on a top-three finish or a badge",
         "Your product is a dev tool, API or SaaS with a declared tech stack",
         "You want AI-agent discovery via /llms.txt, Markdown twins, MCP and CLI",
       ],
@@ -226,7 +226,7 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
           "Weekly launch cohort plus permanent category, tech-stack and Markdown pages.",
       },
     ],
-    summary: `TinyLaunch for queue launches, featured spots and paid reviews; LaunchNests for a ${PREMIUM_PLAN.price} permanent dofollow link and tech-stack links.`,
+    summary: `TinyLaunch for queue launches, featured spots and paid reviews; LaunchNests for a dofollow link on every approved listing and tech-stack links.`,
   },
   faqs: [
     {
@@ -241,7 +241,7 @@ export const TINYLAUNCH_COMPARISON: PlatformComparison = {
     },
     {
       question: "How is LaunchNests different from TinyLaunch?",
-      answer: `Both offer free launches. On TinyLaunch a free dofollow link needs a top-three finish plus its badge; on LaunchNests it only needs the badge. LaunchNests Premium is ${PREMIUM_PLAN.price} one-time (${PREMIUM_PLUS_PLAN.price} for Premium+) instead of $39, links products to the developer tools they are built with, and publishes every listing in /llms.txt, as Markdown and through an MCP server.`,
+      answer: `Both offer free launches. On TinyLaunch a free dofollow link needs a top-three finish plus its badge; on LaunchNests every approved listing gets one. LaunchNests Premium is ${PREMIUM_PLAN.price} one-time (${PREMIUM_PLUS_PLAN.price} for Premium+) instead of $39, links products to the developer tools they are built with, and publishes every listing in /llms.txt, as Markdown and through an MCP server.`,
     },
   ],
 }

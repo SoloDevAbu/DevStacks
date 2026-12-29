@@ -1,3 +1,4 @@
+import { LISTING_LINK_RULE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { AD_TIER_BONUS } from "@/constants/ads"
@@ -128,8 +129,8 @@ export const TERMS_CATEGORIES: TermCategory[] = [
         title: "Backlinks & SEO Infrastructure",
         content: `Every approved listing on ${SITE_CONFIG.name} receives a canonical public directory page (${SITE_CONFIG.url}/tools/[slug] or ${SITE_CONFIG.url}/products/[slug]) indexed by search engines with Server-Side Rendered (SSR) HTML and structured JSON-LD schema.`,
         bulletPoints: [
-          "Standard directory indexing: Free listings receive permanent search indexation. Outbound links on free listings are No-Follow unless the maker displays the LaunchNests badge on their site. Listings upgraded during the First 50 launch promotion (which ended on November 20, 2026) keep their complimentary lifetime Verified status.",
-          `Sponsorship links: The link in an ad is marked as sponsored, so it is not a Do-Follow link. A booking of ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks also upgrades your listing to a paid plan, and the link on the listing's own page is then a permanent Do-Follow link.`,
+          `Standard directory indexing: Free listings receive permanent search indexation. ${LISTING_LINK_RULE} Listings upgraded during the First 50 launch promotion (which ended on November 20, 2026) keep their complimentary lifetime Verified status.`,
+          `Sponsorship links: The link in an ad is marked as sponsored, so it is not a Do-Follow link. Links to the maker's site in new paid launch stories are marked as sponsored too. A booking of ${AD_TIER_BONUS.PREMIUM_THRESHOLD} or more weeks also upgrades your listing to a paid plan, which does not change the link on the listing's own page.`,
           "No performance guarantee: We do not guarantee specific Domain Authority (DA/DR) increases, search engine rankings, indexing latency, or referral traffic volumes.",
           "Comment links prohibited: Community comments may not be used to acquire backlinks (see Section 7).",
         ],

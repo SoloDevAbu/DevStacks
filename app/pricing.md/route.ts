@@ -9,10 +9,10 @@ import {
   LAUNCH_PACK_TERMS,
   getPackDodoProductId,
 } from "@/constants/launch-pack"
+import { LISTING_LINK_RULE, PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { REWARD_RULE_TEXTS, REWARD_SUMMARY } from "@/constants/rewards"
 import { getRewardsStartOrNull } from "@/db/queries/rewards/start"
 import { describeRewardStart } from "@/utils/rewards/text"
-import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 
 export const revalidate = 86400
 
@@ -40,7 +40,7 @@ updated: "2026-12-22"
 ### 1. ${PLANS[TIER.FREE].name} (Free Forever)
 - **Price**: ${PLANS[TIER.FREE].price} (${PLANS[TIER.FREE].period})
 - **Target**: ${PLANS[TIER.FREE].tagline}
-- **Backlink Policy**: Nofollow by default; Do-Follow while the LaunchNests badge stays active on your site
+- **Backlink Policy**: ${LISTING_LINK_RULE}
 - **Badge**: ${PLANS[TIER.FREE].badgeLabel}
 - **Included Features**:
 ${PLANS[TIER.FREE].features.map((f) => `  - ${f}`).join("\n")}
@@ -49,7 +49,7 @@ ${PLANS[TIER.FREE].features.map((f) => `  - ${f}`).join("\n")}
 ### 2. ${PLANS[TIER.PREMIUM].name} (Verified Launch)
 - **Price**: ${PLANS[TIER.PREMIUM].price} (${PLANS[TIER.PREMIUM].period})
 - **Target**: ${PLANS[TIER.PREMIUM].tagline}
-- **Backlink Policy**: Permanent Do-Follow SEO backlink
+- **Backlink Policy**: Same as the free plan
 - **Badge**: Verified Blue Check (${PLANS[TIER.PREMIUM].badgeLabel})
 - **Included Features**:
 ${PLANS[TIER.PREMIUM].features.map((f) => `  - ${f}`).join("\n")}
@@ -58,7 +58,7 @@ ${PLANS[TIER.PREMIUM].features.map((f) => `  - ${f}`).join("\n")}
 ### 3. ${PLANS[TIER.PREMIUM_PLUS].name}
 - **Price**: ${PLANS[TIER.PREMIUM_PLUS].price} (${PLANS[TIER.PREMIUM_PLUS].period})
 - **Target**: ${PLANS[TIER.PREMIUM_PLUS].tagline}
-- **Backlink Policy**: Permanent Do-Follow SEO backlink
+- **Backlink Policy**: Same as the free plan
 - **Badge**: Gold verified badge (${PLANS[TIER.PREMIUM_PLUS].badgeLabel})
 - **Included Features**:
 ${PLANS[TIER.PREMIUM_PLUS].features.map((f) => `  - ${f}`).join("\n")}
@@ -77,7 +77,7 @@ ${REWARD_RULE_TEXTS.map((rule) => `- ${rule}`).join("\n")}
 | Feature / Benefit | Community (${PLANS[TIER.FREE].price}) | Premium (${PLANS[TIER.PREMIUM].price}) | Premium+ (${PLANS[TIER.PREMIUM_PLUS].price}) |
 |---|:---:|:---:|:---:|
 | **Directory Presence** | Permanent | Permanent | Permanent |
-| **SEO Backlink** | Nofollow, or Do-Follow with active badge | Permanent Do-Follow | Permanent Do-Follow |
+| **SEO Backlink** | Do-Follow | Do-Follow | Do-Follow |
 | **Verification Badge** | Community | Verified Blue Check badge | Gold verified badge |
 | **Tools, Products and Category Page Placement** | Standard | Promoted placement for ${PAID_PLACEMENT_DAYS} days | Promoted placement for ${PAID_PLACEMENT_DAYS} days, shown before Premium |
 | **Launch Story on the Blog** | — | About ${STORY_WORDS.STANDARD} words, written with AI | ${STORY_WORDS.IN_DEPTH.toLocaleString("en-US")} words or more, written with AI and reviewed by our team before it is published; listed before Premium stories |
@@ -94,8 +94,8 @@ No. All paid developer listing packages on ${SITE_CONFIG.name} are strictly one-
 ### Can I get a refund on a paid listing?
 ${LISTING_REFUND_RULE} The rule is the same for Premium and Premium+. Full policy: ${SITE_CONFIG.url}/refund
 
-### What is the difference between free and verified backlinks?
-Free listings receive a nofollow link by default, and a Do-Follow link while the LaunchNests badge stays active on their site. Premium and Premium+ listings receive a Do-Follow link directly to the product or tool website.
+### Do paid plans get a different link?
+No. ${LISTING_LINK_RULE}
 
 ### How do autonomous agents submit or verify listings?
 Autonomous developer agents can review the OpenAPI specification at ${SITE_CONFIG.url}/openapi.json, inspect MCP tools at ${SITE_CONFIG.url}/api/mcp, or refer users to ${SITE_CONFIG.url}/submit.

@@ -82,7 +82,9 @@ export type PlanConfig = {
 // Checkout accepts only the weeks the picker lists.
 export const PAID_WEEK_CHOICE = `any of the next ${LAUNCH_HORIZON_WEEKS} launch weeks`
 
-export const PERMANENT_DOFOLLOW_FEATURE = "Permanent dofollow link"
+// The link is never a paid feature: selling or trading it would break Google's link spam rules.
+export const LISTING_LINK_RULE =
+  "Every approved listing gets the same dofollow link, whatever its plan. It can't be bought, and no badge is needed."
 
 export const formatPrice = (priceInCents: number): string =>
   `$${(priceInCents / 100).toFixed(priceInCents % 100 === 0 ? 0 : 2)}`
@@ -110,7 +112,7 @@ export const PLANS: Record<Tier, PlanConfig> = {
     features: [
       "Standard listing queue",
       "Permanent product listing - stays live forever",
-      "Public product page - nofollow link by default, Do-Follow while the LaunchNests badge stays active on your site",
+      "Public product page with a dofollow link to your site",
       "Upvotes, comments & maker dashboard",
       "Launch analytics & performance tracking",
       "AI-powered submission form prefill",
@@ -135,7 +137,6 @@ export const PLANS: Record<Tier, PlanConfig> = {
       "Everything in Community",
       `Choose ${PAID_WEEK_CHOICE}`,
       "Verified Blue Check badge",
-      PERMANENT_DOFOLLOW_FEATURE,
       `Promoted ${PAID_PLACEMENT_SCOPE}`,
       `AI-written launch story of about ${STORY_WORDS.STANDARD} words on our blog`,
     ],

@@ -22,7 +22,7 @@ export const PEERLIST_COMPARISON: PlatformComparison = {
   name: "Peerlist Alternative",
   comparedPlatformName: "Peerlist Launchpad",
   metaTitle: "Peerlist Alternative: LaunchNests vs Peerlist Launchpad",
-  metaDescription: `Peerlist Launchpad opens on Mondays and gives a backlink to the weekly top 5 only. LaunchNests is free, or ${PREMIUM_PRICE} once for permanent dofollow.`,
+  metaDescription: `Peerlist Launchpad opens on Mondays and gives a backlink to the weekly top 5 only. LaunchNests gives every approved listing one, free or paid.`,
   keywords: [
     "Peerlist alternative",
     "Peerlist Launchpad alternative",
@@ -57,7 +57,7 @@ export const PEERLIST_COMPARISON: PlatformComparison = {
   heroBadge: "Comparison guide",
   heroTitle:
     "Peerlist Launchpad Alternative for Developer Tools, SaaS and AI Products",
-  heroDescription: `Peerlist Launchpad is the weekly launch board of Peerlist, a professional network for developers and designers. Launches open on Mondays, need a verified personal profile, and only the week's top five projects are awarded a backlink. LaunchNests runs weekly launches for software, free or ${PREMIUM_PRICE} once for a permanent dofollow link.`,
+  heroDescription: `Peerlist Launchpad is the weekly launch board of Peerlist, a professional network for developers and designers. Launches open on Mondays, need a verified personal profile, and only the week's top five projects are awarded a backlink. LaunchNests runs weekly launches for software, free or ${PREMIUM_PRICE} once to choose your week, with a dofollow link on every approved listing.`,
   comparedPlatformProfile: {
     name: "Peerlist Launchpad",
     tagline:
@@ -153,7 +153,7 @@ export const PEERLIST_COMPARISON: PlatformComparison = {
       subtitle: "What each site says about the link to your product",
       competitorAngle:
         "Peerlist's help center says not every project receives a backlink: only the top five of the week are awarded one. It doesn't say whether that link is dofollow.",
-      launchNestsAngle: `A free LaunchNests listing is dofollow while the LaunchNests badge is live on your site and nofollow without it. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) links are dofollow permanently. Votes don't affect the link.`,
+      launchNestsAngle: "Every approved LaunchNests listing gets the same dofollow link, free or paid, with no badge needed. Votes don't affect the link.",
       practicalTakeaway:
         "If the link matters, don't plan on a top-five finish. Launch on Peerlist for the audience, and get the link where the rule doesn't depend on ranking.",
     },
@@ -203,7 +203,7 @@ export const PEERLIST_COMPARISON: PlatformComparison = {
       explanation:
         "LaunchNests has a stated link rule for every listing and connects products to the tools they are built with.",
       bulletPoints: [
-        `You want a dofollow link that doesn't depend on ranking: free with the badge, or ${PREMIUM_PRICE} once`,
+        "You want a dofollow link that doesn't depend on ranking",
         "You are launching as a company and don't want to verify a personal profile",
         "You want your product listed on the pages of the tools it uses",
       ],
@@ -276,7 +276,7 @@ export const PEERLIST_COMPARISON: PlatformComparison = {
     },
     {
       question: "What is the best Peerlist Launchpad alternative?",
-      answer: `For developer tools, APIs and SaaS, LaunchNests is a weekly alternative with a stated link rule: dofollow while the badge is live on a free listing, or permanently for ${PREMIUM_PRICE} once (${PREMIUM_PLUS_PRICE} for Premium+). It is newer and much smaller than Peerlist, so if community feedback matters most, Peerlist is the better choice.`,
+      answer: `For developer tools, APIs and SaaS, LaunchNests is a weekly alternative with a stated link rule: dofollow on every approved listing, free or paid. Premium (${PREMIUM_PRICE} once, ${PREMIUM_PLUS_PRICE} for Premium+) lets you choose your launch week. It is newer and much smaller than Peerlist, so if community feedback matters most, Peerlist is the better choice.`,
     },
   ],
 }

@@ -49,7 +49,7 @@ import {
   getCategoryPath,
   getDemoVideoEmbed,
   getFaviconUrl,
-  getLinkRel,
+  LISTING_LINK_REL,
   getOutboundUrl,
   NOFOLLOW_LINK_REL,
   safeHttpHref,
@@ -204,7 +204,6 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
     getLiveBlogForItem("product", product.id),
   ])
   const categoryPath = getCategoryPath("product", product.categorySlug)
-  const outboundRel = getLinkRel(product.tier, product.badgeVerified)
   const isFutureLaunch = !hasLaunched({
     launchYear: product.launchYear,
     launchWeek: product.launchWeek,
@@ -416,8 +415,7 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
                   </div>
                   <LaunchBadge
                     submitterId={product.submitterId}
-                    tier={product.tier}
-                    createdAt={product.createdAt}
+                        createdAt={product.createdAt}
                   />
                   <Badge
                     variant="outline"
@@ -480,8 +478,6 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
             <ProductActionButtons
               slug={product.slug}
               productId={product.id}
-              tier={product.tier}
-              badgeVerified={product.badgeVerified}
               name={product.name}
               initialLikes={product.likesCount}
               websiteUrl={product.websiteUrl}
@@ -500,7 +496,6 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
                 appStoreUrl={product.appStoreUrl}
                 playStoreUrl={product.playStoreUrl}
                 chromeExtensionUrl={product.chromeExtensionUrl}
-                tier={product.tier}
                 className="justify-center"
               />
             </div>
@@ -868,7 +863,7 @@ const ProductDetailPage = async ({ params }: ProductPageProps) => {
                     <a
                       href={getOutboundUrl(product.websiteUrl)}
                       target="_blank"
-                      rel={outboundRel}
+                      rel={LISTING_LINK_REL}
                       className="font-medium text-blue-600 hover:underline"
                     >
                       Official Website ↗

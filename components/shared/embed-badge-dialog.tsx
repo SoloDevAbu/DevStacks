@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { toast } from "@/components/ui/toast"
 import {
+  BADGE_DIALOG_COPY,
   BADGE_STYLE,
   BADGE_STYLE_OPTIONS,
   type BadgeStyle,
@@ -23,7 +24,6 @@ import {
 import { ROUTES } from "@/constants/routes"
 import { useBadgeStatus, useVerifyBadge } from "@/hooks/badges/use-badge"
 import { cn } from "@/lib/utils"
-import { getBadgeDialogCopy } from "@/utils/badges/badge-copy"
 import {
   getBadgeAiPrompt,
   getBadgeImageUrl,
@@ -69,7 +69,6 @@ export const EmbedBadgeDialog = ({
   const pageUrl = editedPageUrl ?? badgeStatus?.badgeUrl ?? websiteUrl ?? ""
   const placement = badgeStatus?.placement
   const style = resolveBadgeStyle(chosenStyle, placement)
-  const copy = getBadgeDialogCopy(badgeStatus?.tier)
   const isShield = style === BADGE_STYLE.SHIELD
   const isVerified = Boolean(verifyBadge.data?.verified)
   const styleOptions = BADGE_STYLE_OPTIONS.filter(
@@ -79,7 +78,7 @@ export const EmbedBadgeDialog = ({
   const badge = { slug, type, style, placement }
   const badgeImageUrl = getBadgeImageUrl(badge)
   const embedCodeSnippet = getBadgeSnippet(badge)
-  const aiPromptSnippet = getBadgeAiPrompt(badge, badgeStatus?.tier)
+  const aiPromptSnippet = getBadgeAiPrompt(badge)
 
   const handleCopyCode = () => {
     navigator.clipboard.writeText(embedCodeSnippet)
@@ -149,10 +148,10 @@ export const EmbedBadgeDialog = ({
             </div>
             <div className="flex flex-col gap-1">
               <DialogTitle className="font-sans text-lg font-bold tracking-tight text-slate-900">
-                Verify your badge
+                Get your badge
               </DialogTitle>
               <DialogDescription className="font-sans text-xs leading-relaxed text-slate-500">
-                {copy.description}
+                {BADGE_DIALOG_COPY.description}
               </DialogDescription>
             </div>
           </div>
@@ -222,7 +221,9 @@ export const EmbedBadgeDialog = ({
             </div>
             <pre className={badgeCodeContainer}>{embedCodeSnippet}</pre>
             <p className="font-sans text-xs leading-normal text-slate-500">
-              {isShield ? copy.shieldNote : copy.embedHint}
+              {isShield
+                ? BADGE_DIALOG_COPY.shieldNote
+                : BADGE_DIALOG_COPY.embedHint}
             </p>
           </div>
 

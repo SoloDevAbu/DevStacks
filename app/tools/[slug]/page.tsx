@@ -72,7 +72,7 @@ import {
   getCategoryPath,
   getDemoVideoEmbed,
   getFaviconUrl,
-  getLinkRel,
+  LISTING_LINK_REL,
   getOutboundUrl,
   NOFOLLOW_LINK_REL,
   safeHttpHref,
@@ -235,7 +235,6 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
   const hasAlternativesPage = isAlternativesIndexable(tool.slug)
   const hasBuiltWithPage = isBuiltWithIndexable(builtWithProducts.length)
   const categoryPath = getCategoryPath("tool", tool.categorySlug)
-  const outboundRel = getLinkRel(tool.tier, tool.badgeVerified)
   const isFutureLaunch = !hasLaunched({
     launchYear: tool.launchYear,
     launchWeek: tool.launchWeek,
@@ -476,8 +475,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
                   </div>
                   <LaunchBadge
                     submitterId={tool.submitterId}
-                    tier={tool.tier}
-                    createdAt={tool.createdAt}
+                        createdAt={tool.createdAt}
                   />
                   <Badge
                     variant="outline"
@@ -556,8 +554,6 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
             <ToolActionButtons
               slug={tool.slug}
               toolId={tool.id}
-              tier={tool.tier}
-              badgeVerified={tool.badgeVerified}
               name={tool.name}
               initialUpvotes={tool.upvotesCount}
               websiteUrl={tool.websiteUrl}
@@ -576,7 +572,6 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
                 appStoreUrl={tool.appStoreUrl}
                 playStoreUrl={tool.playStoreUrl}
                 chromeExtensionUrl={tool.chromeExtensionUrl}
-                tier={tool.tier}
                 className="justify-center"
               />
             </div>
@@ -920,7 +915,7 @@ const ToolDetailPage = async ({ params }: ToolPageProps) => {
                     <a
                       href={getOutboundUrl(tool.websiteUrl)}
                       target="_blank"
-                      rel={outboundRel}
+                      rel={LISTING_LINK_REL}
                       className="font-medium text-blue-600 hover:underline"
                     >
                       Official Website ↗

@@ -2,7 +2,6 @@ import type { PlatformProfile } from "@/types/comparison"
 import { SITE_CONFIG } from "@/constants/site"
 import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { MAX_FREE_LAUNCHES_PER_WEEK } from "@/constants/launches"
-import { BADGE_CHECK } from "@/constants/badges"
 import { PAID_PLACEMENT_DAYS } from "@/constants/placement"
 
 export const PREMIUM_PRICE = PLANS[TIER.PREMIUM].price
@@ -19,10 +18,7 @@ export const LAUNCHNESTS_FACTS = {
   freeQueue: `Next open launch week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week)`,
   paidScheduling: `Choose ${PAID_WEEK_CHOICE} with Premium (${PREMIUM_PRICE})`,
   retention: "Listing stays live after approval; no upvote minimum",
-  freeLink:
-    "Nofollow, or dofollow while the LaunchNests badge is live on your site",
-  paidLink: `Permanent dofollow on Premium (${PREMIUM_PRICE}) and Premium+`,
-  linkPolicy: `Free: dofollow while the badge is live, else nofollow. Paid: permanent dofollow`,
+  linkPolicy: "Dofollow on every approved listing, free or paid; no badge needed",
   launchFormat:
     "Weekly launch on the homepage, then permanent category and stack pages",
   techStack: "Products link to the tools they are built with, and back",
@@ -41,18 +37,17 @@ export const LAUNCHNESTS_PROFILE: PlatformProfile = {
     "Developers, technical founders and people building or buying dev tools, APIs and SaaS.",
   discoveryLifespan:
     "A product launches for one week on the homepage, then stays listed on its category, tech-stack and maker pages.",
-  pricingModel: `Free launch in the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week). Premium ${PREMIUM_PRICE} or Premium+ ${PREMIUM_PLUS_PRICE}, both one-time, to pick ${PAID_WEEK_CHOICE} and get a permanent dofollow link.`,
+  pricingModel: `Free launch in the next open week (${MAX_FREE_LAUNCHES_PER_WEEK} free slots a week). Premium ${PREMIUM_PRICE} or Premium+ ${PREMIUM_PLUS_PRICE}, both one-time, to pick ${PAID_WEEK_CHOICE}.`,
   keyStrengths: [
     "Products link to the developer tools they are built with, and each tool page lists the products using it",
     "No upvote minimum: an approved listing stays live",
-    `Free listings get a dofollow link while the LaunchNests badge stays on the maker's site (re-checked every ${BADGE_CHECK.INTERVAL_DAYS} days)`,
+    "Every approved listing gets the same dofollow link, free or paid, with no badge needed",
     "One-time pricing, no subscription",
     "Every listing is readable by AI tools through /llms.txt, Markdown copies of each page, an MCP server and a CLI",
   ],
   keyLimitations: [
     "Launched in 2026, so the audience is much smaller than established launch sites, and we don't publish traffic figures yet",
     "No newsletter",
-    "Free listings are nofollow unless the badge stays live",
     "Software products only; services, agencies and non-tech products are out of scope",
   ],
 }

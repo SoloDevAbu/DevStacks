@@ -483,6 +483,14 @@ export const videoContainer =
 export const profileHeaderWrapper =
   "flex flex-col gap-6 border-b border-dashed border-border bg-linear-to-b from-slate-50/70 via-white to-white px-6 py-8 md:px-8 md:py-10"
 
+export const makerHeader =
+  "flex flex-col gap-5 border-b border-dashed border-border bg-linear-to-b from-indigo-50/40 via-white to-slate-50/30 px-6 py-6 sm:py-8 md:px-8 lg:flex-row lg:items-start lg:justify-between"
+
+export const makerHeaderRow = "flex min-w-0 items-start gap-4 sm:gap-5"
+
+export const makerName =
+  "text-lg font-bold tracking-tight text-slate-900 sm:text-xl md:text-2xl"
+
 export const submitSectionHeaderRequired =
   "flex flex-col gap-1 border-b border-dashed border-border bg-linear-to-r from-rose-100/60 via-amber-50/50 to-white px-6 py-6 md:px-8"
 
@@ -919,17 +927,8 @@ export const scheduleEntitySummaryBox =
 export const badgePreviewContainer =
   "flex items-center justify-center rounded-2xl border border-slate-200/80 bg-slate-50/70 py-6 px-4 w-full overflow-hidden"
 
-const BADGE_NOTICE_TONES = {
-  active: "border-emerald-200 bg-emerald-50/60 text-emerald-900",
-  warning: "border-amber-200 bg-amber-50/70 text-amber-900",
-  available: "border-blue-200 bg-blue-50/60 text-blue-900",
-} as const
-
-export const badgeNotice = (tone: keyof typeof BADGE_NOTICE_TONES) =>
-  cn(
-    "flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
-    BADGE_NOTICE_TONES[tone]
-  )
+export const badgeNotice =
+  "flex flex-col gap-3 rounded-xl border border-blue-200 bg-blue-50/60 px-4 py-3 text-blue-900 sm:flex-row sm:items-center sm:justify-between"
 
 export const badgeStyleOption = (isActive: boolean) =>
   cn(
@@ -968,9 +967,6 @@ export const relatedResourceCard =
 
 export const techStackChipLink =
   "inline-flex items-center gap-2 rounded-lg border border-dashed border-border bg-slate-50/50 px-3.5 py-2 text-xs font-semibold text-slate-800 transition-all hover:border-indigo-300 hover:bg-indigo-50/60 hover:text-indigo-900"
-
-export const directoryLinkCard =
-  "flex items-center justify-between rounded-lg border border-dashed border-border p-3.5 text-xs font-semibold text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-blue-600"
 
 export const directoryInlineLink =
   "font-medium text-indigo-600 break-all hover:text-indigo-800 hover:underline"
@@ -1288,11 +1284,26 @@ export const pageRowText = "text-xs leading-relaxed text-slate-600"
 export const pageHeaderMeta =
   "flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600"
 
+export const statGrid =
+  "grid grid-cols-2 border-b border-dashed border-border md:grid-cols-4"
+
+export const statCell =
+  "flex flex-col gap-1 border-dashed border-border px-6 py-4 odd:border-r nth-[n+3]:border-t md:border-r md:px-8 md:last:border-r-0 md:nth-[n+3]:border-t-0"
+
+export const statValue = "text-lg font-bold text-slate-900"
+
+export const factRow =
+  "grid grid-cols-1 gap-1 border-b border-dashed border-border px-6 py-4 text-xs leading-relaxed sm:grid-cols-[12rem_1fr] sm:gap-4 sm:text-sm md:px-8"
+
+export const textRowLink = "hover:text-indigo-600 hover:underline"
+
 export const inlineCode =
   "bg-slate-100 px-1 py-0.5 font-mono text-xs text-slate-800"
 
 export const dashedTable =
   "min-w-[640px] border-b border-dashed border-border text-left"
+
+export const dashedTableWide = "min-w-[880px]"
 
 export const dashedTableRow =
   "border-b border-dashed border-border hover:bg-slate-50/50"
@@ -1309,10 +1320,19 @@ export const dashedTableHighlight =
 export const emptyListNotice =
   "border-b border-dashed border-border px-6 py-16 text-center text-xs text-slate-500"
 
+export const emptyListCta =
+  "flex flex-col items-center gap-3 border-b border-dashed border-border px-6 py-16 text-center"
+
+export const toolSummaryRow =
+  "flex flex-col gap-3 border-b border-dashed border-border bg-white px-6 py-4 sm:flex-row sm:items-center sm:justify-between md:px-8"
+
 export const compareLinkList = "flex flex-wrap gap-2"
 
 export const compareLinkPill =
   "border border-dashed border-border bg-white px-2.5 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
+
+export const compareLinkPillActive =
+  "border-slate-900 font-semibold text-slate-900"
 
 export const inlineTextLink = "font-semibold text-indigo-600 hover:underline"
 
@@ -1326,6 +1346,11 @@ export const launchWeekWinnerItem = "flex min-w-0 items-center gap-1.5"
 
 export const smallTextLink =
   "text-xs font-semibold text-indigo-600 hover:underline"
+
+export const tableActionLink = cn(smallTextLink, "whitespace-nowrap")
+
+export const ctaButton =
+  "h-auto min-h-8 max-w-full shrink py-1.5 whitespace-normal"
 
 export const freeToolWidget =
   "flex flex-col gap-4 border-b border-dashed border-border bg-slate-50/40 px-6 py-6 md:px-8"
@@ -1387,20 +1412,8 @@ export const reviewNotePointList = "flex list-none flex-col gap-1 pl-0"
 export const reviewNotePointItem =
   "relative pl-4 leading-relaxed whitespace-pre-wrap before:absolute before:left-0 before:content-['—']"
 
-export const upcomingHeroSection =
-  "border-b border-dashed border-border bg-white px-6 py-6 md:px-8 md:py-8"
-
-export const upcomingHeroHeaderRow =
-  "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-
-export const upcomingHeroTitle =
-  "mt-1.5 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl"
-
-export const upcomingHeroDescription =
-  "mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm"
-
 export const upcomingSlotHeadline =
-  "text-2xl font-black tracking-tight text-slate-900 sm:text-3xl"
+  "text-xl font-bold tracking-tight text-slate-900"
 
 export const upcomingSlotRemainingText =
   "font-mono text-xs font-bold tracking-wide text-slate-700"

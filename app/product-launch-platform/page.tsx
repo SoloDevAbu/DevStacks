@@ -14,7 +14,7 @@ import {
   safeJsonLd,
 } from "@/lib/seo/schema"
 import { cn } from "@/lib/utils"
-import { PAID_WEEK_CHOICE } from "@/constants/plans"
+import { LISTING_LINK_RULE, PAID_WEEK_CHOICE } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { AI_PROMPTS } from "@/lib/prompts"
@@ -40,7 +40,7 @@ export const revalidate = 86400
 export const metadata: Metadata = {
   title: "Product Launch Platform for SaaS & Dev Tools",
   description:
-    "Launch your SaaS, developer tool or AI app on LaunchNests: a week on the homepage, a permanent listing, and a dofollow link while our badge is live.",
+    "Launch your SaaS, developer tool or AI app on LaunchNests: a week on the homepage, a permanent listing, and tech-stack discovery.",
   keywords: [
     "product launch platform",
     "where to launch product",
@@ -163,7 +163,7 @@ const PLATFORM_COMPARISON = [
   },
   {
     feature: "Free Dofollow Link",
-    launchNests: "While the badge is live",
+    launchNests: "Yes, every approved listing",
     productHunt: "Not stated",
     devHunt: "No (nofollow)",
     uneed: "Upvote score of 20+",
@@ -205,7 +205,7 @@ const COMPARISON_ROWS = PLATFORM_COMPARISON.map(
 const FAQS = [
   {
     question: "Is LaunchNests free to launch on?",
-    answer: `Yes. Launching a software product or developer tool is free, and every submission is reviewed before it goes live. Free listings are nofollow by default and dofollow while the LaunchNests badge stays on your site. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing ${PAID_WEEK_CHOICE}, a permanent dofollow link and promoted placement.`,
+    answer: `Yes. Launching a software product or developer tool is free, and every submission is reviewed before it goes live. ${LISTING_LINK_RULE} Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are one-time payments for choosing ${PAID_WEEK_CHOICE} and promoted placement.`,
   },
   {
     question: "Can I launch both SaaS products and developer tools?",

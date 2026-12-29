@@ -4,11 +4,9 @@ import type { ListingKind } from "@/db/queries/badges/badge-listings"
 import type { WeeklyPlacement } from "@/lib/badges/weekly-placement"
 
 export interface BadgeStatus {
-  tier: string | null
   badgeVerified: boolean
   badgeUrl: string | null
   badgeCheckedAt: string | null
-  badgeCheckFailures: number
   placement: WeeklyPlacement | null
 }
 
