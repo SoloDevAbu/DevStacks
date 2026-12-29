@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { SOCIAL_LINK_CONFIGS } from "@/constants/socials"
-import { getOutboundUrl, getLinkRel, safeHttpHref } from "@/utils/urls"
+import { getOutboundUrl, LISTING_LINK_REL, NOFOLLOW_LINK_REL, safeHttpHref } from "@/utils/urls"
 import { socialIconButton, socialIconImage } from "@/utils/styles"
 import { cn } from "@/lib/utils"
 
@@ -13,8 +13,6 @@ export interface EntitySocialLinksProps {
   appStoreUrl?: string | null
   playStoreUrl?: string | null
   chromeExtensionUrl?: string | null
-  tier?: string | null
-  badgeVerified?: boolean
   className?: string
 }
 
@@ -27,8 +25,6 @@ export const EntitySocialLinks = ({
   appStoreUrl,
   playStoreUrl,
   chromeExtensionUrl,
-  tier,
-  badgeVerified,
   className,
 }: EntitySocialLinksProps) => {
   const urlMap: Record<string, string | null | undefined> = {
@@ -59,9 +55,7 @@ export const EntitySocialLinks = ({
           ? getOutboundUrl(rawUrl, "launchnests")
           : safeHttpHref(rawUrl)
         if (!href || href === "#") return null
-        const rel = isWebsite
-          ? getLinkRel(tier, badgeVerified)
-          : "noopener noreferrer nofollow"
+        const rel = isWebsite ? LISTING_LINK_REL : NOFOLLOW_LINK_REL
 
         return (
           <a

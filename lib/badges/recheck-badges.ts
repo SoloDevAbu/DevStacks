@@ -6,12 +6,7 @@ import {
 } from "@/db/queries/badges/badge-listings"
 import { getNextBadgeState } from "@/lib/badges/badge-state"
 import { checkBadgeLink } from "@/lib/badges/check-link"
-import { revalidateEntityPath } from "@/lib/cache/revalidate"
 import { getListingPath } from "@/utils/urls"
-
-export const revalidateBadgeListing = (
-  listing: Pick<BadgeListing, "itemKind" | "slug">
-) => revalidateEntityPath(getListingPath(listing))
 
 const recheckBadge = async (listing: BadgeListing, checkedAt: Date) => {
   const outcome = await checkBadgeLink({
@@ -28,7 +23,6 @@ const recheckBadge = async (listing: BadgeListing, checkedAt: Date) => {
   await saveBadgeCheck(listing, update)
 
   const wasRemoved = update.badgeVerified === false
-  if (wasRemoved) revalidateBadgeListing(listing)
 
   return { slug: listing.slug, outcome, wasRemoved }
 }

@@ -250,7 +250,7 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
         title: "List on LaunchNests",
         timing: "Two to four weeks before",
         action:
-          "Submit your product, list the tools it is built with, and add the badge to your site if you want a dofollow link on the free plan.",
+          "Submit your product and list the tools it is built with.",
         outcome:
           "Your listing and its tech-stack links are live before the big launch.",
       },
@@ -298,7 +298,7 @@ export const PRODUCT_HUNT_COMPARISON: PlatformComparison = {
     },
     {
       question: "How is LaunchNests different from Product Hunt?",
-      answer: `LaunchNests is much smaller and focused on software for developers. Launches run for a week instead of a day, every approved launch is shown in its week, listings stay up with no vote minimum, and products link to the tools they are built with. Product Hunt has a far larger audience. LaunchNests is free, with optional one-time plans; free listings get a dofollow link while the LaunchNests badge stays on your site.`,
+      answer: `LaunchNests is much smaller and focused on software for developers. Launches run for a week instead of a day, every approved launch is shown in its week, listings stay up with no vote minimum, and products link to the tools they are built with. Product Hunt has a far larger audience. LaunchNests is free, with optional one-time plans; every approved listing gets a dofollow link.`,
     },
     {
       question: "Should I launch on Product Hunt or LaunchNests?",

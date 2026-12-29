@@ -24,10 +24,7 @@ import {
   faqSchema,
   safeJsonLd,
 } from "@/lib/seo/schema"
-import {
-  PREMIUM_PLUS_PRICE,
-  PREMIUM_PRICE,
-} from "@/constants/comparisons/launchnests"
+import { PREMIUM_PRICE } from "@/constants/comparisons/launchnests"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { formatLongDate } from "@/utils/date"
@@ -166,7 +163,8 @@ const LAUNCH_PILLARS = [
   {
     subtitle: "Permanent Indexing",
     title: "LaunchNests 'Built With' Graph",
-    description: `Engineers evaluate tooling based on real-world proof. Listing your dev tool on LaunchNests links your profile directly to software products using your SDK. Free listings earn a dofollow backlink while the LaunchNests badge is on your site; Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) listings carry a permanent dofollow backlink.`,
+    description:
+      `Engineers evaluate tooling based on real-world proof. Listing your dev tool on LaunchNests links your profile directly to software products using your SDK. Every approved listing gets the same dofollow link, free or paid.`,
     actionLabel: "Submit a Devtool to LaunchNests →",
     actionHref: ROUTES.SUBMIT_TOOL,
   },
@@ -223,11 +221,12 @@ const DEV_TOOL_LAUNCH_FAQS = [
   {
     question: "Where can I submit a developer tool for free?",
     answer:
-      "LaunchNests gives developer tools a free launch week and a permanent listing, with a dofollow link while its badge is on your site. DevHunt has a free listing with a nofollow link, but its launch weeks are paid. A Show HN post and a pull request to a relevant GitHub awesome list are also free. The table on this page shows the free option for every launch site we track.",
+      "LaunchNests gives developer tools a free launch week and a permanent listing, with a dofollow link and no badge needed. DevHunt has a free listing with a nofollow link, but its launch weeks are paid. A Show HN post and a pull request to a relevant GitHub awesome list are also free. The table on this page shows the free option for every launch site we track.",
   },
   {
     question: "Where should I launch a developer tool?",
-    answer: `Combine three channels in the same launch window: (1) a permanent developer catalog and launch platform such as LaunchNests (free in the next open week, or ${PREMIUM_PRICE} to pick ${PAID_WEEK_CHOICE}, with a permanent dofollow link) and DevHunt (free listing, or $49 for a launch week), (2) a technical Show HN post on Hacker News with a GitHub repo or live demo and zero marketing fluff, and (3) relevant GitHub Awesome lists plus an /llms.txt file so AI coding assistants can cite your docs.`,
+    answer:
+      `Combine three channels in the same launch window: (1) a permanent developer catalog and launch platform such as LaunchNests (free in the next open week, or ${PREMIUM_PRICE} to pick ${PAID_WEEK_CHOICE}) and DevHunt (free listing, or $49 for a launch week), (2) a technical Show HN post on Hacker News with a GitHub repo or live demo and zero marketing fluff, and (3) relevant GitHub Awesome lists plus an /llms.txt file so AI coding assistants can cite your docs.`,
   },
   {
     question: "Is DevHunt free?",
@@ -496,7 +495,7 @@ const WhereToLaunchDevtoolsGuidePage = async () => {
 
         <PageSection
           title={`Ready to Launch Your Developer Tool on ${SITE_CONFIG.name}?`}
-          description={`Get a permanent listing, connect to the products built with your tool, and earn a dofollow link with the ${SITE_CONFIG.name} badge or a ${PREMIUM_PRICE} one-time Premium launch.`}
+          description={`Get a permanent listing, connect to the products built with your tool, and launch free or pick your week with a ${PREMIUM_PRICE} one-time Premium launch.`}
         >
           <CtaLinks
             primary={{

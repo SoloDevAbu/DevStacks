@@ -1,4 +1,3 @@
-import { isPaidTier, type Tier } from "@/constants/plans"
 import { SITE_CONFIG } from "@/constants/site"
 import { ROUTES } from "@/constants/routes"
 import { decodeSlug } from "@/utils/slug"
@@ -109,22 +108,10 @@ export const getOutboundUrl = (
   }
 }
 
-export const isDoFollow = (
-  tier?: string | Tier | null,
-  badgeVerified?: boolean
-): boolean => isPaidTier(tier) || Boolean(badgeVerified)
-
-// One dofollow link per listing: only the detail-page Visit/Website links use this. Cards, feeds
-// and secondary links stay nofollow so equity concentrates on the canonical listing page.
-export const getLinkRel = (
-  tier?: string | Tier | null,
-  badgeVerified?: boolean
-): string => {
-  if (isDoFollow(tier, badgeVerified)) {
-    return "noopener noreferrer"
-  }
-  return "noopener noreferrer nofollow"
-}
+// Every listing gets the same followed link on its own page, whatever its plan, and it never depends
+// on the badge. Google counts selling or trading a followed link as link spam. Cards, feeds and
+// secondary links stay nofollow so equity concentrates on the canonical listing page.
+export const LISTING_LINK_REL = "noopener noreferrer"
 
 export const getCleanDomain = (websiteUrl?: string | null): string | null => {
   if (!websiteUrl) return null

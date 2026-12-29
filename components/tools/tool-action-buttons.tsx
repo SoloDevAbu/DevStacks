@@ -9,7 +9,7 @@ import { useBookmarkTool } from "@/hooks/tools/use-bookmark-tool"
 import { useUserInteractions } from "@/hooks/users/use-user-interactions"
 import { useSession } from "@/lib/auth/client"
 import { useAuthModal } from "@/hooks/auth/use-auth-modal"
-import { getOutboundUrl, getLinkRel } from "@/utils/urls"
+import { getOutboundUrl, LISTING_LINK_REL } from "@/utils/urls"
 import { trackExternalVisit } from "@/lib/api/analytics"
 import { trackOutboundClick } from "@/lib/analytics/events"
 import { cn } from "@/lib/utils"
@@ -19,8 +19,6 @@ interface ToolActionButtonsProps {
   slug: string
   name: string
   toolId?: string
-  tier?: string | null
-  badgeVerified?: boolean
   initialUpvotes: number
   websiteUrl?: string | null
   githubUrl?: string | null
@@ -34,8 +32,6 @@ export const ToolActionButtons = ({
   slug,
   name,
   toolId,
-  tier,
-  badgeVerified,
   initialUpvotes,
   websiteUrl,
   isViewOnly = false,
@@ -65,7 +61,6 @@ export const ToolActionButtons = ({
   }
 
   const outboundUrl = getOutboundUrl(websiteUrl, "launchnests")
-  const linkRel = getLinkRel(tier, badgeVerified)
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -83,7 +78,7 @@ export const ToolActionButtons = ({
         <a
           href={outboundUrl}
           target="_blank"
-          rel={linkRel}
+          rel={LISTING_LINK_REL}
           onClick={() => {
             if (isViewOnly) return
             trackOutboundClick({

@@ -133,10 +133,8 @@ export const SingleItemAnalytics = ({ data }: SingleItemAnalyticsProps) => {
           slug={item.slug}
           type={item.itemType}
           websiteUrl={item.websiteUrl}
-          tier={item.tier}
           status={item.status}
           badgeVerified={item.badgeVerified}
-          badgeCheckFailures={item.badgeCheckFailures}
         />
       </div>
 

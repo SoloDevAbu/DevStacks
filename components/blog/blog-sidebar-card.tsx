@@ -108,7 +108,6 @@ export const BlogSidebarCard = ({
 
       {/* Action Buttons */}
       <div className="flex flex-col gap-2">
-        {/* Contextual Do-Follow Outbound Link */}
         <a
           href={getOutboundUrl(item.websiteUrl)}
           target="_blank"

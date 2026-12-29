@@ -77,7 +77,7 @@ export const PRODUCT_HUNT_ALTERNATIVES_LIST: readonly ProductHuntAlternativeItem
       cost: `Free; ${PLANS[TIER.PREMIUM].price} / ${PLANS[TIER.PREMIUM_PLUS].price} one-time`,
       launchWindow: "One week + permanent stack pages",
       verdict:
-        "Our own site, so weigh this accordingly. Every approved listing stays live with no vote minimum, free listings earn a dofollow link while the badge stays on your site, and products cross-link to the tools they are built with.",
+        "Our own site, so weigh this accordingly. Every approved listing stays live with no vote minimum, each one gets the same dofollow link, and products cross-link to the tools they are built with.",
     },
     {
       directorySlug: "betalist",
@@ -236,7 +236,7 @@ export const PRODUCT_HUNT_ALTERNATIVES_FAQS: readonly ComparisonFaqItem[] = [
     question:
       "Which Product Hunt alternatives give a dofollow backlink on a free launch?",
     answer:
-      "In our weekly HTML checks of real listings, free dofollow paths fall into three groups: badge-verified (LaunchNests, CodeHype, Smol Launch), top-rank winners (Uneed at 20+ upvotes, OpenHunts, Noonlaunch and TinyLaunch in the top 3), and always-free submissions (Launching Next). DevHunt, PeerPush, and Fazier reserve guaranteed dofollow links for paid tiers. Peerlist gives its weekly top 5 a backlink but doesn't say whether it is dofollow.",
+      "In our weekly HTML checks of real listings, free dofollow paths fall into three groups: badge-verified (CodeHype, Smol Launch), top-rank winners (Uneed at 20+ upvotes, OpenHunts, Noonlaunch and TinyLaunch in the top 3), and submissions with no condition (LaunchNests, Launching Next). DevHunt, PeerPush, and Fazier reserve guaranteed dofollow links for paid tiers. Peerlist gives its weekly top 5 a backlink but doesn't say whether it is dofollow.",
   },
   {
     question: "How does LaunchNests' weekly machine link check work?",

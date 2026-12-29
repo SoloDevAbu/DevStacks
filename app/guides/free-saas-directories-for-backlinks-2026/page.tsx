@@ -95,7 +95,7 @@ const DIRECTORIES: DirectoryEntry[] = [
     name: "LaunchNests",
     url: "https://www.launchnests.com",
     daEstimate: "DA 30+ (Fast Growth)",
-    linkType: "Do-Follow (badge or Premium)",
+    linkType: "Do-Follow",
     cost: `Free / ${PREMIUM_PRICE} Premium`,
     reviewTime: "12–24 Hours",
     bestFor: "Software, Developer Tools, AI apps & tech stacks",
@@ -548,7 +548,7 @@ const SaasDirectoriesGuidePage = () => {
 
         <PageSection
           title={`Start With The Highest ROI Directory: ${SITE_CONFIG.name}`}
-          description="Get your SaaS or developer tool indexed with permanent Do-Follow backlink equity and 12–24h review turnaround. Free submissions welcome."
+          description="Get your SaaS or developer tool listed permanently, with a 12–24h review turnaround. Free submissions welcome."
         >
           <CtaLinks
             primary={{

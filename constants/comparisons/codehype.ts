@@ -17,7 +17,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
   comparedPlatformName: "CodeHype",
   metaTitle: "CodeHype Alternative: LaunchNests vs CodeHype",
   metaDescription:
-    "CodeHype and LaunchNests both give free listings a dofollow link while your badge stays live. Compare free queues, one-time plans, focus and audience.",
+    "CodeHype ties its free dofollow link to a badge. LaunchNests gives every approved listing one. Compare free queues, one-time plans, focus and audience.",
   keywords: [
     "CodeHype alternative",
     "alternatives to CodeHype",
@@ -46,7 +46,7 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
   heroBadge: "Comparison guide",
   heroTitle: "CodeHype Alternative for Developer Tools and Software",
   heroDescription:
-    `CodeHype is a launch site and directory for AI tools, SaaS and startups, with weekly winners and a large social following. On both sites free listings get a dofollow link while your badge stays live, and paid plans are one-time: CodeHype charges $15 or $25, LaunchNests ${PREMIUM_PRICE} or ${PREMIUM_PLUS_PRICE}. The differences are focus, queue and audience.`,
+    `CodeHype is a launch site and directory for AI tools, SaaS and startups, with weekly winners and a large social following. CodeHype gives free listings a dofollow link while its badge stays live; LaunchNests gives one to every approved listing. Paid plans on both are one-time: CodeHype charges $15 or $25, LaunchNests ${PREMIUM_PRICE} or ${PREMIUM_PLUS_PRICE}. The differences are focus, queue and audience.`,
   comparedPlatformProfile: {
     name: "CodeHype",
     tagline: "Launch site for AI tools, SaaS and startups",
@@ -92,14 +92,14 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
       key: "freelink",
       label: "Dofollow link (free)",
       competitorValue: "While the badge stays verified",
-      launchNestsValue: LAUNCHNESTS_FACTS.freeLink,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "paidlink",
       label: "Dofollow link (paid)",
       competitorValue:
         "Permanent on Plus ($15, no badge); Pro ($25) adds 7 days on homepage, 2 extra backlinks & 1,500-word blog post",
-      launchNestsValue: LAUNCHNESTS_FACTS.paidLink,
+      launchNestsValue: LAUNCHNESTS_FACTS.linkPolicy,
     },
     {
       key: "review",
@@ -130,13 +130,13 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
   deepDives: [
     {
       id: "links",
-      title: "Similar link models",
-      subtitle: "Badge-based dofollow on both",
+      title: "Different link rules",
+      subtitle: "Badge-based vs the same for everyone",
       competitorAngle:
         "CodeHype's free launch links to your site as dofollow while its badge stays verified on your site, and it re-checks every 3 days. Plus ($15) gives a permanent dofollow link, date selection, and no badge; Pro ($25) adds 7 days on the homepage, 2 extra backlinks, and a 1,500-word dedicated blog post.",
-      launchNestsAngle: `LaunchNests works the same way: free listings are dofollow while the LaunchNests badge is live, and Premium (${PREMIUM_PRICE}) or Premium+ (${PREMIUM_PLUS_PRICE}) give a permanent dofollow link.`,
+      launchNestsAngle: `On LaunchNests every approved listing gets the same dofollow link, with no badge. Premium (${PREMIUM_PRICE}) and Premium+ (${PREMIUM_PLUS_PRICE}) are for launch week, placement and a launch story.`,
       practicalTakeaway:
-        `LaunchNests Premium (${PREMIUM_PRICE}) and CodeHype Plus ($15) are close on links and price. Above them, CodeHype Pro ($25) costs less than LaunchNests Premium+ (${PREMIUM_PLUS_PRICE}). Choose on audience and focus.`,
+        `LaunchNests Premium (${PREMIUM_PRICE}) and CodeHype Plus ($15) are close on price. Above them, CodeHype Pro ($25) costs less than LaunchNests Premium+ (${PREMIUM_PLUS_PRICE}). Choose on audience and focus.`,
     },
     {
       id: "queue",
@@ -195,18 +195,18 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
       badgeVariant: "neutral",
       recommendedFor: "AI products with a developer audience",
       explanation:
-        "Both badges can sit on your site, so both free listings can be dofollow.",
+        "The two free launches don't get in each other's way, and only CodeHype needs a badge.",
       bulletPoints: [
         "Submit to both on the free plan",
-        "Add both badges to your site",
+        "Add the CodeHype badge to your site",
       ],
     },
   ],
   canYouUseBoth: {
     heading: "Using CodeHype and LaunchNests together",
-    subheading: "Two free, badge-based listings",
+    subheading: "Two free launches",
     description:
-      "Because both reward a live badge with a dofollow link, listing on both costs nothing but two badges:",
+      "Both have a free launch, so listing on both costs nothing but the CodeHype badge:",
     strategySteps: [
       {
         stepNumber: 1,
@@ -218,9 +218,9 @@ export const CODEHYPE_COMPARISON: PlatformComparison = {
       },
       {
         stepNumber: 2,
-        title: "Add both badges",
+        title: "Add the CodeHype badge",
         timing: "Before each launch",
-        action: "Put both badges on your site and keep them there.",
+        action: "Put the CodeHype badge on your site and keep it there.",
         outcome: "Dofollow links from both free listings.",
       },
     ],

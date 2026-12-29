@@ -13,21 +13,19 @@ interface BadgeStatusNoticeProps {
   slug: string
   type: ListingKind
   websiteUrl?: string | null
-  tier?: string | null
   status?: string | null
   badgeVerified?: boolean
-  badgeCheckFailures?: number
 }
 
 export const BadgeStatusNotice = (props: BadgeStatusNoticeProps) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const notice = getBadgeNotice(props)
 
-  // Verifying can remove the notice (paid makers), so the open dialog must not depend on it.
+  // Verifying removes the notice, so the open dialog must not depend on it.
   return (
     <>
       {notice && (
-        <div className={badgeNotice(notice.tone)}>
+        <div className={badgeNotice}>
           <div className="flex items-start gap-2.5">
             <ShieldCheck className="mt-0.5 size-4 shrink-0" />
             <p className="text-xs leading-relaxed">

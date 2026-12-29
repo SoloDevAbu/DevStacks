@@ -9,7 +9,7 @@ import { useBookmarkProduct } from "@/hooks/products/use-bookmark-product"
 import { useUserInteractions } from "@/hooks/users/use-user-interactions"
 import { useSession } from "@/lib/auth/client"
 import { useAuthModal } from "@/hooks/auth/use-auth-modal"
-import { getOutboundUrl, getLinkRel } from "@/utils/urls"
+import { getOutboundUrl, LISTING_LINK_REL } from "@/utils/urls"
 import { trackExternalVisit } from "@/lib/api/analytics"
 import { trackOutboundClick } from "@/lib/analytics/events"
 import { cn } from "@/lib/utils"
@@ -19,8 +19,6 @@ interface ProductActionButtonsProps {
   slug: string
   name: string
   productId?: string
-  tier?: string | null
-  badgeVerified?: boolean
   initialLikes: number
   websiteUrl: string
   isViewOnly?: boolean
@@ -30,8 +28,6 @@ export const ProductActionButtons = ({
   slug,
   name,
   productId,
-  tier,
-  badgeVerified,
   initialLikes,
   websiteUrl,
   isViewOnly = false,
@@ -78,7 +74,6 @@ export const ProductActionButtons = ({
   }
 
   const outboundUrl = getOutboundUrl(websiteUrl, "launchnests")
-  const linkRel = getLinkRel(tier, badgeVerified)
 
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -96,7 +91,7 @@ export const ProductActionButtons = ({
         <a
           href={outboundUrl}
           target="_blank"
-          rel={linkRel}
+          rel={LISTING_LINK_REL}
           onClick={handleVisit}
           className={cn(
             buttonVariants({ variant: "outline" }),

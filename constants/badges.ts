@@ -59,7 +59,6 @@ export const BADGE_CHECK = {
 
 export const BADGE_CHECK_OUTCOME = {
   ACTIVE: "active",
-  NOT_FOLLOWED: "not_followed",
   MISSING: "missing",
   WRONG_SITE: "wrong_site",
   INCONCLUSIVE: "inconclusive",
@@ -69,9 +68,7 @@ export type BadgeCheckOutcome =
   (typeof BADGE_CHECK_OUTCOME)[keyof typeof BADGE_CHECK_OUTCOME]
 
 export const BADGE_CHECK_MESSAGES: Record<BadgeCheckOutcome, string> = {
-  active: "Badge verified. Your Visit link is now Do-Follow.",
-  not_followed:
-    "We found the link, but it is marked nofollow, ugc or sponsored, or the page blocks crawlers. Remove that and try again.",
+  active: "Badge found. Thank you for showing it.",
   missing:
     "We could not find a link to your listing in that page's HTML. Publish the snippet and try again.",
   wrong_site: "The badge must be on the website set on your listing.",
@@ -79,78 +76,19 @@ export const BADGE_CHECK_MESSAGES: Record<BadgeCheckOutcome, string> = {
     "Your site blocked our check or did not respond. Allow LaunchNests-BadgeBot and try again.",
 }
 
-// A paid Visit link is Do-Follow with or without a badge, so these must not suggest otherwise.
-export const PAID_BADGE_CHECK_MESSAGES: Partial<
-  Record<BadgeCheckOutcome, string>
-> = {
-  active:
-    "Badge verified, thank you. Your Visit link is Do-Follow with or without it.",
-  not_followed:
-    "We found the link, but it is marked nofollow, ugc or sponsored, or the page blocks crawlers, so we can't verify the badge. Your Visit link stays Do-Follow either way.",
-}
-
-export interface BadgeDialogCopy {
-  description: string
-  embedHint: string
-  shieldNote: string
-}
-
 export const BADGE_DIALOG_COPY = {
-  FREE: {
-    description:
-      "Paste the badge on your site and verify it. Your Visit link is Do-Follow while the badge stays live.",
-    embedHint:
-      "Paste this into your website, publish, then verify. Keep it on that page: we re-check weekly, and your Visit link stays Do-Follow while the badge is live.",
-    shieldNote:
-      "GitHub marks README links as nofollow, so the shield does not make your Visit link Do-Follow. Use a card badge on your website for that.",
-  },
-  PAID: {
-    description:
-      "The badge is optional. Your Visit link is permanently Do-Follow, with or without it.",
-    embedHint:
-      "Paste this into your website, publish, then verify. You can remove it at any time without changing your Visit link.",
-    shieldNote:
-      "GitHub marks README links as nofollow. Your Visit link on LaunchNests stays Do-Follow either way.",
-  },
-  // Shown until the listing's plan has loaded.
-  UNKNOWN: {
-    description: "Paste the badge on your site, then verify it.",
-    embedHint: "Paste this into your website, publish, then verify.",
-    shieldNote: "GitHub marks README links as nofollow.",
-  },
-} as const satisfies Record<string, BadgeDialogCopy>
-
-export const BADGE_NOTICE = {
-  ACTIVE: {
-    tone: "active",
-    title: "Badge active",
-    body: "Your Visit link is Do-Follow. We re-check your page every week.",
-    action: "View badge",
-  },
-  AT_RISK: {
-    tone: "warning",
-    title: "Badge not found",
-    body: "Your last weekly check failed. Restore the badge before the next check, or your Visit link goes back to nofollow.",
-    action: "Check again",
-  },
-  LOST: {
-    tone: "warning",
-    title: "Badge removed",
-    body: "We could not find your badge on two weekly checks, so your Visit link is nofollow again. Add it back to restore Do-Follow.",
-    action: "Get badge",
-  },
-  AVAILABLE: {
-    tone: "available",
-    title: "Your Visit link is nofollow",
-    body: "Add the LaunchNests badge to your website to make it Do-Follow while the badge stays live.",
-    action: "Get badge",
-  },
-  PAID: {
-    tone: "available",
-    title: "Show where you launched",
-    body: "The LaunchNests badge is optional. Your Do-Follow link is permanent either way.",
-    action: "Get badge",
-  },
+  description:
+    "The badge is optional. Your listing's link is the same with or without it.",
+  embedHint:
+    "Paste this into your website. You can remove it at any time without changing your listing.",
+  shieldNote:
+    "Paste this into your README. GitHub marks README links as nofollow, which is fine: your listing's link doesn't depend on it.",
 } as const
 
-export type BadgeNotice = (typeof BADGE_NOTICE)[keyof typeof BADGE_NOTICE]
+export const BADGE_NOTICE = {
+  title: "Show where you launched",
+  body: "The LaunchNests badge is optional. Your listing's link is the same with or without it.",
+  action: "Get badge",
+} as const
+
+export type BadgeNotice = typeof BADGE_NOTICE

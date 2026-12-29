@@ -1,11 +1,10 @@
 import { Package, Wrench } from "lucide-react"
-import { BADGE_CHECK } from "@/constants/badges"
 import {
   BOOKING_CLOSES_AT,
   MAX_FREE_LAUNCHES_PER_WEEK,
   MAX_FREE_LAUNCHES_WAITING,
 } from "@/constants/launches"
-import { PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
+import { LISTING_LINK_RULE, PAID_WEEK_CHOICE, PLANS, TIER } from "@/constants/plans"
 import { ROUTES } from "@/constants/routes"
 import { SITE_CONFIG } from "@/constants/site"
 
@@ -137,7 +136,7 @@ export const SUBMISSION_FAQS: SubmissionFaq[] = [
   },
   {
     question: "Will I get a dofollow link to my site?",
-    answer: `On a free listing the link is dofollow while the ${SITE_CONFIG.name} badge is live on your site, and nofollow without it. We re-check the badge every ${BADGE_CHECK.INTERVAL_DAYS} days. ${PREMIUM_PLAN.name} and ${PREMIUM_PLUS_PLAN.name} listings keep a dofollow link permanently, with no badge needed.`,
+    answer: `Yes. ${LISTING_LINK_RULE}`,
   },
   {
     question: `How do I submit my product or developer tool to ${SITE_CONFIG.name}?`,

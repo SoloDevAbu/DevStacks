@@ -5,7 +5,6 @@ import {
   RANKED_BADGE_ALT_TEXT,
   type BadgeStyle,
 } from "@/constants/badges"
-import { isPaidTier } from "@/constants/plans"
 import type { ListingKind } from "@/db/queries/badges/badge-listings"
 import type { WeeklyPlacement } from "@/lib/badges/weekly-placement"
 import { getListingPath, toAbsoluteUrl } from "@/utils/urls"
@@ -62,10 +61,7 @@ export const getBadgeSnippet = (badge: BadgeEmbed) =>
     ? getBadgeMarkdown(badge)
     : getBadgeHtml(badge)
 
-const FREE_LINK_RULE =
-  ' Do not add rel="nofollow", "ugc" or "sponsored".'
-
-export const getBadgeAiPrompt = (badge: BadgeEmbed, tier?: string | null) => {
+export const getBadgeAiPrompt = (badge: BadgeEmbed) => {
   if (badge.style === BADGE_STYLE.SHIELD) {
     return `Add the LaunchNests featured badge to our GitHub README.md (e.g. near the top header or badges section).
 
@@ -74,7 +70,7 @@ ${getBadgeMarkdown(badge)}`
   }
 
   return `Add the LaunchNests featured badge to our landing page (e.g. in the footer or social proof section).
-Keep it as a plain link in the server-rendered HTML.${isPaidTier(tier) ? " The badge is optional, so only place it where it fits the page." : FREE_LINK_RULE}
+Keep it as a plain link in the server-rendered HTML. The badge is optional, so only place it where it fits the page.
 
 Here is the HTML embed code to insert:
 ${getBadgeHtml(badge)}

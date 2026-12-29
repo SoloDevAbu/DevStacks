@@ -1,3 +1,4 @@
+import { LISTING_LINK_RULE } from "@/constants/plans"
 import type { Metadata } from "next"
 import Link from "next/link"
 import {
@@ -44,7 +45,7 @@ export const revalidate = 86400
 export const metadata: Metadata = {
   title: "SaaS Directory: Discover & Submit Products",
   description:
-    "Explore the curated directory of verified SaaS products, indie software tools, and tech-stack architectures. Submit your SaaS for permanent discovery, Do-Follow backlinks, and AI agent citations.",
+    "Explore the curated directory of verified SaaS products, indie software tools, and tech-stack architectures. Submit your SaaS for permanent discovery and AI agent citations.",
   keywords: [
     "saas directory",
     "submit saas",
@@ -169,9 +170,9 @@ const FAQS = [
     answer: `Our team reviews submissions within 12 to 24 hours. ${LAUNCH_GOES_LIVE_RULE} It is then added to the sitemap and the /llms.txt AI feed.`,
   },
   {
-    question: "Do I get a permanent Do-Follow SEO backlink?",
+    question: "Do I get a dofollow link?",
     answer:
-      "Yes. All approved products on the Premium and Premium+ tiers receive a direct Do-Follow link to their site. Free listings get a nofollow link, or a Do-Follow link while the LaunchNests badge stays active on their site.",
+      `Yes. ${LISTING_LINK_RULE}`,
   },
   {
     question: "What is the 'Built With' tech-stack graph?",

@@ -371,8 +371,8 @@ export const LAUNCH_DIRECTORIES: readonly LaunchDirectory[] = [
     freeOption: LAUNCHNESTS_FACTS.freeQueue,
     paidOptions: LAUNCHNESTS_FACTS.cost,
     statedLinkPolicy: LAUNCHNESTS_FACTS.linkPolicy,
-    freeDofollowPolicy: "badge",
-    freeDofollowNote: "Free listing is dofollow while LaunchNests badge is on your site",
+    freeDofollowPolicy: "always",
+    freeDofollowNote: "Every approved listing is dofollow, with no badge needed",
     reviewTime: "Every submission is reviewed",
     sources: [
       {

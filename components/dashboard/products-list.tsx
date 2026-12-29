@@ -404,10 +404,8 @@ export const ProductsList = ({ products }: ProductsListProps) => {
                   slug={product.slug}
                   type="product"
                   websiteUrl={product.websiteUrl}
-                  tier={product.tier}
                   status={product.status}
                   badgeVerified={product.badgeVerified}
-                  badgeCheckFailures={product.badgeCheckFailures}
                 />
 
                 {/* Metrics Bar */}

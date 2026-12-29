@@ -7,9 +7,7 @@ import {
 import { SITE_CONFIG } from "@/constants/site"
 import {
   isBotChallenge,
-  isUnfollowedRel,
   normalizeHost,
-  pageBlocksLinks,
 } from "@/lib/links/html-links"
 import { decodePath } from "@/utils/urls"
 
@@ -56,32 +54,25 @@ const pointsToListing = (
   }
 }
 
+// The maker decides how their badge link is marked, so a nofollow badge counts too.
 export const findBadgeLink = (
   html: string,
   pageUrl: URL,
-  listingPath: string,
-  robotsHeader?: string | null
+  listingPath: string
 ): BadgeCheckOutcome => {
   const $ = cheerio.load(html)
 
-  const listingLinks = $("a[href]")
+  const hasListingLink = $("a[href]")
     .toArray()
-    .filter((link) =>
+    .some((link) =>
       pointsToListing($(link).attr("href") ?? "", pageUrl, listingPath)
     )
-  if (listingLinks.length === 0) return BADGE_CHECK_OUTCOME.MISSING
 
-  const hasFollowedLink = listingLinks.some(
-    (link) => !isUnfollowedRel($(link).attr("rel"))
-  )
-
-  return hasFollowedLink && !pageBlocksLinks($, robotsHeader)
-    ? BADGE_CHECK_OUTCOME.ACTIVE
-    : BADGE_CHECK_OUTCOME.NOT_FOLLOWED
+  return hasListingLink ? BADGE_CHECK_OUTCOME.ACTIVE : BADGE_CHECK_OUTCOME.MISSING
 }
 
 // Only a page that answered can prove a badge is gone. Timeouts, bot walls and server errors are
-// reported as inconclusive so a site's outage or firewall never costs its maker the link.
+// reported as inconclusive so a site's outage or firewall never marks its badge as removed.
 export const checkBadgeLink = async ({
   pageUrl,
   websiteUrl,
@@ -118,12 +109,7 @@ export const checkBadgeLink = async ({
       return BADGE_CHECK_OUTCOME.WRONG_SITE
     }
 
-    return findBadgeLink(
-      html,
-      finalUrl,
-      listingPath,
-      response.headers.get("x-robots-tag")
-    )
+    return findBadgeLink(html, finalUrl, listingPath)
   } catch {
     return BADGE_CHECK_OUTCOME.INCONCLUSIVE
   }
